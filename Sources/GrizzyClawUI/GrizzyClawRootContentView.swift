@@ -95,6 +95,8 @@ public struct GrizzyClawRootContentView: View {
         GrizzyClawMainShell(
             workspaceStore: session.workspaceStore,
             configStore: configStore,
+            scheduledTasksStore: session.scheduledTasksStore,
+            watcherStore: session.watcherStore,
             chatSession: session.chatSession,
             statusBarStore: session.statusBarStore,
             visualCanvas: session.visualCanvas,
@@ -161,6 +163,8 @@ public struct GrizzyClawRootContentView: View {
         NSApplication.shared.activate(ignoringOtherApps: true)
         session.workspaceStore.reload()
         session.configStore.reload()
+        session.scheduledTasksStore.reload()
+        GrizzyClawNativeDaemonBootstrap.registerServicesIfNeeded(prefs: session.guiChatPrefs)
         // Local MCP subprocesses always exit when the app quits; restart rows that are still enabled in grizzyclaw.json.
         MCPAutoStart.startEnabledLocalServersIfNeeded(mcpServersFile: session.configStore.snapshot.mcpServersFile)
         syncWorkspaceSelectionAfterLoad()

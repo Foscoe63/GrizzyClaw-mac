@@ -25,36 +25,36 @@ This checklist tracks feature parity between the **legacy Python / PyQt** app (`
 - [~] **Session persistence**: `~/.grizzyclaw/sessions/{workspaceId}_gui_user.json` (Python-compatible list JSON); honor **`session_persistence`** from config; restore on workspace switch; **Clear chat** removes file
 - [ ] New chat, export conversation
 - [ ] Slash commands or command palette (if exposed in Python GUI)
-- [~] Tools / MCP / execution — **Config tab** explains scope; full **AgentCore** loop remains Python/Qt only
-- [ ] Visual canvas: screenshots, A2UI, attachments (parity with `CanvasWidget` features you care about)
-- [ ] Swarm / multi-agent / sub-agents UI (if in scope)
+- [~] Tools / MCP / execution — native MCP client + internal grizzyclaw tools; Python `mcp_call_tool.py` fallback via `GRIZZYCLAW_MCP_USE_PYTHON=1`
+- [~] Visual canvas: screenshots, A2UI, attachments (parity with `CanvasWidget` features you care about)
+- [~] Swarm / multi-agent / sub-agents UI — embedded tabs + activity log
 
 ## Folder Watchers (automation)
 
 - [x] List/create/edit/delete watcher definitions (**Watchers** tab, `WatcherStore`)
 - [x] Storage compatibility with `~/.grizzyclaw/watchers/` JSON (same schema as Python `FolderWatcher`)
-- [ ] Debounce, globs, fingerprint / convergence behavior (or delegate to a small local service)
-- [ ] Enable/disable per workspace (`enable_folder_watchers` equivalent)
-- [ ] Manual “run once” and reload after edits
+- [x] Native runtime: FSEvents, debounce, globs, convergence (`GrizzyClawFolderWatcherService`)
+- [~] Enable/disable per workspace (`enable_folder_watchers` equivalent)
+- [x] Manual “run once” and reload after edits
 
 ## Other dialogs & features (from Python main window)
 
-- [ ] Memory browser
-- [ ] Scheduler
-- [ ] Built-in browser dialog
-- [ ] Sessions
-- [ ] Usage dashboard
-- [ ] Swarm activity
-- [ ] Sub-agents
-- [ ] Conversation history
-- [ ] Settings / preferences (`Ctrl+,` equivalent)
+- [x] Memory browser (embedded main window)
+- [x] Scheduler (embedded; native cron + run history)
+- [x] Built-in browser dialog (embedded)
+- [x] Sessions (embedded)
+- [x] Usage dashboard (embedded)
+- [x] Swarm activity (embedded)
+- [x] Sub-agents (embedded)
+- [x] Conversation history (embedded)
+- [~] Settings / preferences (`Ctrl+,` equivalent) — embedded + separate window
 - [ ] Telegram integration (if required for parity)
 
 ## LLM & integrations
 
 - [ ] OpenAI-compatible, Ollama, LM Studio, Anthropic, OpenRouter, etc. (match `llm/` providers in use)
 - [ ] Secure credential storage (Keychain on macOS)
-- [ ] MCP client / tool discovery (if required)
+- [ ] MCP client / tool discovery (if required) — native Swift runtime; Python helper optional fallback
 
 ## Non-goals (explicit)
 

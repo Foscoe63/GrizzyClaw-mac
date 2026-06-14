@@ -1,5 +1,10 @@
 import Foundation
 
+public extension Notification.Name {
+    /// Posted after `scheduled_tasks.json` is written (agent tool, Scheduler UI, or persistence API).
+    static let grizzyClawScheduledTasksDidChange = Notification.Name("GrizzyClawScheduledTasksDidChange")
+}
+
 /// Optional MCP post-action after a scheduled run (`scheduler_dialog.py` / `AgentCore._run_scheduled_task_action`).
 public struct MCPPostActionRecord: Codable, Equatable, Sendable {
     public var mcp: String
@@ -21,6 +26,8 @@ public struct ScheduledTaskRecord: Codable, Equatable, Identifiable, Sendable {
     public var cron: String
     public var message: String
     public var mcpPostAction: MCPPostActionRecord?
+    /// Workspace for this task; `nil` uses active workspace at runtime.
+    public var workspaceId: String?
 
     public var id: String { taskId }
 
@@ -32,6 +39,7 @@ public struct ScheduledTaskRecord: Codable, Equatable, Identifiable, Sendable {
         case cron
         case message
         case mcpPostAction = "mcp_post_action"
+        case workspaceId = "workspace_id"
     }
 
     public init(
@@ -40,7 +48,8 @@ public struct ScheduledTaskRecord: Codable, Equatable, Identifiable, Sendable {
         name: String,
         cron: String,
         message: String,
-        mcpPostAction: MCPPostActionRecord? = nil
+        mcpPostAction: MCPPostActionRecord? = nil,
+        workspaceId: String? = nil
     ) {
         self.taskId = taskId
         self.userId = userId
@@ -48,6 +57,7 @@ public struct ScheduledTaskRecord: Codable, Equatable, Identifiable, Sendable {
         self.cron = cron
         self.message = message
         self.mcpPostAction = mcpPostAction
+        self.workspaceId = workspaceId
     }
 
     public init(from decoder: Decoder) throws {
@@ -64,6 +74,7 @@ public struct ScheduledTaskRecord: Codable, Equatable, Identifiable, Sendable {
         cron = try c.decodeIfPresent(String.self, forKey: .cron) ?? ""
         message = try c.decodeIfPresent(String.self, forKey: .message) ?? ""
         mcpPostAction = try c.decodeIfPresent(MCPPostActionRecord.self, forKey: .mcpPostAction)
+        workspaceId = try c.decodeIfPresent(String.self, forKey: .workspaceId)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -76,6 +87,9 @@ public struct ScheduledTaskRecord: Codable, Equatable, Identifiable, Sendable {
         if let mcpPostAction {
             try c.encode(mcpPostAction, forKey: .mcpPostAction)
         }
+        if let workspaceId, !workspaceId.isEmpty {
+            try c.encode(workspaceId, forKey: .workspaceId)
+        }
     }
 }
 
@@ -85,22 +99,29 @@ private struct ScheduledTasksFile: Codable {
 
 /// Load/save `scheduled_tasks.json` next to the Python app.
 public enum ScheduledTasksPersistence {
-    public static func load(from url: URL = GrizzyClawPaths.scheduledTasksJSON) throws -> [ScheduledTaskRecord] {
-        guard FileManager.default.fileExists(atPath: url.path) else {
+    /// When set, `load()` / `save()` use this path instead of the default user file.
+    nonisolated(unsafe) internal static var testingTasksURL: URL?
+
+    public static func load(from url: URL? = nil) throws -> [ScheduledTaskRecord] {
+        let resolved = url ?? testingTasksURL ?? GrizzyClawPaths.scheduledTasksJSON
+        guard FileManager.default.fileExists(atPath: resolved.path) else {
             return []
         }
-        let data = try Data(contentsOf: url)
+        let data = try Data(contentsOf: resolved)
         let file = try JSONDecoder().decode(ScheduledTasksFile.self, from: data)
         return file.tasks
     }
 
-    public static func save(_ tasks: [ScheduledTaskRecord], to url: URL = GrizzyClawPaths.scheduledTasksJSON) throws {
-        try GrizzyClawPaths.ensureUserDataDirectoryExists()
+    public static func save(_ tasks: [ScheduledTaskRecord], to url: URL? = nil) throws {
+        let resolved = url ?? testingTasksURL ?? GrizzyClawPaths.scheduledTasksJSON
+        let parent = resolved.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
         let file = ScheduledTasksFile(tasks: tasks)
         let enc = JSONEncoder()
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         let data = try enc.encode(file)
-        try data.write(to: url, options: .atomic)
+        try data.write(to: resolved, options: .atomic)
+        NotificationCenter.default.post(name: .grizzyClawScheduledTasksDidChange, object: nil)
     }
 
     @discardableResult
@@ -109,6 +130,7 @@ public enum ScheduledTasksPersistence {
         cron: String,
         message: String,
         mcpPostAction: MCPPostActionRecord? = nil,
+        workspaceId: String? = nil,
         userId: String = "gui_user",
         to url: URL = GrizzyClawPaths.scheduledTasksJSON
     ) throws -> ScheduledTaskRecord {
@@ -120,7 +142,8 @@ public enum ScheduledTasksPersistence {
             name: name,
             cron: cron,
             message: message,
-            mcpPostAction: mcpPostAction
+            mcpPostAction: mcpPostAction,
+            workspaceId: workspaceId
         )
         tasks.append(record)
         try save(tasks, to: url)

@@ -29,6 +29,8 @@ extension Notification.Name {
     /// Open the Preferences window (Python `SettingsDialog` / `Preferences` title parity).
     public static let grizzyOpenPreferencesWindow = Notification.Name("GrizzyClaw.openPreferencesWindow")
     public static let grizzyOpenTriggersWindow = Notification.Name("GrizzyClaw.openTriggersWindow")
+    /// Toggle main window left sidebar visibility (menu View → Sidebar).
+    public static let grizzyToggleMainSidebar = Notification.Name("GrizzyClaw.toggleMainSidebar")
 }
 
 /// Main window + Workspaces window + menu commands (shared by the Xcode app and `swift run` executable).
@@ -89,6 +91,7 @@ public struct GrizzyClawRootScene: Scene {
             AppThemedWindowRoot(configStore: session.configStore) {
                 SchedulerMainView(
                     scheduledTasksStore: session.scheduledTasksStore,
+                    workspaceStore: session.workspaceStore,
                     configStore: session.configStore,
                     theme: session.configStore.snapshot.theme
                 )

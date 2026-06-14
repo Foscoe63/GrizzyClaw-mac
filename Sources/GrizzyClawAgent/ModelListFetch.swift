@@ -99,34 +99,48 @@ public enum ModelListFetch: Sendable {
 
     private static func lmStudioFetchNativeModelIds(baseCandidates: [String], apiKey: String?) async -> [String] {
         for base in baseCandidates {
-            let path = base.trimmingCharacters(in: CharacterSet(charactersIn: "/")) + "/api/v1/models"
-            guard let url = URL(string: path) else { continue }
-            var req = URLRequest(url: url)
-            req.timeoutInterval = 15
-            if let k = apiKey?.trimmingCharacters(in: .whitespacesAndNewlines), !k.isEmpty {
-                req.setValue("Bearer \(k)", forHTTPHeaderField: "Authorization")
+            let trimmedBase = base.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            for suffix in ["/api/v1/models", "/api/v0/models", "/v1/models"] {
+                let path = trimmedBase + suffix
+                guard let rawUrl = URL(string: path) else { continue }
+                let url = LocalHTTPSession.preferIPv4Loopback(rawUrl)
+                var req = URLRequest(url: url)
+                req.timeoutInterval = 15
+                let ids = await lmStudioGETModelsParsingIds(request: req, apiKey: apiKey)
+                if !ids.isEmpty { return ids }
             }
-            let ids = await lmStudioGETModelsParsingIds(request: req)
-            if !ids.isEmpty { return ids }
         }
         return []
     }
 
-    /// Ephemeral `URLSession` first; on loopback some setups return HTTP 200 with an **empty** body from that pool while LAN works — retry once with `URLSession.shared`.
-    private static func lmStudioGETModelsParsingIds(request: URLRequest) async -> [String] {
+    /// Ephemeral `URLSession` first; on loopback some setups return HTTP 200 with an **empty** body from that pool — retry once with `URLSession.shared`.
+    private static func lmStudioGETModelsParsingIds(
+        request: URLRequest,
+        apiKey: String?,
+        unauthorizedRetry: Bool = false
+    ) async -> [String] {
+        var req = request
+        let trimmedKey = apiKey?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !trimmedKey.isEmpty, !unauthorizedRetry {
+            req.setValue("Bearer \(trimmedKey)", forHTTPHeaderField: "Authorization")
+        }
         do {
-            let (data, resp) = try await LocalHTTPSession.modelProbe.data(for: request)
+            let (data, resp) = try await LocalHTTPSession.modelProbe.data(for: req)
+            if let http = resp as? HTTPURLResponse, http.statusCode == 401, !trimmedKey.isEmpty, !unauthorizedRetry {
+                GrizzyClawLog.debug("LM Studio model refresh: retrying without Authorization (401 with non-empty API key)")
+                return await lmStudioGETModelsParsingIds(request: request, apiKey: nil, unauthorizedRetry: true)
+            }
             guard let http = resp as? HTTPURLResponse, http.statusCode == 200 else { return [] }
             var ids = parseLmStudioNativeModelsJSON(data)
-            if ids.isEmpty, data.isEmpty {
-                let (d2, r2) = try await URLSession.shared.data(for: request)
+            if ids.isEmpty {
+                let (d2, r2) = try await URLSession.shared.data(for: req)
                 if let h2 = r2 as? HTTPURLResponse, h2.statusCode == 200 {
                     ids = parseLmStudioNativeModelsJSON(d2)
                 }
             }
             return ids
         } catch {
-            if let (d2, r2) = try? await URLSession.shared.data(for: request),
+            if let (d2, r2) = try? await URLSession.shared.data(for: req),
                let h2 = r2 as? HTTPURLResponse, h2.statusCode == 200 {
                 return parseLmStudioNativeModelsJSON(d2)
             }
@@ -155,6 +169,15 @@ public enum ModelListFetch: Sendable {
         for c in candidates {
             if let u = c?.trimmingCharacters(in: .whitespacesAndNewlines), !u.isEmpty {
                 return u
+            }
+        }
+        if let instances = m["loaded_instances"] as? [Any] {
+            for inst in instances {
+                guard let im = inst as? [String: Any] else { continue }
+                if let id = im["id"] as? String {
+                    let t = id.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !t.isEmpty { return t }
+                }
             }
         }
         return nil
@@ -190,7 +213,7 @@ public enum ModelListFetch: Sendable {
         }
     }
 
-    /// LM Studio **OpenAI-compat** URL (e.g. `http://localhost:1234/v1`) → native `GET {host}/api/v1/models` (`models` array). See `LMStudioProvider._native_api_base` in Python.
+    /// LM Studio **OpenAI-compat** URL (e.g. `http://localhost:1234/v1`) → model ids via native v1, legacy v0, and OpenAI `/v1/models`.
     public static func lmStudioOpenAINativeModelIds(lmstudioOpenAICompatURL: String, apiKey: String?) async -> [String] {
         let stripped = lmStudioNativeApiBaseFromOpenAICompatURL(lmstudioOpenAICompatURL)
         let candidates = lmStudioNativeModelListBaseCandidates(stripped)
@@ -198,7 +221,6 @@ public enum ModelListFetch: Sendable {
     }
 
     /// `base` is normalized LM Studio base without `/v1` suffix (see `ChatParameterResolver.normalizeLmStudioV1Base`).
-    /// Parses native `{ "models": [...] }` or OpenAI-style `{ "data": [...] }` (parity with `LMStudioV1Provider.list_models`).
     public static func lmStudioV1ModelIds(base: String, apiKey: String? = nil) async -> [String] {
         let normalized = ChatParameterResolver.normalizeLmStudioV1Base(base)
         let candidates = lmStudioNativeModelListBaseCandidates(normalized)

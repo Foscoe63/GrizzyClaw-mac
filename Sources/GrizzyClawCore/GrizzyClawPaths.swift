@@ -66,6 +66,21 @@ public enum GrizzyClawPaths {
         userDataDirectory.appendingPathComponent("scheduled_tasks.json")
     }
 
+    /// `~/.grizzyclaw/scheduled_tasks_disabled.json` — task IDs disabled for cron (Swift sidecar; not in Python schema).
+    public static var scheduledTasksDisabledJSON: URL {
+        userDataDirectory.appendingPathComponent("scheduled_tasks_disabled.json")
+    }
+
+    /// `~/.grizzyclaw/scheduler_owner.json` — which process owns cron execution (Swift vs Python).
+    public static var schedulerOwnerJSON: URL {
+        userDataDirectory.appendingPathComponent("scheduler_owner.json")
+    }
+
+    /// `~/.grizzyclaw/scheduled_runs/` — append-only scheduled task run history.
+    public static var scheduledRunsDirectory: URL {
+        userDataDirectory.appendingPathComponent("scheduled_runs", isDirectory: true)
+    }
+
     /// `~/.grizzyclaw/daemon.sock` — Python `IPCServer` Unix socket when the background daemon is running.
     public static var daemonSocket: URL {
         userDataDirectory.appendingPathComponent("daemon.sock")

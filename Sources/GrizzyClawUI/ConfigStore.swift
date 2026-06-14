@@ -14,6 +14,13 @@ public final class ConfigStore: ObservableObject {
         routingExtras = .default
     }
 
+    /// Updates in-memory theme immediately (Preferences picker preview before Save).
+    public func applyThemePreview(_ theme: String) {
+        var s = snapshot
+        s.theme = theme
+        snapshot = s
+    }
+
     public func reload() {
         loadError = nil
         do {

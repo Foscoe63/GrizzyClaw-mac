@@ -76,7 +76,7 @@ struct PreferencesGeneralForm: View {
             .groupBoxStyle(GrizzyClawGroupBoxStyle())
             .padding(.horizontal, 40) // Match container_layout.setContentsMargins(40, 24, 40, 24)
             .padding(.vertical, 24)
-            .onChange(of: doc.root.keys.count) { _ in
+            .onChange(of: doc.root.keys.count) { _, _ in
                 statusBarStore.showMessage("Settings saved", timeoutMs: 3000)
             }
         }
@@ -215,6 +215,7 @@ private struct GrizzyClawGroupBoxStyle: GroupBoxStyle {
 private struct GrizzyClawGroupBoxChrome: View {
     let configuration: GroupBoxStyleConfiguration
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.preferencesThemeName) private var themeName
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -225,11 +226,11 @@ private struct GrizzyClawGroupBoxChrome: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
                     RoundedRectangle(cornerRadius: PreferencesTheme.groupCornerRadius, style: .continuous)
-                        .fill(PreferencesTheme.groupFill(colorScheme))
+                        .fill(PreferencesTheme.groupFill(theme: themeName, colorScheme: colorScheme))
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: PreferencesTheme.groupCornerRadius, style: .continuous)
-                        .stroke(PreferencesTheme.groupStroke(colorScheme), lineWidth: 1)
+                        .stroke(PreferencesTheme.groupStroke(theme: themeName, colorScheme: colorScheme), lineWidth: 1)
                 )
         }
     }

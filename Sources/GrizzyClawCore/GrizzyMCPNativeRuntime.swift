@@ -551,10 +551,17 @@ public final class GrizzyMCPNativeRuntime: ObservableObject {
     }
 
     private nonisolated static func stringHeaders(from any: Any?) -> [String: String] {
+        if let h = any as? [String: String] { return h }
         guard let h = any as? [String: Any] else { return [:] }
         var out: [String: String] = [:]
         for (k, v) in h {
-            out[String(describing: k)] = String(describing: v)
+            if let s = v as? String {
+                out[k] = s
+            } else if let n = v as? NSNumber {
+                out[k] = n.stringValue
+            } else {
+                out[String(describing: k)] = String(describing: v)
+            }
         }
         return out
     }

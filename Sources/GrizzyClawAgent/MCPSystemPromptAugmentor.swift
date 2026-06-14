@@ -24,9 +24,18 @@ public enum MCPSystemPromptAugmentor {
                 + "Fill \"arguments\" with what the tool needs (e.g. search query). "
                 + "After tool results appear in the next user message, continue the answer; do not repeat the same TOOL_CALL."
         )
-        lines.append(
-            "If the user asks to create a reminder, recurring job, or scheduler entry, prefer the built-in scheduler tool instead of writing sample code."
-        )
+        let schedulerEnabled = discovery.servers["grizzyclaw"]?
+            .contains(where: { $0.name == "create_scheduled_task" }) == true
+            && toolEnabled("grizzyclaw", "create_scheduled_task")
+        if schedulerEnabled {
+            lines.append(
+                "For reminders, recurring jobs, or anything that should run on a schedule: call `grizzyclaw.create_scheduled_task` with `name`, `cron`, and `message`. "
+                    + "Tasks appear in the GrizzyClaw Scheduler window (~/.grizzyclaw/scheduled_tasks.json)."
+            )
+            lines.append(
+                "Never create system crontab entries, launchd plists, `crontab -e`, or shell scripts to schedule work — use `grizzyclaw.create_scheduled_task` instead."
+            )
+        }
         lines.append(
             "Do not invent server names like `mcp.events` or tool names like `events`; use only exact discovered names from the list below."
         )

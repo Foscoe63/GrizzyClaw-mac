@@ -92,28 +92,39 @@ public enum ModelPickerModels: Sendable {
         return ids.map { Row(modelId: $0, displayName: $0) }
     }
 
+    private static func workspaceOrGlobalModel(cfg: JSONValue?, workspaceKey: String, global: String) -> String {
+        if let s = cfg?.string(forKey: workspaceKey)?.trimmingCharacters(in: .whitespacesAndNewlines), !s.isEmpty {
+            return s
+        }
+        return global.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     private static func lmstudioRows(cfg: JSONValue?, user: UserConfigSnapshot, secrets: UserConfigSecrets) async -> [Row] {
-        let base: String = {
-            if let s = cfg?.string(forKey: "lmstudio_url"),
-               !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return s }
-            return user.lmstudioUrl
-        }()
+        let base = OpenAICompatBaseURLResolution.resolveLmStudioOpenAICompat(
+            workspace: cfg?.string(forKey: "lmstudio_url"),
+            global: user.lmstudioUrl
+        )
         let key = workspaceOrGlobalApiKey(cfg: cfg, secrets: secrets, workspaceKey: "lmstudio_api_key", global: secrets.lmstudioApiKey)
         var ids = await ModelListFetch.lmStudioOpenAINativeModelIds(lmstudioOpenAICompatURL: base, apiKey: key)
-        if ids.isEmpty { ids = [user.lmstudioModel] }
+        if ids.isEmpty {
+            ids = [workspaceOrGlobalModel(cfg: cfg, workspaceKey: "lmstudio_model", global: user.lmstudioModel)]
+        }
         return ids.map { Row(modelId: $0, displayName: $0) }
     }
 
     private static func lmstudioV1Rows(cfg: JSONValue?, user: UserConfigSnapshot, secrets: UserConfigSecrets) async -> [Row] {
-        let raw: String = {
-            if let s = cfg?.string(forKey: "lmstudio_v1_url"),
-               !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return s }
-            return user.lmstudioV1Url
-        }()
+        let raw = OpenAICompatBaseURLResolution.resolveLmStudioV1Base(
+            workspace: cfg?.string(forKey: "lmstudio_v1_url"),
+            global: user.lmstudioV1Url,
+            globalOpenAICompat: user.lmstudioUrl
+        )
         let norm = ChatParameterResolver.normalizeLmStudioV1Base(raw)
         let key = workspaceOrGlobalApiKey(cfg: cfg, secrets: secrets, workspaceKey: "lmstudio_v1_api_key", global: secrets.lmstudioV1ApiKey)
         var ids = await ModelListFetch.lmStudioV1ModelIds(base: norm, apiKey: key)
-        if ids.isEmpty { ids = [user.lmstudioModel] }
+        if ids.isEmpty {
+            let fallback = workspaceOrGlobalModel(cfg: cfg, workspaceKey: "lmstudio_v1_model", global: user.lmstudioModel)
+            ids = fallback.isEmpty ? ["local-model"] : [fallback]
+        }
         return ids.map { Row(modelId: $0, displayName: $0) }
     }
 
@@ -173,11 +184,10 @@ public enum ModelPickerModels: Sendable {
     }
 
     private static func omlxRows(cfg: JSONValue?, user: UserConfigSnapshot, secrets: UserConfigSecrets) async -> [Row] {
-        let base: String = {
-            if let s = cfg?.string(forKey: "omlx_url"),
-               !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return s }
-            return user.omlxUrl
-        }()
+        let base = OpenAICompatBaseURLResolution.resolve(
+            workspace: cfg?.string(forKey: "omlx_url"),
+            global: user.omlxUrl
+        )
         let key = workspaceOrGlobalApiKey(cfg: cfg, secrets: secrets, workspaceKey: "omlx_api_key", global: secrets.omlxApiKey)
         var ids = await ModelListFetch.omlxOpenAICompatModelFetch(omlxOpenAICompatURL: base, apiKey: key).ids
         let fallback = user.omlxModel.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -186,11 +196,10 @@ public enum ModelPickerModels: Sendable {
     }
 
     private static func vmlxRows(cfg: JSONValue?, user: UserConfigSnapshot, secrets: UserConfigSecrets) async -> [Row] {
-        let base: String = {
-            if let s = cfg?.string(forKey: "vmlx_url"),
-               !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return s }
-            return user.vmlxUrl
-        }()
+        let base = OpenAICompatBaseURLResolution.resolve(
+            workspace: cfg?.string(forKey: "vmlx_url"),
+            global: user.vmlxUrl
+        )
         let key = workspaceOrGlobalApiKey(cfg: cfg, secrets: secrets, workspaceKey: "vmlx_api_key", global: secrets.vmlxApiKey)
         var ids = await ModelListFetch.vmlxOpenAICompatModelFetch(vmlxOpenAICompatURL: base, apiKey: key).ids
         let fallback = user.vmlxModel.trimmingCharacters(in: .whitespacesAndNewlines)

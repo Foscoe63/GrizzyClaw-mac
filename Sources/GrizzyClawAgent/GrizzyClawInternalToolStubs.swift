@@ -40,12 +40,7 @@ public enum GrizzyClawInternalToolStubs {
         case "list_scheduled_tasks":
             return listScheduledTasks(from: scheduledTasksURL)
         case "run_scheduled_task":
-            let tid = (arguments["task_id"] as? String) ?? String(describing: arguments["task_id"] ?? "")
-            return ToolEnvelope.failure(
-                tool: "grizzyclaw.run_scheduled_task",
-                kind: "unsupported",
-                message: "Immediate runs are not supported in the iPad-native tool stubs yet (task_id=\(tid))."
-            )
+            return runScheduledTask(arguments: arguments)
         case "search_transcripts":
             return searchTranscripts(arguments: arguments)
         case "list_installed_skills":
@@ -73,9 +68,18 @@ public enum GrizzyClawInternalToolStubs {
 
 private extension GrizzyClawInternalToolStubs {
     static func createScheduledTask(arguments: [String: Any], scheduledTasksURL: URL) -> String {
-        let name = stringArg("name", in: arguments)
-        let cron = stringArg("cron", in: arguments)
-        let message = stringArg("message", in: arguments)
+        let name = firstNonEmptyString(
+            in: arguments,
+            keys: ["name", "title", "task_name"]
+        )
+        let cron = firstNonEmptyString(
+            in: arguments,
+            keys: ["cron", "schedule", "schedule_cron", "crontab"]
+        )
+        let message = firstNonEmptyString(
+            in: arguments,
+            keys: ["message", "prompt", "task_message", "instructions"]
+        )
 
         guard !name.isEmpty else {
             return ToolEnvelope.failure(
@@ -101,24 +105,40 @@ private extension GrizzyClawInternalToolStubs {
                 field: "message"
             )
         }
+        guard CronNextRun.nextDate(cron: cron) != nil else {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.create_scheduled_task",
+                kind: "invalid_args",
+                message:
+                    "Invalid cron expression `\(cron)`. Use standard 5-field cron (minute hour day month weekday), e.g. `0 6 * * *`.",
+                field: "cron"
+            )
+        }
 
         do {
             let postAction = try mcpPostAction(from: arguments["mcp_post_action"])
+            let wsRaw = firstNonEmptyString(in: arguments, keys: ["workspace_id", "workspaceId"])
+            let workspaceId: String? = wsRaw.isEmpty ? nil : wsRaw
             let record = try ScheduledTasksPersistence.createTask(
                 name: name,
                 cron: cron,
                 message: message,
                 mcpPostAction: postAction,
+                workspaceId: workspaceId,
                 to: scheduledTasksURL
             )
+            var result: [String: Any] = [
+                "task_id": record.taskId,
+                "name": record.name,
+                "cron": record.cron,
+                "storage_path": scheduledTasksURL.path,
+            ]
+            if let workspaceId = record.workspaceId {
+                result["workspace_id"] = workspaceId
+            }
             return ToolEnvelope.success(
                 tool: "grizzyclaw.create_scheduled_task",
-                result: [
-                    "task_id": record.taskId,
-                    "name": record.name,
-                    "cron": record.cron,
-                    "storage_path": scheduledTasksURL.path,
-                ]
+                result: result
             )
         } catch {
             return ToolEnvelope.fromError(error, tool: "grizzyclaw.create_scheduled_task")
@@ -155,6 +175,64 @@ private extension GrizzyClawInternalToolStubs {
         } catch {
             return ToolEnvelope.fromError(error, tool: "grizzyclaw.list_scheduled_tasks")
         }
+    }
+
+    static func runScheduledTask(arguments: [String: Any]) -> String {
+        let taskId = firstNonEmptyString(in: arguments, keys: ["task_id", "id", "taskId"])
+        guard !taskId.isEmpty else {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.run_scheduled_task",
+                kind: "invalid_args",
+                message: "Missing required argument `task_id`."
+            )
+        }
+        let wait = boolArg("wait", in: arguments) ?? boolArg("blocking", in: arguments) ?? false
+        if wait {
+            final class WaitBox: @unchecked Sendable {
+                var resultText = ""
+                var errorText: String?
+            }
+            let box = WaitBox()
+            let sem = DispatchSemaphore(value: 0)
+            Task {
+                do {
+                    box.resultText = try await GrizzyClawScheduledTaskService.shared.runTaskNow(taskId: taskId)
+                } catch {
+                    box.errorText = error.localizedDescription
+                }
+                sem.signal()
+            }
+            sem.wait()
+            if let errorText = box.errorText {
+                return ToolEnvelope.failure(
+                    tool: "grizzyclaw.run_scheduled_task",
+                    kind: "run_failed",
+                    message: errorText
+                )
+            }
+            return ToolEnvelope.success(
+                tool: "grizzyclaw.run_scheduled_task",
+                result: [
+                    "task_id": taskId,
+                    "status": "completed",
+                    "result": box.resultText,
+                ]
+            )
+        }
+        Task {
+            do {
+                _ = try await GrizzyClawScheduledTaskService.shared.runTaskNow(taskId: taskId)
+            } catch {
+                GrizzyClawLog.error("run_scheduled_task \(taskId): \(error.localizedDescription)")
+            }
+        }
+        return ToolEnvelope.success(
+            tool: "grizzyclaw.run_scheduled_task",
+            result: [
+                "task_id": taskId,
+                "status": "started",
+            ]
+        )
     }
 
     static func searchTranscripts(arguments: [String: Any]) -> String {
@@ -368,10 +446,31 @@ private extension GrizzyClawInternalToolStubs {
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    static func firstNonEmptyString(in arguments: [String: Any], keys: [String]) -> String {
+        for key in keys {
+            let value = stringArg(key, in: arguments)
+            if !value.isEmpty, value != "nil" { return value }
+        }
+        return ""
+    }
+
     static func intArg(_ key: String, in arguments: [String: Any]) -> Int? {
         if let i = arguments[key] as? Int { return i }
         if let d = arguments[key] as? Double { return Int(d) }
         if let s = arguments[key] as? String { return Int(s.trimmingCharacters(in: .whitespacesAndNewlines)) }
+        return nil
+    }
+
+    static func boolArg(_ key: String, in arguments: [String: Any]) -> Bool? {
+        if let b = arguments[key] as? Bool { return b }
+        if let i = arguments[key] as? Int { return i != 0 }
+        if let s = arguments[key] as? String {
+            switch s.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+            case "1", "true", "yes", "on": return true
+            case "0", "false", "no", "off": return false
+            default: return nil
+            }
+        }
         return nil
     }
 

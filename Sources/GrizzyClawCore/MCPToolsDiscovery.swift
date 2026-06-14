@@ -338,12 +338,47 @@ extension MCPToolsDiscoveryResult {
             server: "grizzyclaw",
             name: "create_scheduled_task",
             description:
-                "Create a scheduled task in the scheduler using a cron expression and task message."
+                "Create a recurring task in GrizzyClaw Scheduler (~/.grizzyclaw/scheduled_tasks.json). "
+                + "Use this for reminders and background jobs — never system crontab, launchd, or shell scripts.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "additionalProperties": .bool(false),
+                "properties": .object([
+                    "name": .object([
+                        "type": .string("string"),
+                        "description": .string("Short label shown in the Scheduler window."),
+                    ]),
+                    "cron": .object([
+                        "type": .string("string"),
+                        "description": .string(
+                            "Standard 5-field cron (minute hour day month weekday), e.g. `0 6 * * *` for daily at 06:00."
+                        ),
+                    ]),
+                    "message": .object([
+                        "type": .string("string"),
+                        "description": .string(
+                            "Prompt the agent should run when the schedule fires (what to do each time)."
+                        ),
+                    ]),
+                    "mcp_post_action": .object([
+                        "type": .string("object"),
+                        "description": .string(
+                            "Optional follow-up MCP call after the run: { \"mcp\", \"tool\", \"arguments\" }."
+                        ),
+                    ]),
+                ]),
+                "required": .array([.string("name"), .string("cron"), .string("message")]),
+            ])
         ),
         .init(
             server: "grizzyclaw",
             name: "list_scheduled_tasks",
-            description: "List scheduled tasks currently saved in the scheduler."
+            description: "List scheduled tasks saved in GrizzyClaw Scheduler.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "additionalProperties": .bool(false),
+                "properties": .object([:]),
+            ])
         ),
         .init(
             server: "grizzyclaw",

@@ -123,7 +123,16 @@ struct ChatComposerToolbar: View {
             refreshModelsList()
             refreshTools()
         }
-        .onChange(of: configStore.snapshot.mcpServersFile) { _ in
+        .onChange(of: selectedWorkspaceId) { _, _ in
+            refreshModelsList()
+        }
+        .onChange(of: configStore.snapshot.lmstudioUrl) { _, _ in
+            refreshModelsList()
+        }
+        .onChange(of: configStore.snapshot.lmstudioV1Url) { _, _ in
+            refreshModelsList()
+        }
+        .onChange(of: configStore.snapshot.mcpServersFile) { _, _ in
             refreshTools()
         }
     }
@@ -341,9 +350,7 @@ struct ChatComposerToolbar: View {
         )
         .shadow(color: Color.black.opacity(0.24), radius: 14, x: 0, y: 8)
         .onAppear {
-            if modelsByProvider.isEmpty && !modelListLoading {
-                refreshModelsList()
-            }
+            refreshModelsList()
         }
     }
 
@@ -520,7 +527,12 @@ struct ChatComposerToolbar: View {
                 secrets: secrets
             )
             await MainActor.run {
-                modelsByProvider = data
+                var normalized: [String: [ModelPickerModels.Row]] = [:]
+                normalized.reserveCapacity(data.count)
+                for (key, rows) in data {
+                    normalized[key.lowercased()] = rows
+                }
+                modelsByProvider = normalized
                 modelListLoading = false
                 isRefreshingModels = false
             }

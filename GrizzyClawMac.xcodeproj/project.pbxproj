@@ -10,20 +10,20 @@
 		B1B1B1B1B1B1B1B1B1B1B1B1 /* Sources/GrizzyClawCore/Resources/builtin_mcp_marketplace.json in Resources */ = {isa = PBXBuildFile; fileRef = B2B2B2B2B2B2B2B2B2B2B2B2 /* Sources/GrizzyClawCore/Resources/builtin_mcp_marketplace.json */; };
 		C2C2C2C2C2C2C2C2C2C2C2C2 /* GrizzyClawMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1C1C1C1C1C1C1C1C1C1C1C1 /* GrizzyClawMacApp.swift */; };
 		DEEA9AB52F8BBBCC00769B95 /* GrizzyClawUI in Frameworks */ = {isa = PBXBuildFile; productRef = E6E6E6E6E6E6E6E6E6E6E6E6 /* GrizzyClawUI */; };
+		I2I2I2I2I2I2I2I2I2I2I2I2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = I1I1I1I1I1I1I1I1I1I1I1I1 /* Assets.xcassets */; };
 		L2L2L2L2L2L2L2L2L2L2L2L2 /* launch_trace.c in Sources */ = {isa = PBXBuildFile; fileRef = L1L1L1L1L1L1L1L1L1L1L1L1 /* launch_trace.c */; };
 		M1M1M1M1M1M1M1M1M1M1M1M1 /* Sources/GrizzyClawCore/Resources/mcp_discover.py in Resources */ = {isa = PBXBuildFile; fileRef = M2M2M2M2M2M2M2M2M2M2M2M2 /* Sources/GrizzyClawCore/Resources/mcp_discover.py */; };
 		M3M3M3M3M3M3M3M3M3M3M3M3 /* Sources/GrizzyClawCore/Resources/mcp_call_tool.py in Resources */ = {isa = PBXBuildFile; fileRef = M4M4M4M4M4M4M4M4M4M4M4M4 /* Sources/GrizzyClawCore/Resources/mcp_call_tool.py */; };
-		I2I2I2I2I2I2I2I2I2I2I2I2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = I1I1I1I1I1I1I1I1I1I1I1I1 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		B0B0B0B0B0B0B0B0B0B0B0B0 /* GrizzyClawMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GrizzyClawMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B2B2B2B2B2B2B2B2B2B2B2B2 /* Sources/GrizzyClawCore/Resources/builtin_mcp_marketplace.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Sources/GrizzyClawCore/Resources/builtin_mcp_marketplace.json; sourceTree = SOURCE_ROOT; };
 		C1C1C1C1C1C1C1C1C1C1C1C1 /* GrizzyClawMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrizzyClawMacApp.swift; sourceTree = "<group>"; usesTabs = 0; };
+		I1I1I1I1I1I1I1I1I1I1I1I1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		L1L1L1L1L1L1L1L1L1L1L1L1 /* launch_trace.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = launch_trace.c; sourceTree = "<group>"; };
 		M2M2M2M2M2M2M2M2M2M2M2M2 /* Sources/GrizzyClawCore/Resources/mcp_discover.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = Sources/GrizzyClawCore/Resources/mcp_discover.py; sourceTree = SOURCE_ROOT; };
 		M4M4M4M4M4M4M4M4M4M4M4M4 /* Sources/GrizzyClawCore/Resources/mcp_call_tool.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = Sources/GrizzyClawCore/Resources/mcp_call_tool.py; sourceTree = SOURCE_ROOT; };
-		I1I1I1I1I1I1I1I1I1I1I1I1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -106,7 +106,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1500;
-				LastUpgradeCheck = 1500;
+				LastUpgradeCheck = 2640;
 				TargetAttributes = {
 					E1E1E1E1E1E1E1E1E1E1E1E1 = {
 						CreatedOnToolsVersion = 15.0;
@@ -195,6 +195,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -219,6 +220,7 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -258,6 +260,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -275,6 +278,7 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 			};
 			name = Release;
@@ -286,6 +290,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -300,7 +305,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.grizzyclaw.macos;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -315,6 +320,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -329,7 +335,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.grizzyclaw.macos;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

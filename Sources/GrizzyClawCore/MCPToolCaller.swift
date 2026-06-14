@@ -46,15 +46,19 @@ public enum MCPToolCaller {
         let forcePython = ProcessInfo.processInfo.environment[Self.forcePythonCallKey] == "1"
         if !forcePython {
             do {
-                return try await GrizzyMCPNativeRuntime.shared.callTool(
+                let result = try await GrizzyMCPNativeRuntime.shared.callTool(
                     mcpServersFile: path,
                     server: mcpServer,
                     tool: tool,
                     arguments: arguments
                 )
+                MCPToolCallerMetrics.recordNativeSuccess()
+                return result
             } catch {
-                GrizzyClawLog.error("MCP native tool call failed, falling back to Python: \(error.localizedDescription)")
+                MCPToolCallerMetrics.recordPythonFallback(reason: error.localizedDescription)
             }
+        } else {
+            MCPToolCallerMetrics.recordPythonFallback(reason: "GRIZZYCLAW_MCP_USE_PYTHON=1")
         }
 
         return try await callViaPythonHelper(

@@ -68,6 +68,15 @@ public struct UsageDashboardMainView: View {
 
     /// Mirrors `_get_theme_colors` in `usage_dashboard_dialog.py`.
     private static func palette(theme: String, colorScheme: ColorScheme) -> (bg: Color, fg: Color, border: Color, secondary: Color) {
+        let t = theme.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if t == "neon" {
+            return (
+                Color(red: 18 / 255, green: 18 / 255, blue: 31 / 255),
+                Color(red: 240 / 255, green: 240 / 255, blue: 240 / 255),
+                Color(red: 58 / 255, green: 58 / 255, blue: 85 / 255),
+                Color(red: 0, green: 221 / 255, blue: 1)
+            )
+        }
         let dark = AppearanceTheme.isEffectivelyDark(theme: theme, colorScheme: colorScheme)
         if dark {
             return (

@@ -40,6 +40,9 @@ public struct PreferencesMainView: View {
     @State private var daemonStatusText = "Checking…"
     @State private var daemonGatewayHint = ""
     @State private var daemonBusy = false
+    @State private var nativeDaemonRunning = false
+    @State private var daemonGatewayOK = false
+    @State private var daemonSocketPresent = false
     @State private var daemonTimer: Timer?
 
     private let tabTitles = [
@@ -81,11 +84,13 @@ public struct PreferencesMainView: View {
             footerBar
         }
         .background(PreferencesPanelChromeBackground())
-        .preferredColorScheme(AppearanceTheme.resolvedColorScheme(for: doc.string("theme", default: "Light")))
-        .tint(PreferencesTheme.accentPurple)
+        .environment(\.preferencesThemeName, preferencesThemeName)
+        .preferredColorScheme(AppearanceTheme.resolvedColorScheme(for: preferencesThemeName))
+        .tint(PreferencesTheme.controlTint(theme: preferencesThemeName))
         .frame(minWidth: 700, minHeight: 550)
         .onAppear {
             doc.reload()
+            configStore.applyThemePreview(doc.string("theme", default: "Light"))
             refreshDaemonStatus()
             daemonTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in
                 Task { @MainActor in
@@ -113,6 +118,20 @@ public struct PreferencesMainView: View {
         } message: {
             Text(llmModelFetchAlert ?? "")
         }
+    }
+
+    private var preferencesThemeName: String {
+        doc.string("theme", default: "Light")
+    }
+
+    private var themePickerBinding: Binding<String> {
+        Binding(
+            get: { doc.string("theme", default: "Light") },
+            set: { newValue in
+                doc.set("theme", value: newValue)
+                configStore.applyThemePreview(newValue)
+            }
+        )
     }
 
     private var headerBar: some View {
@@ -145,7 +164,11 @@ public struct PreferencesMainView: View {
                         .padding(.horizontal, 6)
                         .background(
                             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                .fill(selectedTab == idx ? PreferencesTheme.tabSelectedFill : Color.clear)
+                                .fill(
+                                    selectedTab == idx
+                                        ? PreferencesTheme.tabSelectedFill(theme: preferencesThemeName)
+                                        : Color.clear
+                                )
                         )
                         .foregroundStyle(selectedTab == idx ? Color.white : Color.primary.opacity(0.92))
                 }
@@ -583,7 +606,7 @@ public struct PreferencesMainView: View {
                         fetched: $llmFetchMLX,
                         isRefreshing: $llmRefreshBusy
                     ) {
-                        let path = doc.optionalString("mlx_models_directory") ?? ""
+                        let path = doc.optionalString("mlx_models_directory")
                         let root: URL
                         do {
                             root = try GrizzyClawPaths.mlxDownloadRoot(userConfiguredPath: path.isEmpty ? nil : path)
@@ -663,7 +686,7 @@ public struct PreferencesMainView: View {
             Task { @MainActor in mlxPrefetchBusy = false }
         }
         do {
-            let path = await MainActor.run { doc.optionalString("mlx_models_directory") ?? "" }
+            let path = await MainActor.run { doc.optionalString("mlx_models_directory") }
             let rev = await MainActor.run { doc.string("mlx_revision", default: "main") }
             let root = try GrizzyClawPaths.mlxDownloadRoot(userConfiguredPath: path.isEmpty ? nil : path)
             try await MLXModelPrefetch.prefetch(downloadBase: root, modelId: repo, revision: rev) { _ in }
@@ -762,7 +785,7 @@ public struct PreferencesMainView: View {
         ScrollView {
             Form {
                 Section("Theme") {
-                    Picker("Color Theme:", selection: doc.bindingString("theme", default: "Light")) {
+                    Picker("Color Theme:", selection: themePickerBinding) {
                         Text("Light").tag("Light")
                         Text("Dark").tag("Dark")
                         Text("Auto (System)").tag("Auto (System)")
@@ -773,6 +796,7 @@ public struct PreferencesMainView: View {
                         Text("Solarized Dark").tag("Solarized Dark")
                         Text("Dracula").tag("Dracula")
                         Text("Monokai").tag("Monokai")
+                        Text("Neon").tag("Neon")
                     }
                 }
                 Section("Typography") {
@@ -792,6 +816,7 @@ public struct PreferencesMainView: View {
                 }
             }
             .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
             .padding()
         }
     }
@@ -810,15 +835,11 @@ public struct PreferencesMainView: View {
                         Button("Start Daemon") {
                             startDaemonCLI()
                         }
-                        .disabled(
-                            daemonBusy || FileManager.default.fileExists(atPath: GrizzyClawPaths.daemonSocket.path)
-                        )
+                        .disabled(daemonBusy || nativeDaemonRunning || daemonGatewayOK)
                         Button("Stop Daemon") {
                             stopDaemonCLI()
                         }
-                        .disabled(
-                            daemonBusy || !FileManager.default.fileExists(atPath: GrizzyClawPaths.daemonSocket.path)
-                        )
+                        .disabled(daemonBusy || (!daemonSocketPresent && !nativeDaemonRunning))
                         if daemonBusy {
                             ProgressView().controlSize(.small)
                         }
@@ -828,13 +849,18 @@ public struct PreferencesMainView: View {
                     }
                     .disabled(!FileManager.default.fileExists(atPath: GrizzyClawPaths.daemonStderrLog.path))
                     Text(
-                        "Uses `grizzyclaw` on your PATH (same as the Python install). "
-                            + "The daemon runs Gateway (WebSocket), webhooks, and IPC. "
-                            + "WebChat: http://127.0.0.1:18788/chat. "
-                            + "If start fails, check the log file or run `grizzyclaw daemon run` in a terminal."
+                        "Runs the built-in Swift daemon inside GrizzyClaw (no Python `grizzyclaw` CLI required). "
+                            + "Gateway WebSocket, Unix socket, and WebChat start together. "
+                            + "WebChat: http://127.0.0.1:\(GrizzyClawRuntimeConstants.webChatHTTPPort)/chat. "
+                            + "Gateway: ws://127.0.0.1:\(GrizzyClawRuntimeConstants.gatewayWebSocketPort)."
                     )
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    Toggle(
+                        "Start native daemon when app launches",
+                        isOn: doc.bindingBool("auto_start_native_daemon_at_launch", default: false)
+                    )
+                    .help("When enabled, GrizzyClaw starts the built-in gateway daemon automatically at launch if it is not already running.")
                 }
             }
             .formStyle(.grouped)
@@ -843,24 +869,38 @@ public struct PreferencesMainView: View {
     }
 
     private func refreshDaemonStatus() {
-        let sock = GrizzyClawPaths.daemonSocket.path
-        let socketPresent = FileManager.default.fileExists(atPath: sock)
-        if !socketPresent {
-            daemonStatusText = "Stopped (no socket)"
-            daemonGatewayHint = ""
-            return
-        }
-        daemonStatusText = "Socket present"
         Task {
-            let r = await GatewaySessionsClient.fetchSessions()
+            let running = await GrizzyClawNativeDaemonController.shared.isRunning
+            let socketPresent = FileManager.default.fileExists(atPath: GrizzyClawPaths.daemonSocket.path)
+            let gatewayResult = await GatewaySessionsClient.fetchSessions()
             await MainActor.run {
-                switch r {
+                nativeDaemonRunning = running
+                daemonSocketPresent = socketPresent
+                switch gatewayResult {
                 case .success(let rows):
-                    daemonStatusText = "Running"
+                    daemonGatewayOK = true
+                    if running {
+                        daemonStatusText = "Running"
+                    } else {
+                        daemonStatusText = "Running (external daemon)"
+                    }
                     daemonGatewayHint = "Gateway OK · \(rows.count) session(s) listed"
                 case .failure(let err):
+                    daemonGatewayOK = false
                     daemonGatewayHint = err.message
-                    daemonStatusText = "Socket present (daemon starting or gateway error)"
+                    if socketPresent && !running {
+                        daemonStatusText = "Stale socket file"
+                        if !daemonGatewayHint.contains("Stop Daemon") {
+                            daemonGatewayHint += " — use Stop Daemon to clear, then Start"
+                        }
+                    } else if running {
+                        daemonStatusText = "Running (gateway error)"
+                    } else if socketPresent {
+                        daemonStatusText = "Socket present (gateway unreachable)"
+                    } else {
+                        daemonStatusText = "Stopped"
+                        daemonGatewayHint = ""
+                    }
                 }
             }
         }
@@ -869,30 +909,29 @@ public struct PreferencesMainView: View {
     private func startDaemonCLI() {
         daemonBusy = true
         daemonGatewayHint = ""
-        do {
-            try GrizzyClawDaemonProcess.launchGrizzyClawDaemon(arguments: ["daemon", "run"])
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+        Task {
+            await NativeDaemonLauncher.startDaemon()
+            let err = await GrizzyClawNativeDaemonController.shared.lastError
+            await MainActor.run {
                 daemonBusy = false
+                if let err, !err.isEmpty {
+                    telegramTestMessage = "Could not start daemon: \(err)"
+                }
                 refreshDaemonStatus()
             }
-        } catch {
-            daemonBusy = false
-            telegramTestMessage =
-                "Could not start daemon: \(error.localizedDescription)\nEnsure `grizzyclaw` is on PATH."
         }
     }
 
     private func stopDaemonCLI() {
         daemonBusy = true
-        do {
-            try GrizzyClawDaemonProcess.launchGrizzyClawDaemon(arguments: ["daemon", "stop"])
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+        Task {
+            await NativeDaemonLauncher.stopDaemon()
+            await MainActor.run {
                 daemonBusy = false
+                nativeDaemonRunning = false
+                daemonSocketPresent = false
                 refreshDaemonStatus()
             }
-        } catch {
-            daemonBusy = false
-            telegramTestMessage = "Could not stop daemon: \(error.localizedDescription)"
         }
     }
 

@@ -21,6 +21,15 @@ public enum GrizzyMCPValueConversion {
             return .int(intValue)
         case let doubleValue as Double:
             return .double(doubleValue)
+        case let number as NSNumber:
+            if CFGetTypeID(number) == CFBooleanGetTypeID() {
+                return .bool(number.boolValue)
+            }
+            let asDouble = number.doubleValue
+            if asDouble.rounded() == asDouble, asDouble >= Double(Int.min), asDouble <= Double(Int.max) {
+                return .int(number.intValue)
+            }
+            return .double(asDouble)
         case let arrayValue as [Any]:
             let mcpArray = try arrayValue.map { try convertToMCPValue($0) }
             return .array(mcpArray)

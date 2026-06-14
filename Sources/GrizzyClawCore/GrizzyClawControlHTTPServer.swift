@@ -10,14 +10,14 @@ public final class GrizzyClawControlHTTPServer: @unchecked Sendable {
     private let group: EventLoopGroup
     private var channel: Channel?
     private var bindDescription: String = ""
+    private var eventLoopShutDown = false
 
     public init(eventLoopThreads: Int = 2) {
         self.group = MultiThreadedEventLoopGroup(numberOfThreads: max(1, eventLoopThreads))
     }
 
     deinit {
-        try? channel?.close().wait()
-        try? group.syncShutdownGracefully()
+        // Event loops must be shut down in stop(); never block here (deadlocks app quit).
     }
 
     /// Binds `host:port` and serves until `stop()` is called.
@@ -37,12 +37,19 @@ public final class GrizzyClawControlHTTPServer: @unchecked Sendable {
         bindDescription = "\(host):\(port)"
     }
 
-    /// Closes the listening socket. The event loop group is shut down in `deinit`.
+    /// Closes the listening socket and shuts down the event loop group.
     public func stop() async throws {
         if let ch = channel {
             _ = try await ch.close()
             channel = nil
         }
+        try await shutDownEventLoopGroupIfNeeded()
+    }
+
+    private func shutDownEventLoopGroupIfNeeded() async throws {
+        guard !eventLoopShutDown else { return }
+        eventLoopShutDown = true
+        try await group.shutdownGracefully()
     }
 
     public var listenDescription: String { bindDescription.isEmpty ? "not bound" : bindDescription }

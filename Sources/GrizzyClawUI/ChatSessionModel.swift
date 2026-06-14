@@ -337,234 +337,45 @@ public final class ChatSessionModel: ObservableObject {
             return
         }
 
-        let maxMsgs = ws.config?.int(forKey: "max_session_messages") ?? userSnap.maxSessionMessages
-
-        var disc = guiChatPrefs.lastDiscovery?.mergingPythonInternalTools()
-        if disc == nil {
-            if let d = try? await MCPToolsDiscovery.discover(mcpServersFile: userSnap.mcpServersFile) {
-                disc = d.mergingPythonInternalTools()
-                guiChatPrefs.applyDiscovery(d)
-            }
-        }
-
-        let allowPairs = ws.config?.mcpToolAllowlistPairs(forKey: "mcp_tool_allowlist") ?? []
-        let filtered = (disc ?? MCPToolsDiscoveryResult(servers: [:], errorMessage: nil))
-            .mergingPythonInternalTools()
-            .filteredByWorkspaceAllowlist(allowPairs)
-
-        let mcpSuffix = MCPSystemPromptAugmentor.mcpSuffix(discovery: filtered) { srv, tool in
-            guiChatPrefs.isToolOn(server: srv, tool: tool)
-        }
-        let skillSuffix = SkillPromptAugmentor.skillsSuffix(
-            enabledSkillIDs: ClawHubSkillResolver.resolvedSkillIDs(
-                user: userSnap,
-                workspace: ws
-            )
-        )
-        let canvasSuffix = CanvasPromptAugmentor.suffix()
-        let combinedPromptSuffix = [mcpSuffix, skillSuffix, canvasSuffix]
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-            .joined(separator: "\n\n")
-        let systemPromptSuffix: String? = combinedPromptSuffix.isEmpty ? nil : combinedPromptSuffix
-
         messages.append(ChatMessage(role: .user, content: text))
 
-        var toolRound = 0
-        let maxToolRounds = 5
-
-        while toolRound < maxToolRounds {
-            toolRound += 1
-
-            let resolved: ResolvedLLMStreamRequest
-            do {
-                resolved = try ChatParameterResolver.resolve(
-                    user: userSnap,
-                    routing: routing,
-                    secrets: secrets,
-                    workspace: ws,
-                    guiLlmOverride: guiLlmOverride,
-                    systemPromptSuffix: systemPromptSuffix
-                )
-            } catch {
-                statusLine = Self.formatError(error)
-                return
-            }
-
-            switch resolved {
-            case .openAICompatible:
-                GrizzyClawLog.debug("chat send: OpenAI-compatible stream")
-            case .anthropic:
-                GrizzyClawLog.debug("chat send: Anthropic stream")
-            case .lmStudioV1:
-                GrizzyClawLog.debug("chat send: LM Studio v1 stream")
-            case .mlx:
-                GrizzyClawLog.debug("chat send: MLX local stream")
-            }
-
-            let trimmedSession = SessionTrim.trim(messages, maxMessages: maxMsgs)
-            messages.append(ChatMessage(role: .assistant, content: ""))
-            bumpAssistantCanvasObservationImmediate()
-            guard let assistantIndex = messages.indices.last else { return }
-
-            let stream = Self.stream(for: resolved, conversation: trimmedSession)
-
-            do {
-                for try await piece in stream {
-                    if Task.isCancelled { break }
-                    var copy = messages
-                    copy[assistantIndex].content += piece
-                    messages = copy
-                    scheduleCoalescedAssistantCanvasObservation()
+        var transcript = messages
+        do {
+            try await AgentTurnExecutor.runTurnOnMessages(
+                messages: &transcript,
+                sessionId: wid,
+                userSnap: userSnap,
+                routing: routing,
+                secrets: secrets,
+                workspace: ws,
+                guiLlmOverride: guiLlmOverride,
+                options: AgentTurnOptions(maxToolRounds: 5, toolGating: guiChatPrefs),
+                onAssistantToken: { [weak self] _ in
+                    self?.scheduleCoalescedAssistantCanvasObservation()
+                },
+                onAssistantMessageUpdated: { [weak self] in
+                    self?.bumpAssistantCanvasObservationImmediate()
+                },
+                onMessagesUpdate: { [weak self] updated in
+                    self?.messages = updated
                 }
-                if Task.isCancelled {
-                    infoLine = "Cancelled."
-                    statusLine = nil
-                    return
-                }
-            } catch is CancellationError {
+            )
+            if Task.isCancelled {
+                infoLine = "Cancelled."
+                statusLine = nil
+            }
+        } catch is CancellationError {
+            infoLine = "Cancelled."
+            statusLine = nil
+        } catch {
+            if Task.isCancelled || Self.isCancellationLikeError(error) {
                 infoLine = "Cancelled."
                 statusLine = nil
                 return
-            } catch {
-                if Task.isCancelled || Self.isCancellationLikeError(error) {
-                    infoLine = "Cancelled."
-                    statusLine = nil
-                    return
-                }
-                statusLine = Self.formatError(error)
-                GrizzyClawLog.error("chat stream error: \(error.localizedDescription)")
-                return
             }
-
-            let rawAssistant = messages[assistantIndex].content
-            let jsonBodies = ToolCallCommandParsing.findToolCallJsonObjects(in: rawAssistant)
-            if jsonBodies.isEmpty {
-                messages[assistantIndex].content = CanvasExtraction.stripMLXChannelFormat(
-                    ToolCallCommandParsing.stripToolCallBlocks(rawAssistant)
-                )
-                bumpAssistantCanvasObservationImmediate()
-                break
-            }
-
-            messages[assistantIndex].content = CanvasExtraction.stripMLXChannelFormat(
-                ToolCallCommandParsing.stripToolCallBlocks(rawAssistant)
-            )
-            bumpAssistantCanvasObservationImmediate()
-
-            var parts: [String] = []
-            for body in jsonBodies {
-                guard let data = body.data(using: .utf8),
-                      let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-                else { continue }
-                let mcpName = ToolCallCommandParsing.normalizeMcpIdentifier(
-                    ((obj["mcp"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-                )
-                var toolName = ToolCallCommandParsing.normalizeMcpIdentifier(
-                    ((obj["tool"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-                )
-                if toolName.isEmpty, !mcpName.isEmpty {
-                    let merged = guiChatPrefs.lastDiscovery?.mergingPythonInternalTools()
-                    let toolList = merged?.servers[mcpName] ?? []
-                    if toolList.count == 1 {
-                        toolName = toolList[0].name
-                    }
-                }
-                var args = obj["arguments"] as? [String: Any] ?? [:]
-                if args.isEmpty, toolName.lowercased().contains("search") {
-                    if let q = Self.heuristicSearchQueryFromSession(messages) {
-                        args = ["query": q]
-                    }
-                }
-                if mcpName.isEmpty || toolName.isEmpty { continue }
-
-                let (canonMcp, canonTool) = guiChatPrefs.resolvedMcpToolPair(modelMcp: mcpName, modelTool: toolName)
-                let merged = guiChatPrefs.lastDiscovery?.mergingPythonInternalTools()
-
-                if !ToolCallValidation.isKnownTool(server: canonMcp, tool: canonTool, discovery: merged) {
-                    parts.append(
-                        "[Tool result \(canonMcp).\(canonTool)]\n"
-                            + ToolCallValidation.invalidToolMessage(
-                                requestedServer: canonMcp,
-                                requestedTool: canonTool,
-                                discovery: merged
-                            )
-                    )
-                    continue
-                }
-
-                if !guiChatPrefs.isToolOn(server: mcpName, tool: toolName) {
-                    parts.append(
-                        "[Tool result \(canonMcp).\(canonTool)]\n**⏸ Tool disabled in the Tools menu for this chat session.**"
-                    )
-                    continue
-                }
-
-                if canonMcp == "grizzyclaw" {
-                    let r = GrizzyClawInternalToolStubs.result(
-                        tool: canonTool,
-                        arguments: args,
-                        workspaceId: wid,
-                        config: userSnap
-                    )
-                    parts.append("[Tool result \(canonMcp).\(canonTool)]\n\(r)")
-                    continue
-                }
-
-                let bundledServer: String
-                let bundledTool: String
-                if canonMcp == GrizzyClawAirFirstPartyToolCatalog.airServerName,
-                    let delegated = GrizzyClawAirFirstPartyToolCatalog.osaurusDelegation(
-                        server: canonMcp,
-                        tool: canonTool
-                    )
-                {
-                    bundledServer = delegated.0
-                    bundledTool = delegated.1
-                } else {
-                    bundledServer = canonMcp
-                    bundledTool = canonTool
-                }
-
-                if let bundled = await OsaurusBundledPluginToolHandlers.bundledResultIfApplicableFromMainActor(
-                    server: bundledServer,
-                    tool: bundledTool,
-                    arguments: args
-                ) {
-                    parts.append("[Tool result \(canonMcp).\(canonTool)]\n\(bundled)")
-                    continue
-                }
-
-                do {
-                    let r = try await MCPToolCaller.call(
-                        mcpServersFile: userSnap.mcpServersFile,
-                        mcpServer: canonMcp,
-                        tool: canonTool,
-                        arguments: args
-                    )
-                    parts.append("[Tool result \(canonMcp).\(canonTool)]\n\(r)")
-                } catch {
-                    parts.append("[Tool error]\n\(error.localizedDescription)")
-                }
-            }
-
-            if parts.isEmpty {
-                break
-            }
-
-            var toolUserMsg = parts.joined(separator: "\n\n")
-            toolUserMsg += McpToolTranscriptFormatting.llmFollowUpInstructionSuffix
-            messages.append(ChatMessage(role: .tool, content: toolUserMsg))
-            bumpAssistantCanvasObservationImmediate()
+            statusLine = Self.formatError(error)
+            GrizzyClawLog.error("chat stream error: \(error.localizedDescription)")
         }
-    }
-
-    /// Small local models often emit `search` with `{}`; map the user’s actual question into a `query` argument when empty.
-    private static func heuristicSearchQueryFromSession(_ messages: [ChatMessage]) -> String? {
-        let users = messages.filter { $0.role == .user }
-        let pick = users.reversed().first(where: { !$0.content.hasPrefix("[Tool output]") }) ?? users.last
-        let t = pick?.content.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return t.isEmpty ? nil : t
     }
 
     private static func isCancellationLikeError(_ error: Error) -> Bool {

@@ -129,10 +129,10 @@ public struct ChatPane: View {
             .padding(.bottom, 10)
         }
         .background(AppearanceTheme.chatBackground(theme: snap.theme))
-        .onChange(of: session.assistantCanvasObservationEpoch) { _ in
+        .onChange(of: session.assistantCanvasObservationEpoch) { _, _ in
             applyCanvasSyncAfterAssistantObservation()
         }
-        .onChange(of: session.isStreaming) { streaming in
+        .onChange(of: session.isStreaming) { _, streaming in
             if !streaming {
                 syncCanvasFromAssistantStream(forceFinal: true)
             }
@@ -145,7 +145,7 @@ public struct ChatPane: View {
     }
 
     private var separatorColor: Color {
-        colorScheme == .dark ? Color(red: 0.22, green: 0.22, blue: 0.24) : Color(red: 0.90, green: 0.90, blue: 0.92)
+        AppearanceTheme.separator(theme: snap.theme, colorScheme: colorScheme)
     }
 
     private var headerRow: some View {
@@ -204,7 +204,7 @@ public struct ChatPane: View {
     }
 
     private var primaryLabel: Color {
-        colorScheme == .dark ? Color(red: 0.95, green: 0.95, blue: 0.97) : Color(red: 0.11, green: 0.11, blue: 0.12)
+        AppearanceTheme.primaryText(theme: snap.theme, colorScheme: colorScheme)
     }
 
     private var chatScroll: some View {
@@ -253,6 +253,7 @@ public struct ChatPane: View {
                         )
                         .frame(maxWidth: .infinity, alignment: msg.role == .user ? .trailing : .leading)
                     }
+                    .id(snap.theme)
                     Color.clear
                         .frame(height: 1)
                         .id(ChatScrollAnchor.bottom)
@@ -261,13 +262,13 @@ public struct ChatPane: View {
                 .padding(.top, 16)
                 .padding(.trailing, 12)
             }
-            .onChange(of: session.assistantCanvasObservationEpoch) { _ in
+            .onChange(of: session.assistantCanvasObservationEpoch) { _, _ in
                 scrollChatToBottom(proxy: proxy)
             }
-            .onChange(of: session.messages.count) { _ in
+            .onChange(of: session.messages.count) { _, _ in
                 scrollChatToBottom(proxy: proxy)
             }
-            .onChange(of: guiChatPrefs.mcpTranscriptMode) { _ in
+            .onChange(of: guiChatPrefs.mcpTranscriptMode) { _, _ in
                 scrollChatToBottom(proxy: proxy)
             }
         }

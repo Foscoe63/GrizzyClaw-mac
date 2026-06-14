@@ -1,0 +1,100 @@
+import XCTest
+import GrizzyClawCore
+@testable import GrizzyClawAgent
+
+final class ScheduledTaskToolTests: XCTestCase {
+    func testCreateScheduledTaskWritesJsonAndAcceptsAliases() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let url = dir.appendingPathComponent("scheduled_tasks.json")
+        let out = GrizzyClawInternalToolStubs.result(
+            tool: "create_scheduled_task",
+            arguments: [
+                "title": "Morning check-in",
+                "schedule": "0 9 * * *",
+                "prompt": "Summarize overnight inbox",
+                "workspace_id": "ws_other",
+            ],
+            workspaceId: "ws_test",
+            config: UserConfigSnapshot.empty,
+            scheduledTasksURL: url
+        )
+
+        XCTAssertTrue(out.contains("task_"))
+        let tasks = try ScheduledTasksPersistence.load(from: url)
+        XCTAssertEqual(tasks.count, 1)
+        XCTAssertEqual(tasks[0].name, "Morning check-in")
+        XCTAssertEqual(tasks[0].cron, "0 9 * * *")
+        XCTAssertEqual(tasks[0].message, "Summarize overnight inbox")
+        XCTAssertEqual(tasks[0].workspaceId, "ws_other")
+    }
+
+    func testRunScheduledTaskQueuesNativeRun() {
+        let out = GrizzyClawInternalToolStubs.result(
+            tool: "run_scheduled_task",
+            arguments: ["task_id": "task_deadbeef"],
+            workspaceId: "ws_test",
+            config: UserConfigSnapshot.empty
+        )
+        XCTAssertTrue(out.contains("task_deadbeef"))
+        XCTAssertTrue(out.contains("started"))
+    }
+
+    func testRunScheduledTaskWaitModeReturnsCompletedEnvelope() {
+        let out = GrizzyClawInternalToolStubs.result(
+            tool: "run_scheduled_task",
+            arguments: ["task_id": "task_missing", "wait": true],
+            workspaceId: "ws_test",
+            config: UserConfigSnapshot.empty
+        )
+        XCTAssertTrue(out.contains("run_failed") || out.contains("completed") || out.contains("not found"))
+    }
+
+    func testCreateScheduledTaskRejectsInvalidCron() {
+        let out = GrizzyClawInternalToolStubs.result(
+            tool: "create_scheduled_task",
+            arguments: [
+                "name": "Bad cron",
+                "cron": "not-a-cron",
+                "message": "Do something",
+            ],
+            workspaceId: nil,
+            config: UserConfigSnapshot.empty,
+            scheduledTasksURL: FileManager.default.temporaryDirectory
+                .appendingPathComponent("missing-\(UUID().uuidString).json")
+        )
+        XCTAssertTrue(out.contains("Invalid cron expression"))
+    }
+
+    func testAllowlistExcludesSchedulerToolsUnlessAssigned() {
+        let discovery = MCPToolsDiscoveryResult(
+            servers: ["demo": [MCPToolDescriptor(name: "ping", description: "Ping")]],
+            errorMessage: nil
+        )
+        let filtered = discovery
+            .mergingPythonInternalTools()
+            .filteredByWorkspaceAllowlist([("demo", "ping")])
+
+        XCTAssertNil(filtered.servers["grizzyclaw"])
+        XCTAssertEqual(filtered.servers["demo"]?.map(\.name), ["ping"])
+    }
+
+    func testAllowlistIncludesSchedulerToolsWhenAssigned() {
+        let discovery = MCPToolsDiscoveryResult(
+            servers: ["demo": [MCPToolDescriptor(name: "ping", description: "Ping")]],
+            errorMessage: nil
+        )
+        let filtered = discovery
+            .mergingPythonInternalTools()
+            .filteredByWorkspaceAllowlist([
+                ("demo", "ping"),
+                ("grizzyclaw", "create_scheduled_task"),
+                ("grizzyclaw", "list_scheduled_tasks"),
+            ])
+
+        XCTAssertNotNil(filtered.servers["grizzyclaw"]?.first(where: { $0.name == "create_scheduled_task" }))
+        XCTAssertEqual(filtered.servers["demo"]?.map(\.name), ["ping"])
+    }
+}

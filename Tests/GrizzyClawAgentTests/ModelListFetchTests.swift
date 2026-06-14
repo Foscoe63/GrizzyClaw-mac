@@ -93,4 +93,27 @@ final class ModelListFetchTests: XCTestCase {
             "http://192.168.1.10:8000/v1"
         )
     }
+
+    func testLmStudioV0DataArray() {
+        let json = """
+        {
+          "object": "list",
+          "data": [
+            {
+              "id": "meta-llama-3.1-8b-instruct",
+              "object": "model",
+              "type": "llm"
+            },
+            {
+              "id": "text-embedding-nomic-embed-text-v1.5",
+              "object": "model",
+              "type": "embeddings"
+            }
+          ]
+        }
+        """
+        let data = json.data(using: .utf8)!
+        let ids = ModelListFetch.parseLmStudioNativeModelsJSON(data)
+        XCTAssertEqual(ids, ["meta-llama-3.1-8b-instruct"])
+    }
 }

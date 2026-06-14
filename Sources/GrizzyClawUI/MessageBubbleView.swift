@@ -119,9 +119,11 @@ struct MessageBubbleView: View {
                 Text(sender)
                     .font(AppearanceTheme.swiftUIFont(fontSnapshot, delta: -2, weight: .medium))
                     .foregroundColor(
-                        useTranscriptPanelStyle
-                            ? (isDark ? Color(red: 0.55, green: 0.78, blue: 0.62) : Color(red: 0.12, green: 0.42, blue: 0.28))
-                            : (isDark ? Color(red: 0.6, green: 0.6, blue: 0.62) : Color(red: 0.56, green: 0.56, blue: 0.58))
+                        AppearanceTheme.messageSenderLabelColor(
+                            theme: fontSnapshot.theme,
+                            transcriptPanel: useTranscriptPanelStyle,
+                            isDark: isDark
+                        )
                     )
                     .multilineTextAlignment(isUser ? .trailing : .leading)
 
@@ -189,6 +191,17 @@ struct MessageBubbleView: View {
                     topTrailingRadius: 18
                 )
             )
+            .overlay {
+                if let stroke = AppearanceTheme.userMessageBubbleStroke(theme: fontSnapshot.theme), isUser {
+                    UnevenRoundedRectangle(
+                        topLeadingRadius: 18,
+                        bottomLeadingRadius: 18,
+                        bottomTrailingRadius: 4,
+                        topTrailingRadius: 18
+                    )
+                    .strokeBorder(stroke, lineWidth: 1)
+                }
+            }
             .frame(maxWidth: 600, alignment: isUser ? .trailing : .leading)
             .fixedSize(horizontal: true, vertical: false)
     }
@@ -230,27 +243,22 @@ struct MessageBubbleView: View {
 
     private var bubbleBackground: Color {
         if isUser {
-            return Color(red: 0, green: 0.48, blue: 1)
+            return AppearanceTheme.userMessageBubbleBackground(theme: fontSnapshot.theme)
         }
-        if useTranscriptPanelStyle {
-            return isDark
-                ? Color(red: 0.14, green: 0.20, blue: 0.17)
-                : Color(red: 0.88, green: 0.96, blue: 0.91)
-        }
-        if isDark {
-            return Color(red: 0.23, green: 0.23, blue: 0.24)
-        }
-        return Color(red: 0.91, green: 0.91, blue: 0.92)
+        return AppearanceTheme.assistantMessageBubbleBackground(
+            theme: fontSnapshot.theme,
+            transcriptPanel: useTranscriptPanelStyle,
+            isDark: isDark
+        )
     }
 
     private var bubbleForeground: Color {
-        if isUser { return .white }
-        if useTranscriptPanelStyle {
-            return isDark
-                ? Color(red: 0.88, green: 0.94, blue: 0.90)
-                : Color(red: 0.10, green: 0.16, blue: 0.13)
-        }
-        return isDark ? .white : .black
+        AppearanceTheme.messageBubbleForeground(
+            theme: fontSnapshot.theme,
+            isUser: isUser,
+            transcriptPanel: useTranscriptPanelStyle,
+            isDark: isDark
+        )
     }
 }
 

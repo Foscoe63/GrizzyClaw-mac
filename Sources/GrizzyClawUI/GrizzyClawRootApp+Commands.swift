@@ -6,6 +6,13 @@ public struct GrizzyClawMenuCommands: Commands {
     public init() {}
 
     public var body: some Commands {
+        CommandGroup(after: .sidebar) {
+            Button("Sidebar") {
+                NotificationCenter.default.post(name: .grizzyToggleMainSidebar, object: nil)
+            }
+            .keyboardShortcut("s", modifiers: [.control, .command])
+        }
+
         CommandGroup(after: .appInfo) {
             Button("Open ~/.grizzyclaw in Finder…") {
                 GrizzyClawShell.revealUserDataFolder()

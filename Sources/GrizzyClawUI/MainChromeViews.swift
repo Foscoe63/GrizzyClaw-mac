@@ -83,7 +83,7 @@ struct GrizzyClawSidebarChrome: View {
 
             Text("MENU")
                 .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(Color(red: 0.56, green: 0.56, blue: 0.58).opacity(colorScheme == .dark ? 0.9 : 1))
+                .foregroundStyle(AppearanceTheme.sidebarSectionLabel(theme: themeName, colorScheme: colorScheme))
                 .padding(.leading, 28)
                 .padding(.top, 22)
                 .padding(.bottom, 8)
@@ -135,6 +135,17 @@ struct GrizzyClawSidebarChrome: View {
                 .fill(borderColor)
                 .frame(width: 1)
         }
+        .overlay(alignment: .trailing) {
+            if themeName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "neon" {
+                LinearGradient(
+                    colors: [Color(red: 1, green: 0, blue: 1).opacity(0.45), .clear],
+                    startPoint: .trailing,
+                    endPoint: .leading
+                )
+                .frame(width: 4)
+                .allowsHitTesting(false)
+            }
+        }
     }
 
     private var logoRow: some View {
@@ -143,10 +154,10 @@ struct GrizzyClawSidebarChrome: View {
                 .font(.system(size: 28))
             Text("Grizzy")
                 .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.92) : Color(red: 0.11, green: 0.11, blue: 0.12))
+                .foregroundStyle(AppearanceTheme.primaryText(theme: themeName, colorScheme: colorScheme))
             Text("Claw")
                 .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(AppearanceTheme.brandAccent(theme: themeName))
             Spacer()
         }
     }
@@ -162,6 +173,8 @@ struct GrizzyClawSidebarChrome: View {
 
     private func sidebarNavButton(_ nav: SidebarNav) -> some View {
         let selected = selectedNav == nav
+        let accent = AppearanceTheme.accentColor(theme: themeName)
+        let selectedBg = AppearanceTheme.sidebarSelectedBackground(theme: themeName) ?? accent
         return Button {
             selectedNav = nav
         } label: {
@@ -176,12 +189,18 @@ struct GrizzyClawSidebarChrome: View {
             .frame(height: 40)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(selected ? Color.accentColor : Color.clear)
+                    .fill(selected ? selectedBg : Color.clear)
+                    .overlay {
+                        if selected, themeName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "neon" {
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .strokeBorder(accent.opacity(0.55), lineWidth: 1)
+                        }
+                    }
             )
             .foregroundStyle(
                 selected
                     ? Color.white
-                    : (colorScheme == .dark ? Color.white.opacity(0.85) : Color(red: 0.24, green: 0.24, blue: 0.26))
+                    : AppearanceTheme.sidebarMutedText(theme: themeName, colorScheme: colorScheme)
             )
         }
         .buttonStyle(.plain)
@@ -209,7 +228,9 @@ struct GrizzyClawSidebarChrome: View {
     }
 
     private func workspaceChip(ws: WorkspaceRecord, active: Bool) -> some View {
-        Button {
+        let accent = AppearanceTheme.accentColor(theme: themeName)
+        let selectedBg = AppearanceTheme.sidebarSelectedBackground(theme: themeName) ?? accent
+        return Button {
             selectedWorkspaceId = ws.id
             workspaceStore.persistActiveWorkspace(id: ws.id)
         } label: {
@@ -225,12 +246,12 @@ struct GrizzyClawSidebarChrome: View {
             .frame(height: 36)
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(active ? Color.accentColor : Color.clear)
+                    .fill(active ? selectedBg : Color.clear)
             )
             .foregroundStyle(
                 active
                     ? Color.white
-                    : (colorScheme == .dark ? Color.white.opacity(0.88) : Color(red: 0.11, green: 0.11, blue: 0.12))
+                    : AppearanceTheme.sidebarMutedText(theme: themeName, colorScheme: colorScheme)
             )
         }
         .buttonStyle(.plain)
@@ -254,6 +275,7 @@ struct GrizzyClawStatusBar: View {
     @ObservedObject var store: StatusBarStore
     /// Active workspace work folder (`work_folder_path`) — Cursor-style “Connected in … at …”.
     var workFolderPath: String
+    var themeName: String
     @Environment(\.colorScheme) private var colorScheme
 
     private var primaryMuted: Color {
@@ -269,7 +291,7 @@ struct GrizzyClawStatusBar: View {
     }
 
     private var barBackground: Color {
-        colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.13) : Color(red: 0.96, green: 0.96, blue: 0.97)
+        AppearanceTheme.statusBarBackground(theme: themeName, colorScheme: colorScheme)
     }
 
     private var connectionRow: some View {
@@ -352,10 +374,17 @@ struct NativeFeaturePlaceholder: View {
 
 // MARK: - Main shell
 
+/// UserDefaults key for main-window sidebar visibility (`AppStorage` + View menu).
+enum MainChromeSidebarStorage {
+    static let visibleKey = "grizzy.mainSidebarVisible"
+}
+
 /// Horizontal layout matching Python: fixed sidebar + main content (`QHBoxLayout` + splitter for chat).
 public struct GrizzyClawMainShell: View {
     @ObservedObject var workspaceStore: WorkspaceStore
     @ObservedObject var configStore: ConfigStore
+    @ObservedObject var scheduledTasksStore: ScheduledTasksStore
+    @ObservedObject var watcherStore: WatcherStore
     @ObservedObject var chatSession: ChatSessionModel
     @ObservedObject var statusBarStore: StatusBarStore
     @ObservedObject var visualCanvas: VisualCanvasModel
@@ -376,9 +405,13 @@ public struct GrizzyClawMainShell: View {
     var openPreferencesWindow: () -> Void
 
     @State private var selectedNav: SidebarNav = .chat
+    @AppStorage(MainChromeSidebarStorage.visibleKey) private var sidebarVisible = true
+
     public init(
         workspaceStore: WorkspaceStore,
         configStore: ConfigStore,
+        scheduledTasksStore: ScheduledTasksStore,
+        watcherStore: WatcherStore,
         chatSession: ChatSessionModel,
         statusBarStore: StatusBarStore,
         visualCanvas: VisualCanvasModel,
@@ -399,6 +432,8 @@ public struct GrizzyClawMainShell: View {
     ) {
         self.workspaceStore = workspaceStore
         self.configStore = configStore
+        self.scheduledTasksStore = scheduledTasksStore
+        self.watcherStore = watcherStore
         self.chatSession = chatSession
         self.statusBarStore = statusBarStore
         self.visualCanvas = visualCanvas
@@ -429,61 +464,62 @@ public struct GrizzyClawMainShell: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-            HSplitView {
-                GrizzyClawSidebarChrome(
-                    selectedNav: $selectedNav,
-                    workspaceStore: workspaceStore,
-                    selectedWorkspaceId: $selectedWorkspaceId,
-                    openWorkspacesWindow: openWorkspacesWindow,
-                    themeName: configStore.snapshot.theme
-                )
+            Group {
+                if sidebarVisible {
+                    HSplitView {
+                        GrizzyClawSidebarChrome(
+                            selectedNav: $selectedNav,
+                            workspaceStore: workspaceStore,
+                            selectedWorkspaceId: $selectedWorkspaceId,
+                            openWorkspacesWindow: openWorkspacesWindow,
+                            themeName: configStore.snapshot.theme
+                        )
 
-                detailContent
-                    .frame(minWidth: 600, minHeight: 480)
+                        mainDetailColumn
+                    }
+                } else {
+                    mainDetailColumn
+                }
             }
+            .animation(.easeInOut(duration: 0.18), value: sidebarVisible)
 
-            GrizzyClawStatusBar(store: statusBarStore, workFolderPath: statusBarWorkFolderPath)
+            GrizzyClawStatusBar(
+                store: statusBarStore,
+                workFolderPath: statusBarWorkFolderPath,
+                themeName: configStore.snapshot.theme
+            )
         }
         .environmentObject(statusBarStore)
-        .frame(minWidth: 1080, minHeight: 700)
-        .onChange(of: selectedNav) { new in
+        .tint(AppearanceTheme.tintColor(theme: configStore.snapshot.theme) ?? Color.accentColor)
+        .frame(minWidth: sidebarVisible ? 1080 : 720, minHeight: 700)
+        .onReceive(NotificationCenter.default.publisher(for: .grizzyToggleMainSidebar)) { _ in
+            sidebarVisible.toggle()
+        }
+        .onChange(of: selectedNav) { _, new in
             switch new {
-            case .workspaces:
-                openWorkspacesWindow()
-                selectedNav = .chat
-            case .memory:
-                openMemoryWindow()
-                selectedNav = .chat
             case .scheduler:
-                openSchedulerWindow()
-                selectedNav = .chat
-            case .browser:
-                break
-            case .sessions:
-                openSessionsWindow()
-                selectedNav = .chat
-            case .conversationHistory:
-                openConversationHistoryWindow()
-                selectedNav = .chat
-            case .usage:
-                openUsageDashboardWindow()
-                selectedNav = .chat
-            case .swarm:
-                openSwarmWindow()
-                selectedNav = .chat
-            case .subagents:
-                openSubagentsWindow()
-                selectedNav = .chat
+                scheduledTasksStore.reload()
             case .watchers:
-                openWatchersWindow()
-                selectedNav = .chat
-            case .settings:
-                openPreferencesWindow()
-                selectedNav = .chat
-            default:
+                watcherStore.reload()
+            case .workspaces, .memory, .browser, .sessions, .conversationHistory, .usage, .swarm, .subagents, .settings, .chat:
                 break
             }
         }
+    }
+
+    private var mainDetailColumn: some View {
+        detailContent
+            .frame(minWidth: 600, minHeight: 480)
+            .toolbar {
+                ToolbarItem(placement: .navigation) {
+                    Button {
+                        sidebarVisible.toggle()
+                    } label: {
+                        Image(systemName: sidebarVisible ? "sidebar.left" : "sidebar.right")
+                    }
+                    .help(sidebarVisible ? "Hide sidebar (⌃⌘S)" : "Show sidebar (⌃⌘S)")
+                }
+            }
     }
 
     @ViewBuilder
@@ -501,28 +537,58 @@ public struct GrizzyClawMainShell: View {
                 selectedWorkspaceId: selectedWorkspaceId
             )
         case .workspaces:
-            Color(nsColor: .windowBackgroundColor)
+            WorkspacesMainView(
+                workspaceStore: workspaceStore,
+                configStore: configStore,
+                chatSession: chatSession,
+                selectedWorkspaceId: $selectedWorkspaceId
+            )
         case .memory:
-            Color(nsColor: .windowBackgroundColor)
+            MemoryMainView(
+                workspaceStore: workspaceStore,
+                selectedWorkspaceId: selectedWorkspaceId,
+                theme: configStore.snapshot.theme
+            )
+            .id("\(selectedWorkspaceId ?? "")-\(configStore.snapshot.theme)")
         case .scheduler:
-            Color(nsColor: .windowBackgroundColor)
+            SchedulerMainView(
+                scheduledTasksStore: scheduledTasksStore,
+                workspaceStore: workspaceStore,
+                configStore: configStore,
+                theme: configStore.snapshot.theme,
+                openPreferencesWindow: openPreferencesWindow
+            )
+            .id(configStore.snapshot.theme)
         case .browser:
             BrowserMainView(theme: configStore.snapshot.theme)
                 .id(configStore.snapshot.theme)
         case .sessions:
-            Color(nsColor: .windowBackgroundColor)
+            SessionsMainView(configStore: configStore)
         case .swarm:
-            Color(nsColor: .windowBackgroundColor)
+            SwarmActivityMainView()
         case .subagents:
-            Color(nsColor: .windowBackgroundColor)
+            SubagentsMainView(configStore: configStore)
         case .conversationHistory:
-            Color(nsColor: .windowBackgroundColor)
+            ConversationHistoryMainView(
+                chatSession: chatSession,
+                configStore: configStore,
+                selectedWorkspaceId: $selectedWorkspaceId
+            )
         case .usage:
-            Color(nsColor: .windowBackgroundColor)
+            UsageDashboardMainView(
+                workspaceStore: workspaceStore,
+                configStore: configStore,
+                chatSession: chatSession,
+                selectedWorkspaceId: $selectedWorkspaceId
+            )
         case .watchers:
-            Color(nsColor: .windowBackgroundColor)
+            WatchersMainView(store: watcherStore, workspaceStore: workspaceStore)
         case .settings:
-            Color(nsColor: .windowBackgroundColor)
+            PreferencesMainView(
+                configStore: configStore,
+                workspaceStore: workspaceStore,
+                guiChatPrefs: guiChatPrefs
+            )
         }
     }
 }

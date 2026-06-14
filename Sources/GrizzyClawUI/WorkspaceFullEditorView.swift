@@ -79,6 +79,7 @@ struct WorkspaceFullEditorView: View {
     @State private var llmModel: String
     @State private var ollamaUrl: String
     @State private var lmstudioUrl: String
+    @State private var lmstudioV1Url: String
     @State private var omlxUrl: String
     @State private var vmlxUrl: String
     @State private var temperatureText: String
@@ -188,9 +189,32 @@ struct WorkspaceFullEditorView: View {
         _llmProvider = State(initialValue: cfg?.string(forKey: "llm_provider") ?? defaultProvider)
         _llmModel = State(initialValue: cfg?.string(forKey: "llm_model") ?? defaultModel)
         _ollamaUrl = State(initialValue: cfg?.string(forKey: "ollama_url") ?? defaultOllamaUrl)
-        _lmstudioUrl = State(initialValue: cfg?.string(forKey: "lmstudio_url") ?? "http://localhost:1234/v1")
-        _omlxUrl = State(initialValue: cfg?.string(forKey: "omlx_url") ?? "http://localhost:8000/v1")
-        _vmlxUrl = State(initialValue: cfg?.string(forKey: "vmlx_url") ?? "http://localhost:8000/v1")
+        let userSnap = configStore.snapshot
+        _lmstudioUrl = State(
+            initialValue: OpenAICompatBaseURLResolution.resolveLmStudioOpenAICompat(
+                workspace: cfg?.string(forKey: "lmstudio_url"),
+                global: userSnap.lmstudioUrl
+            )
+        )
+        _lmstudioV1Url = State(
+            initialValue: OpenAICompatBaseURLResolution.resolveLmStudioV1Base(
+                workspace: cfg?.string(forKey: "lmstudio_v1_url"),
+                global: userSnap.lmstudioV1Url,
+                globalOpenAICompat: userSnap.lmstudioUrl
+            )
+        )
+        _omlxUrl = State(
+            initialValue: OpenAICompatBaseURLResolution.resolve(
+                workspace: cfg?.string(forKey: "omlx_url"),
+                global: userSnap.omlxUrl
+            )
+        )
+        _vmlxUrl = State(
+            initialValue: OpenAICompatBaseURLResolution.resolve(
+                workspace: cfg?.string(forKey: "vmlx_url"),
+                global: userSnap.vmlxUrl
+            )
+        )
         if let t = cfg?.double(forKey: "temperature") {
             _temperatureText = State(initialValue: String(t))
         } else {
@@ -346,7 +370,7 @@ struct WorkspaceFullEditorView: View {
                 marketplaceEntries = (try? SkillMarketplaceLoader.load(skillMarketplacePathFromConfig: "")) ?? []
             }
         }
-        .onChange(of: workspace.id) { _ in
+        .onChange(of: workspace.id) { _, _ in
             benchmarkResult = ""
         }
     }
@@ -788,7 +812,8 @@ struct WorkspaceFullEditorView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 TextField("Ollama URL", text: $ollamaUrl)
-                TextField("LM Studio URL", text: $lmstudioUrl)
+                TextField("LM Studio URL (OpenAI /v1 base)", text: $lmstudioUrl)
+                TextField("LM Studio v1 base URL", text: $lmstudioV1Url)
                 TextField("oMLX URL (OpenAI /v1 base)", text: $omlxUrl)
                 TextField("vMLX URL (OpenAI /v1 base)", text: $vmlxUrl)
             }
@@ -819,6 +844,42 @@ struct WorkspaceFullEditorView: View {
                 Task { await refreshWorkspaceModelList() }
             }
         }
+        .onChange(of: lmstudioUrl) { _, _ in
+            llmModelsMessage = nil
+            if normalizedProviderKey(llmProvider) == "lmstudio" {
+                Task { await refreshWorkspaceModelList() }
+            }
+        }
+        .onChange(of: lmstudioV1Url) { _, _ in
+            llmModelsMessage = nil
+            if normalizedProviderKey(llmProvider) == "lmstudio_v1" {
+                Task { await refreshWorkspaceModelList() }
+            }
+        }
+        .onChange(of: configStore.snapshot.lmstudioUrl) { _, _ in
+            syncResolvedLmStudioURLsFromGlobal()
+            Task { await refreshWorkspaceModelList() }
+        }
+        .onChange(of: configStore.snapshot.lmstudioV1Url) { _, _ in
+            syncResolvedLmStudioURLsFromGlobal()
+            Task { await refreshWorkspaceModelList() }
+        }
+    }
+
+    /// Re-apply global LAN overrides when Preferences saves (workspace templates still store localhost).
+    private func syncResolvedLmStudioURLsFromGlobal() {
+        let cfg = workspaceStore.index?.workspaces.first(where: { $0.id == workspace.id })?.config ?? workspace.config
+        let user = configStore.snapshot
+        lmstudioUrl = OpenAICompatBaseURLResolution.resolveLmStudioOpenAICompat(
+            workspace: cfg?.string(forKey: "lmstudio_url"),
+            global: user.lmstudioUrl
+        )
+        lmstudioV1Url = OpenAICompatBaseURLResolution.resolveLmStudioV1Base(
+            workspace: cfg?.string(forKey: "lmstudio_v1_url"),
+            global: user.lmstudioV1Url,
+            globalOpenAICompat: user.lmstudioUrl
+        )
+        llmModelsMessage = nil
     }
 
     private var promptForm: some View {
@@ -1105,6 +1166,11 @@ struct WorkspaceFullEditorView: View {
             overlay["lmstudio_url"] = .string(trimmedLmUrl)
         }
 
+        let trimmedLmV1Url = lmstudioV1Url.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmedLmV1Url.isEmpty {
+            overlay["lmstudio_v1_url"] = .string(trimmedLmV1Url)
+        }
+
         let trimmedOmlx = omlxUrl.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmedOmlx.isEmpty {
             overlay["omlx_url"] = .string(trimmedOmlx)
@@ -1293,6 +1359,7 @@ struct WorkspaceFullEditorView: View {
         patch["llm_model"] = .string(llmModel)
         patch["ollama_url"] = .string(ollamaUrl)
         patch["lmstudio_url"] = .string(lmstudioUrl)
+        patch["lmstudio_v1_url"] = .string(lmstudioV1Url)
         patch["omlx_url"] = .string(omlxUrl)
         patch["vmlx_url"] = .string(vmlxUrl)
         if let t = tempParsed {

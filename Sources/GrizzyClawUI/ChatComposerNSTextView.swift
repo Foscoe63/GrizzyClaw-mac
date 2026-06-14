@@ -98,13 +98,14 @@ struct ChatComposerNSTextView: NSViewRepresentable {
         }
 
         func textDidChange(_ notification: Notification) {
-            propagate()
+            Task { @MainActor in propagate() }
         }
 
         func textViewDidChangeSelection(_ notification: Notification) {
-            propagate()
+            Task { @MainActor in propagate() }
         }
 
+        @MainActor
         private func propagate() {
             guard let tv = textView, !isUpdatingFromSwiftUI else { return }
             text.wrappedValue = tv.string

@@ -4,6 +4,10 @@ import Foundation
 /// Default localhost port for `GrizzyClawCLI serve` (Osaurus uses 1337; we pick a different default to avoid clashes).
 public enum GrizzyClawRuntimeConstants {
     public static let controlHTTPPort: Int = 18_765
+    /// Python daemon WebChat (`http://127.0.0.1:18788/chat`).
+    public static let webChatHTTPPort: Int = 18_788
+    /// Python gateway WebSocket (`ws://127.0.0.1:18789`).
+    public static let gatewayWebSocketPort: Int = 18_789
 }
 
 // MARK: - Doctor report (Osaurus-style health JSON; GrizzyClaw-specific checks)

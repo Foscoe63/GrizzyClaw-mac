@@ -8,11 +8,11 @@ The Swift app is a sibling to the legacy Python/PyInstaller build. They share th
 
 ### Main app
 
-- Chat-first main window with sidebar navigation
+- Chat-first main window with sidebar navigation (Chat + **Multi-Agent** sub-tabs)
 - Workspace-aware chat sessions
 - Prompt caching via **Summary Mode** (summarize long chats and continue with a compact summary + recent turns)
 - Dedicated Workspaces window
-- Theme-aware SwiftUI shell and status bar
+- Theme-aware SwiftUI shell and status bar (includes **Neon**, a colorful cyberpunk palette inspired by [Osaurus](https://github.com/jjang-ai/osaurus) Neon)
 - Finder shortcuts for the shared `~/.grizzyclaw` data directory
 
 ### Prompt caching (Summary Mode)
@@ -44,7 +44,8 @@ The chat composer includes controls to reduce context size for long-running sess
 - Persistent workspace selection and active workspace tracking
 - Workspace templates and built-in template catalog
 - Workspace memory stored in SQLite
-- Shared-memory channels for swarm-style workspaces
+- **Swarm** leader + specialist workspaces, inter-agent channels, and optional shared memory (see [Swarm and multi-agent](#swarm-and-multi-agent))
+- **Sub-agents** — background `SPAWN_SUBAGENT` runs with depth/timeout limits per workspace
 - Workspace-specific provider, model, and autonomy settings
 - Global ClawHub skill defaults in `config.yaml` with per-workspace/per-agent `enabled_skills` overrides
 - Specialist templates can ship their own skill sets (for example research or personal agents)
@@ -65,18 +66,17 @@ The chat composer includes controls to reduce context size for long-running sess
 
 ### Automation and orchestration
 
-- Scheduled task persistence
+- Scheduled task persistence and **native in-app cron** (sleep-until-next-due poll loop)
 - Folder watchers stored under `~/.grizzyclaw/watchers/`
 - Automation trigger persistence
-- Swarm setup presets and readiness helpers
-- Sub-agent and swarm activity windows
+- Swarm setup wizard, readiness checks, **Swarm activity** log, and **Sub-agents** monitor (daemon gateway; see [Swarm and multi-agent](#swarm-and-multi-agent))
 
 ### MCP and integration surfaces
 
 - MCP server configuration and discovery (including Bonjour browse in Preferences)
 - Local MCP process control and autostart
 - MCP marketplace catalog support
-- Native MCP tool calling and identity resolution
+- Native MCP tool calling and identity resolution (Python `mcp_call_tool.py` optional via `GRIZZYCLAW_MCP_USE_PYTHON=1`)
 - GUI MCP transcript filtering/preferences
 - Bundled **Osaurus** plugin manifests and built-in skills (registry parity; native time/reminders tools where supported)
 - In-process **`grizzyclaw_air`** tool catalog in the workspace **Tools** tab (Air parity for workspace chat)
@@ -125,8 +125,24 @@ swift run GrizzyClaw
 
 ### Tests
 
+Use the helper script so tests do not share SwiftPM output with Xcode (parallel builds can leave invalid `.cstemp` signatures and break `swift test` codesign):
+
 ```bash
-swift test
+./Scripts/test.sh
+```
+
+Equivalent manual command:
+
+```bash
+swift test --build-path .build/swift-test
+```
+
+If you still see `invalid or unsupported format for signature` on an `.xctest`, remove stale artifacts and retry:
+
+```bash
+find .build -name '*.cstemp' -delete
+rm -rf .build/swift-test
+./Scripts/test.sh
 ```
 
 Current test targets include:
@@ -159,6 +175,71 @@ Endpoints:
 
 Press `Enter` to stop the server.
 
+## Swarm and multi-agent
+
+GrizzyClaw supports coordinating multiple agents: a **Leader** that delegates work to **specialists**, optional **consensus** synthesis, **shared memory** on a channel, and **sub-agents** for parallel background runs. Configuration lives in `workspaces.json` per workspace; the macOS app provides setup, editing, and monitoring UIs aligned with the Python desktop app.
+
+### Concepts
+
+| Piece | What it does |
+|-------|----------------|
+| **Leader** | Primary workspace on a swarm channel. Can `@mention` specialists (e.g. `@code_assistant`, `@research_assistant`) to hand off subtasks. |
+| **Specialists** | Focused workspaces (planning, coding, lint, test, research, personal, etc.) on the same **inter-agent channel**. |
+| **Inter-agent channel** | Named lane (default `default`). Only workspaces with inter-agent enabled and the same channel can message each other. |
+| **Shared memory** | When enabled, workspaces on the same channel share a memory database for swarm context. |
+| **Auto-delegate** | Leader policy: `@slug` lines in the leader’s reply are executed automatically. |
+| **Consensus** | After specialists respond, the leader is called again to merge replies into one answer. |
+| **Sub-agents** | Tool-driven background runs (`SPAWN_SUBAGENT`) for parallel or nested work—not the same as @mention swarm delegation, but configurable on the same **Swarm** workspace tab. |
+
+Delegation uses workspace slugs derived from display names (e.g. **Planning Assistant** → `@planning_assistant`). Specialist system prompts come from bundled `swarm_workspace_templates.json` (parity with Python `WORKSPACE_TEMPLATES`).
+
+### Swarm setup (Preferences → Swarm Setup)
+
+One-shot wizard to create or update Leader + specialist workspaces:
+
+- **Presets:** Software factory, Personal assistant, Hybrid (each with its own specialist checklist; Leader is always included).
+- **Specialists (examples):** Planning, Code, Linting Pro, Testing Pro, Research, Personal — toggled per preset.
+- **Inter-agent channel** — shared channel name for the whole swarm.
+- **Apply / update system prompts** — optional refresh of `system_prompt` from templates when applying.
+- **Leader policy:** auto-delegate on `@mentions`, consensus synthesis.
+- **Readiness** — whether a Leader exists on the channel and how many specialists are configured.
+- **Copy test prompt** — sample delegation lines for smoke-testing the roster.
+
+Use **Apply setup** to write workspaces into `~/.grizzyclaw/workspaces.json`.
+
+### Per-workspace swarm settings (Workspaces → Edit → Swarm)
+
+Fine-grained control for any agent:
+
+- **Inter-agent messaging** — allow `@workspace` / `@slug` delegation to and from other agents.
+- **Inter-agent channel** — must match peers (empty = `default`).
+- **Shared memory** — share memory DB with other agents on the same channel.
+- **Leader: auto-delegate** — run `@mentions` from leader replies automatically.
+- **Leader: consensus** — synthesize specialist replies into one leader answer.
+- **Sub-agents** — enable `SPAWN_SUBAGENT`, max spawn depth (1–5), max children per parent (1–20), default run timeout (seconds or no timeout).
+
+New workspaces from the default template can start with inter-agent and leader-oriented prompts enabled; specialists are assigned roles such as `leader`, `specialist_planning`, `specialist_coding`, etc.
+
+### Monitoring and control
+
+| Window | Menu / sidebar | Purpose |
+|--------|----------------|---------|
+| **Swarm activity** | View → Swarm activity… / sidebar | Recent swarm events (delegations, claims, consensus). Refreshes from the **daemon gateway**. |
+| **Sub-agents** | View → Sub-agents… / sidebar | Active and completed `SPAWN_SUBAGENT` runs across workspaces; **Kill selected**; auto-refresh every 2s while open. |
+
+Both windows need the GrizzyClaw **daemon** reachable (Unix socket `~/.grizzyclaw/daemon.sock`). If the gateway requires auth, set **Gateway Auth Token** under **Preferences → Integrations** (`gateway_auth_token` in `config.yaml`).
+
+Manage the daemon from **Preferences → Daemon** (status, start/stop).
+
+### Main window chat vs orchestration
+
+The main chat pane has two sub-tabs:
+
+- **Chat** — streaming conversation with the active workspace’s LLM (tools, MCP, Summary Mode, etc.).
+- **Multi-Agent** — informational placeholder in the native Swift UI; full delegate/specialist/swarm orchestration is driven by the **daemon** and leader workspace behavior (same data model as the Python app), not a separate in-pane multi-agent stream.
+
+Use **Swarm Setup** plus a Leader workspace on your channel for real multi-agent workflows; use **Swarm activity** and **Sub-agents** to observe runs.
+
 ## Build the Xcode App
 
 The GrizzyClaw Mac app icon lives in `App/MacHost/Assets.xcassets` (`AppIcon` set, sourced from the bundled claw artwork).
@@ -188,12 +269,28 @@ The app uses the shared GrizzyClaw data root:
 - `~/.grizzyclaw/skills.json`
 - `~/.grizzyclaw/watchers/`
 - `~/.grizzyclaw/scheduled_tasks.json`
+- `~/.grizzyclaw/scheduled_tasks_disabled.json`
+- `~/.grizzyclaw/scheduled_runs/` (append-only run log)
+- `~/.grizzyclaw/scheduler_owner.json` (Swift mac app cron ownership)
 - `~/.grizzyclaw/triggers.json`
 - `~/.grizzyclaw/daemon.sock`
 - `~/.grizzyclaw/daemon_stderr.log`
 - `~/.grizzyclaw/mlx_models/`
+- Per-workspace `swarm_role`, `inter_agent_channel`, `use_shared_memory`, and sub-agent limits in `workspaces.json` (see [Swarm and multi-agent](#swarm-and-multi-agent))
 
 `config.yaml` now acts as the source of truth for global/default ClawHub skills. A workspace only writes `enabled_skills` in `workspaces.json` when that agent should override the global defaults.
+
+### Scheduled tasks
+
+Cron runs **inside the GrizzyClaw macOS app** while it is open. There is no background `launchd` job or SMAppService yet—quit the app and scheduled fires stop.
+
+- Edit tasks in the **Scheduler** sidebar tab or via MCP tools (`create_scheduled_task`, `list_scheduled_tasks`, `run_scheduled_task` with optional `wait: true`).
+- Optional per-task **`workspace_id`** overrides the active workspace for that run.
+- **`scheduled_task_run_timeout_seconds`** in `config.yaml` caps each run (default from Preferences → Scheduler).
+- **`auto_start_native_daemon_at_launch`** starts the built-in gateway daemon at app launch (Preferences → Daemon).
+- See also [python-swift-coexistence.md](docs/python-swift-coexistence.md) for scheduler ownership when both Swift and Python apps are installed.
+
+External MCP tools use the **native Swift MCP client** by default; set `GRIZZYCLAW_MCP_USE_PYTHON=1` only to force the legacy Python helper.
 
 ## Preferences Surface
 
@@ -213,6 +310,8 @@ The Preferences window currently includes these sections:
 - Integrations
 
 The ClawHub preferences pane manages global/default `enabled_skills`. The workspace editor Skills tab can inherit those defaults or save an explicit override for a specific workspace/agent.
+
+**Swarm Setup** configures Leader + specialist rosters and channels. **Integrations** includes an optional **Gateway Auth Token** for swarm/sub-agent gateway APIs when the daemon requires it.
 
 ## MLX Notes
 

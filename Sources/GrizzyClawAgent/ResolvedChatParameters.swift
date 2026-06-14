@@ -240,22 +240,20 @@ public enum ChatParameterResolver {
             return openAIParams(providerId: provider, chatCompletionsURL: url, apiKey: nil, model: model)
 
         case "lmstudio":
-            let base: String = {
-                if let s = cfg?.string(forKey: "lmstudio_url"),
-                   !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return s }
-                return user.lmstudioUrl
-            }()
+            let base = OpenAICompatBaseURLResolution.resolveLmStudioOpenAICompat(
+                workspace: cfg?.string(forKey: "lmstudio_url"),
+                global: user.lmstudioUrl
+            )
             let url = try openAICompatURL(hostBase: base)
             let model = pickModel(cfg?.string(forKey: "llm_model"), user.lmstudioModel)
             let key = pickKey("lmstudio_api_key", secrets.lmstudioApiKey)
             return openAIParams(providerId: provider, chatCompletionsURL: url, apiKey: key, model: model)
 
         case "omlx":
-            let base: String = {
-                if let s = cfg?.string(forKey: "omlx_url"),
-                   !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return s }
-                return user.omlxUrl
-            }()
+            let base = OpenAICompatBaseURLResolution.resolve(
+                workspace: cfg?.string(forKey: "omlx_url"),
+                global: user.omlxUrl
+            )
             let url = try openAICompatURL(hostBase: base)
             let model = pickModel(cfg?.string(forKey: "llm_model"), user.omlxModel)
             let trimmedModel = model.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -268,11 +266,10 @@ public enum ChatParameterResolver {
             return openAIParams(providerId: provider, chatCompletionsURL: url, apiKey: key, model: trimmedModel)
 
         case "vmlx":
-            let base: String = {
-                if let s = cfg?.string(forKey: "vmlx_url"),
-                   !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return s }
-                return user.vmlxUrl
-            }()
+            let base = OpenAICompatBaseURLResolution.resolve(
+                workspace: cfg?.string(forKey: "vmlx_url"),
+                global: user.vmlxUrl
+            )
             let url = try openAICompatURL(hostBase: base)
             let model = pickModel(cfg?.string(forKey: "llm_model"), user.vmlxModel)
             let trimmedModel = model.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -285,13 +282,11 @@ public enum ChatParameterResolver {
             return openAIParams(providerId: provider, chatCompletionsURL: url, apiKey: key, model: trimmedModel)
 
         case "lmstudio_v1":
-            let rawBase: String = {
-                if let s = cfg?.string(forKey: "lmstudio_v1_url"),
-                   !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    return s
-                }
-                return user.lmstudioV1Url
-            }()
+            let rawBase = OpenAICompatBaseURLResolution.resolveLmStudioV1Base(
+                workspace: cfg?.string(forKey: "lmstudio_v1_url"),
+                global: user.lmstudioV1Url,
+                globalOpenAICompat: user.lmstudioUrl
+            )
             let base = Self.normalizeLmStudioV1Base(rawBase)
             guard let chatURL = URL(string: base + "/api/v1/chat") else {
                 throw ChatResolutionError.invalidURL(rawBase)

@@ -224,7 +224,7 @@ public enum OsaurusParityToolDescriptors {
             server: "grizzyclaw",
             name: "spawn_subagent",
             description:
-                "Run a sub-agent and wait (Osaurus swarm). Not implemented in GrizzyClaw-Air; returns a structured not_supported message.",
+                "Spawn a background sub-agent for the current workspace (native daemon registry). Returns run_id immediately.",
             inputSchema: .object([
                 "type": .string("object"),
                 "properties": .object([

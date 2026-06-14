@@ -164,8 +164,24 @@ struct WatchersMainView: View {
                 LabeledContent("Agent", value: workspaceLabel(for: w.workspaceId))
                 LabeledContent("Enabled", value: w.enabled ? "Yes" : "No")
                 LabeledContent("Responsiveness", value: w.responsiveness)
+                if let triggered = w.lastTriggeredAt, !triggered.isEmpty {
+                    LabeledContent("Last triggered", value: triggered)
+                }
+                if let err = w.lastError, !err.isEmpty {
+                    LabeledContent("Last error", value: err)
+                }
             }
             Section {
+                Button("Run once") {
+                    Task {
+                        do {
+                            _ = try await GrizzyClawFolderWatcherService.shared.runWatcherNow(id: w.id)
+                            store.reload()
+                        } catch {
+                            store.saveError = error.localizedDescription
+                        }
+                    }
+                }
                 Button("Edit…") { openEditorExisting(w) }
                 Button("Delete…", role: .destructive) { deleteTarget = w }
             }

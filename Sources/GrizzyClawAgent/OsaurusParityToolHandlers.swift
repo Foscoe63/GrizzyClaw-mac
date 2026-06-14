@@ -20,7 +20,7 @@ public enum OsaurusParityToolHandlers {
         case "memory_search_conversations": return memorySearchConversations(arguments: arguments)
         case "memory_search_summaries": return memorySearchSummaries(arguments: arguments)
         case "memory_search_graph": return memorySearchGraph(arguments: arguments)
-        case "spawn_subagent": return spawnSubagent(arguments: arguments)
+        case "spawn_subagent": return spawnSubagent(arguments: arguments, workspaceId: workspaceId)
         default: return nil
         }
     }
@@ -205,7 +205,7 @@ public enum OsaurusParityToolHandlers {
         OsaurusRenderChartParity.execute(tool: "grizzyclaw.render_chart", arguments: arguments)
     }
 
-    private static func spawnSubagent(arguments: [String: Any]) -> String {
+    private static func spawnSubagent(arguments: [String: Any], workspaceId: String?) -> String {
         let prompt = stringArg("prompt", in: arguments)
         guard !prompt.isEmpty else {
             return ToolEnvelope.failure(
@@ -215,11 +215,30 @@ public enum OsaurusParityToolHandlers {
                 field: "prompt"
             )
         }
-        return ToolEnvelope.failure(
+        let ws = (workspaceId ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !ws.isEmpty else {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.spawn_subagent",
+                kind: "invalid_args",
+                message: "No workspace context for sub-agent spawn.",
+                retryable: false
+            )
+        }
+        let title = stringArg("title", in: arguments)
+        let mode = stringArg("mode", in: arguments)
+        let runId = GrizzyClawSubagentRegistry.shared.scheduleSpawn(
+            workspaceId: ws,
+            prompt: prompt,
+            title: title.isEmpty ? nil : title,
+            mode: mode.isEmpty ? nil : mode
+        )
+        return ToolEnvelope.success(
             tool: "grizzyclaw.spawn_subagent",
-            kind: "not_supported",
-            message: "Swarm / sub-agent execution from chat is not implemented in GrizzyClaw-Air.",
-            retryable: false
+            result: [
+                "run_id": runId,
+                "status": "started",
+                "note": "Sub-agent is running in the background. Check Sub-agents in Preferences or swarm_history.",
+            ]
         )
     }
 

@@ -4,6 +4,8 @@ import GrizzyClawCore
 /// AppKit bootstrap for SwiftUI lifecycle: activation policy and single-instance lock must run in
 /// `applicationWillFinishLaunching`, not in `App.init()` (too early on some macOS/Xcode combos → no window, immediate exit).
 public final class GrizzyClawAppDelegate: NSObject, NSApplicationDelegate {
+    private var isShuttingDownForTerminate = false
+
     public override init() {
         super.init()
         GrizzyClawLaunchDiagnostics.log("GrizzyClawAppDelegate.init")
@@ -28,6 +30,23 @@ public final class GrizzyClawAppDelegate: NSObject, NSApplicationDelegate {
             }
             GrizzyClawLaunchDiagnostics.log("postLaunch: after orderFront, windows.count=\(NSApp.windows.count)")
         }
+    }
+
+    public func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if isShuttingDownForTerminate {
+            return .terminateNow
+        }
+        isShuttingDownForTerminate = true
+        Task {
+            await GrizzyClawFolderWatcherService.shared.stop()
+            await GrizzyClawScheduledTaskService.shared.stop()
+            ScheduledTaskSchedulerOwnership.release()
+            await GrizzyClawNativeDaemonController.shared.stop()
+            await MainActor.run {
+                NSApp.reply(toApplicationShouldTerminate: true)
+            }
+        }
+        return .terminateLater
     }
 
     /// Must be `false` here: returning `true` with SwiftUI `WindowGroup`/`Window` has been observed to end the

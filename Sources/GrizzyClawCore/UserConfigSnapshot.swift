@@ -58,6 +58,9 @@ public struct UserConfigSnapshot: Sendable, Equatable {
     /// Hard timeout (seconds) for one scheduled task run; `0` disables (`scheduled_task_run_timeout_seconds` in config.yaml).
     public var scheduledTaskRunTimeoutSeconds: Int
 
+    /// Start built-in gateway daemon at app launch when true (`auto_start_native_daemon_at_launch`).
+    public var autoStartNativeDaemonAtLaunch: Bool
+
     /// Optional gateway WebSocket auth for `sessions_send` (`gateway_auth_token` in `config.yaml`; Python `Settings.gateway_auth_token`).
     public var gatewayAuthToken: String?
 
@@ -97,6 +100,7 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         hasOpenrouterApiKey: false,
         sessionPersistence: true,
         scheduledTaskRunTimeoutSeconds: 300,
+        autoStartNativeDaemonAtLaunch: false,
         gatewayAuthToken: nil
     )
 
@@ -139,6 +143,7 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             hasOpenrouterApiKey: false,
             sessionPersistence: e.sessionPersistence,
             scheduledTaskRunTimeoutSeconds: e.scheduledTaskRunTimeoutSeconds,
+            autoStartNativeDaemonAtLaunch: e.autoStartNativeDaemonAtLaunch,
             gatewayAuthToken: nil
         )
     }
@@ -179,6 +184,7 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         hasOpenrouterApiKey: Bool,
         sessionPersistence: Bool,
         scheduledTaskRunTimeoutSeconds: Int,
+        autoStartNativeDaemonAtLaunch: Bool,
         gatewayAuthToken: String?
     ) {
         self.configPathDisplay = configPathDisplay
@@ -216,6 +222,7 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         self.hasOpenrouterApiKey = hasOpenrouterApiKey
         self.sessionPersistence = sessionPersistence
         self.scheduledTaskRunTimeoutSeconds = scheduledTaskRunTimeoutSeconds
+        self.autoStartNativeDaemonAtLaunch = autoStartNativeDaemonAtLaunch
         self.gatewayAuthToken = gatewayAuthToken
     }
 
@@ -283,6 +290,7 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             hasOpenrouterApiKey: hasSecret("openrouter_api_key"),
             sessionPersistence: bool("session_persistence", true),
             scheduledTaskRunTimeoutSeconds: int("scheduled_task_run_timeout_seconds", 300),
+            autoStartNativeDaemonAtLaunch: bool("auto_start_native_daemon_at_launch", false),
             gatewayAuthToken: optionalSecret("gateway_auth_token")
         )
     }
