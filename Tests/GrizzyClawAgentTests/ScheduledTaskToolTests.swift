@@ -23,12 +23,43 @@ final class ScheduledTaskToolTests: XCTestCase {
         )
 
         XCTAssertTrue(out.contains("task_"))
-        let tasks = try ScheduledTasksPersistence.load(from: url)
+        let tasks = try ScheduledTasksRepository.load(from: url)
         XCTAssertEqual(tasks.count, 1)
         XCTAssertEqual(tasks[0].name, "Morning check-in")
         XCTAssertEqual(tasks[0].cron, "0 9 * * *")
         XCTAssertEqual(tasks[0].message, "Summarize overnight inbox")
         XCTAssertEqual(tasks[0].workspaceId, "ws_other")
+    }
+
+    func testRepositoryUpdateVisibleToListScheduledTasksTool() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("scheduled_tasks.json")
+
+        let created = try ScheduledTasksRepository.create(
+            name: "Check",
+            cron: "0 9 * * *",
+            message: "old message",
+            to: url
+        )
+        _ = try ScheduledTasksRepository.update(
+            taskId: created.taskId,
+            name: "Check",
+            cron: "0 9 * * *",
+            message: "updated message",
+            to: url
+        )
+
+        let out = GrizzyClawInternalToolStubs.result(
+            tool: "list_scheduled_tasks",
+            arguments: [:],
+            workspaceId: nil,
+            config: UserConfigSnapshot.empty,
+            scheduledTasksURL: url
+        )
+        XCTAssertTrue(out.contains("updated message"))
+        XCTAssertFalse(out.contains("old message"))
     }
 
     func testRunScheduledTaskQueuesNativeRun() {

@@ -97,7 +97,7 @@ private struct ScheduledTasksFile: Codable {
     var tasks: [ScheduledTaskRecord]
 }
 
-/// Load/save `scheduled_tasks.json` next to the Python app.
+/// Low-level load/save for `scheduled_tasks.json`. **Mutations must use** ``ScheduledTasksRepository``.
 public enum ScheduledTasksPersistence {
     /// When set, `load()` / `save()` use this path instead of the default user file.
     nonisolated(unsafe) internal static var testingTasksURL: URL?
@@ -121,32 +121,6 @@ public enum ScheduledTasksPersistence {
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         let data = try enc.encode(file)
         try data.write(to: resolved, options: .atomic)
-        NotificationCenter.default.post(name: .grizzyClawScheduledTasksDidChange, object: nil)
-    }
-
-    @discardableResult
-    public static func createTask(
-        name: String,
-        cron: String,
-        message: String,
-        mcpPostAction: MCPPostActionRecord? = nil,
-        workspaceId: String? = nil,
-        userId: String = "gui_user",
-        to url: URL = GrizzyClawPaths.scheduledTasksJSON
-    ) throws -> ScheduledTaskRecord {
-        var tasks = try load(from: url)
-        let suffix = UUID().uuidString.replacingOccurrences(of: "-", with: "").prefix(8).lowercased()
-        let record = ScheduledTaskRecord(
-            taskId: "task_\(suffix)",
-            userId: userId,
-            name: name,
-            cron: cron,
-            message: message,
-            mcpPostAction: mcpPostAction,
-            workspaceId: workspaceId
-        )
-        tasks.append(record)
-        try save(tasks, to: url)
-        return record
+        GrizzyClawNotificationPosting.postOnMain(.grizzyClawScheduledTasksDidChange)
     }
 }

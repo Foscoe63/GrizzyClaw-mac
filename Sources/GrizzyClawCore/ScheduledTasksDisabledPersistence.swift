@@ -29,6 +29,6 @@ public enum ScheduledTasksDisabledPersistence {
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         let data = try enc.encode(file)
         try data.write(to: url, options: .atomic)
-        NotificationCenter.default.post(name: .grizzyClawScheduledTasksDisabledDidChange, object: nil)
+        GrizzyClawNotificationPosting.postOnMain(.grizzyClawScheduledTasksDisabledDidChange)
     }
 }

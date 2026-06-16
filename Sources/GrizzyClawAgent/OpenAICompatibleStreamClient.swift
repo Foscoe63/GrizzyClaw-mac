@@ -17,7 +17,6 @@ public enum OpenAICompatibleStreamClient {
                 )
             }
             continuation.onTermination = { @Sendable _ in
-                box.invalidate()
                 task.cancel()
             }
         }
@@ -63,7 +62,11 @@ public enum OpenAICompatibleStreamClient {
                 req.setValue("Bearer \(k)", forHTTPHeaderField: "Authorization")
             }
 
-            let (bytes, response) = try await sessionBox.urlSession().bytes(for: req)
+            guard let session = sessionBox.urlSession() else {
+                continuation.finish()
+                return
+            }
+            let (bytes, response) = try await session.bytes(for: req)
             guard let http = response as? HTTPURLResponse else {
                 continuation.finish(throwing: URLError(.badServerResponse))
                 return

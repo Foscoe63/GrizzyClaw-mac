@@ -103,6 +103,13 @@ public struct SchedulerMainView: View {
                     .background(p.summaryBg)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
 
+                if scheduledTasksStore.loadError != nil || scheduledTasksStore.saveError != nil {
+                    GrizzyClawStoreErrorBanner(
+                        loadError: scheduledTasksStore.loadError,
+                        saveError: scheduledTasksStore.saveError
+                    )
+                }
+
                 if let lastRunBanner {
                     Text(lastRunBanner)
                         .font(.system(size: 13, weight: .medium))
@@ -272,6 +279,9 @@ public struct SchedulerMainView: View {
             refreshStatus()
             loadMcpChoices()
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .grizzyClawScheduledTasksDidChange)) { _ in
+            scheduledTasksStore.reload()
         }
         .onReceive(NotificationCenter.default.publisher(for: .grizzyClawScheduledTaskDidRun)) { note in
             let taskName = (note.userInfo?["task_name"] as? String) ?? "Scheduled task"
@@ -681,6 +691,7 @@ public struct SchedulerMainView: View {
             presentInfo(title: "No Selection", message: "Select a task first, then click Run now.")
             return
         }
+        let task = scheduledTasksStore.tasks.first { $0.taskId == id }
         runNowBusy = true
         Task {
             do {
@@ -689,9 +700,7 @@ public struct SchedulerMainView: View {
                     runNowBusy = false
                     presentInfo(
                         title: "Run complete",
-                        message: result.isEmpty
-                            ? "Task \(id) finished with no assistant text."
-                            : String(result.prefix(4000))
+                        message: Self.runCompleteSummary(result: result, task: task)
                     )
                 }
             } catch {
@@ -701,6 +710,28 @@ public struct SchedulerMainView: View {
                 }
             }
         }
+    }
+
+    private static func runCompleteSummary(result: String, task: ScheduledTaskRecord?) -> String {
+        let trimmed = result.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty {
+            return "Task finished with no assistant text."
+        }
+        if let task,
+           let rawPath = ScheduledTaskOutputDelivery.extractOutputPath(from: task.message)
+        {
+            let path = (rawPath as NSString).expandingTildeInPath
+            if FileManager.default.fileExists(atPath: path) {
+                return "Finished successfully. Report saved to \(path)."
+            }
+        }
+        let firstLine = trimmed
+            .components(separatedBy: .newlines)
+            .first(where: { !$0.trimmingCharacters(in: .whitespaces).isEmpty }) ?? trimmed
+        if firstLine.count <= 320 {
+            return firstLine
+        }
+        return String(firstLine.prefix(317)) + "..."
     }
 
     private func presentInfo(title: String, message: String) {

@@ -119,7 +119,7 @@ private extension GrizzyClawInternalToolStubs {
             let postAction = try mcpPostAction(from: arguments["mcp_post_action"])
             let wsRaw = firstNonEmptyString(in: arguments, keys: ["workspace_id", "workspaceId"])
             let workspaceId: String? = wsRaw.isEmpty ? nil : wsRaw
-            let record = try ScheduledTasksPersistence.createTask(
+            let record = try ScheduledTasksRepository.create(
                 name: name,
                 cron: cron,
                 message: message,
@@ -147,7 +147,7 @@ private extension GrizzyClawInternalToolStubs {
 
     static func listScheduledTasks(from url: URL) -> String {
         do {
-            let tasks = try ScheduledTasksPersistence.load(from: url)
+            let tasks = try ScheduledTasksRepository.load(from: url)
             guard !tasks.isEmpty else {
                 return ToolEnvelope.success(
                     tool: "grizzyclaw.list_scheduled_tasks",

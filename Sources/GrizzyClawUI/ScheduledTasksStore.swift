@@ -15,26 +15,31 @@ public final class ScheduledTasksStore: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
 
     public init() {
+        // Notifications may originate on background actors (MCP tools, scheduled task finish).
+        // receive(on:) before sink keeps @MainActor closures off background Combine delivery.
         NotificationCenter.default.publisher(for: .grizzyClawScheduledTasksDidChange)
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
-                Task { @MainActor in
-                    self?.reload()
-                    Task { await GrizzyClawScheduledTaskService.shared.wakePollLoop() }
-                }
+                self?.reload()
+                Task { await GrizzyClawScheduledTaskService.shared.wakePollLoop() }
             }
             .store(in: &cancellables)
 
         NotificationCenter.default.publisher(for: .grizzyClawScheduledTasksDisabledDidChange)
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
-                Task { @MainActor in self?.reloadDisabledFromDisk() }
+                self?.reloadDisabledFromDisk()
             }
             .store(in: &cancellables)
 
         NotificationCenter.default.publisher(for: .grizzyClawScheduledTaskDidRun)
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
-                Task { @MainActor in self?.refreshLastRuns() }
+                self?.refreshLastRuns()
             }
             .store(in: &cancellables)
+
+        reload()
     }
 
     public func reload() {
@@ -42,7 +47,7 @@ public final class ScheduledTasksStore: ObservableObject {
         saveError = nil
         do {
             try GrizzyClawPaths.ensureUserDataDirectoryExists()
-            tasks = try ScheduledTasksPersistence.load()
+            tasks = try ScheduledTasksRepository.load()
             reloadDisabledFromDisk()
             refreshLastRuns()
             let known = Set(tasks.map(\.taskId))
@@ -63,7 +68,12 @@ public final class ScheduledTasksStore: ObservableObject {
     }
 
     public func refreshLastRuns() {
-        lastRuns = ScheduledRunHistory.lastRuns()
+        Task {
+            let runs = await Task.detached(priority: .utility) {
+                ScheduledRunHistory.lastRuns()
+            }.value
+            lastRuns = runs
+        }
     }
 
     private func persistDisabled() {
@@ -74,11 +84,6 @@ public final class ScheduledTasksStore: ObservableObject {
         }
     }
 
-    private func persist() throws {
-        saveError = nil
-        try ScheduledTasksPersistence.save(tasks)
-    }
-
     public func createTask(
         name: String,
         cron: String,
@@ -86,19 +91,15 @@ public final class ScheduledTasksStore: ObservableObject {
         mcpPostAction: MCPPostActionRecord?,
         workspaceId: String? = nil
     ) throws {
-        let suffix = UUID().uuidString.replacingOccurrences(of: "-", with: "").prefix(8).lowercased()
-        let taskId = "task_\(suffix)"
-        let rec = ScheduledTaskRecord(
-            taskId: taskId,
-            userId: "gui_user",
+        saveError = nil
+        _ = try ScheduledTasksRepository.create(
             name: name,
             cron: cron,
             message: message,
             mcpPostAction: mcpPostAction,
             workspaceId: workspaceId
         )
-        tasks.append(rec)
-        try persist()
+        reload()
     }
 
     public func updateTask(
@@ -109,20 +110,34 @@ public final class ScheduledTasksStore: ObservableObject {
         mcpPostAction: MCPPostActionRecord?,
         workspaceId: String? = nil
     ) throws {
-        guard let i = tasks.firstIndex(where: { $0.taskId == taskId }) else { return }
-        tasks[i].name = name
-        tasks[i].cron = cron
-        tasks[i].message = message
-        tasks[i].mcpPostAction = mcpPostAction
-        tasks[i].workspaceId = workspaceId
-        try persist()
+        saveError = nil
+        do {
+            _ = try ScheduledTasksRepository.update(
+                taskId: taskId,
+                name: name,
+                cron: cron,
+                message: message,
+                mcpPostAction: mcpPostAction,
+                workspaceId: workspaceId
+            )
+            reload()
+        } catch {
+            saveError = error.localizedDescription
+            throw error
+        }
     }
 
     public func deleteTask(taskId: String) throws {
-        tasks.removeAll { $0.taskId == taskId }
-        disabledTaskIds.remove(taskId)
-        persistDisabled()
-        try persist()
+        saveError = nil
+        do {
+            try ScheduledTasksRepository.delete(taskId: taskId)
+            disabledTaskIds.remove(taskId)
+            persistDisabled()
+            reload()
+        } catch {
+            saveError = error.localizedDescription
+            throw error
+        }
     }
 
     public func setScheduleEnabled(taskId: String, enabled: Bool) {

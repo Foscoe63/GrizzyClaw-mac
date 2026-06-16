@@ -50,9 +50,8 @@ public enum ScheduledRunHistory {
             } else {
                 try line.write(to: file)
             }
-            NotificationCenter.default.post(
-                name: .grizzyClawScheduledTaskDidRun,
-                object: nil,
+            GrizzyClawNotificationPosting.postOnMain(
+                .grizzyClawScheduledTaskDidRun,
                 userInfo: [
                     "task_id": record.taskId,
                     "status": record.status,

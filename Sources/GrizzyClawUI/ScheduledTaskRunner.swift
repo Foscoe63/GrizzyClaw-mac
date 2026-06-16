@@ -21,20 +21,52 @@ public struct ScheduledTaskRunner: ScheduledTaskRunning {
         }
 
         let scheduledSuffix = ScheduledTaskPromptAugmentor.suffix()
+        let gating = GrizzyClawAgentRuntime.sharedToolGating
+        if gating?.lastDiscovery == nil {
+            GrizzyClawLog.info("scheduled run \(task.taskId): warming MCP tool discovery")
+            if let discovery = try? await MCPToolsDiscovery.discover(mcpServersFile: user.mcpServersFile) {
+                gating?.applyDiscovery(discovery)
+            }
+        }
+
+        let provider = ws.config?.string(forKey: "llm_provider") ?? user.defaultLlmProvider
+        let model = ws.config?.string(forKey: "llm_model") ?? user.defaultModel
+        GrizzyClawLog.info(
+            "scheduled run \(task.taskId): agent turn provider=\(provider) model=\(model) workspace=\(workspaceId)"
+        )
+
+        // Isolated session per task — do not reuse the GUI chat transcript (`gui_user`).
+        let sessionUserId = "scheduled_\(task.taskId)"
+
         let result = try await AgentTurnExecutor.runTurn(
             sessionId: workspaceId,
-            userId: task.userId,
+            userId: sessionUserId,
             userMessage: task.message,
             userSnap: user,
             routing: routing,
             secrets: secrets,
             workspace: ws,
             options: AgentTurnOptions(
-                maxToolRounds: 5,
+                maxToolRounds: 12,
                 extraSystemPromptSuffix: scheduledSuffix,
-                toolGating: GrizzyClawAgentRuntime.sharedToolGating
+                toolGating: gating
             )
         )
+
+        GrizzyClawLog.info(
+            "scheduled run \(task.taskId): agent turn finished (\(result.count) chars)"
+        )
+
+        switch ScheduledTaskOutputDelivery.deliverOutputIfRequested(message: task.message, content: result) {
+        case .notRequested:
+            break
+        case .alreadyPresent(let path):
+            GrizzyClawLog.info("scheduled run \(task.taskId): output already present at \(path)")
+        case .wrote(let path):
+            GrizzyClawLog.info("scheduled run \(task.taskId): wrote output to \(path)")
+        case .failed(let reason):
+            GrizzyClawLog.error("scheduled run \(task.taskId): failed to write output: \(reason)")
+        }
 
         if let action = task.mcpPostAction {
             try await Self.runPostAction(

@@ -26,8 +26,113 @@ public enum ToolCallCommandParsing {
         options: []
     )
 
+    /// Local models sometimes emit invalid JSON keys like `"arguments\":` instead of `"arguments":`, which breaks brace balancing and parsing.
+    private static let escapedKeyBeforeColon = try! NSRegularExpression(
+        pattern: #""([a-zA-Z_][a-zA-Z0-9_]*)\\"\s*:"#,
+        options: []
+    )
+    /// e.g. `"arguments":{"}"}` or `"arguments":{"}"}"` from gpt-oss / MLX models.
+    private static let brokenEmptyArgumentsObject = try! NSRegularExpression(
+        pattern: #""arguments"\s*:\s*\{\s*"\s*[^"]*"\s*\}\s*"\s*\}"#,
+        options: []
+    )
+    private static let brokenEmptyArgumentsObjectNoTrailingQuote = try! NSRegularExpression(
+        pattern: #""arguments"\s*:\s*\{\s*"\s*[^"]*"\s*\}"#,
+        options: []
+    )
+    private static let mcpFieldRegex = try! NSRegularExpression(
+        pattern: #""mcp"\s*:\s*"([^"]+)""#,
+        options: [.caseInsensitive]
+    )
+    private static let toolFieldRegex = try! NSRegularExpression(
+        pattern: #""tool"\s*:\s*"([^"]+)""#,
+        options: [.caseInsensitive]
+    )
+
+    /// Fixes common local-model JSON typos before extraction or parsing.
+    public static func sanitizeToolCallJsonFragment(_ text: String) -> String {
+        let ns = text as NSString
+        var s = escapedKeyBeforeColon.stringByReplacingMatches(
+            in: text,
+            options: [],
+            range: NSRange(location: 0, length: ns.length),
+            withTemplate: "\"$1\":"
+        )
+        let sNs = s as NSString
+        s = brokenEmptyArgumentsObject.stringByReplacingMatches(
+            in: s,
+            options: [],
+            range: NSRange(location: 0, length: sNs.length),
+            withTemplate: "\"arguments\": {}"
+        )
+        let sNs2 = s as NSString
+        s = brokenEmptyArgumentsObjectNoTrailingQuote.stringByReplacingMatches(
+            in: s,
+            options: [],
+            range: NSRange(location: 0, length: sNs2.length),
+            withTemplate: "\"arguments\": {}"
+        )
+        return s
+    }
+
+    /// Repairs a single `{…}` tool-call body for parsing (sanitizes keys and broken empty `arguments` objects).
+    public static func repairToolCallJsonBody(_ body: String) -> String {
+        sanitizeToolCallJsonFragment(body)
+    }
+
+    /// Parses a tool-call JSON object body, falling back to regex extraction when JSON is still invalid.
+    public static func parseToolCallPayload(_ body: String) -> [String: Any]? {
+        let repaired = repairToolCallJsonBody(body)
+        if let data = repaired.data(using: .utf8),
+           let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            return obj
+        }
+        return regexExtractToolCallPayload(from: repaired)
+    }
+
+    private static func regexExtractToolCallPayload(from body: String) -> [String: Any]? {
+        let ns = body as NSString
+        let full = NSRange(location: 0, length: ns.length)
+        guard let mcpMatch = mcpFieldRegex.firstMatch(in: body, options: [], range: full),
+              mcpMatch.numberOfRanges >= 2,
+              let toolMatch = toolFieldRegex.firstMatch(in: body, options: [], range: full),
+              toolMatch.numberOfRanges >= 2
+        else { return nil }
+        let mcp = normalizeMcpIdentifier(ns.substring(with: mcpMatch.range(at: 1)))
+        let tool = normalizeMcpIdentifier(ns.substring(with: toolMatch.range(at: 1)))
+        guard !mcp.isEmpty, !tool.isEmpty else { return nil }
+
+        var args: [String: Any] = [:]
+        if let argsRange = body.range(of: "\"arguments\"", options: .caseInsensitive) {
+            var i = argsRange.upperBound
+            while i < body.endIndex, body[i].isWhitespace { body.formIndex(after: &i) }
+            if i < body.endIndex, body[i] == ":" {
+                body.formIndex(after: &i)
+                while i < body.endIndex, body[i].isWhitespace { body.formIndex(after: &i) }
+                if i < body.endIndex, body[i] == "{",
+                   let argSpan = extractBalancedBrace(body, start: i),
+                   let argData = String(body[argSpan]).data(using: .utf8),
+                   let parsed = try? JSONSerialization.jsonObject(with: argData) as? [String: Any] {
+                    args = parsed
+                }
+            }
+        }
+        return ["mcp": mcp, "tool": tool, "arguments": args]
+    }
+
+    /// True when the model attempted a tool call but extraction/parsing may have failed.
+    public static func looksLikeToolCallAttempt(in text: String) -> Bool {
+        if text.range(of: "TOOL_CALL", options: .caseInsensitive) != nil { return true }
+        return looseMcpJsonStart.firstMatch(
+            in: text,
+            options: [],
+            range: NSRange(location: 0, length: (text as NSString).length)
+        ) != nil
+    }
+
     /// Returns JSON object bodies for each `TOOL_CALL = {…}` **plus** any standalone `{"mcp":…,"tool":…}` objects (common with small local models, including MLX).
     public static func findToolCallJsonObjects(in text: String) -> [String] {
+        let text = sanitizeToolCallJsonFragment(text)
         var blocks = findExplicitToolCallJsonObjects(in: text)
         for loose in findLooseMcpToolJsonObjects(in: text) {
             if !blocks.contains(loose) {
@@ -39,7 +144,41 @@ public enum ToolCallCommandParsing {
                 blocks.append(syn)
             }
         }
+        for fallback in findRegexFallbackToolCallJsonObjects(in: text) {
+            if !blocks.contains(fallback) {
+                blocks.append(fallback)
+            }
+        }
         return blocks
+    }
+
+    /// When brace extraction fails, still recover `mcp`/`tool` from a TOOL_CALL line via regex.
+    private static func findRegexFallbackToolCallJsonObjects(in text: String) -> [String] {
+        let sanitized = sanitizeToolCallJsonFragment(text)
+        var out: [String] = []
+        let prefix = "TOOL_CALL"
+        var searchRange = sanitized.startIndex..<sanitized.endIndex
+        while let r = sanitized.range(of: prefix, options: .caseInsensitive, range: searchRange) {
+            let tail = sanitized[r.lowerBound...]
+            let line = tail.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? String(tail)
+            guard let brace = line.firstIndex(of: "{") else {
+                searchRange = sanitized.index(after: r.lowerBound)..<sanitized.endIndex
+                continue
+            }
+            let chunk = String(line[brace...])
+            if let pair = extractBalancedBrace(chunk, start: chunk.startIndex),
+               isPlausibleMcpToolPayload(repairToolCallJsonBody(String(chunk[pair]))) {
+                searchRange = sanitized.index(after: r.lowerBound)..<sanitized.endIndex
+                continue
+            }
+            if let payload = regexExtractToolCallPayload(from: chunk),
+               let json = safeJSONString(from: payload),
+               !out.contains(json) {
+                out.append(json)
+            }
+            searchRange = sanitized.index(after: r.lowerBound)..<sanitized.endIndex
+        }
+        return out
     }
 
     private static let commentaryRoutedPatterns: [NSRegularExpression] = [
@@ -187,7 +326,7 @@ public enum ToolCallCommandParsing {
 
     /// Removes `TOOL_CALL = {…}` blocks (and optional leading `**`) so the bubble matches Python `strip_response_blocks` for tools.
     public static func stripToolCallBlocks(_ text: String) -> String {
-        let trimmed = stripMisformattedToolCallPreamble(text)
+        let trimmed = stripMisformattedToolCallPreamble(sanitizeToolCallJsonFragment(text))
         let prefix = "TOOL_CALL"
         var ranges: [Range<String.Index>] = []
         var searchRange = trimmed.startIndex..<trimmed.endIndex

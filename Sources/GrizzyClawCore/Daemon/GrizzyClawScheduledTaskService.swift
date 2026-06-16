@@ -24,7 +24,12 @@ public enum GrizzyClawScheduledTaskError: LocalizedError, Sendable {
         case .schedulerOwnedByOtherProcess:
             return "Another process owns the GrizzyClaw scheduler"
         case .timedOut(let seconds):
-            return "Scheduled task timed out after \(seconds) seconds"
+            return """
+            Scheduled task timed out after \(seconds) seconds. \
+            Complex jobs (many tool rounds or a large local model) often need more time — \
+            raise scheduled_task_run_timeout_seconds in ~/.grizzyclaw/config.yaml. \
+            Confirm the workspace LLM provider responds (Preferences → LLM / Test connection).
+            """
         }
     }
 }
@@ -74,7 +79,7 @@ public actor GrizzyClawScheduledTaskService {
     /// Runs a task immediately (Scheduler UI “Run now”, `grizzyclaw.run_scheduled_task`).
     @discardableResult
     public func runTaskNow(taskId: String) async throws -> String {
-        let tasks = try ScheduledTasksPersistence.load()
+        let tasks = try ScheduledTasksRepository.load()
         guard let task = tasks.first(where: { $0.taskId == taskId }) else {
             throw GrizzyClawScheduledTaskError.taskNotFound(taskId)
         }
@@ -97,7 +102,7 @@ public actor GrizzyClawScheduledTaskService {
 
     private func nextSleepSeconds() async -> TimeInterval {
         let now = Date()
-        guard let tasks = try? ScheduledTasksPersistence.load() else { return 15 }
+        guard let tasks = try? ScheduledTasksRepository.load() else { return 15 }
         var minInterval: TimeInterval = 15
         for task in tasks {
             guard await ScheduledTaskRuntimeState.shared.isEnabled(taskId: task.taskId) else { continue }
@@ -132,7 +137,7 @@ public actor GrizzyClawScheduledTaskService {
         guard ScheduledTaskSchedulerOwnership.canExecute() else { return }
 
         let now = Date()
-        let tasks = try ScheduledTasksPersistence.load()
+        let tasks = try ScheduledTasksRepository.load()
         await ScheduledTaskRuntimeState.shared.pruneDisabled(knownTaskIds: Set(tasks.map(\.taskId)))
 
         for task in tasks {
@@ -221,7 +226,10 @@ public actor GrizzyClawScheduledTaskService {
                 timeout = user.scheduledTaskRunTimeoutSeconds
             }
 
-            let resultText = try await AsyncTimeout.withTimeout(seconds: timeout) {
+            let resultText = try await GrizzyAsyncTimeout.run(
+                seconds: TimeInterval(timeout),
+                timeoutError: AsyncTimeoutError.timedOut(seconds: timeout)
+            ) {
                 try await runner.runScheduledTask(task, workspaceId: resolvedWorkspace)
             }
 

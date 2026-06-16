@@ -68,6 +68,38 @@ final class ToolCallCommandParsingTests: XCTestCase {
         XCTAssertTrue(stripped.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 
+    func testMalformedEscapedKeyBeforeColon() {
+        let raw = #"TOOL_CALL = { "mcp": "fast-filesystem", "tool": "fast_list_allowed_directories", "arguments\": {} }"#
+        let objs = ToolCallCommandParsing.findToolCallJsonObjects(in: raw)
+        XCTAssertEqual(objs.count, 1)
+        let obj = ToolCallCommandParsing.parseToolCallPayload(objs[0])!
+        XCTAssertEqual(ToolCallCommandParsing.normalizeMcpIdentifier((obj["mcp"] as? String)!), "fast-filesystem")
+        XCTAssertEqual(ToolCallCommandParsing.normalizeMcpIdentifier((obj["tool"] as? String)!), "fast_list_allowed_directories")
+        let stripped = ToolCallCommandParsing.stripToolCallBlocks(raw)
+        XCTAssertTrue(stripped.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+    }
+
+    func testMalformedBrokenEmptyArgumentsObject() {
+        let raw = #"TOOL_CALL = { "mcp": "fast-filesystem", "tool":"fast_list_allowed_directories","arguments":{"}"}"#
+        let objs = ToolCallCommandParsing.findToolCallJsonObjects(in: raw)
+        XCTAssertEqual(objs.count, 1)
+        guard let obj = ToolCallCommandParsing.parseToolCallPayload(objs[0]) else {
+            XCTFail("expected parseable payload")
+            return
+        }
+        XCTAssertEqual(ToolCallCommandParsing.normalizeMcpIdentifier((obj["mcp"] as? String)!), "fast-filesystem")
+        XCTAssertEqual(ToolCallCommandParsing.normalizeMcpIdentifier((obj["tool"] as? String)!), "fast_list_allowed_directories")
+        XCTAssertEqual((obj["arguments"] as? [String: Any])?.count, 0)
+    }
+
+    func testRegexFallbackExtractsMcpAndToolWhenJsonInvalid() {
+        let body = #"{"mcp":"mac-shell","tool":"execute_command","arguments":{" totally broken"#
+        let obj = ToolCallCommandParsing.parseToolCallPayload(body)!
+        XCTAssertEqual(obj["mcp"] as? String, "mac-shell")
+        XCTAssertEqual(obj["tool"] as? String, "execute_command")
+        XCTAssertEqual((obj["arguments"] as? [String: Any])?.count, 0)
+    }
+
     func testCommentaryRoutedServerOnlyJson() {
         let raw = #"commentary to=ddg-search json{"query":"latest news Iran conflict 2026","topn":10}"#
         let objs = ToolCallCommandParsing.findToolCallJsonObjects(in: raw)
