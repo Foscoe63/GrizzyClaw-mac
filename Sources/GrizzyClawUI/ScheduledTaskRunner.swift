@@ -101,7 +101,7 @@ public struct ScheduledTaskRunner: ScheduledTaskRunning {
 
         if mcp == "grizzyclaw" {
             let user = try UserConfigLoader.loadUserConfigIfPresent()
-            _ = GrizzyClawInternalToolStubs.result(
+            _ = await GrizzyClawInternalToolStubs.resultAsync(
                 tool: tool,
                 arguments: args,
                 workspaceId: workspaceId,

@@ -17,6 +17,14 @@ public enum GrizzyClawNativeDaemonBootstrap {
         let webChat = GrizzyClawWebChatService(executor: executor)
         let scheduledRunner = ScheduledTaskRunner(executor: executor)
         Task {
+            if prefs.lastDiscovery == nil,
+               let user = try? UserConfigLoader.loadUserConfigIfPresent(),
+               let discovery = try? await MCPToolsDiscovery.discover(mcpServersFile: user.mcpServersFile)
+            {
+                await MainActor.run {
+                    prefs.applyDiscovery(discovery)
+                }
+            }
             await GrizzyClawNativeDaemonController.shared.setSessionSendExecutor(executor)
             await GrizzyClawNativeDaemonController.shared.setWebChatBackend(webChat)
             await GrizzyClawScheduledTaskService.shared.setRunner(scheduledRunner)
@@ -24,6 +32,9 @@ public enum GrizzyClawNativeDaemonBootstrap {
             await GrizzyClawFolderWatcherService.shared.setRunner(FolderWatcherRunner(executor: executor))
             await GrizzyClawFolderWatcherService.shared.start()
             await NativeDaemonLauncher.autoStartIfConfigured()
+            if let user = try? UserConfigLoader.loadUserConfigIfPresent() {
+                await MacShellBootstrap.seedDefaultWhitelistIfNeeded(mcpServersFile: user.mcpServersFile)
+            }
         }
     }
 }

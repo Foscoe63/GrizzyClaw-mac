@@ -584,7 +584,7 @@ public struct PreferencesMainView: View {
 
                 #if arch(arm64)
                 Section("MLX (on-device, Apple silicon)") {
-                    Text("Provider id: mlx — Hugging Face Hub downloads via mlx-swift-lm; weights live under the directory below (typically models/… per HubApi, or hub/… for Python-style cache).")
+                    Text("Provider id: mlx — Hugging Face Hub downloads via mlx-swift-lm 3.x; weights live under the directory below (legacy models/… or hub/… Python-compatible cache).")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     HStack(alignment: .firstTextBaseline) {
@@ -998,6 +998,11 @@ public struct PreferencesMainView: View {
                     Toggle("Skip approval for safe commands (ls, df, pwd, whoami, date, etc.)", isOn: doc.bindingBool("exec_safe_commands_skip_approval", default: true))
                     Toggle("Run approved commands in sandbox (restricted PATH)", isOn: doc.bindingBool("exec_sandbox_enabled", default: false))
                     Toggle("Check LLM provider before sending", isOn: doc.bindingBool("pre_send_health_check", default: false))
+                }
+                Section("Privacy Filter") {
+                    Toggle("Enable on-device PII redaction", isOn: doc.bindingBool("privacy_filter_enabled", default: true))
+                    Toggle("Redact text before cloud sends", isOn: doc.bindingBool("privacy_filter_redact_before_cloud_send", default: true))
+                    Toggle("Fail closed on critical PII", isOn: doc.bindingBool("privacy_filter_fail_closed", default: true))
                 }
                 Button("Generate New Keys") {
                     doc.set("secret_key", value: Self.randomToken())

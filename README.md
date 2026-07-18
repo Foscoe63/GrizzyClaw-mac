@@ -37,7 +37,7 @@ The chat composer includes controls to reduce context size for long-running sess
 - Watchers
 - Automation Triggers
 - Preferences
-- Visual Canvas
+- Visual Canvas (WebView-rendered A2UI cards/diagrams with WebSocket protocol)
 
 ### Workspace and agent features
 
@@ -80,6 +80,15 @@ The chat composer includes controls to reduce context size for long-running sess
 - GUI MCP transcript filtering/preferences
 - Bundled **Osaurus** plugin manifests and built-in skills (registry parity; native time/reminders tools where supported)
 - In-process **`grizzyclaw_air`** tool catalog in the workspace **Tools** tab (Air parity for workspace chat)
+
+### Privacy and memory
+
+- On-device **Privacy Filter** with PII detection for emails, phones, SSNs, credit cards, API keys, and more
+- Configurable fail-closed security model with redaction before cloud sends
+- **Hybrid Memory System** with 3-layer architecture: identity, pinned, and episode memories
+- Salience scoring and background compaction for stale low-value memories
+- Semantic memory search across layers with match reasoning
+- Cross-workspace memory browser with layer filtering
 
 ### Diagnostics and control plane
 
@@ -248,6 +257,8 @@ The GrizzyClaw Mac app icon lives in `App/MacHost/Assets.xcassets` (`AppIcon` se
 2. Select the `GrizzyClawMac` scheme
 3. Run with `Cmd+R`
 
+For detailed Xcode troubleshooting, see [docs/xcode-app-target.md](docs/xcode-app-target.md).
+
 Command-line build:
 
 ```bash
@@ -284,7 +295,7 @@ The app uses the shared GrizzyClaw data root:
 
 Cron runs **inside the GrizzyClaw macOS app** while it is open. There is no background `launchd` job or SMAppService yet—quit the app and scheduled fires stop.
 
-- Edit tasks in the **Scheduler** sidebar tab or via MCP tools (`create_scheduled_task`, `list_scheduled_tasks`, `run_scheduled_task` with optional `wait: true`).
+- Edit tasks in the **Scheduler** sidebar tab or via MCP tools (`create_scheduled_task`, `list_scheduled_tasks`, `run_scheduled_task` waits for completion by default; pass `wait: false` to fire-and-forget).
 - All task writes go through **`ScheduledTasksRepository`** (single disk + notification path for UI and MCP).
 - After scheduler changes, run the smoke checklist in [docs/scheduler-checklist.md](docs/scheduler-checklist.md).
 - Optional per-task **`workspace_id`** overrides the active workspace for that run.
@@ -349,6 +360,41 @@ macOS may prompt for **Local Network** access the first time you reach a LAN ser
 - `docs/swift-migration-roadmap.md`
 - `docs/python-swift-coexistence.md`
 - `docs/next-tasks.md`
+
+## Privacy, Memory, and Visual Canvas
+
+### Privacy Filter
+
+The native macOS app includes an on-device privacy filter:
+
+- Detects PII types: email, phone, SSN, credit cards, IP addresses, API keys, bearer tokens, passwords, and dates of birth
+- Redacts matched content with `[REDACTED <TYPE>]` placeholders before cloud sends
+- Configurable via **Preferences → Security**: enable/disable, fail-closed behavior, minimum confidence threshold
+- Logs detections to `~/.grizzyclaw/privacy_filter_log.jsonl` for audit
+
+### Hybrid Memory System
+
+The memory system now supports three layers:
+
+- **Identity**: persistent facts about the user/agent
+- **Pinned**: explicitly pinned facts
+- **Episode**: session-specific memories with salience scoring
+
+Features include:
+
+- Semantic search across memory layers
+- Background compaction of stale low-value episodes
+- Cross-workspace memory browser in the Memory window
+- Layer filtering with salience-based ranking
+
+### Visual Canvas
+
+GrizzyClaw supports rendering interactive A2UI cards and diagrams:
+
+- In-chat prompts can emit ` ```a2ui ` code blocks containing JSON payloads
+- The Visual Canvas window renders interactive cards with title/body extraction
+- WebSocket protocol supports remote canvas updates from the gateway daemon
+- WebKit-backed renderer with fallback JSON preview
 
 ## Relationship to the Python App
 

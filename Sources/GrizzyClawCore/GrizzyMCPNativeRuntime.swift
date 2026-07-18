@@ -54,19 +54,31 @@ public final class GrizzyMCPNativeRuntime: ObservableObject {
 
     // MARK: - Discovery (list tools for all enabled servers)
 
-    public func discoverTools(servers: [MCPServerRow]) async throws -> MCPToolsDiscoveryResult {
+    /// Runs off the main actor so probing many MCP servers does not beach-ball the UI.
+    public nonisolated static func discoverTools(servers: [MCPServerRow]) async throws -> MCPToolsDiscoveryResult {
+        let enabled = servers.filter(\.enabled)
         var serversMap: [String: [MCPToolDescriptor]] = [:]
         var errs: [String] = []
 
-        for row in servers where row.enabled {
-            do {
-                let pairs = try await Self.discoverToolsForRow(row)
-                serversMap[row.name] = pairs
-            } catch {
-                GrizzyClawLog.error("MCP discovery [\(row.name)]: \(error.localizedDescription)")
-                errs.append("\(row.name): \(error.localizedDescription)")
-                // Keep going so one broken server does not erase working ones.
-                continue
+        await withTaskGroup(of: (String, Result<[MCPToolDescriptor], Error>).self) { group in
+            for row in enabled {
+                group.addTask {
+                    do {
+                        let pairs = try await Self.discoverToolsForRow(row)
+                        return (row.name, .success(pairs))
+                    } catch {
+                        return (row.name, .failure(error))
+                    }
+                }
+            }
+            for await (name, result) in group {
+                switch result {
+                case .success(let pairs):
+                    serversMap[name] = pairs
+                case .failure(let error):
+                    GrizzyClawLog.error("MCP discovery [\(name)]: \(error.localizedDescription)")
+                    errs.append("\(name): \(error.localizedDescription)")
+                }
             }
         }
 
@@ -235,8 +247,7 @@ public final class GrizzyMCPNativeRuntime: ObservableObject {
             let client = Client(name: "GrizzyClaw", version: "1.0.0")
             defer {
                 Task { await client.disconnect() }
-                if process.isRunning { process.terminate() }
-                process.waitUntilExit()
+                Self.terminateProcessWithoutBlocking(process)
             }
             _ = try await GrizzyAsyncTimeout.run(
                 seconds: timeout, timeoutError: GrizzyMCPNativeError.timeout
@@ -249,6 +260,10 @@ public final class GrizzyMCPNativeRuntime: ObservableObject {
                 try await listAllTools(client: client)
             }
         #endif
+    }
+
+    public func discoverTools(servers: [MCPServerRow]) async throws -> MCPToolsDiscoveryResult {
+        try await Self.discoverTools(servers: servers)
     }
 
     // MARK: - Tool call
@@ -330,6 +345,10 @@ public final class GrizzyMCPNativeRuntime: ObservableObject {
     // MARK: - Validate (add / edit sheet)
 
     public func testRemote(urlString: String, headers: [String: String]) async throws -> Int {
+        try await Self.testRemote(urlString: urlString, headers: headers)
+    }
+
+    public nonisolated static func testRemote(urlString: String, headers: [String: String]) async throws -> Int {
         guard let endpoint = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines))
         else {
             throw GrizzyMCPNativeError.invalidURL(urlString)
@@ -345,7 +364,7 @@ public final class GrizzyMCPNativeRuntime: ObservableObject {
             configuration: configuration,
             streaming: false
         )
-        let client = Client(name: Self.clientName, version: Self.clientVersion)
+        let client = await Client(name: Self.clientName, version: Self.clientVersion)
         _ = try await client.connect(transport: transport)
         let n = try await Self.listAllTools(client: client).count
         await client.disconnect()
@@ -353,6 +372,14 @@ public final class GrizzyMCPNativeRuntime: ObservableObject {
     }
 
     public func testLocal(
+        command: String,
+        args: [String],
+        env: [String: String]
+    ) async throws -> Int {
+        try await Self.testLocal(command: command, args: args, env: env)
+    }
+
+    public nonisolated static func testLocal(
         command: String,
         args: [String],
         env: [String: String]
@@ -385,20 +412,20 @@ public final class GrizzyMCPNativeRuntime: ObservableObject {
             let readFd = FileDescriptor(rawValue: readHandle.fileDescriptor)
             let writeFd = FileDescriptor(rawValue: writeHandle.fileDescriptor)
             let transport = StdioTransport(input: readFd, output: writeFd)
-            let client = Client(name: Self.clientName, version: Self.clientVersion)
+            let client = await Client(name: Self.clientName, version: Self.clientVersion)
             do {
                 _ = try await client.connect(transport: transport)
-                let n = try await withTimeout(seconds: 25) {
+                let n = try await GrizzyAsyncTimeout.run(
+                    seconds: 25, timeoutError: GrizzyMCPNativeError.timeout
+                ) {
                     try await Self.listAllTools(client: client)
                 }.count
                 await client.disconnect()
-                if process.isRunning { process.terminate() }
-                process.waitUntilExit()
+                Self.terminateProcessWithoutBlocking(process)
                 return n
             } catch {
                 await client.disconnect()
-                if process.isRunning { process.terminate() }
-                process.waitUntilExit()
+                Self.terminateProcessWithoutBlocking(process)
                 throw error
             }
         #endif
@@ -459,6 +486,21 @@ public final class GrizzyMCPNativeRuntime: ObservableObject {
             throw GrizzyMCPNativeError.localExecutableInvalid(
                 "Local MCP servers are not supported on iOS.")
         #else
+            let connected = try await Self.connectLocalClient(row: row)
+            localSessions[row.name] = connected.session
+            clients[row.name] = connected.client
+            return connected.client
+        #endif
+    }
+
+    #if !os(iOS)
+        private struct ConnectedLocalClient {
+            let client: Client
+            let session: LocalSession
+        }
+
+        /// Spawns and handshakes a local stdio MCP process off the main actor (`process.run()` is synchronous).
+        private nonisolated static func connectLocalClient(row: MCPServerRow) async throws -> ConnectedLocalClient {
             guard let cmd = row.dictionary["command"] as? String,
                 !cmd.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             else {
@@ -489,22 +531,21 @@ public final class GrizzyMCPNativeRuntime: ObservableObject {
             } catch {
                 throw GrizzyMCPNativeError.localSpawnFailed(error.localizedDescription)
             }
-            localSessions[row.name] = LocalSession(
+            let session = LocalSession(
                 process: process, stdinPipe: stdinPipe, stdoutPipe: stdoutPipe)
             let readFd = FileDescriptor(rawValue: stdoutPipe.fileHandleForReading.fileDescriptor)
             let writeFd = FileDescriptor(rawValue: stdinPipe.fileHandleForWriting.fileDescriptor)
             let transport = StdioTransport(input: readFd, output: writeFd)
-            let client = Client(name: Self.clientName, version: Self.clientVersion)
+            let client = await Client(name: Self.clientName, version: Self.clientVersion)
             do {
                 _ = try await client.connect(transport: transport)
             } catch {
-                cleanupFailedLocal(name: row.name)
+                Self.terminateProcessWithoutBlocking(process)
                 throw error
             }
-            clients[row.name] = client
-            return client
-        #endif
-    }
+            return ConnectedLocalClient(client: client, session: session)
+        }
+    #endif
 
     private func cleanupFailedLocal(name: String) {
         #if os(iOS)
@@ -512,8 +553,7 @@ public final class GrizzyMCPNativeRuntime: ObservableObject {
         #else
             clients.removeValue(forKey: name)
             if let session = localSessions.removeValue(forKey: name) {
-                if session.process.isRunning { session.process.terminate() }
-                session.process.waitUntilExit()
+                Self.terminateProcessWithoutBlocking(session.process)
             }
         #endif
     }
@@ -525,8 +565,7 @@ public final class GrizzyMCPNativeRuntime: ObservableObject {
             }
             #if !os(iOS)
                 if let session = localSessions.removeValue(forKey: name) {
-                    if session.process.isRunning { session.process.terminate() }
-                    session.process.waitUntilExit()
+                    Self.terminateProcessWithoutBlocking(session.process)
                 }
             #endif
         }
@@ -536,6 +575,22 @@ public final class GrizzyMCPNativeRuntime: ObservableObject {
         let names = Array(clients.keys)
         for n in names {
             disconnect(name: n)
+        }
+    }
+
+    private nonisolated static func terminateProcessWithoutBlocking(_ process: Process) {
+        DispatchQueue.global(qos: .utility).async {
+            if process.isRunning {
+                process.terminate()
+                let deadline = Date().addingTimeInterval(3)
+                while process.isRunning && Date() < deadline {
+                    Thread.sleep(forTimeInterval: 0.05)
+                }
+                if process.isRunning {
+                    process.interrupt()
+                    process.waitUntilExit()
+                }
+            }
         }
     }
 

@@ -1,5 +1,19 @@
 import Foundation
 
+private extension String {
+    /// Avoids `String.index(after:)` traps when the index is already `endIndex`.
+    func safeIndex(after index: Index) -> Index? {
+        guard index < endIndex else { return nil }
+        return self.index(after: index)
+    }
+
+    /// Avoids `String.index(before:)` traps when the index is already `startIndex`.
+    func safeIndex(before index: Index) -> Index? {
+        guard index > startIndex else { return nil }
+        return self.index(before: index)
+    }
+}
+
 /// Mirrors `grizzyclaw/agent/command_parsers.py` `find_json_blocks` for `TOOL_CALL` and balanced `{…}` extraction.
 public enum ToolCallCommandParsing {
     /// Local models often omit `TOOL_CALL =` and emit `{"mcp":...}` (sometimes after junk like `commentary to=…json`).
@@ -123,6 +137,7 @@ public enum ToolCallCommandParsing {
     /// True when the model attempted a tool call but extraction/parsing may have failed.
     public static func looksLikeToolCallAttempt(in text: String) -> Bool {
         if text.range(of: "TOOL_CALL", options: .caseInsensitive) != nil { return true }
+        if text.range(of: "<tool_call", options: .caseInsensitive) != nil { return true }
         return looseMcpJsonStart.firstMatch(
             in: text,
             options: [],
@@ -149,7 +164,45 @@ public enum ToolCallCommandParsing {
                 blocks.append(fallback)
             }
         }
+        for xml in findXmlToolCallJsonObjects(in: text) {
+            if !blocks.contains(xml) {
+                blocks.append(xml)
+            }
+        }
         return blocks
+    }
+
+    /// Some chat models emit XML-style `<tool_call>{…}</tool_call>` instead of `TOOL_CALL = {…}`.
+    private static func findXmlToolCallJsonObjects(in text: String) -> [String] {
+        let openTag = "<tool_call>"
+        let closeTag = "</tool_call>"
+        var out: [String] = []
+        var searchRange = text.startIndex..<text.endIndex
+        while let open = text.range(of: openTag, options: .caseInsensitive, range: searchRange) {
+            guard let close = text.range(
+                of: closeTag,
+                options: .caseInsensitive,
+                range: open.upperBound..<text.endIndex
+            ) else { break }
+            let inner = String(text[open.upperBound..<close.lowerBound])
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            if inner.isEmpty { continue }
+            if let brace = inner.firstIndex(of: "{"),
+               let pair = extractBalancedBrace(inner, start: brace)
+            {
+                let body = repairToolCallJsonBody(String(inner[pair]))
+                if isPlausibleMcpToolPayload(body) || regexExtractToolCallPayload(from: body) != nil {
+                    if !out.contains(body) { out.append(body) }
+                }
+            } else if let payload = regexExtractToolCallPayload(from: inner),
+                      let json = safeJSONString(from: payload)
+            {
+                if !out.contains(json) { out.append(json) }
+            }
+            guard let next = text.safeIndex(after: close.upperBound) else { break }
+            searchRange = next..<text.endIndex
+        }
+        return out
     }
 
     /// When brace extraction fails, still recover `mcp`/`tool` from a TOOL_CALL line via regex.
@@ -162,13 +215,15 @@ public enum ToolCallCommandParsing {
             let tail = sanitized[r.lowerBound...]
             let line = tail.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? String(tail)
             guard let brace = line.firstIndex(of: "{") else {
-                searchRange = sanitized.index(after: r.lowerBound)..<sanitized.endIndex
+                guard let next = sanitized.safeIndex(after: r.lowerBound) else { break }
+                searchRange = next..<sanitized.endIndex
                 continue
             }
             let chunk = String(line[brace...])
             if let pair = extractBalancedBrace(chunk, start: chunk.startIndex),
                isPlausibleMcpToolPayload(repairToolCallJsonBody(String(chunk[pair]))) {
-                searchRange = sanitized.index(after: r.lowerBound)..<sanitized.endIndex
+                guard let next = sanitized.safeIndex(after: r.lowerBound) else { break }
+                searchRange = next..<sanitized.endIndex
                 continue
             }
             if let payload = regexExtractToolCallPayload(from: chunk),
@@ -176,7 +231,8 @@ public enum ToolCallCommandParsing {
                !out.contains(json) {
                 out.append(json)
             }
-            searchRange = sanitized.index(after: r.lowerBound)..<sanitized.endIndex
+            guard let next = sanitized.safeIndex(after: r.lowerBound) else { break }
+            searchRange = next..<sanitized.endIndex
         }
         return out
     }
@@ -201,25 +257,32 @@ public enum ToolCallCommandParsing {
         while let r = text.range(of: prefix, options: .caseInsensitive, range: searchRange, locale: nil) {
             let afterPrefix = text.index(r.upperBound, offsetBy: 0, limitedBy: text.endIndex) ?? text.endIndex
             guard let eqRange = text.range(of: "=", range: afterPrefix..<text.endIndex) else {
-                searchRange = text.index(after: r.upperBound)..<text.endIndex
+                guard let next = text.safeIndex(after: r.upperBound) else { break }
+                searchRange = next..<text.endIndex
                 continue
             }
-            var i = text.index(after: eqRange.upperBound)
+            guard var i = text.safeIndex(after: eqRange.upperBound) else {
+                guard let next = text.safeIndex(after: r.upperBound) else { break }
+                searchRange = next..<text.endIndex
+                continue
+            }
             while i < text.endIndex, text[i].isWhitespace { text.formIndex(after: &i) }
-            if text[i..<text.endIndex].hasPrefix("```") {
-                if let fence = text[i...].firstIndex(of: "\n") {
-                    i = text.index(after: fence)
+            if i < text.endIndex, text[i..<text.endIndex].hasPrefix("```") {
+                if let fence = text[i...].firstIndex(of: "\n"), let afterFence = text.safeIndex(after: fence) {
+                    i = afterFence
                 }
             }
             while i < text.endIndex, text[i].isWhitespace { text.formIndex(after: &i) }
             guard i < text.endIndex, text[i] == "{" else {
-                searchRange = text.index(after: r.upperBound)..<text.endIndex
+                guard let next = text.safeIndex(after: r.upperBound) else { break }
+                searchRange = next..<text.endIndex
                 continue
             }
             if let pair = extractBalancedBrace(text, start: i) {
                 blocks.append(String(text[pair]))
             }
-            searchRange = text.index(after: r.upperBound)..<text.endIndex
+            guard let next = text.safeIndex(after: r.upperBound) else { break }
+            searchRange = next..<text.endIndex
         }
         return blocks
     }
@@ -247,8 +310,9 @@ public enum ToolCallCommandParsing {
                   let toolR = Range(match.range(at: 2), in: text),
                   let fullR = Range(match.range(at: 0), in: text)
             else { return }
-            let braceStart = text.index(before: fullR.upperBound)
-            guard braceStart < text.endIndex, text[braceStart] == "{" else { return }
+            guard let braceStart = text.safeIndex(before: fullR.upperBound),
+                  braceStart < text.endIndex, text[braceStart] == "{"
+            else { return }
             guard let argRange = extractBalancedBrace(text, start: braceStart) else { return }
             let argsRaw = String(text[argRange])
             guard let argsData = argsRaw.data(using: .utf8),
@@ -278,8 +342,9 @@ public enum ToolCallCommandParsing {
                   let mcpR = Range(match.range(at: 1), in: text),
                   let fullR = Range(match.range(at: 0), in: text)
             else { return }
-            let braceStart = text.index(before: fullR.upperBound)
-            guard braceStart < text.endIndex, text[braceStart] == "{" else { return }
+            guard let braceStart = text.safeIndex(before: fullR.upperBound),
+                  braceStart < text.endIndex, text[braceStart] == "{"
+            else { return }
             guard let argRange = extractBalancedBrace(text, start: braceStart) else { return }
             let argsRaw = String(text[argRange])
             guard let argsData = argsRaw.data(using: .utf8),
@@ -341,28 +406,43 @@ public enum ToolCallCommandParsing {
             }
             let afterPrefix = r.upperBound
             guard let eqRange = trimmed.range(of: "=", range: afterPrefix..<trimmed.endIndex) else {
-                searchRange = trimmed.index(after: r.upperBound)..<trimmed.endIndex
+                guard let next = trimmed.safeIndex(after: r.upperBound) else { break }
+                searchRange = next..<trimmed.endIndex
                 continue
             }
-            var i = trimmed.index(after: eqRange.upperBound)
-            while i < trimmed.endIndex, trimmed[i].isWhitespace { i = trimmed.index(after: i) }
-            if trimmed[i..<trimmed.endIndex].hasPrefix("```") {
-                if let fence = trimmed[i...].firstIndex(of: "\n") {
-                    i = trimmed.index(after: fence)
+            guard var i = trimmed.safeIndex(after: eqRange.upperBound) else {
+                guard let next = trimmed.safeIndex(after: r.upperBound) else { break }
+                searchRange = next..<trimmed.endIndex
+                continue
+            }
+            while i < trimmed.endIndex, trimmed[i].isWhitespace {
+                guard let next = trimmed.safeIndex(after: i) else { break }
+                i = next
+            }
+            if i < trimmed.endIndex, trimmed[i..<trimmed.endIndex].hasPrefix("```") {
+                if let fence = trimmed[i...].firstIndex(of: "\n"), let afterFence = trimmed.safeIndex(after: fence) {
+                    i = afterFence
                 }
             }
-            while i < trimmed.endIndex, trimmed[i].isWhitespace { i = trimmed.index(after: i) }
+            while i < trimmed.endIndex, trimmed[i].isWhitespace {
+                guard let next = trimmed.safeIndex(after: i) else { break }
+                i = next
+            }
             guard i < trimmed.endIndex, trimmed[i] == "{" else {
-                searchRange = trimmed.index(after: r.upperBound)..<trimmed.endIndex
+                guard let next = trimmed.safeIndex(after: r.upperBound) else { break }
+                searchRange = next..<trimmed.endIndex
                 continue
             }
             if let pair = extractBalancedBrace(trimmed, start: i) {
                 ranges.append(blockStart..<pair.upperBound)
             }
-            searchRange = trimmed.index(after: r.upperBound)..<trimmed.endIndex
+            guard let next = trimmed.safeIndex(after: r.upperBound) else { break }
+            searchRange = next..<trimmed.endIndex
         }
         ranges.append(contentsOf: rangesOfLooseMcpToolJson(in: trimmed))
         ranges.append(contentsOf: rangesOfCommentaryRoutedPreamble(in: trimmed))
+        ranges.append(contentsOf: rangesOfXmlToolCallBlocks(in: trimmed))
+        ranges.append(contentsOf: rangesOfOrphanToolCallTags(in: trimmed))
         guard !ranges.isEmpty else { return trimmed.trimmingCharacters(in: .whitespacesAndNewlines) }
         var out = ""
         var pos = trimmed.startIndex
@@ -399,8 +479,9 @@ public enum ToolCallCommandParsing {
                 guard let match, match.numberOfRanges >= 3,
                       let fullR = Range(match.range(at: 0), in: text)
                 else { return }
-                let braceStart = text.index(before: fullR.upperBound)
-                guard braceStart < text.endIndex, text[braceStart] == "{" else { return }
+                guard let braceStart = text.safeIndex(before: fullR.upperBound),
+                      braceStart < text.endIndex, text[braceStart] == "{"
+                else { return }
                 guard let argRange = extractBalancedBrace(text, start: braceStart) else { return }
                 ranges.append(fullR.lowerBound..<argRange.upperBound)
             }
@@ -409,10 +490,43 @@ public enum ToolCallCommandParsing {
             guard let match, match.numberOfRanges >= 2,
                   let fullR = Range(match.range(at: 0), in: text)
             else { return }
-            let braceStart = text.index(before: fullR.upperBound)
-            guard braceStart < text.endIndex, text[braceStart] == "{" else { return }
+            guard let braceStart = text.safeIndex(before: fullR.upperBound),
+                  braceStart < text.endIndex, text[braceStart] == "{"
+            else { return }
             guard let argRange = extractBalancedBrace(text, start: braceStart) else { return }
             ranges.append(fullR.lowerBound..<argRange.upperBound)
+        }
+        return ranges
+    }
+
+    /// Strips lone `<tool_call>` / `</tool_call>` lines models emit without JSON (common MLX failure mode).
+    private static func rangesOfOrphanToolCallTags(in text: String) -> [Range<String.Index>] {
+        var ranges: [Range<String.Index>] = []
+        for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
+            let t = line.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            if t == "<tool_call>" || t == "</tool_call>" || t == "<tool_call" || t == "<tool_call/>" {
+                if let r = text.range(of: line, options: .literal) {
+                    ranges.append(r)
+                }
+            }
+        }
+        return ranges
+    }
+
+    private static func rangesOfXmlToolCallBlocks(in text: String) -> [Range<String.Index>] {
+        let openTag = "<tool_call>"
+        let closeTag = "</tool_call>"
+        var ranges: [Range<String.Index>] = []
+        var searchRange = text.startIndex..<text.endIndex
+        while let open = text.range(of: openTag, options: .caseInsensitive, range: searchRange) {
+            guard let close = text.range(
+                of: closeTag,
+                options: .caseInsensitive,
+                range: open.upperBound..<text.endIndex
+            ) else { break }
+            ranges.append(open.lowerBound..<close.upperBound)
+            guard let next = text.safeIndex(after: close.upperBound) else { break }
+            searchRange = next..<text.endIndex
         }
         return ranges
     }
@@ -476,8 +590,7 @@ public enum ToolCallCommandParsing {
                 depth += 1
             } else if c == "}" {
                 depth -= 1
-                if depth == 0 {
-                    let end = s.index(after: i)
+                if depth == 0, let end = s.safeIndex(after: i) {
                     return start..<end
                 }
             }

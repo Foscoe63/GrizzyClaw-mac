@@ -4,16 +4,19 @@ import XCTest
 final class SchedulerImprovementsTests: XCTestCase {
     func testAsyncTimeoutThrowsWhenExceeded() async {
         do {
-            _ = try await AsyncTimeout.withTimeout(seconds: 1) {
+            _ = try await GrizzyAsyncTimeout.run(
+                seconds: 1,
+                timeoutError: GrizzyAsyncTimeout.GrizzyAsyncTimeoutError.timedOut(seconds: 1)
+            ) {
                 try await Task.sleep(nanoseconds: 2_000_000_000)
                 return "slow"
             }
             XCTFail("Expected timeout")
-        } catch let err as AsyncTimeoutError {
+        } catch let err as GrizzyAsyncTimeout.GrizzyAsyncTimeoutError {
             if case .timedOut(let seconds) = err {
                 XCTAssertEqual(seconds, 1)
             } else {
-                XCTFail("Wrong AsyncTimeoutError case")
+                XCTFail("Wrong GrizzyAsyncTimeoutError case")
             }
         } catch {
             XCTFail("Unexpected error: \(error)")

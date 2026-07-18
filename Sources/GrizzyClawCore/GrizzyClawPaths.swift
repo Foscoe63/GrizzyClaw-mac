@@ -76,6 +76,11 @@ public enum GrizzyClawPaths {
         userDataDirectory.appendingPathComponent("scheduler_owner.json")
     }
 
+    /// `~/.grizzyclaw/scheduler_last_fire.json` — last cron fire instant per task (dedup across restarts).
+    public static var schedulerLastFireJSON: URL {
+        userDataDirectory.appendingPathComponent("scheduler_last_fire.json")
+    }
+
     /// `~/.grizzyclaw/scheduled_runs/` — append-only scheduled task run history.
     public static var scheduledRunsDirectory: URL {
         userDataDirectory.appendingPathComponent("scheduled_runs", isDirectory: true)
@@ -133,6 +138,28 @@ public enum GrizzyClawPaths {
         userDataDirectory.appendingPathComponent("mlx_models", isDirectory: true)
     }
 
+    /// `~/.grizzyclaw/support/mcp-venv/bin/python` — Python 3.10+ venv with `mcp` for MCP helper scripts.
+    public static var mcpPythonVenvExecutable: URL {
+        userDataDirectory.appendingPathComponent("support/mcp-venv/bin/python", isDirectory: false)
+    }
+
+    /// Prefers the user MCP venv, then Homebrew/local `python3`. Override with `GRIZZYCLAW_MCP_PYTHON`.
+    public static func resolveMCPPython3Executable() -> String {
+        if let fromEnv = ProcessInfo.processInfo.environment["GRIZZYCLAW_MCP_PYTHON"],
+            !fromEnv.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        {
+            let expanded = (fromEnv as NSString).expandingTildeInPath
+            if FileManager.default.isExecutableFile(atPath: expanded) { return expanded }
+        }
+        let venv = mcpPythonVenvExecutable.path
+        if FileManager.default.isExecutableFile(atPath: venv) { return venv }
+        for p in ["/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3"]
+        where FileManager.default.isExecutableFile(atPath: p) {
+            return p
+        }
+        return "/usr/bin/python3"
+    }
+
     /// Creates `mlx_models/` if needed.
     @discardableResult
     public static func ensureMLXModelsDirectoryExists() throws -> URL {
@@ -141,7 +168,7 @@ public enum GrizzyClawPaths {
         return url
     }
 
-    /// Resolves Hugging Face hub download root for MLX (`HubApi(downloadBase:)`). Empty or nil `userConfiguredPath` uses ``mlxModelsDirectory``; otherwise expands `~` and ensures the directory exists.
+    /// Resolves Hugging Face hub download root for MLX (`HubClient` cache under `hub/`, plus legacy `models/…`). Empty or nil `userConfiguredPath` uses ``mlxModelsDirectory``; otherwise expands `~` and ensures the directory exists.
     public static func mlxDownloadRoot(userConfiguredPath: String?) throws -> URL {
         let raw = userConfiguredPath?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let url: URL

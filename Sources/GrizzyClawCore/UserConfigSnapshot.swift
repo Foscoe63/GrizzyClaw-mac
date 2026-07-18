@@ -64,6 +64,13 @@ public struct UserConfigSnapshot: Sendable, Equatable {
     /// Optional gateway WebSocket auth for `sessions_send` (`gateway_auth_token` in `config.yaml`; Python `Settings.gateway_auth_token`).
     public var gatewayAuthToken: String?
 
+    /// Privacy filter toggle (`privacy_filter_enabled`).
+    public var privacyFilterEnabled: Bool
+    /// Redact before cloud sends (`privacy_filter_redact_before_cloud_send`).
+    public var privacyFilterRedactBeforeCloudSend: Bool
+    /// Fail closed when high-confidence critical PII is detected.
+    public var privacyFilterFailClosed: Bool
+
     public static let empty = UserConfigSnapshot(
         configPathDisplay: "",
         fileMissing: false,
@@ -101,7 +108,10 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         sessionPersistence: true,
         scheduledTaskRunTimeoutSeconds: 300,
         autoStartNativeDaemonAtLaunch: false,
-        gatewayAuthToken: nil
+        gatewayAuthToken: nil,
+        privacyFilterEnabled: true,
+        privacyFilterRedactBeforeCloudSend: true,
+        privacyFilterFailClosed: true
     )
 
     /// Defaults with `fileMissing == true` (no `config.yaml` on disk yet).
@@ -144,7 +154,10 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             sessionPersistence: e.sessionPersistence,
             scheduledTaskRunTimeoutSeconds: e.scheduledTaskRunTimeoutSeconds,
             autoStartNativeDaemonAtLaunch: e.autoStartNativeDaemonAtLaunch,
-            gatewayAuthToken: nil
+            gatewayAuthToken: nil,
+            privacyFilterEnabled: true,
+            privacyFilterRedactBeforeCloudSend: true,
+            privacyFilterFailClosed: true
         )
     }
 
@@ -185,7 +198,10 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         sessionPersistence: Bool,
         scheduledTaskRunTimeoutSeconds: Int,
         autoStartNativeDaemonAtLaunch: Bool,
-        gatewayAuthToken: String?
+        gatewayAuthToken: String?,
+        privacyFilterEnabled: Bool,
+        privacyFilterRedactBeforeCloudSend: Bool,
+        privacyFilterFailClosed: Bool
     ) {
         self.configPathDisplay = configPathDisplay
         self.fileMissing = fileMissing
@@ -224,6 +240,9 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         self.scheduledTaskRunTimeoutSeconds = scheduledTaskRunTimeoutSeconds
         self.autoStartNativeDaemonAtLaunch = autoStartNativeDaemonAtLaunch
         self.gatewayAuthToken = gatewayAuthToken
+        self.privacyFilterEnabled = privacyFilterEnabled
+        self.privacyFilterRedactBeforeCloudSend = privacyFilterRedactBeforeCloudSend
+        self.privacyFilterFailClosed = privacyFilterFailClosed
     }
 
     /// Parse YAML-loaded dictionary (same keys as Python `Settings` / `yaml.safe_load`).
@@ -291,7 +310,10 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             sessionPersistence: bool("session_persistence", true),
             scheduledTaskRunTimeoutSeconds: int("scheduled_task_run_timeout_seconds", 300),
             autoStartNativeDaemonAtLaunch: bool("auto_start_native_daemon_at_launch", false),
-            gatewayAuthToken: optionalSecret("gateway_auth_token")
+            gatewayAuthToken: optionalSecret("gateway_auth_token"),
+            privacyFilterEnabled: bool("privacy_filter_enabled", true),
+            privacyFilterRedactBeforeCloudSend: bool("privacy_filter_redact_before_cloud_send", true),
+            privacyFilterFailClosed: bool("privacy_filter_fail_closed", true)
         )
     }
 

@@ -1,0 +1,28 @@
+disabled_rules:
+  - trailing_newline
+  - line_length
+  - function_body_length
+  - file_length
+opt_in_rules:
+  - empty_count
+  - explicit_init
+  - force_unwrapping
+  - trailing_semicolon
+  - vertical_whitespace
+included:
+  - Sources
+  - Tests
+excluded:
+  - .build
+  - Build
+  - Sources/GrizzyClawCore/Resources
+force_try:
+  severity: warning
+force_cast:
+  severity: error
+type_body_length:
+  warning: 200
+  error: 350
+file_length:
+  warning: 500
+  error: 800

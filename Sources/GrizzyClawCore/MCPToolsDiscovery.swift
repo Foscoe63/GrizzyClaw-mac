@@ -125,7 +125,9 @@ public enum MCPToolsDiscovery {
                     await DiscoveryCache.shared.put(mergedEmpty, for: cacheKey)
                     return mergedEmpty
                 }
-                let native = try await GrizzyMCPNativeRuntime.shared.discoverTools(servers: rowsToProbe)
+                let native = try await Task.detached(priority: .userInitiated) {
+                    try await GrizzyMCPNativeRuntime.discoverTools(servers: rowsToProbe)
+                }.value
                 let merged = native.mergingPythonInternalTools()
                 await DiscoveryCache.shared.put(merged, for: cacheKey)
                 return merged
@@ -144,7 +146,7 @@ public enum MCPToolsDiscovery {
         guard let scriptURL = resolveMcpDiscoverScriptURL() else {
             throw MCPToolsDiscoveryError.scriptResourceMissing
         }
-        let python = resolvePython3Executable()
+        let python = GrizzyClawPaths.resolveMCPPython3Executable()
         guard FileManager.default.isExecutableFile(atPath: python) else {
             throw MCPToolsDiscoveryError.pythonNotFound
         }
@@ -239,14 +241,6 @@ public enum MCPToolsDiscovery {
             }
         }
         return nil
-    }
-
-    private static func resolvePython3Executable() -> String {
-        for p in ["/usr/bin/python3", "/opt/homebrew/bin/python3", "/usr/local/bin/python3"]
-        where FileManager.default.isExecutableFile(atPath: p) {
-            return p
-        }
-        return "/usr/bin/python3"
     }
 
     static func probeRows(rows: [MCPServerRow], onlyServerNames: Set<String>? = nil)
@@ -351,7 +345,8 @@ extension MCPToolsDiscoveryResult {
                     "cron": .object([
                         "type": .string("string"),
                         "description": .string(
-                            "Standard 5-field cron (minute hour day month weekday), e.g. `0 6 * * *` for daily at 06:00."
+                            "Standard 5-field cron in the Mac's local time zone (minute hour day month weekday), "
+                                + "e.g. `30 23 * * *` for daily at 11:30 PM local. Do not convert to UTC."
                         ),
                     ]),
                     "message": .object([
@@ -368,6 +363,50 @@ extension MCPToolsDiscoveryResult {
                     ]),
                 ]),
                 "required": .array([.string("name"), .string("cron"), .string("message")]),
+            ])
+        ),
+        .init(
+            server: "grizzyclaw",
+            name: "update_scheduled_task",
+            description:
+                "Update an existing scheduled task in GrizzyClaw Scheduler (~/.grizzyclaw/scheduled_tasks.json). "
+                + "Use when the user wants to change cron, message, or name of a task that already exists.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "additionalProperties": .bool(false),
+                "properties": .object([
+                    "task_id": .object([
+                        "type": .string("string"),
+                        "description": .string("Task id from create_scheduled_task or list_scheduled_tasks."),
+                    ]),
+                    "name": .object([
+                        "type": .string("string"),
+                        "description": .string("Optional new label shown in the Scheduler window."),
+                    ]),
+                    "cron": .object([
+                        "type": .string("string"),
+                        "description": .string(
+                            "Optional new 5-field cron in local time, e.g. `30 23 * * *` for 11:30 PM local."
+                        ),
+                    ]),
+                    "message": .object([
+                        "type": .string("string"),
+                        "description": .string(
+                            "Optional new prompt for each run. Include an explicit output file path when the task should save a file."
+                        ),
+                    ]),
+                    "workspace_id": .object([
+                        "type": .string("string"),
+                        "description": .string("Optional workspace id for the task."),
+                    ]),
+                    "mcp_post_action": .object([
+                        "type": .string("object"),
+                        "description": .string(
+                            "Optional follow-up MCP call after the run: { \"mcp\", \"tool\", \"arguments\" }."
+                        ),
+                    ]),
+                ]),
+                "required": .array([.string("task_id")]),
             ])
         ),
         .init(
@@ -452,7 +491,31 @@ extension MCPToolsDiscoveryResult {
         .init(
             server: "grizzyclaw",
             name: "run_scheduled_task",
-            description: "Run a scheduled task immediately by task id."
+            description:
+                "Run a scheduled task immediately by task id. Waits for completion by default and returns the run result.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "additionalProperties": .bool(false),
+                "properties": .object([
+                    "task_id": .object([
+                        "type": .string("string"),
+                        "description": .string("Task id from create_scheduled_task or list_scheduled_tasks."),
+                    ]),
+                    "wait": .object([
+                        "type": .string("boolean"),
+                        "description": .string(
+                            "When true (default), block until the task finishes and return its result. "
+                                + "When false, start the task and return immediately with status \"started\"."
+                        ),
+                        "default": .bool(true),
+                    ]),
+                    "blocking": .object([
+                        "type": .string("boolean"),
+                        "description": .string("Alias for `wait`."),
+                    ]),
+                ]),
+                "required": .array([.string("task_id")]),
+            ])
         ),
     ]
 

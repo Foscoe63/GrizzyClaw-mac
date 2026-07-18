@@ -78,6 +78,7 @@ public enum OpenAICompatibleStreamClient {
             }
 
             try await parseSSE(bytes: bytes, continuation: continuation)
+            continuation.yield("\n")
             continuation.finish()
         } catch is CancellationError {
             continuation.finish()

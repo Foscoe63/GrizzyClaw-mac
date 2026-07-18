@@ -31,6 +31,38 @@ final class ScheduledTaskToolTests: XCTestCase {
         XCTAssertEqual(tasks[0].workspaceId, "ws_other")
     }
 
+    func testUpdateScheduledTaskMergesPartialFields() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("scheduled_tasks.json")
+
+        let created = try ScheduledTasksRepository.create(
+            name: "Security check",
+            cron: "30 4 * * *",
+            message: "Old instructions",
+            to: url
+        )
+
+        let out = GrizzyClawInternalToolStubs.result(
+            tool: "update_scheduled_task",
+            arguments: [
+                "task_id": created.taskId,
+                "cron": "30 23 * * *",
+                "message": "Run security audit; save to ~/Documents/Security.md",
+            ],
+            workspaceId: nil,
+            config: UserConfigSnapshot.empty,
+            scheduledTasksURL: url
+        )
+
+        XCTAssertTrue(out.contains(created.taskId))
+        let tasks = try ScheduledTasksRepository.load(from: url)
+        XCTAssertEqual(tasks[0].name, "Security check")
+        XCTAssertEqual(tasks[0].cron, "30 23 * * *")
+        XCTAssertEqual(tasks[0].message, "Run security audit; save to ~/Documents/Security.md")
+    }
+
     func testRepositoryUpdateVisibleToListScheduledTasksTool() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -62,7 +94,7 @@ final class ScheduledTaskToolTests: XCTestCase {
         XCTAssertFalse(out.contains("old message"))
     }
 
-    func testRunScheduledTaskQueuesNativeRun() {
+    func testRunScheduledTaskDefaultsToWaitModeOnMainThreadAvoidsDeadlock() {
         let out = GrizzyClawInternalToolStubs.result(
             tool: "run_scheduled_task",
             arguments: ["task_id": "task_deadbeef"],
@@ -70,17 +102,44 @@ final class ScheduledTaskToolTests: XCTestCase {
             config: UserConfigSnapshot.empty
         )
         XCTAssertTrue(out.contains("task_deadbeef"))
-        XCTAssertTrue(out.contains("started"))
+        XCTAssertTrue(out.contains("deadlock_avoided"))
     }
 
-    func testRunScheduledTaskWaitModeReturnsCompletedEnvelope() {
-        let out = GrizzyClawInternalToolStubs.result(
+    func testRunScheduledTaskAsyncWaitModeReturnsCompletedOrFailed() async {
+        let out = await GrizzyClawInternalToolStubs.resultAsync(
             tool: "run_scheduled_task",
-            arguments: ["task_id": "task_missing", "wait": true],
+            arguments: ["task_id": "task_deadbeef", "wait": true],
             workspaceId: "ws_test",
             config: UserConfigSnapshot.empty
         )
+        XCTAssertTrue(out.contains("task_deadbeef"))
         XCTAssertTrue(out.contains("run_failed") || out.contains("completed") || out.contains("not found"))
+    }
+
+    func testRunScheduledTaskFireAndForgetReturnsStarted() {
+        let out = GrizzyClawInternalToolStubs.result(
+            tool: "run_scheduled_task",
+            arguments: ["task_id": "task_deadbeef", "wait": false],
+            workspaceId: "ws_test",
+            config: UserConfigSnapshot.empty
+        )
+        XCTAssertTrue(out.contains("task_deadbeef"))
+        XCTAssertTrue(out.contains("started"))
+    }
+
+    func testRunScheduledTaskWaitModeOffMainThreadReturnsCompletedEnvelope() {
+        let exp = expectation(description: "off-main")
+        DispatchQueue.global(qos: .userInitiated).async {
+            let out = GrizzyClawInternalToolStubs.result(
+                tool: "run_scheduled_task",
+                arguments: ["task_id": "task_missing", "wait": true],
+                workspaceId: "ws_test",
+                config: UserConfigSnapshot.empty
+            )
+            XCTAssertTrue(out.contains("run_failed") || out.contains("completed") || out.contains("not found"))
+            exp.fulfill()
+        }
+        wait(for: [exp], timeout: 60)
     }
 
     func testCreateScheduledTaskRejectsInvalidCron() {

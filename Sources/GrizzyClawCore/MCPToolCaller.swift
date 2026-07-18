@@ -79,7 +79,7 @@ public enum MCPToolCaller {
         guard let scriptURL = resolveScriptURL() else {
             throw MCPToolCallerError.scriptMissing
         }
-        let python = resolvePython3Executable()
+        let python = GrizzyClawPaths.resolveMCPPython3Executable()
         guard FileManager.default.isExecutableFile(atPath: python) else {
             throw MCPToolCallerError.pythonNotFound
         }
@@ -240,12 +240,6 @@ public enum MCPToolCaller {
         return nil
     }
 
-    private static func resolvePython3Executable() -> String {
-        for p in ["/usr/bin/python3", "/opt/homebrew/bin/python3", "/usr/local/bin/python3"] where FileManager.default.isExecutableFile(atPath: p) {
-            return p
-        }
-        return "/usr/bin/python3"
-    }
 }
 
 private final class MCPToolCallerBundleAnchor: NSObject {}

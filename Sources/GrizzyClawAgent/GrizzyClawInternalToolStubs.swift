@@ -18,6 +18,27 @@ public enum GrizzyClawInternalToolStubs {
         )
     }
 
+    /// Async entry for chat/gateway tool loops. Required for `run_scheduled_task` with `wait=true`
+    /// (blocking the main thread while awaiting MainActor work deadlocks the UI).
+    @MainActor
+    public static func resultAsync(
+        tool: String,
+        arguments: [String: Any],
+        workspaceId: String?,
+        config: UserConfigSnapshot
+    ) async -> String {
+        if tool == "run_scheduled_task" {
+            return await runScheduledTaskAsync(arguments: arguments)
+        }
+        return result(
+            tool: tool,
+            arguments: arguments,
+            workspaceId: workspaceId,
+            config: config,
+            scheduledTasksURL: GrizzyClawPaths.scheduledTasksJSON
+        )
+    }
+
     static func result(
         tool: String,
         arguments: [String: Any],
@@ -37,6 +58,8 @@ public enum GrizzyClawInternalToolStubs {
             )
         case "create_scheduled_task":
             return createScheduledTask(arguments: arguments, scheduledTasksURL: scheduledTasksURL)
+        case "update_scheduled_task":
+            return updateScheduledTask(arguments: arguments, scheduledTasksURL: scheduledTasksURL)
         case "list_scheduled_tasks":
             return listScheduledTasks(from: scheduledTasksURL)
         case "run_scheduled_task":
@@ -110,7 +133,7 @@ private extension GrizzyClawInternalToolStubs {
                 tool: "grizzyclaw.create_scheduled_task",
                 kind: "invalid_args",
                 message:
-                    "Invalid cron expression `\(cron)`. Use standard 5-field cron (minute hour day month weekday), e.g. `0 6 * * *`.",
+                    "Invalid cron expression `\(cron)`. Use standard 5-field cron in local time (minute hour day month weekday), e.g. `30 23 * * *` for 11:30 PM local.",
                 field: "cron"
             )
         }
@@ -142,6 +165,91 @@ private extension GrizzyClawInternalToolStubs {
             )
         } catch {
             return ToolEnvelope.fromError(error, tool: "grizzyclaw.create_scheduled_task")
+        }
+    }
+
+    static func updateScheduledTask(arguments: [String: Any], scheduledTasksURL: URL) -> String {
+        let taskId = firstNonEmptyString(in: arguments, keys: ["task_id", "id", "taskId"])
+        guard !taskId.isEmpty else {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.update_scheduled_task",
+                kind: "invalid_args",
+                message: "Missing required argument `task_id`.",
+                field: "task_id"
+            )
+        }
+
+        do {
+            let tasks = try ScheduledTasksRepository.load(from: scheduledTasksURL)
+            guard let existing = tasks.first(where: { $0.taskId == taskId }) else {
+                return ToolEnvelope.failure(
+                    tool: "grizzyclaw.update_scheduled_task",
+                    kind: "not_found",
+                    message: "Scheduled task not found: \(taskId).",
+                    field: "task_id"
+                )
+            }
+
+            let nameArg = firstNonEmptyString(in: arguments, keys: ["name", "title", "task_name"])
+            let cronArg = firstNonEmptyString(in: arguments, keys: ["cron", "schedule", "schedule_cron", "crontab"])
+            let messageArg = firstNonEmptyString(
+                in: arguments,
+                keys: ["message", "prompt", "task_message", "instructions"]
+            )
+            let wsArg = firstNonEmptyString(in: arguments, keys: ["workspace_id", "workspaceId"])
+
+            let name = nameArg.isEmpty ? existing.name : nameArg
+            let cron = cronArg.isEmpty ? existing.cron : cronArg
+            let message = messageArg.isEmpty ? existing.message : messageArg
+            let workspaceId: String? = {
+                if !wsArg.isEmpty { return wsArg }
+                return existing.workspaceId
+            }()
+
+            guard CronNextRun.nextDate(cron: cron) != nil else {
+                return ToolEnvelope.failure(
+                    tool: "grizzyclaw.update_scheduled_task",
+                    kind: "invalid_args",
+                    message:
+                        "Invalid cron expression `\(cron)`. Use standard 5-field cron in local time, e.g. `30 23 * * *`.",
+                    field: "cron"
+                )
+            }
+
+            let postAction: MCPPostActionRecord?
+            if arguments.keys.contains("mcp_post_action") {
+                postAction = try mcpPostAction(from: arguments["mcp_post_action"])
+            } else {
+                postAction = existing.mcpPostAction
+            }
+
+            let record = try ScheduledTasksRepository.update(
+                taskId: taskId,
+                name: name,
+                cron: cron,
+                message: message,
+                mcpPostAction: postAction,
+                workspaceId: workspaceId,
+                to: scheduledTasksURL
+            )
+            return ToolEnvelope.success(
+                tool: "grizzyclaw.update_scheduled_task",
+                result: [
+                    "task_id": record.taskId,
+                    "name": record.name,
+                    "cron": record.cron,
+                    "storage_path": scheduledTasksURL.path,
+                ]
+            )
+        } catch let error as ScheduledTasksRepositoryError {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.update_scheduled_task",
+                kind: "not_found",
+                message: error.localizedDescription,
+                field: "task_id"
+            )
+        } catch {
+            return ToolEnvelope.fromError(error, tool: "grizzyclaw.update_scheduled_task")
         }
     }
 
@@ -186,7 +294,16 @@ private extension GrizzyClawInternalToolStubs {
                 message: "Missing required argument `task_id`."
             )
         }
-        let wait = boolArg("wait", in: arguments) ?? boolArg("blocking", in: arguments) ?? false
+        let wait = boolArg("wait", in: arguments) ?? boolArg("blocking", in: arguments) ?? true
+        if wait, Thread.isMainThread {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.run_scheduled_task",
+                kind: "deadlock_avoided",
+                message:
+                    "run_scheduled_task(wait=true) cannot block the UI thread. "
+                    + "The chat agent uses the async path; if you see this, retry the request."
+            )
+        }
         if wait {
             final class WaitBox: @unchecked Sendable {
                 var resultText = ""
@@ -218,6 +335,52 @@ private extension GrizzyClawInternalToolStubs {
                     "result": box.resultText,
                 ]
             )
+        }
+        Task {
+            do {
+                _ = try await GrizzyClawScheduledTaskService.shared.runTaskNow(taskId: taskId)
+            } catch {
+                GrizzyClawLog.error("run_scheduled_task \(taskId): \(error.localizedDescription)")
+            }
+        }
+        return ToolEnvelope.success(
+            tool: "grizzyclaw.run_scheduled_task",
+            result: [
+                "task_id": taskId,
+                "status": "started",
+            ]
+        )
+    }
+
+    @MainActor
+    static func runScheduledTaskAsync(arguments: [String: Any]) async -> String {
+        let taskId = firstNonEmptyString(in: arguments, keys: ["task_id", "id", "taskId"])
+        guard !taskId.isEmpty else {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.run_scheduled_task",
+                kind: "invalid_args",
+                message: "Missing required argument `task_id`."
+            )
+        }
+        let wait = boolArg("wait", in: arguments) ?? boolArg("blocking", in: arguments) ?? true
+        if wait {
+            do {
+                let resultText = try await GrizzyClawScheduledTaskService.shared.runTaskNow(taskId: taskId)
+                return ToolEnvelope.success(
+                    tool: "grizzyclaw.run_scheduled_task",
+                    result: [
+                        "task_id": taskId,
+                        "status": "completed",
+                        "result": resultText,
+                    ]
+                )
+            } catch {
+                return ToolEnvelope.failure(
+                    tool: "grizzyclaw.run_scheduled_task",
+                    kind: "run_failed",
+                    message: error.localizedDescription
+                )
+            }
         }
         Task {
             do {

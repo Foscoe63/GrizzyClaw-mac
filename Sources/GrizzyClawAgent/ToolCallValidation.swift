@@ -29,7 +29,7 @@ public enum ToolCallValidation {
 
         return """
         **❌ Unknown tool `\(requestedServer).\(requestedTool)`.**
-        Use only exact discovered MCP server/tool names for this session. For recurring reminders or background jobs, use `grizzyclaw.create_scheduled_task`, not calendar event tools or invented names like `mcp.events.events`.\(availableSummary)
+        Use only exact discovered MCP server/tool names for this session. For recurring reminders or background jobs, use `grizzyclaw.create_scheduled_task` or `grizzyclaw.update_scheduled_task`, not calendar event tools, a2ui cards, or invented names like `mcp.events.events`.\(availableSummary)
         """
     }
 }

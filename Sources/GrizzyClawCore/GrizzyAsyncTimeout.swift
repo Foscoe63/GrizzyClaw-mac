@@ -4,6 +4,17 @@ import Foundation
 /// which can block until **both** child tasks finish — problematic when one path ignores cancellation
 /// (e.g. `Process.waitUntilExit()` in a detached task).
 public enum GrizzyAsyncTimeout {
+
+    public enum GrizzyAsyncTimeoutError: LocalizedError, Sendable {
+        case timedOut(seconds: Int)
+
+        public var errorDescription: String? {
+            switch self {
+            case .timedOut(let seconds):
+                return "Operation timed out after \(seconds) seconds."
+            }
+        }
+    }
     /// Runs `operation` and completes with its result, or throws `timeoutError` after `seconds`,
     /// cancelling the operation task. Does not wait for the operation to finish after timeout.
     public static func run<T: Sendable>(

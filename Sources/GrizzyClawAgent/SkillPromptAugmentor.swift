@@ -22,7 +22,7 @@ public enum SkillPromptAugmentor {
                 lines.append("- \(builtin.id): \(builtin.name) — \(builtin.description)")
                 if builtin.id.lowercased() == "scheduler" {
                     lines.append(
-                        "  When the user asks for reminders or recurring jobs, prefer grizzyclaw.create_scheduled_task instead of generating standalone code or calendar events."
+                        "  When the user asks for reminders or recurring jobs, prefer grizzyclaw.create_scheduled_task or grizzyclaw.update_scheduled_task instead of generating standalone code, calendar events, or Visual Canvas cards."
                     )
                     lines.append(
                         "  Scheduler is for background recurring tasks and reminders, not calendar events."

@@ -33,13 +33,32 @@ public enum ChatConnectionTest {
         guard HostArchitecture.isAppleSilicon else {
             return PingResult(ok: false, message: "MLX requires Apple silicon (arm64).")
         }
-        if parameters.modelId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        let modelId = parameters.modelId.trimmingCharacters(in: .whitespacesAndNewlines)
+        if modelId.isEmpty {
             return PingResult(ok: false, message: "MLX: set llm_model to a Hugging Face model id.")
+        }
+        if let local = CachedMLXHubRepoIds.localModelDirectory(
+            downloadRoot: parameters.downloadBaseDirectory,
+            repoId: modelId,
+            revision: parameters.revision
+        ) {
+            return PingResult(
+                ok: true,
+                message: "MLX: local weights OK at \(local.path) (\(modelId)@\(parameters.revision))."
+            )
+        }
+        let listed = CachedMLXHubRepoIds.listRepoIds(downloadRoot: parameters.downloadBaseDirectory)
+        if listed.isEmpty {
+            return PingResult(
+                ok: false,
+                message:
+                    "MLX: no models found under \(parameters.downloadBaseDirectory.path). Use Preferences → LLM → MLX Download, or set llm_model to a Hugging Face id (first chat will download)."
+            )
         }
         return PingResult(
             ok: true,
             message:
-                "MLX: Apple silicon OK — model \(parameters.modelId)@\(parameters.revision). First chat may download weights to \(parameters.downloadBaseDirectory.path)."
+                "MLX: \(modelId) not on disk yet (\(listed.count) other model(s) cached). First chat may download weights to \(parameters.downloadBaseDirectory.path)."
         )
     }
 

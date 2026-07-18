@@ -2,7 +2,7 @@ import AppKit
 import GrizzyClawCore
 import SwiftUI
 
-/// Parity with Python `MemoryDialog` (`grizzyclaw/gui/memory_dialog.py`).
+/// Parity with Python `MemoryDialog` + hybrid 3-layer memory browser.
 struct MemoryMainView: View {
     @ObservedObject var workspaceStore: WorkspaceStore
     var selectedWorkspaceId: String?
@@ -22,6 +22,13 @@ struct MemoryMainView: View {
     @State private var infoAlertTitle = ""
     @State private var infoAlertMessage = ""
     @State private var showInfoAlert = false
+
+    @State private var hybridSearchQuery = ""
+    @State private var selectedHybridLayer: MemoryLayer? = nil
+    @State private var hybridResults: [MemorySearchResult] = []
+    @State private var hybridSummary: MemorySummary = .init()
+    @State private var showHybridPanel = false
+    @State private var layerFilter: MemoryLayer? = nil
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -56,13 +63,14 @@ struct MemoryMainView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 15) {
-            Text(summaryText)
-                .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(palette.fg)
-                .padding(10)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(palette.summaryBg)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+            HStack {
+                Text(summaryText)
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(palette.fg)
+                Spacer()
+                Button("Hybrid Memory") { refreshHybrid() }
+                    .controlSize(.small)
+            }
 
             HStack {
                 Text("Category:")
@@ -73,8 +81,12 @@ struct MemoryMainView: View {
                     }
                 }
                 .labelsHidden()
-                .frame(width: 240)
+                .frame(width: 220)
                 Spacer()
+            }
+
+            if showHybridPanel, let url = dbURL {
+                hybridSearchPanel(dbURL: url)
             }
 
             ScrollView {
@@ -111,27 +123,17 @@ struct MemoryMainView: View {
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(palette.bg)
-        .onChange(of: selectedCategoryTag) { _, _ in
-            refreshListOnly()
-        }
-        .onAppear {
-            refresh()
-        }
-        .onChange(of: selectedWorkspaceId) { _, _ in
-            refresh()
-        }
+        .onChange(of: selectedCategoryTag) { _, _ in refreshListOnly() }
+        .onAppear { refresh() }
+        .onChange(of: selectedWorkspaceId) { _, _ in refresh() }
         .alert("Confirm Delete", isPresented: $showDeleteConfirm) {
-            Button("Delete", role: .destructive) {
-                performDeleteSelected()
-            }
+            Button("Delete", role: .destructive) { performDeleteSelected() }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Delete this memory?")
         }
         .alert("Confirm Clear", isPresented: $showClearConfirm) {
-            Button("Clear", role: .destructive) {
-                performClearAll()
-            }
+            Button("Clear", role: .destructive) { performClearAll() }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Clear ALL memories for this user?")
@@ -140,6 +142,73 @@ struct MemoryMainView: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text(infoAlertMessage)
+        }
+    }
+
+    @ViewBuilder
+    private func hybridSearchPanel(dbURL: URL) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                TextField("Search memories...", text: $hybridSearchQuery)
+                    .textFieldStyle(.roundedBorder)
+                    .controlSize(.small)
+                Button("Search") { searchHybrid(dbURL: dbURL) }
+                    .controlSize(.small)
+                Button("Hide") { showHybridPanel = false }
+                    .controlSize(.small)
+            }
+
+            Picker("Layer", selection: $selectedHybridLayer) {
+                Text("All").tag(nil as MemoryLayer?)
+                ForEach(MemoryLayer.allCases, id: \.self) { layer in
+                    Text("\(layer.displayName) (\(hybridSummary.byLayer[layer] ?? 0))").tag(layer as MemoryLayer?)
+                }
+            }
+            .controlSize(.small)
+            .pickerStyle(.segmented)
+
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 4) {
+                    ForEach(Array(hybridResults.prefix(50).enumerated()), id: \.element.id) { idx, result in
+                        hybridResultRow(result)
+                            .padding(.vertical, 6)
+                            .padding(.horizontal, 10)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(rowBackground(idx: idx, selected: false))
+                    }
+                }
+            }
+            .frame(height: 220)
+            .background(palette.summaryBg)
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(palette.border, lineWidth: 1))
+        }
+        .padding(.top, 8)
+    }
+
+    private func hybridResultRow(_ result: MemorySearchResult) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(result.fact.layer.displayName)
+                    .font(.caption2)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(palette.accent.opacity(0.15))
+                    .clipShape(Capsule())
+                Text(result.fact.category)
+                    .font(.caption2)
+                    .foregroundStyle(palette.fg.opacity(0.8))
+                Spacer()
+                Text("\(Int(result.score * 100))%")
+                    .font(.caption2)
+                    .foregroundStyle(palette.fg.opacity(0.6))
+            }
+            Text(result.fact.content)
+                .font(.system(size: 13))
+                .foregroundStyle(palette.fg)
+                .lineLimit(3)
+            Text(result.matchReason)
+                .font(.caption2)
+                .foregroundStyle(palette.fg.opacity(0.5))
         }
     }
 
@@ -207,6 +276,37 @@ struct MemoryMainView: View {
         } catch {
             summaryText = "Error loading memory: \(error.localizedDescription)"
             memories = []
+        }
+    }
+
+    private func refreshHybrid() {
+        guard let url = dbURL else { return }
+        do {
+            showHybridPanel.toggle()
+            if showHybridPanel {
+                hybridSummary = try HybridMemoryStore.summary(userId: userId, dbURL: url)
+                hybridResults = try HybridMemoryStore.search(userId: userId, query: "", dbURL: url, limit: 20)
+            }
+        } catch {
+            infoAlertTitle = "Hybrid Memory Error"
+            infoAlertMessage = error.localizedDescription
+            showInfoAlert = true
+        }
+    }
+
+    private func searchHybrid(dbURL: URL) {
+        do {
+            hybridResults = try HybridMemoryStore.search(
+                userId: userId,
+                query: hybridSearchQuery,
+                dbURL: dbURL,
+                limit: 50,
+                layer: layerFilter
+            )
+        } catch {
+            infoAlertTitle = "Search Error"
+            infoAlertMessage = error.localizedDescription
+            showInfoAlert = true
         }
     }
 

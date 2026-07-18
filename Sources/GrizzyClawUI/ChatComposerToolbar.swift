@@ -132,6 +132,12 @@ struct ChatComposerToolbar: View {
         .onChange(of: configStore.snapshot.lmstudioV1Url) { _, _ in
             refreshModelsList()
         }
+        .onChange(of: configStore.snapshot.mlxModelsDirectory) { _, _ in
+            refreshModelsList()
+        }
+        .onChange(of: configStore.snapshot.mlxModel) { _, _ in
+            refreshModelsList()
+        }
         .onChange(of: configStore.snapshot.mcpServersFile) { _, _ in
             refreshTools()
         }

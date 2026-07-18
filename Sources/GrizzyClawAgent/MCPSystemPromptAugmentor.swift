@@ -24,21 +24,57 @@ public enum MCPSystemPromptAugmentor {
                 + "Fill \"arguments\" with what the tool needs (e.g. search query). "
                 + "After tool results appear in the next user message, continue the answer; do not repeat the same TOOL_CALL."
         )
+        lines.append(
+            "Before telling the user a tool is unavailable, scan the enabled tools listed below and issue a TOOL_CALL when a match exists."
+        )
         let schedulerEnabled = discovery.servers["grizzyclaw"]?
             .contains(where: { $0.name == "create_scheduled_task" }) == true
             && toolEnabled("grizzyclaw", "create_scheduled_task")
         if schedulerEnabled {
             lines.append(
-                "For reminders, recurring jobs, or anything that should run on a schedule: call `grizzyclaw.create_scheduled_task` with `name`, `cron`, and `message`. "
-                    + "Tasks appear in the GrizzyClaw Scheduler window (~/.grizzyclaw/scheduled_tasks.json)."
+                "For reminders, recurring jobs, or anything that should run on a schedule: call `grizzyclaw.create_scheduled_task` (new) or `grizzyclaw.update_scheduled_task` (edit existing) with `name`, `cron`, and `message`. "
+                    + "Tasks appear in the GrizzyClaw Scheduler window (~/.grizzyclaw/scheduled_tasks.json). "
+                    + "Never reply with a2ui/Visual Canvas cards for scheduler work — only use these tools."
+            )
+            lines.append(
+                "Cron uses the Mac's **local time zone** (not UTC). For daily 11:30 PM Eastern use `30 23 * * *` — do not convert to UTC offsets like `30 3` or `30 4`."
+            )
+            lines.append(
+                "When the task should save output (e.g. a security report), put the full path in `message`, e.g. `Write results to ~/Documents/Security.md`."
             )
             lines.append(
                 "Never create system crontab entries, launchd plists, `crontab -e`, or shell scripts to schedule work — use `grizzyclaw.create_scheduled_task` instead."
             )
         }
+        if discovery.servers["grizzyclaw"]?.contains(where: { $0.name == "run_scheduled_task" }) == true,
+           toolEnabled("grizzyclaw", "run_scheduled_task")
+        {
+            lines.append(
+                "When the user asks to run a scheduled task: call `grizzyclaw.list_scheduled_tasks`, pick the matching `task_id`, then `grizzyclaw.run_scheduled_task` with that id (waits for completion by default). Do not manually re-run the task message via mac-shell unless run_scheduled_task fails."
+            )
+            lines.append(
+                "To run a scheduled task immediately, call `grizzyclaw.run_scheduled_task` with `task_id`. "
+                    + "It waits for completion by default and returns the run result; pass `\"wait\": false` only to fire-and-forget."
+            )
+        }
+        if discovery.servers.keys.contains(where: { $0.lowercased() == "mac-shell" }),
+           toolEnabled("mac-shell", "execute_command")
+        {
+            lines.append(
+                "Shell scripts via mac-shell: use `mac-shell.execute_command` with `\"command\": \"bash\"` and `\"args\": [\"/full/path/to/script.sh\"]`. "
+                    + "Do NOT whitelist script paths — whitelist the runner (`bash`) only. "
+                    + "Never use `<tool_call>` XML tags; use TOOL_CALL = { ... } plain text only."
+            )
+        }
         lines.append(
             "Do not invent server names like `mcp.events` or tool names like `events`; use only exact discovered names from the list below."
         )
+        if let fsServer = filesystemServer(in: discovery, toolEnabled: toolEnabled) {
+            lines.append(
+                "For file create/write/edit: use `\(fsServer).fast_write_file` (call `\(fsServer).fast_list_allowed_directories` first). "
+                    + "Do not claim a file was saved until you receive a [Tool result …] block confirming the write."
+            )
+        }
         if discovery.servers[GrizzyClawAirFirstPartyToolCatalog.airServerName]?.contains(where: {
             $0.name == "search.search"
         }) == true {
@@ -51,7 +87,7 @@ public enum MCPSystemPromptAugmentor {
             )
         }
 
-        for srv in discovery.servers.keys.sorted() {
+        for srv in prioritizedServerOrder(discovery.servers.keys) {
             guard let tools = discovery.servers[srv] else { continue }
             for t in tools {
                 guard toolEnabled(srv, t.name) else { continue }
@@ -64,7 +100,17 @@ public enum MCPSystemPromptAugmentor {
                         "  Required arguments: { \"name\": string, \"cron\": string, \"message\": string, \"mcp_post_action\": optional object }"
                     )
                     lines.append(
-                        "  Scheduler example: TOOL_CALL = { \"mcp\": \"grizzyclaw\", \"tool\": \"create_scheduled_task\", \"arguments\": { \"name\": \"Morning Iran conflict news search\", \"cron\": \"0 6 * * *\", \"message\": \"Search the internet for the latest news on the Iran conflict\" } }"
+                        "  Scheduler example: TOOL_CALL = { \"mcp\": \"grizzyclaw\", \"tool\": \"create_scheduled_task\", \"arguments\": { \"name\": \"Nightly security check\", \"cron\": \"30 23 * * *\", \"message\": \"Run a security audit and write the report to ~/Documents/Security.md\" } }"
+                    )
+                }
+                if srv == "grizzyclaw", t.name == "update_scheduled_task" {
+                    lines.append(
+                        "  Required: task_id. Optional: name, cron, message, workspace_id, mcp_post_action."
+                    )
+                }
+                if srv == "grizzyclaw", t.name == "run_scheduled_task" {
+                    lines.append(
+                        "  Required: task_id. Optional: wait (default true — returns completed result; false returns status \"started\")."
                     )
                 }
             }
@@ -74,5 +120,41 @@ public enum MCPSystemPromptAugmentor {
             return ""
         }
         return lines.joined(separator: "\n")
+    }
+
+    private static func filesystemServer(
+        in discovery: MCPToolsDiscoveryResult,
+        toolEnabled: (String, String) -> Bool
+    ) -> String? {
+        let candidates = discovery.servers.keys.filter { name in
+            let lower = name.lowercased()
+            return lower.contains("fast-filesystem") || lower.contains("fast_filesystem")
+        }.sorted()
+        for srv in candidates {
+            guard discovery.servers[srv]?.contains(where: { $0.name == "fast_write_file" }) == true,
+                  toolEnabled(srv, "fast_write_file")
+            else { continue }
+            return srv
+        }
+        return nil
+    }
+
+    /// Surface grizzyclaw and filesystem servers before the long alphabetical tail.
+    private static func prioritizedServerOrder(_ servers: Dictionary<String, [MCPToolDescriptor]>.Keys) -> [String] {
+        let all = Array(servers)
+        func rank(_ name: String) -> Int {
+            if name == "grizzyclaw" { return 0 }
+            let lower = name.lowercased()
+            if lower == "mac-shell" { return 1 }
+            if lower.contains("fast-filesystem") || lower.contains("fast_filesystem") { return 2 }
+            if name == GrizzyClawAirFirstPartyToolCatalog.airServerName { return 3 }
+            return 4
+        }
+        return all.sorted { lhs, rhs in
+            let l = rank(lhs)
+            let r = rank(rhs)
+            if l != r { return l < r }
+            return lhs.localizedCaseInsensitiveCompare(rhs) == .orderedAscending
+        }
     }
 }

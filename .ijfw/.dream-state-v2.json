@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "last_run_at": 1783102405193,
+  "runs_total": 1,
+  "stages": {
+    "journal_summary": {
+      "status": "completed",
+      "started_at": 1783102404895,
+      "completed_at": 1783102404930,
+      "entries": 1,
+      "sessions": 1
+    },
+    "tier_promotion": {
+      "status": "skipped",
+      "started_at": 1783102404951,
+      "completed_at": 1783102404987,
+      "skipped": "no-op"
+    },
+    "wiki-compile": {
+      "status": "skipped",
+      "started_at": 1783102405005,
+      "completed_at": 1783102405041,
+      "skipped": "db-unavailable"
+    },
+    "profile_derive": {
+      "status": "skipped",
+      "started_at": 1783102405061,
+      "completed_at": 1783102405101,
+      "skipped": "no-signals"
+    },
+    "mark_completed_legacy": {
+      "status": "completed",
+      "started_at": 1783102405120,
+      "completed_at": 1783102405171,
+      "ok": true
+    }
+  }
+}

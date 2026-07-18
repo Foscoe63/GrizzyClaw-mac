@@ -60,8 +60,15 @@ public actor GrizzyClawScheduledTaskService {
         guard loopTask == nil else { return }
         ScheduledTaskSchedulerOwnership.claim()
         lastPollTime = Date()
-        loopTask = Task { await self.pollLoop() }
-        GrizzyClawLog.info("native scheduled task service started")
+        lastFireAt = ScheduledTaskLastFirePersistence.load()
+        loopTask = Task {
+            let disabled = ScheduledTasksDisabledPersistence.load()
+            for id in disabled {
+                await ScheduledTaskRuntimeState.shared.setEnabled(taskId: id, enabled: false)
+            }
+            await self.pollLoop()
+        }
+        GrizzyClawLog.info("native scheduled task service started (last-fire entries: \(lastFireAt.count))")
     }
 
     public func stop() {
@@ -109,7 +116,8 @@ public actor GrizzyClawScheduledTaskService {
             guard let next = CronNextRun.nextDate(cron: task.cron, from: now) else { continue }
             let delta = next.timeIntervalSince(now)
             if delta > 0 {
-                minInterval = min(minInterval, max(1, delta))
+                let sleepTarget = delta <= 120 ? min(delta, 15) : delta
+                minInterval = min(minInterval, max(1, sleepTarget))
             } else {
                 return 1
             }
@@ -146,10 +154,13 @@ public actor GrizzyClawScheduledTaskService {
             guard let fireAt = dueFireDate(cron: task.cron, windowStart: lastPollTime, now: now) else { continue }
             let last = lastFireAt[task.taskId] ?? .distantPast
             guard fireAt > last else { continue }
+            GrizzyClawLog.info("scheduled cron due: \(task.name) (\(task.taskId)) fireAt=\(Self.isoTimestamp(fireAt))")
             do {
                 _ = try await execute(task: task, firedAt: fireAt, manual: false)
                 lastFireAt[task.taskId] = fireAt
+                ScheduledTaskLastFirePersistence.save(lastFireAt)
             } catch GrizzyClawScheduledTaskError.taskAlreadyRunning {
+                GrizzyClawLog.info("scheduled cron skipped (already running): \(task.taskId)")
                 continue
             } catch {
                 GrizzyClawLog.error("scheduled task \(task.taskId) failed: \(error.localizedDescription)")
@@ -159,10 +170,7 @@ public actor GrizzyClawScheduledTaskService {
     }
 
     private func dueFireDate(cron: String, windowStart: Date, now: Date) -> Date? {
-        let probe = windowStart.addingTimeInterval(-1)
-        guard let fireAt = CronNextRun.nextDate(cron: cron, from: probe) else { return nil }
-        guard fireAt <= now else { return nil }
-        return fireAt
+        CronNextRun.latestDueDate(cron: cron, since: windowStart, through: now)
     }
 
     private func execute(task: ScheduledTaskRecord, firedAt: Date, manual: Bool) async throws -> String {
@@ -228,7 +236,7 @@ public actor GrizzyClawScheduledTaskService {
 
             let resultText = try await GrizzyAsyncTimeout.run(
                 seconds: TimeInterval(timeout),
-                timeoutError: AsyncTimeoutError.timedOut(seconds: timeout)
+                timeoutError: GrizzyAsyncTimeout.GrizzyAsyncTimeoutError.timedOut(seconds: timeout)
             ) {
                 try await runner.runScheduledTask(task, workspaceId: resolvedWorkspace)
             }
@@ -244,7 +252,7 @@ public actor GrizzyClawScheduledTaskService {
                 result: resultText
             )
             return resultText
-        } catch let err as AsyncTimeoutError {
+        } catch let err as GrizzyAsyncTimeout.GrizzyAsyncTimeoutError {
             if case .timedOut(let seconds) = err {
                 GrizzyClawLog.error("scheduled task \(task.taskId) timed out after \(seconds)s")
                 let ws = Self.resolveWorkspaceId(for: task) ?? ""

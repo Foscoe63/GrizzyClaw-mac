@@ -59,22 +59,9 @@ struct VisualCanvasView: View {
                                 .frame(maxWidth: 600, maxHeight: 400)
                                 .frame(maxWidth: .infinity)
                         case .a2uiJSON(let json):
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("A2UI")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(.secondary)
-                                ScrollView {
-                                    Text(json)
-                                        .font(.system(size: 11, design: .monospaced))
-                                        .textSelection(.enabled)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                }
+                            A2UIWebView(json: json)
                                 .frame(minHeight: 120, maxHeight: 280)
-                            }
-                            .padding(12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color(nsColor: .textBackgroundColor).opacity(0.5))
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .frame(maxWidth: .infinity)
                         }
                     }
                 }

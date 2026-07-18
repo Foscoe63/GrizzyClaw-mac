@@ -100,6 +100,20 @@ final class ToolCallCommandParsingTests: XCTestCase {
         XCTAssertEqual((obj["arguments"] as? [String: Any])?.count, 0)
     }
 
+    func testTruncatedToolCallEqualsDoesNotTrap() {
+        let malformed = [
+            "TOOL_CALL =",
+            "prefix TOOL_CALL =",
+            "**TOOL_CALL =",
+            "TOOL_CALL = ```",
+        ]
+        for raw in malformed {
+            XCTAssertNoThrow(ToolCallCommandParsing.findToolCallJsonObjects(in: raw))
+            XCTAssertNoThrow(ToolCallCommandParsing.stripToolCallBlocks(raw))
+        }
+        XCTAssertTrue(ToolCallCommandParsing.findToolCallJsonObjects(in: "TOOL_CALL =").isEmpty)
+    }
+
     func testCommentaryRoutedServerOnlyJson() {
         let raw = #"commentary to=ddg-search json{"query":"latest news Iran conflict 2026","topn":10}"#
         let objs = ToolCallCommandParsing.findToolCallJsonObjects(in: raw)
@@ -113,5 +127,31 @@ final class ToolCallCommandParsingTests: XCTestCase {
         XCTAssertEqual(args["topn"] as? Int, 10)
         let stripped = ToolCallCommandParsing.stripToolCallBlocks(raw)
         XCTAssertTrue(stripped.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+    }
+
+    func testXmlToolCallBlockParsed() {
+        let raw = """
+        I'll run the script.
+        <tool_call>
+        {"mcp":"mac-shell","tool":"execute_command","arguments":{"command":"bash","args":["/Users/ewg/bin/security_audit.sh"]}}
+        </tool_call>
+        """
+        let objs = ToolCallCommandParsing.findToolCallJsonObjects(in: raw)
+        XCTAssertEqual(objs.count, 1)
+        let obj = ToolCallCommandParsing.parseToolCallPayload(objs[0])!
+        XCTAssertEqual(obj["mcp"] as? String, "mac-shell")
+        XCTAssertEqual(obj["tool"] as? String, "execute_command")
+        let args = obj["arguments"] as! [String: Any]
+        XCTAssertEqual(args["command"] as? String, "bash")
+        XCTAssertTrue(ToolCallCommandParsing.looksLikeToolCallAttempt(in: raw))
+        let stripped = ToolCallCommandParsing.stripToolCallBlocks(raw)
+        XCTAssertTrue(stripped.contains("I'll run the script"))
+        XCTAssertFalse(stripped.contains("<tool_call>"))
+    }
+
+    func testEmptyXmlToolCallDetectedAsAttempt() {
+        let raw = "Waiting.\n<tool_call>\n</tool_call>\n"
+        XCTAssertTrue(ToolCallCommandParsing.looksLikeToolCallAttempt(in: raw))
+        XCTAssertTrue(ToolCallCommandParsing.findToolCallJsonObjects(in: raw).isEmpty)
     }
 }

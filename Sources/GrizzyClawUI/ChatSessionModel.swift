@@ -307,8 +307,10 @@ public final class ChatSessionModel: ObservableObject {
         statusLine = nil
         infoLine = nil
         isStreaming = true
+        statusLine = "Discovering MCP tools…"
         defer {
             isStreaming = false
+            statusLine = nil
             persistSession(workspaceId: selectedWorkspaceId ?? workspaceStore.index?.activeWorkspaceId, config: configStore.snapshot)
         }
 
@@ -337,10 +339,28 @@ public final class ChatSessionModel: ObservableObject {
             return
         }
 
-        messages.append(ChatMessage(role: .user, content: text))
+        let outboundText: String
+        do {
+            outboundText = try PrivacyFilter.applyForSend(
+                text,
+                settings: PrivacyFilterSettings(
+                    enabled: userSnap.privacyFilterEnabled,
+                    redactBeforeCloudSend: userSnap.privacyFilterRedactBeforeCloudSend,
+                    failClosed: userSnap.privacyFilterFailClosed
+                ),
+                logContext: "chat_composer"
+            )
+        } catch {
+            statusLine = Self.formatError(error)
+            GrizzyClawLog.error("chat privacy block: \(error.localizedDescription)")
+            return
+        }
+
+        messages.append(ChatMessage(role: .user, content: outboundText))
 
         var transcript = messages
         do {
+            statusLine = nil
             try await AgentTurnExecutor.runTurnOnMessages(
                 messages: &transcript,
                 sessionId: wid,
@@ -349,7 +369,7 @@ public final class ChatSessionModel: ObservableObject {
                 secrets: secrets,
                 workspace: ws,
                 guiLlmOverride: guiLlmOverride,
-                options: AgentTurnOptions(maxToolRounds: 5, toolGating: guiChatPrefs),
+                options: AgentTurnOptions(maxToolRounds: 12, toolGating: guiChatPrefs),
                 onAssistantToken: { [weak self] _ in
                     self?.scheduleCoalescedAssistantCanvasObservation()
                 },

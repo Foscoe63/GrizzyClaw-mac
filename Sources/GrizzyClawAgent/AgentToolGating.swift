@@ -16,7 +16,7 @@ public struct AgentTurnOptions {
     public var toolGating: AgentToolGating?
 
     public init(
-        maxToolRounds: Int = 5,
+        maxToolRounds: Int = 12,
         extraSystemPromptSuffix: String? = nil,
         toolGating: AgentToolGating? = nil
     ) {

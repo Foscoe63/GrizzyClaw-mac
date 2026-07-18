@@ -31,7 +31,7 @@ public struct GatewaySessionAgentExecutor: GatewaySessionSendExecuting, @uncheck
                 routing: routing,
                 secrets: secrets,
                 workspace: ws,
-                options: AgentTurnOptions(maxToolRounds: 5, toolGating: toolGating)
+                options: AgentTurnOptions(maxToolRounds: 12, toolGating: toolGating)
             )
         } catch {
             throw GatewaySessionAgentError.resolution(error.localizedDescription)

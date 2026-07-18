@@ -437,11 +437,13 @@ public struct SchedulerMainView: View {
         let nextStr: String
         let countdown: String
         if on, let next = CronNextRun.nextDate(cron: task.cron, from: Date()) {
-            let f = DateFormatter()
-            f.locale = Locale(identifier: "en_US_POSIX")
-            f.timeZone = TimeZone(secondsFromGMT: 0)
-            f.dateFormat = "yyyy-MM-dd'T'HH:mm"
-            nextStr = f.string(from: next)
+            let local = DateFormatter()
+            local.locale = .current
+            local.timeZone = .current
+            local.dateStyle = .short
+            local.timeStyle = .short
+            let tzLabel = TimeZone.current.abbreviation(for: next) ?? TimeZone.current.identifier
+            nextStr = "\(local.string(from: next)) \(tzLabel)"
             let now = Date()
             let delta = next.timeIntervalSince(now)
             if delta > 0 {

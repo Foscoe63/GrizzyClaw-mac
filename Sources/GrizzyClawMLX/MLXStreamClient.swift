@@ -1,11 +1,10 @@
 import Foundation
-import Hub
 import MLXLMCommon
 import MLXLLM
 import GrizzyClawAgent
 import GrizzyClawCore
 
-/// Streams text from a local MLX model (Hugging Face id) using mlx-swift-lm. Apple silicon only at resolve time; this type assumes the caller selected the `mlx` provider.
+/// Streams text from a local MLX model (Hugging Face id) using mlx-swift-lm 3.x. Apple silicon only at resolve time; this type assumes the caller selected the `mlx` provider.
 public enum MLXStreamClient {
     public static func stream(
         parameters: MLXStreamParameters,
@@ -27,9 +26,8 @@ public enum MLXStreamClient {
         continuation: AsyncThrowingStream<String, Error>.Continuation
     ) async {
         do {
-            let hub = HubApi(downloadBase: parameters.downloadBaseDirectory)
             let container = try await MLXModelCache.shared.container(
-                hub: hub,
+                downloadBase: parameters.downloadBaseDirectory,
                 modelId: parameters.modelId,
                 revision: parameters.revision,
                 progressHandler: { _ in }

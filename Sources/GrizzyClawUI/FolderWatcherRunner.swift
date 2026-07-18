@@ -28,7 +28,7 @@ public struct FolderWatcherRunner: FolderWatcherRunning {
             routing: routing,
             secrets: secrets,
             workspace: ws,
-            options: AgentTurnOptions(maxToolRounds: 5, toolGating: GrizzyClawAgentRuntime.sharedToolGating)
+            options: AgentTurnOptions(maxToolRounds: 12, toolGating: GrizzyClawAgentRuntime.sharedToolGating)
         )
     }
 }

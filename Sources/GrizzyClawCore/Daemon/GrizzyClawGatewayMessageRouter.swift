@@ -115,6 +115,9 @@ public struct GrizzyClawGatewayMessageRouter {
                 return .error(error.localizedDescription)
             }
 
+        case "canvas_update":
+            return handleCanvasUpdate(message)
+
         default:
             return .error("Unknown message type: \(type)")
         }
@@ -126,5 +129,26 @@ public struct GrizzyClawGatewayMessageRouter {
         let provided = (message["token"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if provided == expected { return nil }
         return "Invalid gateway auth token"
+    }
+
+    private func handleCanvasUpdate(_ message: [String: Any]) -> RouteResult {
+        guard let rows = message["rows"] as? [[String: Any]] else {
+            return .error("canvas_update requires `rows`")
+        }
+
+        let items: [CanvasRowRelay] = rows.compactMap { row in
+            guard let rawKind = row["kind"] as? String,
+                  let kind = CanvasRowRelay.Kind(rawValue: rawKind),
+                  let value = row["value"] as? String,
+                  !value.isEmpty else { return nil }
+            let id = row["id"] as? String ?? UUID().uuidString
+            return CanvasRowRelay(id: id, kind: kind, value: value)
+        }
+
+        return .reply([
+            "type": "canvas_update_result",
+            "received_rows": items.count,
+            "accepted": items.count == rows.count,
+        ])
     }
 }

@@ -261,25 +261,3 @@ public struct GrizzyClawRootScene: Scene {
         .defaultSize(width: 720, height: 620)
     }
 }
-
-/// Legacy entry when using `SomeApp.main()` from a custom `main`; prefer `@main struct … App` + delegate + `GrizzyClawRootScene`.
-public struct GrizzyClawRootApp: App {
-    @NSApplicationDelegateAdaptor(GrizzyClawAppDelegate.self) private var appDelegate
-
-    public init() {}
-
-    public var body: some Scene {
-        GrizzyClawRootScene()
-    }
-}
-
-/// Legacy single-window preview; prefer `GrizzyClawRootContentView(session:)`.
-public struct ContentView: View {
-    @StateObject private var session = GrizzyClawSession()
-
-    public init() {}
-
-    public var body: some View {
-        GrizzyClawRootContentView(session: session)
-    }
-}

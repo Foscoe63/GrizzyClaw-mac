@@ -1,0 +1,3270 @@
+<!-- ijfw schema:1 codebase-index -->
+# Codebase index
+
+Generated: 2026-07-03T18:07:49Z
+Root: .
+
+Files: 3251
+
+## By file
+
+- `./.build/checkouts/SwifCron/Package.swift` (28 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/SwifCron/README.md` (84 lines, .md) -- [![Mihael Isaev](https://user-images.githubusercontent.com/1272610/53910913-767d1580-406e-11e9-8ed6-f3025f193342.png)](h
+- `./.build/checkouts/SwifCron/Sources/SwifCron/Array+Each.swift` (12 lines, .swift) -- extension Array where Element == Int {
+- `./.build/checkouts/SwifCron/Sources/SwifCron/ExpressionParser.swift` (117 lines, .swift) -- import Foundation
+- `./.build/checkouts/SwifCron/Sources/SwifCron/Helper.swift` (100 lines, .swift) -- import Foundation
+- `./.build/checkouts/SwifCron/Sources/SwifCron/SwifCron.swift` (202 lines, .swift) -- import Foundation
+- `./.build/checkouts/SwifCron/Sources/SwifCron/SwifCronError.swift` (13 lines, .swift) -- protocol SwifCronErrorProtocol: Error {
+- `./.build/checkouts/SwifCron/Tests/LinuxMain.swift` (7 lines, .swift) -- import XCTest
+- `./.build/checkouts/SwifCron/Tests/SwifCronTests/SwifCronTests.swift` (279 lines, .swift) -- import XCTest
+- `./.build/checkouts/SwifCron/Tests/SwifCronTests/XCTestManifests.swift` (9 lines, .swift) -- import XCTest
+- `./.build/checkouts/Yams/CHANGELOG.md` (632 lines, .md) --   [Adora Lynch](https://github.com/lynchsft)
+- `./.build/checkouts/Yams/CONTRIBUTING.md` (23 lines, .md) -- All changes should be made via pull requests on GitHub.
+- `./.build/checkouts/Yams/Docs.md` (198 lines, .md) -- For installation instructions, see [README.md](README.md).
+- `./.build/checkouts/Yams/Package.swift` (31 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/Yams/README.md` (205 lines, .md) -- ![Yams](https://raw.githubusercontent.com/jpsim/Yams/main/yams.jpg)
+- `./.build/checkouts/Yams/Sources/Yams/AliasDereferencingStrategy.swift` (47 lines, .swift) -- public protocol AliasDereferencingStrategy: AnyObject {
+- `./.build/checkouts/Yams/Sources/Yams/Anchor.swift` (40 lines, .swift) -- import Foundation
+- `./.build/checkouts/Yams/Sources/Yams/Constructor.swift` (615 lines, .swift) -- import Foundation
+- `./.build/checkouts/Yams/Sources/Yams/Decoder.swift` (506 lines, .swift) -- import Foundation
+- `./.build/checkouts/Yams/Sources/Yams/Emitter.swift` (572 lines, .swift) -- internal import CYaml
+- `./.build/checkouts/Yams/Sources/Yams/Encoder.swift` (371 lines, .swift) -- public class YAMLEncoder {
+- `./.build/checkouts/Yams/Sources/Yams/Mark.swift` (39 lines, .swift) -- public struct Mark {
+- `./.build/checkouts/Yams/Sources/Yams/Node.Alias.swift` (56 lines, .swift) -- extension Node {
+- `./.build/checkouts/Yams/Sources/Yams/Node.Mapping.swift` (247 lines, .swift) -- extension Node {
+- `./.build/checkouts/Yams/Sources/Yams/Node.Scalar.swift` (124 lines, .swift) -- extension Node {
+- `./.build/checkouts/Yams/Sources/Yams/Node.Sequence.swift` (188 lines, .swift) -- extension Node {
+- `./.build/checkouts/Yams/Sources/Yams/Node.swift` (350 lines, .swift) -- import Foundation
+- `./.build/checkouts/Yams/Sources/Yams/Parser.swift` (480 lines, .swift) -- internal import CYaml
+- `./.build/checkouts/Yams/Sources/Yams/RedundancyAliasingStrategy.swift` (148 lines, .swift) -- public enum RedundancyAliasingOutcome {
+- `./.build/checkouts/Yams/Sources/Yams/Representer.swift` (315 lines, .swift) -- import Foundation
+- `./.build/checkouts/Yams/Sources/Yams/Resolver.swift` (175 lines, .swift) -- import Foundation
+- `./.build/checkouts/Yams/Sources/Yams/String+Yams.swift` (81 lines, .swift) -- import Foundation
+- `./.build/checkouts/Yams/Sources/Yams/Tag.swift` (172 lines, .swift) -- public final class Tag {
+- `./.build/checkouts/Yams/Sources/Yams/YamlAnchorProviding.swift` (45 lines, .swift) -- public protocol YamlAnchorProviding {
+- `./.build/checkouts/Yams/Sources/Yams/YamlError.swift` (206 lines, .swift) -- internal import CYaml
+- `./.build/checkouts/Yams/Sources/Yams/YamlTagProviding.swift` (45 lines, .swift) -- public protocol YamlTagProviding {
+- `./.build/checkouts/Yams/Tests/LinuxMain.swift` (17 lines, .swift) -- import XCTest
+- `./.build/checkouts/Yams/Tests/YamsTests/AliasingStrategyTests.swift` (52 lines, .swift) -- import XCTest
+- `./.build/checkouts/Yams/Tests/YamsTests/AnchorCodingTests.swift` (460 lines, .swift) -- import XCTest
+- `./.build/checkouts/Yams/Tests/YamsTests/AnchorTolerancesTests.swift` (163 lines, .swift) -- import XCTest
+- `./.build/checkouts/Yams/Tests/YamsTests/ClassReferenceDecodingTests.swift` (322 lines, .swift) -- import XCTest
+- `./.build/checkouts/Yams/Tests/YamsTests/ConstructorTests.swift` (547 lines, .swift) -- import Foundation
+- `./.build/checkouts/Yams/Tests/YamsTests/EmitterTests.swift` (185 lines, .swift) -- import XCTest
+- `./.build/checkouts/Yams/Tests/YamsTests/EncoderTests.swift` (1193 lines, .swift) -- import Foundation
+- `./.build/checkouts/Yams/Tests/YamsTests/MarkTests.swift` (69 lines, .swift) -- import XCTest
+- `./.build/checkouts/Yams/Tests/YamsTests/NodeDecoderTests.swift` (84 lines, .swift) -- import XCTest
+- `./.build/checkouts/Yams/Tests/YamsTests/NodeTests.swift` (240 lines, .swift) -- import Foundation
+- `./.build/checkouts/Yams/Tests/YamsTests/PerformanceTests.swift` (222 lines, .swift) -- import Foundation
+- `./.build/checkouts/Yams/Tests/YamsTests/RepresenterTests.swift` (160 lines, .swift) -- import Foundation
+- `./.build/checkouts/Yams/Tests/YamsTests/ResolverTests.swift` (140 lines, .swift) -- import XCTest
+- `./.build/checkouts/Yams/Tests/YamsTests/SpecTests.swift` (951 lines, .swift) -- import Foundation
+- `./.build/checkouts/Yams/Tests/YamsTests/StringTests.swift` (67 lines, .swift) -- import XCTest
+- `./.build/checkouts/Yams/Tests/YamsTests/TagCodingTests.swift` (260 lines, .swift) -- import XCTest
+- `./.build/checkouts/Yams/Tests/YamsTests/TagTolerancesTests.swift` (180 lines, .swift) -- import XCTest
+- `./.build/checkouts/Yams/Tests/YamsTests/TestHelper.swift` (114 lines, .swift) -- import Foundation
+- `./.build/checkouts/Yams/Tests/YamsTests/TopLevelDecoderTests.swift` (82 lines, .swift) -- import Combine
+- `./.build/checkouts/Yams/Tests/YamsTests/YamlErrorTests.swift` (214 lines, .swift) -- import XCTest
+- `./.build/checkouts/eventsource/LICENSE.md` (19 lines, .md) -- Copyright 2025 Mattt (https://mat.tt)
+- `./.build/checkouts/eventsource/Package.swift` (56 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/eventsource/Package@swift-6.0.swift` (31 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/eventsource/README.md` (256 lines, .md) -- A lightweight, spec-compliant Server-Sent Events (SSE) client for Swift.
+- `./.build/checkouts/eventsource/Sources/EventSource/AsyncEventsSequence.swift` (51 lines, .swift) -- public struct AsyncServerSentEventsSequence<Base: AsyncSequence>: AsyncSequence
+- `./.build/checkouts/eventsource/Sources/EventSource/AsyncSequence+Events.swift` (7 lines, .swift) -- extension AsyncSequence where Element == UInt8 {
+- `./.build/checkouts/eventsource/Sources/EventSource/EventSource+AsyncHTTPClient.swift` (151 lines, .swift) --     import AsyncHTTPClient
+- `./.build/checkouts/eventsource/Sources/EventSource/EventSource.swift` (753 lines, .swift) -- import Foundation
+- `./.build/checkouts/eventsource/Tests/EventSourceTests/AsyncEventsSequenceTests.swift` (282 lines, .swift) -- import EventSource
+- `./.build/checkouts/eventsource/Tests/EventSourceTests/AsyncHTTPClientTraitTests.swift` (212 lines, .swift) --     import AsyncHTTPClient
+- `./.build/checkouts/eventsource/Tests/EventSourceTests/Helpers/AsyncBytes.swift` (26 lines, .swift) -- struct AsyncBytes: AsyncSequence {
+- `./.build/checkouts/eventsource/Tests/EventSourceTests/Helpers/ChunkedAsyncBytes.swift` (38 lines, .swift) -- struct ChunkedAsyncBytes: AsyncSequence {
+- `./.build/checkouts/eventsource/Tests/EventSourceTests/Helpers/MockURLProtocol.swift` (108 lines, .swift) -- import Foundation
+- `./.build/checkouts/eventsource/Tests/EventSourceTests/IntegrationTests.swift` (939 lines, .swift) -- import EventSource
+- `./.build/checkouts/eventsource/Tests/EventSourceTests/ParserTests.swift` (691 lines, .swift) -- import EventSource
+- `./.build/checkouts/mlx-swift-lm/.github/ISSUE_TEMPLATE/bug_report.md` (29 lines, .md) -- name: Bug report
+- `./.build/checkouts/mlx-swift-lm/.github/pull_request_template.md` (12 lines, .md) -- Please include a description of the problem or feature this PR is addressing. If there is a corresponding issue, include
+- `./.build/checkouts/mlx-swift-lm/ACKNOWLEDGMENTS.md` (19 lines, .md) -- > If you wish to be acknowledged for your contributions, please list your name
+- `./.build/checkouts/mlx-swift-lm/CODE_OF_CONDUCT.md` (132 lines, .md) -- We as members, contributors, and leaders pledge to make participation in our
+- `./.build/checkouts/mlx-swift-lm/CONTRIBUTING.md` (30 lines, .md) -- We want to make contributing to this project as easy and transparent as
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXEmbedders/BaseConfiguration.swift` (190 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXEmbedders/Configuration.swift` (91 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXEmbedders/EmbeddingModel.swift` (131 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXEmbedders/Extensions/MLXArray+Helper.swift` (28 lines, .swift) -- import MLX
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXEmbedders/Load.swift` (229 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXEmbedders/Models.swift` (209 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXEmbedders/Models/Bert.swift` (506 lines, .swift) -- import MLX
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXEmbedders/Models/Gemma3.swift` (496 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXEmbedders/Models/NomicBert.swift` (1017 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXEmbedders/Models/Qwen3.swift` (452 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXEmbedders/Pooling.swift` (185 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXEmbedders/README.md` (49 lines, .md) -- This directory contains ports of popular Encoders / Embedding Models. 
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXEmbedders/Tokenizer.swift` (83 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Documentation.docc/Documentation.md` (49 lines, .md) -- Example implementations of various Large Language Models (LLMs).
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Documentation.docc/adding-model.md` (94 lines, .md) -- If the model follows the typical LLM pattern you can add a new
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Documentation.docc/evaluation.md` (70 lines, .md) -- The simplified LLM/VLM API allows you to load a model and evaluate prompts with only a few lines of code.
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Documentation.docc/using-model.md` (153 lines, .md) -- Using a model is easy:  load the weights, tokenize and evaluate.
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/LLMModel.swift` (42 lines, .swift) -- import MLX
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/LLMModelFactory.swift` (571 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Lora+Data.swift` (69 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/LoraTrain.swift` (349 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/AfMoE.swift` (582 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Apertus.swift` (394 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/BaichuanM1.swift` (302 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/BailingMoe.swift` (369 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Bitnet.swift` (486 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Cohere.swift` (240 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/DeepseekV3.swift` (486 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Ernie4_5.swift` (235 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Exaone4.swift` (293 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/FalconH1.swift` (756 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/GLM4.swift` (283 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/GLM4MOE.swift` (453 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/GLM4MOELite.swift` (724 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/GPTOSS.swift` (550 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/GatedDelta.swift` (297 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Gemma.swift` (237 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Gemma2.swift` (279 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Gemma3Text.swift` (445 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Gemma3nText.swift` (1056 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Granite.swift` (278 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/GraniteMoeHybrid.swift` (709 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Internlm2.swift` (330 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Jamba.swift` (583 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/LFM2.swift` (419 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/LFM2MoE.swift` (503 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Lille130m.swift` (249 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Llama.swift` (343 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/MiMo.swift` (267 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/MiMoV2Flash.swift` (556 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/MiniCPM.swift` (265 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/MiniMax.swift` (340 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Mistral3Text.swift` (494 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/NanoChat.swift` (282 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/NemotronH.swift` (1003 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Olmo2.swift` (284 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Olmo3.swift` (332 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/OlmoE.swift` (333 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/OpenELM.swift` (311 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Phi.swift` (243 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Phi3.swift` (329 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/PhiMoE.swift` (270 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Qwen2.swift` (281 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Qwen3.swift` (289 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Qwen35.swift` (687 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Qwen35MoE.swift` (75 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Qwen3MoE.swift` (364 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Qwen3Next.swift` (676 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/SSM.swift` (239 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/SmolLM3.swift` (375 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/Models/Starcoder2.swift` (258 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLLM/README.md` (192 lines, .md) -- - [Porting and implementing models](https://swiftpackageindex.com/ml-explore/mlx-swift-lm/main/documentation/mlxlmcommon
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Adapters/LoRA/DoRA+Layers.swift` (182 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Adapters/LoRA/LoRA+Layers.swift` (189 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Adapters/LoRA/LoRAContainer.swift` (232 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Adapters/LoRA/LoRAModel.swift` (85 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Adapters/ModelAdapter.swift` (116 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Adapters/ModelAdapterFactory.swift` (89 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Adapters/ModelAdapterTypeRegistry.swift` (46 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/AttentionUtils.swift` (77 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/BaseConfiguration.swift` (169 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Chat.swift` (150 lines, .swift) -- public enum Chat {
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/ChatSession.swift` (546 lines, .swift) -- import CoreGraphics
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Documentation.docc/Documentation.md` (14 lines, .md) -- Common language model code.
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Documentation.docc/porting.md` (766 lines, .md) -- There are a number of ways to implement new models in MLX in Swift:
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Documentation.docc/wired-memory.md` (179 lines, .md) -- MLXLMCommon exposes wired memory policies and tickets to help coordinate a single process-wide
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Evaluate.swift` (1641 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Extensions/Encodable+toolResult.swift` (14 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Extensions/JSONDecoder+JSON5.swift` (11 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/GenerationConfigFile.swift` (16 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/InterpolationUtils.swift` (454 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/JSONDecodingTypes.swift` (148 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/KVCache.swift` (1659 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/LanguageModel.swift` (232 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Load.swift` (110 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/ModelConfiguration.swift` (109 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/ModelContainer.swift` (223 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/ModelFactory.swift` (388 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Models/Gemma.swift` (41 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Module+Extensions.swift` (24 lines, .swift) -- import MLXNN
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/README.md` (210 lines, .md) -- - [Porting and implementing models](https://swiftpackageindex.com/ml-explore/mlx-swift-lm/main/documentation/mlxlmcommon
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Registries/AbstractModelRegistry.swift` (54 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Registries/ModelTypeRegistry.swift` (35 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Registries/ProcessorTypeRegistry.swift` (42 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/RoPEUtils.swift` (301 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/SuScaledRoPE.swift` (77 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/SwitchLayers.swift` (200 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Tokenizer.swift` (157 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Tool/Parsers/GLM4ToolCallParser.swift` (72 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Tool/Parsers/GemmaFunctionParser.swift` (77 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Tool/Parsers/JSONToolCallParser.swift` (38 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Tool/Parsers/KimiK2ToolCallParser.swift` (62 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Tool/Parsers/MiniMaxM2ToolCallParser.swift` (81 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Tool/Parsers/MistralToolCallParser.swift` (63 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Tool/Parsers/ParserUtilities.swift` (245 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Tool/Parsers/PythonicToolCallParser.swift` (109 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Tool/Parsers/XMLFunctionParser.swift` (72 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Tool/Tool.swift` (63 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Tool/ToolCall.swift` (57 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Tool/ToolCallFormat.swift` (165 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Tool/ToolCallProcessor.swift` (221 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Tool/ToolParameter.swift` (85 lines, .swift) -- public indirect enum ToolParameterType {
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Tool/Value.swift` (131 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/UserInput.swift` (365 lines, .swift) -- @preconcurrency import AVFoundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/Utilities/SerialAccessContainer.swift` (118 lines, .swift) -- private actor AsyncMutex {
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/WiredMemoryPolicies.swift` (182 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXLMCommon/WiredMemoryUtils.swift` (249 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXVLM/MediaProcessing.swift` (562 lines, .swift) -- import AVFoundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXVLM/Models/FastVLM.swift` (1187 lines, .swift) -- import CoreImage
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXVLM/Models/Gemma3.swift` (1180 lines, .swift) -- import CoreImage
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXVLM/Models/GlmOcr.swift` (1262 lines, .swift) -- import CoreImage
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXVLM/Models/Idefics3.swift` (902 lines, .swift) -- import CoreImage
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXVLM/Models/LFM2VL.swift` (1286 lines, .swift) -- import CoreImage
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXVLM/Models/Mistral3.swift` (1103 lines, .swift) -- import CoreImage
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXVLM/Models/Paligemma.swift` (738 lines, .swift) -- import CoreImage
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXVLM/Models/Pixtral.swift` (1136 lines, .swift) -- import CoreImage
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXVLM/Models/Qwen25VL.swift` (1100 lines, .swift) -- import CoreImage
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXVLM/Models/Qwen2VL.swift` (928 lines, .swift) -- import CoreImage
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXVLM/Models/Qwen35.swift` (1252 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXVLM/Models/Qwen35MoE.swift` (47 lines, .swift) -- import MLX
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXVLM/Models/Qwen3VL.swift` (1772 lines, .swift) -- import CoreImage
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXVLM/Models/QwenVL.swift` (260 lines, .swift) -- import CoreImage
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXVLM/Models/SmolVLM2.swift` (367 lines, .swift) -- import CoreImage
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXVLM/README.md` (425 lines, .md) -- - [Porting and implementing models](https://swiftpackageindex.com/ml-explore/mlx-swift-lm/main/documentation/mlxlmcommon
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXVLM/VLMModel.swift` (7 lines, .swift) -- import MLX
+- `./.build/checkouts/mlx-swift-lm/Libraries/MLXVLM/VLMModelFactory.swift` (416 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Package.swift` (144 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/mlx-swift-lm/README.md` (68 lines, .md) -- MLX Swift LM is a Swift package to build tools and applications with large
+- `./.build/checkouts/mlx-swift-lm/Tests/Benchmarks/ModelLoadingBenchmarks.swift` (112 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Tests/MLXLMIntegrationTests/ChatSessionIntegrationTests.swift` (195 lines, .swift) -- import CoreImage
+- `./.build/checkouts/mlx-swift-lm/Tests/MLXLMIntegrationTests/EmbedderIntegrationTests.swift` (145 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Tests/MLXLMIntegrationTests/IntegrationTestModels.swift` (46 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Tests/MLXLMIntegrationTests/README.md` (1 lines, .md) -- <empty>
+- `./.build/checkouts/mlx-swift-lm/Tests/MLXLMIntegrationTests/ToolCallIntegrationTests.swift` (377 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Tests/MLXLMTests/BaseConfigurationTests.swift` (73 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Tests/MLXLMTests/ChatSessionTests.swift` (330 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Tests/MLXLMTests/EmbeddingPoolingTests.swift` (64 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Tests/MLXLMTests/EvalTests.swift` (184 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Tests/MLXLMTests/KVCacheTests.swift` (180 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Tests/MLXLMTests/MediaProcessingTests.swift` (128 lines, .swift) -- import AVFoundation
+- `./.build/checkouts/mlx-swift-lm/Tests/MLXLMTests/NemotronHTests.swift` (643 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Tests/MLXLMTests/README.md` (38 lines, .md) -- The two includes resources are for testing the MediaProcessing pipeline for correctness and validation
+- `./.build/checkouts/mlx-swift-lm/Tests/MLXLMTests/SampleTests.swift` (207 lines, .swift) -- import MLX
+- `./.build/checkouts/mlx-swift-lm/Tests/MLXLMTests/TestTokenizer.swift` (155 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Tests/MLXLMTests/ToolTests.swift` (683 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Tests/MLXLMTests/UserInputTests.swift` (233 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift-lm/Tests/MLXLMTests/WiredMemoryPolicyTests.swift` (47 lines, .swift) -- import MLXLMCommon
+- `./.build/checkouts/mlx-swift-lm/skills/README.md` (61 lines, .md) -- This repo ships an MLX Swift LM skill definition under `skills/mlx-swift-lm/` (the `skill.md`
+- `./.build/checkouts/mlx-swift-lm/skills/mlx-swift-lm/SKILL.md` (419 lines, .md) -- name: swift-mlx-lm
+- `./.build/checkouts/mlx-swift-lm/skills/mlx-swift-lm/references/concurrency.md` (383 lines, .md) -- mlx-swift-lm uses Swift concurrency with specialized utilities to handle the unique constraints of ML workloads: non-Sen
+- `./.build/checkouts/mlx-swift-lm/skills/mlx-swift-lm/references/embeddings.md` (304 lines, .md) -- The Embedders library provides text embedding models for semantic search, RAG, clustering, and similarity tasks. It supp
+- `./.build/checkouts/mlx-swift-lm/skills/mlx-swift-lm/references/generation.md` (133 lines, .md) -- Generation APIs in `MLXLMCommon` support two output modes:
+- `./.build/checkouts/mlx-swift-lm/skills/mlx-swift-lm/references/kv-cache.md` (295 lines, .md) -- The KV (Key-Value) cache stores attention key and value tensors from previous tokens, enabling efficient autoregressive 
+- `./.build/checkouts/mlx-swift-lm/skills/mlx-swift-lm/references/lora-adapters.md` (330 lines, .md) -- mlx-swift-lm supports LoRA (Low-Rank Adaptation) and DoRA (Weight-Decomposed Low-Rank Adaptation) for parameter-efficien
+- `./.build/checkouts/mlx-swift-lm/skills/mlx-swift-lm/references/model-container.md` (306 lines, .md) -- `ModelContainer` is the thread-safe wrapper for language models, providing exclusive access to model resources during in
+- `./.build/checkouts/mlx-swift-lm/skills/mlx-swift-lm/references/model-porting.md` (382 lines, .md) -- Use this skill when adding a new LLM model port from `mlx-lm` (Python) to this repo's Swift implementation.
+- `./.build/checkouts/mlx-swift-lm/skills/mlx-swift-lm/references/supported-models.md` (267 lines, .md) -- mlx-swift-lm supports a wide range of LLM and VLM architectures through type registries that map `model_type` values fro
+- `./.build/checkouts/mlx-swift-lm/skills/mlx-swift-lm/references/tokenizer-chat.md` (333 lines, .md) -- Tokenizers convert text to/from token IDs and apply chat templates for multi-turn conversations. The `Chat.Message` type
+- `./.build/checkouts/mlx-swift-lm/skills/mlx-swift-lm/references/tool-calling.md` (333 lines, .md) -- mlx-swift-lm supports function calling / tool use with multiple model-specific formats. Models can generate structured t
+- `./.build/checkouts/mlx-swift-lm/skills/mlx-swift-lm/references/training.md` (393 lines, .md) -- mlx-swift-lm supports fine-tuning language models using LoRA (Low-Rank Adaptation) through the `LoRATrain` API. Training
+- `./.build/checkouts/mlx-swift-lm/skills/mlx-swift-lm/references/wired-memory.md` (120 lines, .md) -- `MLXLMCommon` adds LLM-oriented wired-memory helpers on top of MLX manager/ticket primitives:
+- `./.build/checkouts/mlx-swift/.github/ISSUE_TEMPLATE/bug_report.md` (29 lines, .md) -- name: Bug report
+- `./.build/checkouts/mlx-swift/.github/pull_request_template.md` (12 lines, .md) -- Please include a description of the problem or feature this PR is addressing. If there is a corresponding issue, include
+- `./.build/checkouts/mlx-swift/.github/scripts/build-linux-cuda-cmake.sh` (22 lines, .sh) -- set -ex
+- `./.build/checkouts/mlx-swift/.github/scripts/run-xcode-tests.sh` (8 lines, .sh) -- BUILD_DIR=`xcodebuild -configuration Debug -showBuildSettings -scheme MLX | grep 'BUILT_PRODUCTS_DIR = /' | sed -e 's/^[
+- `./.build/checkouts/mlx-swift/.github/scripts/setup+build-linux-container-cmake.sh` (44 lines, .sh) -- set -ex
+- `./.build/checkouts/mlx-swift/.github/scripts/setup-linux-cuda.sh` (127 lines, .sh) -- set -ex
+- `./.build/checkouts/mlx-swift/ACKNOWLEDGMENTS.md` (298 lines, .md) -- If you wish to be acknowledged for your contributions, please list your name
+- `./.build/checkouts/mlx-swift/CODE_OF_CONDUCT.md` (132 lines, .md) -- We as members, contributors, and leaders pledge to make participation in our
+- `./.build/checkouts/mlx-swift/CONTRIBUTING.md` (31 lines, .md) -- We want to make contributing to this project as easy and transparent as
+- `./.build/checkouts/mlx-swift/MAINTENANCE.md` (184 lines, .md) -- 1. `git checkout gh-pages`
+- `./.build/checkouts/mlx-swift/Package.swift` (347 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/mlx-swift/README.md` (198 lines, .md) -- [**Installation**](#installation) | [**Documentation**](https://swiftpackageindex.com/ml-explore/mlx-swift/main/document
+- `./.build/checkouts/mlx-swift/Source/Cmlx/fmt/CONTRIBUTING.md` (20 lines, .md) -- Contributing to {fmt}
+- `./.build/checkouts/mlx-swift/Source/Cmlx/fmt/ChangeLog.md` (3299 lines, .md) -- - Optimized `buffer::append`, resulting in up to ~16% improvement on spdlog
+- `./.build/checkouts/mlx-swift/Source/Cmlx/fmt/README.md` (486 lines, .md) -- <img src=\"https://user-images.githubusercontent.com/576385/156254208-f5b743a9-88cf-439d-b0c0-923d53e8d551.png\" alt=\"{
+- `./.build/checkouts/mlx-swift/Source/Cmlx/fmt/doc/ChangeLog-old.md` (3290 lines, .md) -- - Fixed handling of buffer boundaries in `format_to_n`
+- `./.build/checkouts/mlx-swift/Source/Cmlx/fmt/doc/api.md` (760 lines, .md) -- The {fmt} library API consists of the following components:
+- `./.build/checkouts/mlx-swift/Source/Cmlx/fmt/doc/fmt.js` (4 lines, .js) -- document$.subscribe(() => {
+- `./.build/checkouts/mlx-swift/Source/Cmlx/fmt/doc/get-started.md` (233 lines, .md) -- Compile and run {fmt} examples online with [Compiler Explorer](
+- `./.build/checkouts/mlx-swift/Source/Cmlx/fmt/doc/index.md` (151 lines, .md) -- hide:
+- `./.build/checkouts/mlx-swift/Source/Cmlx/fmt/doc/syntax.md` (888 lines, .md) -- Formatting functions such as [`fmt::format`](api.md#format) and [`fmt::print`](
+- `./.build/checkouts/mlx-swift/Source/Cmlx/fmt/support/docopt.py` (581 lines, .py) -- import sys
+- `./.build/checkouts/mlx-swift/Source/Cmlx/fmt/support/printable.py` (201 lines, .py) -- from collections import namedtuple
+- `./.build/checkouts/mlx-swift/Source/Cmlx/fmt/support/python/mkdocstrings_handlers/cxx/__init__.py` (338 lines, .py) -- import os
+- `./.build/checkouts/mlx-swift/Source/Cmlx/fmt/support/release.py` (188 lines, .py) -- Usage:
+- `./.build/checkouts/mlx-swift/Source/Cmlx/fmt/test/fuzzing/README.md` (25 lines, .md) -- There is a [helper script](build.sh) to build the fuzzers, which has only been
+- `./.build/checkouts/mlx-swift/Source/Cmlx/fmt/test/fuzzing/build.sh` (90 lines, .sh) -- set -e
+- `./.build/checkouts/mlx-swift/Source/Cmlx/metal-cpp/README.md` (313 lines, .md) -- - Drop in C++ alternative interface to the Metal Objective-C headers.
+- `./.build/checkouts/mlx-swift/Source/Cmlx/metal-cpp/SingleHeader/MakeSingleHeader.py` (271 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx-c/ACKNOWLEDGMENTS.md` (8 lines, .md) -- If you wish to be acknowledged for your contributions, please list your name
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx-c/CODE_OF_CONDUCT.md` (132 lines, .md) -- We as members, contributors, and leaders pledge to make participation in our
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx-c/CONTRIBUTING.md` (39 lines, .md) -- We want to make contributing to this project as easy and transparent as
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx-c/README.md` (43 lines, .md) -- MLX C is a C API for [MLX](https://github.com/ml-explore/mlx).
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx-c/docs/README.md` (40 lines, .md) -- Install Doxygen:
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx-c/docs/src/conf.py` (46 lines, .py) -- import os
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx-c/python/c.py` (235 lines, .py) -- import re
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx-c/python/closure_generator.py` (395 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx-c/python/generator.py` (156 lines, .py) -- import cxxheaderparser
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx-c/python/map_generator.py` (342 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx-c/python/mlxhooks.py` (394 lines, .py) -- def __implement_mlx_fast_custom_kernel(backend, backend_specific_code, implementation):
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx-c/python/mlxtypes.py` (612 lines, .py) -- import string
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx-c/python/mlxvariants.py` (143 lines, .py) -- import sys
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx-c/python/type_private_generator.py` (122 lines, .py) -- ctor_copy_code = \"\"\"
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx-c/python/vector_generator.py` (338 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/.github/ISSUE_TEMPLATE/bug_report.md` (28 lines, .md) -- name: Bug report
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/.github/pull_request_template.md` (12 lines, .md) -- Please include a description of the problem or feature this PR is addressing. If there is a corresponding issue, include
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/.github/scripts/build-sanitizer-tests.sh` (48 lines, .sh) -- set -ex
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/.github/scripts/setup+build-cpp-linux-fedora-container.sh` (27 lines, .sh) -- set -ex
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/ACKNOWLEDGMENTS.md` (268 lines, .md) -- If you wish to be acknowledged for your contributions, please list your name
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/CODE_OF_CONDUCT.md` (132 lines, .md) -- We as members, contributors, and leaders pledge to make participation in our
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/CONTRIBUTING.md` (38 lines, .md) -- We want to make contributing to this project as easy and transparent as
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/README.md` (121 lines, .md) -- [**Quickstart**](#quickstart) | [**Installation**](#installation) |
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/numpy/single_ops.py` (39 lines, .py) -- import numpy as np
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/numpy/time_utils.py` (20 lines, .py) -- import time
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/batch_matmul_bench.py` (62 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/blas/bench_gemm.py` (191 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/blas/bench_gemv.py` (220 lines, .py) -- import os
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/comparative/README.md` (15 lines, .md) -- Microbenchmarks comparing MLX to PyTorch
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/comparative/bench_mlx.py` (519 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/comparative/bench_torch.py` (482 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/comparative/compare.py` (284 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/compile_bench.py` (107 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/conv1d_bench.py` (123 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/conv2d_bench_cpu.py` (127 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/conv2d_train_bench_cpu.py` (143 lines, .py) -- import time
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/conv2d_transpose_bench_cpu.py` (129 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/conv3d_bench.py` (152 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/conv3d_bench_cpu.py` (110 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/conv3d_train_bench_cpu.py` (143 lines, .py) -- import time
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/conv3d_transpose_bench_cpu.py` (116 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/conv_bench.py` (135 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/conv_transpose_bench.py` (135 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/conv_unaligned_bench.py` (107 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/distributed_bench.py` (66 lines, .py) -- Run with:
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/einsum_bench.py` (84 lines, .py) -- import time
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/fft_bench.py` (118 lines, .py) -- import matplotlib
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/gather_bench.py` (52 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/gather_mm_bench.py` (74 lines, .py) -- import mlx.core as mx
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/gather_qmm_bench.py` (84 lines, .py) -- import mlx.core as mx
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/hadamard_bench.py` (70 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/large_gemm_bench.py` (119 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/layer_norm_bench.py` (82 lines, .py) -- from functools import partial
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/masked_scatter.py` (212 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/rms_norm_bench.py` (63 lines, .py) -- import mlx.core as mx
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/rope_bench.py` (35 lines, .py) -- import mlx.core as mx
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/scatter_bench.py` (96 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/sdpa_bench.py` (223 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/sdpa_vector_bench.py` (95 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/segmented_mm_bench.py` (209 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/single_ops.py` (132 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/synchronize_bench.py` (55 lines, .py) -- import time
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/benchmarks/python/time_utils.py` (38 lines, .py) -- import time
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/docs/README.md` (54 lines, .md) -- Install Doxygen:
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/docs/src/conf.py` (99 lines, .py) -- import os
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/examples/cmake_project/README.md` (26 lines, .md) -- Install MLX with Python:
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/examples/export/README.md` (49 lines, .md) -- Install MLX:
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/examples/export/eval_mlp.py` (52 lines, .py) -- import mlx.core as mx
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/examples/export/train_mlp.py` (76 lines, .py) -- import mlx.core as mx
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/examples/extensions/README.md` (24 lines, .md) -- ```
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/examples/extensions/mlx_sample_extensions/__init__.py` (5 lines, .py) -- import mlx.core as mx
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/examples/extensions/setup.py` (18 lines, .py) -- from setuptools import setup
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/examples/extensions/test.py` (12 lines, .py) -- import mlx.core as mx
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/examples/python/linear_regression.py` (46 lines, .py) -- import time
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/examples/python/logistic_regression.py` (49 lines, .py) -- import time
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/examples/python/qqmm.py` (117 lines, .py) -- from itertools import product
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/mlx/backend/cpu/make_compiled_preamble.sh` (41 lines, .sh) -- OUTPUT_FILE=$1
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/mlx/backend/metal/make_compiled_preamble.sh` (120 lines, .sh) -- OUTPUT_DIR=$1
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/__main__.py` (27 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/_distributed_utils/common.py` (135 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/_distributed_utils/config.py` (640 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/_distributed_utils/launch.py` (570 lines, .py) -- import argparse
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/_reprlib_fix.py` (16 lines, .py) -- import array
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/extension.py` (88 lines, .py) -- import os
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/__init__.py` (9 lines, .py) -- from mlx.nn import init, losses
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/init.py` (441 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/layers/__init__.py` (105 lines, .py) -- from mlx.nn.layers.activations import (
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/layers/activations.py` (661 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/layers/base.py` (682 lines, .py) -- from __future__ import annotations
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/layers/containers.py` (24 lines, .py) -- from mlx.nn.layers.base import Module
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/layers/convolution.py` (232 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/layers/convolution_transpose.py` (242 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/layers/distributed.py` (619 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/layers/dropout.py` (137 lines, .py) -- import mlx.core as mx
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/layers/embedding.py` (53 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/layers/linear.py` (180 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/layers/normalization.py` (363 lines, .py) -- from typing import Tuple
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/layers/pooling.py` (398 lines, .py) -- import operator
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/layers/positional_encoding.py` (162 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/layers/quantized.py` (426 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/layers/recurrent.py` (289 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/layers/transformer.py` (354 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/layers/upsample.py` (277 lines, .py) -- import operator
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/losses.py` (610 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/nn/utils.py` (321 lines, .py) -- from functools import reduce, wraps
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/optimizers/__init__.py` (4 lines, .py) -- from mlx.optimizers.optimizers import *
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/optimizers/optimizers.py` (976 lines, .py) -- from typing import Callable, List, Optional, Tuple, Union
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/optimizers/schedulers.py` (158 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/mlx/utils.py` (325 lines, .py) -- from collections import defaultdict
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/__main__.py` (5 lines, .py) -- from . import mlx_tests
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/cuda_skip.py` (56 lines, .py) -- cuda_skip = {
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/mlx_distributed_tests.py` (324 lines, .py) -- import mlx.core as mx
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/mlx_tests.py` (116 lines, .py) -- import os
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/mpi_test_distributed.py` (142 lines, .py) -- import mlx.core as mx
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/nccl_test_distributed.py` (346 lines, .py) -- import mlx.core as mx
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/ring_test_distributed.py` (131 lines, .py) -- import mlx.core as mx
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_array.py` (2139 lines, .py) -- import gc
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_autograd.py` (880 lines, .py) -- import gc
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_bf16.py` (196 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_blas.py` (1429 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_compile.py` (1299 lines, .py) -- import gc
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_constants.py` (41 lines, .py) -- import unittest
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_conv.py` (1197 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_conv_transpose.py` (810 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_device.py` (150 lines, .py) -- import unittest
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_double.py` (306 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_einsum.py` (363 lines, .py) -- import unittest
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_eval.py` (200 lines, .py) -- import unittest
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_export_import.py` (620 lines, .py) -- import gc
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_fast.py` (994 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_fast_sdpa.py` (647 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_fft.py` (323 lines, .py) -- import itertools
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_graph.py` (37 lines, .py) -- import io
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_init.py` (139 lines, .py) -- import unittest
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_linalg.py` (621 lines, .py) -- import itertools
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_load.py` (447 lines, .py) -- import os
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_losses.py` (427 lines, .py) -- import unittest
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_memory.py` (77 lines, .py) -- import unittest
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_nn.py` (2003 lines, .py) -- import os
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_ops.py` (3328 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_optimizers.py` (584 lines, .py) -- import inspect
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_quantized.py` (1173 lines, .py) -- import unittest
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_random.py` (392 lines, .py) -- import math
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_reduce.py` (223 lines, .py) -- import unittest
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_tree.py` (96 lines, .py) -- import unittest
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_upsample.py` (100 lines, .py) -- import unittest
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/python/tests/test_vmap.py` (860 lines, .py) -- import gc
+- `./.build/checkouts/mlx-swift/Source/Cmlx/mlx/setup.py` (315 lines, .py) -- import datetime
+- `./.build/checkouts/mlx-swift/Source/Cmlx/vendor-README.md` (19 lines, .md) -- Local copies of code that cannot be pulled as part of the swiftpm build.
+- `./.build/checkouts/mlx-swift/Source/Examples/CustomFunctionExample.swift` (303 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/Examples/CustomFunctionExampleSimple.swift` (163 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/Examples/Example1.swift` (58 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/Examples/Tutorial.swift` (143 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLX/ArrayAt.swift` (238 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/Cmlx+Util.swift` (181 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/DType.swift` (435 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/Device.swift` (197 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Articles/broadcasting.md` (94 lines, .md) -- How different size arrays can be used together.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Articles/compilation.md` (325 lines, .md) -- MLX has a ``compile(inputs:outputs:shapeless:_:)-([Updatable],[Updatable],Bool,([MLXArray])->[MLXArray])`` function tran
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Articles/converting-python.md` (258 lines, .md) -- Common patterns from python and mapping `mlx` function names.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Articles/lazy-evaluation.md` (152 lines, .md) -- Computation in `MLX` is lazy.  Understand when the graph is evaluated.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Articles/running-on-ios.md` (103 lines, .md) -- Considerations for running on iOS and general memory tuning.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Articles/unified-memory.md` (80 lines, .md) -- `MLX` takes advantage of the shared memory between the CPU and GPU.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Articles/using-streams.md` (41 lines, .md) -- Controlling where your computations are evaluated.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Articles/vmap.md` (51 lines, .md) -- Automatic vectorization with ``vmap(_:inAxes:outAxes:)``.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Articles/wired-memory.md` (127 lines, .md) -- Coordinate a process-wide wired memory limit for GPU workloads.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/MLX.md` (131 lines, .md) -- MLX Swift is a Swift API for MLX.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/MLXArray.md` (93 lines, .md) -- An N dimensional array.  The main type in `mlx`.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Organization/arithmetic.md` (222 lines, .md) -- MLX supports a wide range of binary arithmetic operators.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Organization/conversion.md` (18 lines, .md) -- Conversion functions.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Organization/convolution.md` (19 lines, .md) -- Convolution operations.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Organization/cumulative.md` (42 lines, .md) -- Operations that produce a cumulative result.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Organization/indexes.md` (39 lines, .md) -- Functions to produce and consume array indexes.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Organization/indexing.md` (240 lines, .md) -- Array subscripts.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Organization/initialization.md` (269 lines, .md) -- Creating MLXArrays.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Organization/logical.md` (63 lines, .md) -- Evaluating logical operations on MLXArray.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Organization/reduction.md` (95 lines, .md) -- Reduction or aggregation functions.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Organization/shapes.md` (78 lines, .md) -- Shape is a term to describe the number and size of the dimensions of an N dimension (ND) array.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/Organization/sorting.md` (46 lines, .md) -- Sorting and partitioning values and indices.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/examples.md` (36 lines, .md) -- Swift example code for MLX and MLXNN.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/free-functions.md` (236 lines, .md) -- Free functions in MLX.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/install.md` (38 lines, .md) -- How to install and use.
+- `./.build/checkouts/mlx-swift/Source/MLX/Documentation.docc/troubleshooting.md` (85 lines, .md) -- Help with problems you might run into.
+- `./.build/checkouts/mlx-swift/Source/MLX/ErrorHandler.swift` (394 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/Export.swift` (300 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/FFT.swift` (633 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/Factory.swift` (1328 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/Foundation+Util.swift` (46 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLX/GPU+Metal.swift` (248 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/IO.swift` (349 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/Linalg.swift` (719 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/MLXArray+Bytes.swift` (289 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/MLXArray+Indexing.swift` (1601 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/MLXArray+Init.swift` (631 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/MLXArray+Metal.swift` (37 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/MLXArray+Normalizer.swift` (26 lines, .swift) -- extension MLXArray {
+- `./.build/checkouts/mlx-swift/Source/MLX/MLXArray+Ops.swift` (3088 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/MLXArray.swift` (623 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/MLXCustomFunction.swift` (152 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/MLXFast.swift` (369 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/MLXFastKernel.swift` (185 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/Memory.swift` (361 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/Nested.swift` (1013 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLX/Ops+Array.swift` (1971 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/Ops.swift` (3261 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/ParameterTypes.swift` (208 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLX/Protocols.swift` (36 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLX/Random.swift` (1297 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/State.swift` (108 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLX/Stream.swift` (168 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/Transforms+Compile.swift` (222 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/Transforms+Eval.swift` (211 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/Transforms+Grad.swift` (136 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/Transforms+Internal.swift` (114 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/Transforms+Vmap.swift` (97 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/Transforms.swift` (89 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLX/WiredMemory.swift` (806 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLXFFT/FFT.swift` (270 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXFast/MLXFast.swift` (114 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLXFast/MLXFastKernel.swift` (57 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLXLinalg/Linalg.swift` (353 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Activations.swift` (1126 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Cache.swift` (59 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Containers.swift` (136 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Convolution.swift` (218 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXNN/ConvolutionTransposed.swift` (231 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Documentation.docc/MLXNN.md` (195 lines, .md) -- Neural Networks support for MLX
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Documentation.docc/Module.md` (72 lines, .md) -- - ``Module/apply(filter:map:)``
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Documentation.docc/activations.md` (67 lines, .md) -- Built-in activation functions and layers.
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Documentation.docc/custom-layers.md` (319 lines, .md) -- Creating custom modules using `MLXNN`.
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Documentation.docc/layers.md` (48 lines, .md) -- Built-in layers.
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Documentation.docc/losses.md` (20 lines, .md) -- Built-in loss functions
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Documentation.docc/module-filters.md` (71 lines, .md) -- Pre-built filter and map functions in `Module`.
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Documentation.docc/normalization.md` (13 lines, .md) -- Built-in normalization layers
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Documentation.docc/positional-encoding.md` (11 lines, .md) -- Built-in layers for positional encoding.
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Documentation.docc/training.md` (105 lines, .md) -- A model training loop.
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Documentation.docc/transformers.md` (10 lines, .md) -- Built-in transformer layers
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Dropout.swift` (131 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Embedding.swift` (54 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Linear.swift` (210 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Losses.swift` (343 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Module.swift` (1729 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Normalization.swift` (358 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Pooling.swift` (221 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXNN/PositionalEncoding.swift` (197 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Quantized.swift` (392 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Recurrent.swift` (267 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Transformer.swift` (372 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXNN/Upsample.swift` (315 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXNN/ValueAndGrad.swift` (162 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXOptimizers/Documentation.docc/MLXOptimizers.md` (58 lines, .md) -- Built-in optimizers.
+- `./.build/checkouts/mlx-swift/Source/MLXOptimizers/Optimizers.swift` (698 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Source/MLXRandom/Random.swift` (547 lines, .swift) -- import Cmlx
+- `./.build/checkouts/mlx-swift/Tests/CmlxTests/CmlxTests.swift` (34 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/ArrayAtTests.swift` (40 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/DTypeTests.swift` (52 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/ErrorTests.swift` (114 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/ExportTests.swift` (96 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/IntegrationTests.swift` (7077 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/LinalgTests.swift` (67 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/LossTests.swift` (33 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/MLXArray+IndexingTests.swift` (679 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/MLXArray+InitTests.swift` (299 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/MLXArray+NormlizerTests.swift` (78 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/MLXArray+OpsTests.swift` (184 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/MLXArrayTests.swift` (173 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/MLXFastKernelTests.swift` (123 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/MLXRandomTests.swift` (267 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/MemoryTests.swift` (15 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/ModuleTests.swift` (979 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/NestedTests.swift` (140 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/OpsTests.swift` (116 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/OptimizerTests.swift` (178 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/PoolingTests.swift` (70 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/QuantizationTests.swift` (37 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/SaveTests.swift` (99 lines, .swift) -- import MLX
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/StreamTests.swift` (95 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/SubclassTests.swift` (39 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/TransformTests.swift` (415 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/UpsampleTests.swift` (50 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/Utils.swift` (39 lines, .swift) -- import MLX
+- `./.build/checkouts/mlx-swift/Tests/MLXTests/WiredMemoryTests.swift` (618 lines, .swift) -- import Foundation
+- `./.build/checkouts/mlx-swift/skills/README.md` (61 lines, .md) -- This repo ships an MLX Swift skill definition under `skills/mlx-swift/` (the `skill.md`
+- `./.build/checkouts/mlx-swift/skills/mlx-swift/SKILL.md` (394 lines, .md) -- name: swift-mlx
+- `./.build/checkouts/mlx-swift/skills/mlx-swift/references/arrays.md` (304 lines, .md) -- MLXArray is the fundamental data type in MLX Swift, representing multi-dimensional arrays on Apple Silicon.
+- `./.build/checkouts/mlx-swift/skills/mlx-swift/references/concurrency.md` (309 lines, .md) -- MLX Swift has specific concurrency characteristics for thread safety on Apple Silicon.
+- `./.build/checkouts/mlx-swift/skills/mlx-swift/references/custom-kernels.md` (343 lines, .md) -- MLXFast allows you to write custom Metal compute kernels for operations not covered by built-in functions.
+- `./.build/checkouts/mlx-swift/skills/mlx-swift/references/custom-layers.md` (323 lines, .md) -- Guide to creating custom neural network layers in MLX Swift.
+- `./.build/checkouts/mlx-swift/skills/mlx-swift/references/deprecated.md` (362 lines, .md) -- This guide covers deprecated APIs in MLX Swift and their modern replacements.
+- `./.build/checkouts/mlx-swift/skills/mlx-swift/references/neural-networks.md` (488 lines, .md) -- The MLXNN module provides neural network layers built on top of MLX arrays.
+- `./.build/checkouts/mlx-swift/skills/mlx-swift/references/operations.md` (388 lines, .md) -- MLX provides NumPy-like operations with automatic broadcasting and lazy evaluation.
+- `./.build/checkouts/mlx-swift/skills/mlx-swift/references/optimizers.md` (329 lines, .md) -- MLXOptimizers provides gradient-based optimization algorithms for training neural networks.
+- `./.build/checkouts/mlx-swift/skills/mlx-swift/references/transforms.md` (274 lines, .md) -- MLX provides powerful function transforms for automatic differentiation, vectorization, and JIT compilation.
+- `./.build/checkouts/mlx-swift/skills/mlx-swift/references/wired-memory.md` (130 lines, .md) -- MLX Swift includes a process-wide wired-memory coordinator for concurrent GPU workloads.
+- `./.build/checkouts/mlx-swift/tools/build-documentation.sh` (37 lines, .sh) -- if [[ `git rev-parse --abbrev-ref HEAD` != 'gh-pages' ]]
+- `./.build/checkouts/mlx-swift/tools/create-xcframework.sh` (195 lines, .sh) -- set -e
+- `./.build/checkouts/mlx-swift/tools/fix-metal-includes.sh` (109 lines, .sh) -- set -euo pipefail
+- `./.build/checkouts/mlx-swift/tools/generate_integration_tests.py` (1063 lines, .py) -- import typing as t
+- `./.build/checkouts/mlx-swift/tools/update-mlx-xcodeproj.sh` (97 lines, .sh) -- set -e
+- `./.build/checkouts/mlx-swift/tools/update-mlx.sh` (96 lines, .sh) -- set -e
+- `./.build/checkouts/swift-asn1/Benchmarks/Benchmarks/SwiftASN1Benchmark/Benchmarks.swift` (44 lines, .swift) -- import Benchmark
+- `./.build/checkouts/swift-asn1/Benchmarks/Benchmarks/SwiftASN1Benchmark/CACertificates.swift` (198 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-asn1/Benchmarks/Benchmarks/SwiftASN1Benchmark/ParseWebPKI.swift` (35 lines, .swift) -- import Benchmark
+- `./.build/checkouts/swift-asn1/Benchmarks/Package.swift` (43 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-asn1/CODE_OF_CONDUCT.md` (5 lines, .md) -- The code of conduct for this project can be found at https://swift.org/code-of-conduct.
+- `./.build/checkouts/swift-asn1/CONTRIBUTING.md` (83 lines, .md) -- By submitting a pull request, you represent that you have the right to license
+- `./.build/checkouts/swift-asn1/Package.swift` (68 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-asn1/README.md` (49 lines, .md) -- An implementation of ASN.1 types and DER serialization.
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/ASN1.swift` (617 lines, .swift) -- @available(*, unavailable)
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/BER.swift` (637 lines, .swift) -- public enum BER {}
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/Basic ASN1 Types/ASN1Any.swift` (134 lines, .swift) -- public struct ASN1Any: DERParseable, BERParseable, DERSerializable, BERSerializable, Hashable, Sendable {
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/Basic ASN1 Types/ASN1BitString.swift` (146 lines, .swift) -- public struct ASN1BitString: DERImplicitlyTaggable, BERImplicitlyTaggable {
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/Basic ASN1 Types/ASN1Boolean.swift` (74 lines, .swift) -- extension Bool: DERImplicitlyTaggable, BERImplicitlyTaggable {
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/Basic ASN1 Types/ASN1Identifier.swift` (191 lines, .swift) -- public struct ASN1Identifier {
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/Basic ASN1 Types/ASN1Integer.swift` (339 lines, .swift) -- public protocol ASN1IntegerRepresentable: DERImplicitlyTaggable, BERImplicitlyTaggable {
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/Basic ASN1 Types/ASN1Null.swift` (46 lines, .swift) -- public struct ASN1Null: DERImplicitlyTaggable, BERImplicitlyTaggable, Hashable, Sendable {
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/Basic ASN1 Types/ASN1OctetString.swift` (112 lines, .swift) -- public struct ASN1OctetString: DERImplicitlyTaggable, BERImplicitlyTaggable {
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/Basic ASN1 Types/ASN1Strings.swift` (497 lines, .swift) -- public struct ASN1UTF8String: DERImplicitlyTaggable, BERImplicitlyTaggable, Hashable, Sendable,
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/Basic ASN1 Types/ArraySliceBigint.swift` (51 lines, .swift) -- extension ArraySlice: DERSerializable where Element == UInt8 {}
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/Basic ASN1 Types/GeneralizedTime.swift` (302 lines, .swift) -- public struct GeneralizedTime: DERImplicitlyTaggable, BERImplicitlyTaggable, Hashable, Sendable {
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/Basic ASN1 Types/ObjectIdentifier.swift` (446 lines, .swift) -- public struct ASN1ObjectIdentifier: DERImplicitlyTaggable, BERImplicitlyTaggable {
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/Basic ASN1 Types/PEMDocument.swift` (410 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/Basic ASN1 Types/TimeUtilities.swift` (327 lines, .swift) -- @available(*, unavailable)
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/Basic ASN1 Types/UTCTime.swift` (193 lines, .swift) -- public struct UTCTime: DERImplicitlyTaggable, BERImplicitlyTaggable, Hashable, Sendable {
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/DER.swift` (1073 lines, .swift) -- public enum DER {}
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/Docs.docc/DecodingASN1.md` (304 lines, .md) -- Serialize and deserialize objects from DER format.
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/Docs.docc/PEM.md` (17 lines, .md) -- Serialize and deserialize objects from PEM format.
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/Docs.docc/index.md` (93 lines, .md) -- An implementation of ASN.1 types and DER serialization.
+- `./.build/checkouts/swift-asn1/Sources/SwiftASN1/Errors.swift` (272 lines, .swift) -- public struct ASN1Error: Error, Hashable, CustomStringConvertible {
+- `./.build/checkouts/swift-asn1/Tests/SwiftASN1Tests/ASN1StringTests.swift` (250 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-asn1/Tests/SwiftASN1Tests/ASN1Tests.swift` (1430 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-asn1/Tests/SwiftASN1Tests/GeneralizedTimeTests.swift` (899 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-asn1/Tests/SwiftASN1Tests/Test Helper Types/CMSContentInfo.swift` (57 lines, .swift) -- import SwiftASN1
+- `./.build/checkouts/swift-asn1/Tests/SwiftASN1Tests/Test Helper Types/ECDSASignature.swift` (50 lines, .swift) -- import SwiftASN1
+- `./.build/checkouts/swift-asn1/Tests/SwiftASN1Tests/Test Helper Types/PKCS8PrivateKey.swift` (95 lines, .swift) -- import SwiftASN1
+- `./.build/checkouts/swift-asn1/Tests/SwiftASN1Tests/Test Helper Types/SEC1PrivateKey.swift` (106 lines, .swift) -- import SwiftASN1
+- `./.build/checkouts/swift-asn1/Tests/SwiftASN1Tests/Test Helper Types/SubjectPublicKeyInfo.swift` (122 lines, .swift) -- import SwiftASN1
+- `./.build/checkouts/swift-asn1/Tests/SwiftASN1Tests/UTCTimeTests.swift` (73 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-asn1/dev/update-benchmark-thresholds.sh` (28 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-atomics/.github/ISSUE_TEMPLATE/BUG_REPORT.md` (40 lines, .md) -- name: 🐛 Bug Report
+- `./.build/checkouts/swift-atomics/.github/ISSUE_TEMPLATE/FEATURE_REQUEST.md` (13 lines, .md) -- name: 💡 Feature Request
+- `./.build/checkouts/swift-atomics/.github/PULL_REQUEST_TEMPLATE.md` (22 lines, .md) -- <!-- Thanks for contributing to Swift Atomics! -->
+- `./.build/checkouts/swift-atomics/.github/PULL_REQUEST_TEMPLATE/NEW.md` (44 lines, .md) -- <!--
+- `./.build/checkouts/swift-atomics/CODE_OF_CONDUCT.md` (55 lines, .md) -- To be a truly great community, Swift.org needs to welcome developers from all walks of life,
+- `./.build/checkouts/swift-atomics/CONTRIBUTING.md` (10 lines, .md) -- By submitting a pull request, you represent that you have the right to license
+- `./.build/checkouts/swift-atomics/Package.swift` (90 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-atomics/README.md` (354 lines, .md) -- [SE-0282]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0282-atomics.md
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Atomics.docc/Atomics.md` (134 lines, .md) -- An atomics library for Swift.
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Atomics.docc/Extensions/AtomicInteger.md` (1 lines, .md) -- <empty>
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Atomics.docc/Extensions/AtomicIntegerStorage.md` (11 lines, .md) -- - ``atomicLoadThenWrappingIncrement(by:at:ordering:)``
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Atomics.docc/Extensions/AtomicLoadOrdering.md` (10 lines, .md) -- - ``relaxed``
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Atomics.docc/Extensions/AtomicOptionalReferenceStorage.md` (17 lines, .md) -- - ``init(_:)``
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Atomics.docc/Extensions/AtomicOptionalWrappable.md` (3 lines, .md) -- <empty>
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Atomics.docc/Extensions/AtomicRawRepresentableStorage.md` (17 lines, .md) -- - ``init(_:)``
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Atomics.docc/Extensions/AtomicReference.md` (17 lines, .md) -- - ``init(_:)``
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Atomics.docc/Extensions/AtomicReferenceStorage.md` (4 lines, .md) -- <empty>
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Atomics.docc/Extensions/AtomicStorage.md` (22 lines, .md) -- - ``Value``
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Atomics.docc/Extensions/AtomicStoreOrdering.md` (9 lines, .md) -- - ``relaxed``
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Atomics.docc/Extensions/AtomicUpdateOrdering.md` (11 lines, .md) -- - ``relaxed``
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Atomics.docc/Extensions/AtomicValue.md` (7 lines, .md) -- - ``AtomicRepresentation``
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Atomics.docc/Extensions/ManagedAtomic.md` (41 lines, .md) -- - ``init(_:)``
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Atomics.docc/Extensions/ManagedAtomicLazyReference.md` (16 lines, .md) -- - ``Value``
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Atomics.docc/Extensions/UnsafeAtomic.md` (50 lines, .md) -- - ``Storage``
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Atomics.docc/Extensions/UnsafeAtomicLazyReference.md` (21 lines, .md) -- - ``Value``
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Conformances/OptionalRawRepresentable.swift` (145 lines, .swift) -- extension RawRepresentable
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Conformances/RawRepresentable.swift` (139 lines, .swift) -- extension RawRepresentable
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Conformances/autogenerated/AtomicBool.swift` (454 lines, .swift) -- import Builtin
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Conformances/autogenerated/IntegerConformances.swift` (2182 lines, .swift) -- extension Int8: AtomicValue {
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Conformances/autogenerated/PointerConformances.swift` (1315 lines, .swift) -- extension UnsafeRawPointer: AtomicValue {
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Primitives/autogenerated/Primitives.native.swift` (2448 lines, .swift) -- import Builtin
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Protocols/AtomicInteger.swift` (123 lines, .swift) -- public protocol AtomicInteger: AtomicValue, FixedWidthInteger
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Protocols/AtomicOptionalWrappable.swift` (29 lines, .swift) -- public protocol AtomicOptionalWrappable: AtomicValue {
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Protocols/AtomicReference.swift` (591 lines, .swift) -- public protocol AtomicReference: AnyObject, AtomicOptionalWrappable
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Protocols/AtomicStorage.swift` (282 lines, .swift) -- public protocol AtomicStorage {
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Protocols/AtomicValue.swift` (19 lines, .swift) -- public protocol AtomicValue {
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Types/AtomicMemoryOrderings.swift` (333 lines, .swift) -- @frozen
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Types/DoubleWord.swift` (114 lines, .swift) -- import Builtin
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Types/ManagedAtomic.swift` (266 lines, .swift) -- @_fixed_layout
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Types/ManagedAtomicLazyReference.swift` (103 lines, .swift) -- @_fixed_layout
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Types/UnsafeAtomic.swift` (293 lines, .swift) -- @frozen
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Types/UnsafeAtomicLazyReference.swift` (170 lines, .swift) -- @frozen
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Types/autogenerated/IntegerOperations.swift` (497 lines, .swift) -- extension UnsafeAtomic where Value: AtomicInteger {
+- `./.build/checkouts/swift-atomics/Sources/Atomics/Unmanaged extensions.swift` (50 lines, .swift) -- @_silgen_name(\"_sa_retain_n\")
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/AtomicLazyReference.swift` (70 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/BasicTestSupport.swift` (67 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicBoolTests.swift` (2503 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicDoubleWordTests.swift` (1901 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicInt16Tests.swift` (2903 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicInt32Tests.swift` (2903 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicInt64Tests.swift` (2903 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicInt8Tests.swift` (2903 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicIntTests.swift` (2903 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicMutablePointerTests.swift` (1922 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicMutableRawPointerTests.swift` (1911 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicOptionalMutablePointerTests.swift` (1922 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicOptionalMutableRawPointerTests.swift` (1911 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicOptionalPointerTests.swift` (1922 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicOptionalRawPointerTests.swift` (1911 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicOptionalRawRepresentableTests.swift` (1901 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicOptionalReferenceTests.swift` (1903 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicOptionalUnmanagedTests.swift` (1908 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicPointerTests.swift` (1922 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicRawPointerTests.swift` (1911 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicRawRepresentableTests.swift` (1901 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicReferenceTests.swift` (1903 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicUInt16Tests.swift` (2903 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicUInt32Tests.swift` (2903 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicUInt64Tests.swift` (2903 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicUInt8Tests.swift` (2903 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicUIntTests.swift` (2903 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/Basics/autogenerated/BasicAtomicUnmanagedTests.swift` (1908 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/DoubleWord.swift` (95 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/LifetimeTracked.swift` (78 lines, .swift) -- public final class LifetimeTracked {
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/LockFreeQueue.swift` (195 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/LockFreeSingleConsumerStack.swift` (153 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/StrongReferenceRace.swift` (289 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/StrongReferenceShuffle.swift` (291 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/StrongReferenceSubclass.swift` (83 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-atomics/Tests/AtomicsTests/main.swift` (53 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-atomics/Tests/lit/autogenerated/AtomicsFolding.swift` (17205 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-atomics/Tests/lit/autogenerated/UnsafeAtomicInitializers.swift` (276 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-atomics/Utilities/generate-sources.sh` (62 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-atomics/Utilities/gyb.py` (1247 lines, .py) -- import os
+- `./.build/checkouts/swift-atomics/Utilities/gyb_utils.py` (139 lines, .py) -- def autogenerated_warning():
+- `./.build/checkouts/swift-atomics/Utilities/run-full-tests.sh` (192 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-atomics/Xcode/README.md` (5 lines, .md) -- The project file here can be used to build a variant of this package with Xcode. The project file is a regular Xcode pro
+- `./.build/checkouts/swift-collections/.github/ISSUE_TEMPLATE/BUG_REPORT.md` (40 lines, .md) -- name: 🐛 Bug Report
+- `./.build/checkouts/swift-collections/.github/ISSUE_TEMPLATE/FEATURE_REQUEST.md` (16 lines, .md) -- name: 💡 Feature Request
+- `./.build/checkouts/swift-collections/.github/PULL_REQUEST_TEMPLATE.md` (24 lines, .md) -- <!--
+- `./.build/checkouts/swift-collections/.github/PULL_REQUEST_TEMPLATE/NEW.md` (45 lines, .md) -- <!--
+- `./.build/checkouts/swift-collections/Benchmarks/Package.swift` (118 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-collections/Benchmarks/Plugins/RustBuild/RustBuild.swift` (69 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/ArrayBenchmarks.swift` (278 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/BigStringBenchmarks.swift` (459 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/BitsetBenchmarks.swift` (359 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/Cpp/CppBenchmarks.swift` (47 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/Cpp/CppDequeBenchmarks.swift` (172 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/Cpp/CppMapBenchmarks.swift` (61 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/Cpp/CppPriorityQueueBenchmarks.swift` (98 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/Cpp/CppUnorderedMapBenchmarks.swift` (155 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/Cpp/CppUnorderedSetBenchmarks.swift` (124 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/Cpp/CppVectorBenchmarks.swift` (190 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/Cpp/CppVectorBoolBenchmarks.swift` (239 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/CustomGenerators.swift` (72 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/DequeBenchmarks.swift` (542 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/DictionaryBenchmarks.swift` (442 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/Foundation/CFBinaryHeapBenchmarks.swift` (105 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/Foundation/CFBitVectorBenchmarks.swift` (163 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/Foundation/FoundationBenchmarks.swift` (21 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/HeapBenchmarks.swift` (90 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/Kalimba.swift` (66 lines, .swift) -- import DequeModule
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/OrderedDictionaryBenchmarks.swift` (602 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/OrderedSetBenchmarks.swift` (614 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/RigidDequeBenchmarks.swift` (65 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/Rust/RustBenchmarks.swift` (24 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/Rust/RustVecDequeBenchmarks.swift` (148 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/SetBenchmarks.swift` (506 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/ShareableDictionaryBenchmarks.swift` (534 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/ShareableSetBenchmarks.swift` (479 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/SortedDictionaryBenchmarks.swift` (307 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/SortedSetBenchmarks.swift` (211 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/Benchmarks/UniqueDequeBenchmarks.swift` (134 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/RustBenchmarks/VecDequeBenchmarks.rs` (138 lines, .rs) -- use std::alloc::{alloc, dealloc, Layout};
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/RustBenchmarks/dummy.swift` (12 lines, .swift) -- <empty>
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/benchmark-tool/main.swift` (56 lines, .swift) -- import CollectionsBenchmark
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/memory-benchmark/DictionaryStatistics.swift` (75 lines, .swift) -- struct DictionaryStatistics {
+- `./.build/checkouts/swift-collections/Benchmarks/Sources/memory-benchmark/MemoryBenchmarks.swift` (82 lines, .swift) -- import ArgumentParser
+- `./.build/checkouts/swift-collections/CODE_OF_CONDUCT.md` (6 lines, .md) -- The code of conduct for this project can be found at https://swift.org/code-of-conduct.
+- `./.build/checkouts/swift-collections/CONTRIBUTING.md` (11 lines, .md) -- By submitting a pull request, you represent that you have the right to license
+- `./.build/checkouts/swift-collections/Documentation/Announcement-benchmarks/README.md` (17 lines, .md) -- This directory contains the benchmark configuration that we used to collect benchmarking data and render the charts in t
+- `./.build/checkouts/swift-collections/Documentation/Announcement-benchmarks/Results.md` (32 lines, .md) -- Click to expand individual items below.
+- `./.build/checkouts/swift-collections/Documentation/Announcement-benchmarks/generate-results.sh` (18 lines, .sh) -- set -eux
+- `./.build/checkouts/swift-collections/Documentation/Deque.md` (93 lines, .md) -- A collection implementing a double-ended queue. 
+- `./.build/checkouts/swift-collections/Documentation/Heap.md` (153 lines, .md) -- A partially-ordered tree of elements with performant insertion and removal operations.
+- `./.build/checkouts/swift-collections/Documentation/Internals/README.md` (119 lines, .md) -- The package includes an extensive library of benchmarks in the [Benchmarks](./Benchmarks) directory, driven by a command
+- `./.build/checkouts/swift-collections/Documentation/Internals/ReleaseChecklist.md` (61 lines, .md) -- 1. Create a milestone for the new version (if one doesn't exist yet).
+- `./.build/checkouts/swift-collections/Documentation/OrderedDictionary.md` (224 lines, .md) -- An ordered collection of key-value pairs.
+- `./.build/checkouts/swift-collections/Documentation/OrderedSet.md` (255 lines, .md) -- An ordered collection of unique elements.
+- `./.build/checkouts/swift-collections/Documentation/Reviews/2022-10-31.ShareableHashedCollections/ShareableHashedCollections.md` (349 lines, .md) -- - Authors: [Michael Steindorfer](https://github.com/msteindorfer), [Karoy Lorentey](https://forums.swift.org/u/lorentey)
+- `./.build/checkouts/swift-collections/Package.swift` (381 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-collections/Package@swift-6.0.swift` (382 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-collections/README.md` (364 lines, .md) -- [![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fapple%2Fswift-collection
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/BasicContainers.docc/BasicContainers.md` (68 lines, .md) -- This module provides previews of ownership-aware reimplementations of basic data structures that have been shipping in t
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/BasicContainers.docc/Extensions/RigidArray.md` (98 lines, .md) -- - ``init()``
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/BasicContainers.docc/Extensions/UniqueArray.md` (98 lines, .md) -- - ``init()``
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/HashTable/_HTable+Bitmap.swift` (124 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/HashTable/_HTable+Bucket.swift` (161 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/HashTable/_HTable+Consumption.swift` (29 lines, .swift) -- extension _HTable {
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/HashTable/_HTable+Debug.swift` (170 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/HashTable/_HTable+Find.swift` (66 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/HashTable/_HTable+Insert.swift` (87 lines, .swift) -- extension _HTable {
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/HashTable/_HTable+Iteration.swift` (391 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/HashTable/_HTable+Removal.swift` (124 lines, .swift) -- extension _HTable {
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/HashTable/_HTable+Resizing.swift` (76 lines, .swift) -- extension _HTable {
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/HashTable/_HTable+Sizing.swift` (154 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/HashTable/_HTable.swift` (239 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidArray/RigidArray+Append.swift` (418 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidArray/RigidArray+Consumption.swift` (207 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidArray/RigidArray+Container.swift` (429 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidArray/RigidArray+Deprecated.swift` (441 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidArray/RigidArray+Descriptions.swift` (32 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidArray/RigidArray+Equatable.swift` (40 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidArray/RigidArray+Experimental.swift` (103 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidArray/RigidArray+Hashable.swift` (29 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidArray/RigidArray+Initializers.swift` (198 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidArray/RigidArray+Insertions.swift` (547 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidArray/RigidArray+Removals.swift` (138 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidArray/RigidArray+Replacements.swift` (758 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidArray/RigidArray.swift` (472 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidDictionary/RigidDictionary+Consumption.swift` (59 lines, .swift) -- import ContainersPreview
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidDictionary/RigidDictionary+Debugging.swift` (53 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidDictionary/RigidDictionary+Equatable.swift` (67 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidDictionary/RigidDictionary+Hashable.swift` (43 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidDictionary/RigidDictionary+Index.swift` (103 lines, .swift) -- import ContainersPreview
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidDictionary/RigidDictionary+Indices.swift` (92 lines, .swift) -- import ContainersPreview
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidDictionary/RigidDictionary+Initializers.swift` (51 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidDictionary/RigidDictionary+Insertions.swift` (149 lines, .swift) -- import ContainersPreview
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidDictionary/RigidDictionary+Keys.swift` (39 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidDictionary/RigidDictionary+Lookup.swift` (76 lines, .swift) -- import ContainersPreview
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidDictionary/RigidDictionary+Removals.swift` (78 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidDictionary/RigidDictionary+Resizing.swift` (90 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidDictionary/RigidDictionary.swift` (152 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidSet/RigidSet+BorrowingSequence.swift` (82 lines, .swift) -- import ContainersPreview
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidSet/RigidSet+Consumption.swift` (48 lines, .swift) -- import ContainersPreview
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidSet/RigidSet+Debugging.swift` (167 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidSet/RigidSet+Equatable.swift` (55 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidSet/RigidSet+Hashable.swift` (56 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidSet/RigidSet+Index.swift` (111 lines, .swift) -- import ContainersPreview
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidSet/RigidSet+Initializers.swift` (143 lines, .swift) -- import ContainersPreview
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidSet/RigidSet+Insertions.swift` (271 lines, .swift) -- import ContainersPreview
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidSet/RigidSet+Lookup.swift` (53 lines, .swift) -- import ContainersPreview
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidSet/RigidSet+Removals.swift` (70 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidSet/RigidSet+Resizing.swift` (84 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/RigidSet/RigidSet.swift` (180 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueArray/UniqueArray+Append.swift` (403 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueArray/UniqueArray+Consumption.swift` (133 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueArray/UniqueArray+Container.swift` (379 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueArray/UniqueArray+Deprecated.swift` (454 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueArray/UniqueArray+Descriptions.swift` (32 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueArray/UniqueArray+Equatable.swift` (31 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueArray/UniqueArray+Experimental.swift` (108 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueArray/UniqueArray+Hashable.swift` (28 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueArray/UniqueArray+Initializers.swift` (171 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueArray/UniqueArray+Insertions.swift` (473 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueArray/UniqueArray+Removals.swift` (126 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueArray/UniqueArray+Replacements.swift` (660 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueArray/UniqueArray.swift` (327 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueDictionary/UniqueDictionary+Consumption.swift` (45 lines, .swift) -- import ContainersPreview
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueDictionary/UniqueDictionary+Debugging.swift` (55 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueDictionary/UniqueDictionary+Equatable.swift` (52 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueDictionary/UniqueDictionary+Hashable.swift` (30 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueDictionary/UniqueDictionary+Index.swift` (71 lines, .swift) -- import ContainersPreview
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueDictionary/UniqueDictionary+Indices.swift` (29 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueDictionary/UniqueDictionary+Initializers.swift` (35 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueDictionary/UniqueDictionary+Insertions.swift` (118 lines, .swift) -- import ContainersPreview
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueDictionary/UniqueDictionary+Keys.swift` (39 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueDictionary/UniqueDictionary+Lookup.swift` (51 lines, .swift) -- import ContainersPreview
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueDictionary/UniqueDictionary+Removals.swift` (48 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueDictionary/UniqueDictionary+Resizing.swift` (42 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueDictionary/UniqueDictionary.swift` (85 lines, .swift) -- @available(*, unavailable, message: \"UniqueDictionary requires a Swift 6.4 toolchain\")
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueSet/UniqueSet+BorrowingSequence.swift` (41 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueSet/UniqueSet+Consumption.swift` (44 lines, .swift) -- import ContainersPreview
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueSet/UniqueSet+Debugging.swift` (55 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueSet/UniqueSet+Equatable.swift` (40 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueSet/UniqueSet+Hashable.swift` (34 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueSet/UniqueSet+Index.swift` (70 lines, .swift) -- import ContainersPreview
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueSet/UniqueSet+Initializers.swift` (106 lines, .swift) -- import ContainersPreview
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueSet/UniqueSet+Insertions.swift` (182 lines, .swift) -- import ContainersPreview
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueSet/UniqueSet+Lookup.swift` (24 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueSet/UniqueSet+Removals.swift` (47 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueSet/UniqueSet+Resizing.swift` (42 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/BasicContainers/UniqueSet/UniqueSet.swift` (77 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BinaryInteger extensions.swift` (218 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+BitwiseOperations.swift` (200 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+ChunkedBitsIterators.swift` (102 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+Codable.swift` (81 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+Collection.swift` (190 lines, .swift) -- extension BitArray: Sequence {
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+Copy.swift` (178 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+CustomReflectable.swift` (21 lines, .swift) -- extension BitArray: CustomReflectable {
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+Descriptions.swift` (89 lines, .swift) -- extension UInt8 {
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+Equatable.swift` (31 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+ExpressibleByArrayLiteral.swift` (20 lines, .swift) -- extension BitArray: ExpressibleByArrayLiteral {
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+ExpressibleByStringLiteral.swift` (25 lines, .swift) -- extension BitArray: ExpressibleByStringLiteral {
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+Extras.swift` (53 lines, .swift) -- extension BitArray {
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+Fill.swift` (48 lines, .swift) -- extension BitArray {
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+Hashable.swift` (30 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+Initializers.swift` (100 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+Invariants.swift` (44 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+LosslessStringConvertible.swift` (68 lines, .swift) -- extension BitArray: LosslessStringConvertible {
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+RandomBits.swift` (44 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+RangeReplaceableCollection.swift` (553 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+Shifts.swift` (164 lines, .swift) -- extension BitArray {
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray+Testing.swift` (23 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray._UnsafeHandle.swift` (165 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitArray/BitArray.swift` (126 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitCollections.docc/BitCollections.md` (20 lines, .md) -- - [`Swift Collections` on GitHub](https://github.com/apple/swift-collections/)
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitCollections.docc/Extensions/BitArray.md` (71 lines, .md) -- <!-- Summary -->
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitCollections.docc/Extensions/BitSet.Counted.md` (125 lines, .md) -- <!-- Summary -->
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitCollections.docc/Extensions/BitSet.md` (130 lines, .md) -- <!-- Summary -->
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+BidirectionalCollection.swift` (273 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+Codable.swift` (40 lines, .swift) -- extension BitSet: Codable {
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+CustomDebugStringConvertible.swift` (21 lines, .swift) -- extension BitSet: CustomDebugStringConvertible {
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+CustomReflectable.swift` (21 lines, .swift) -- extension BitSet: CustomReflectable {
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+CustomStringConvertible.swift` (25 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+Equatable.swift` (27 lines, .swift) -- extension BitSet: Equatable {
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+ExpressibleByArrayLiteral.swift` (29 lines, .swift) -- extension BitSet: ExpressibleByArrayLiteral {
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+Extras.swift` (198 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+Hashable.swift` (26 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+Initializers.swift` (219 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+Invariants.swift` (43 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+Random.swift` (35 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+SetAlgebra basics.swift` (137 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+SetAlgebra conformance.swift` (14 lines, .swift) -- extension BitSet: SetAlgebra {}
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+SetAlgebra formIntersection.swift` (101 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+SetAlgebra formSymmetricDifference.swift` (100 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+SetAlgebra formUnion.swift` (102 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+SetAlgebra intersection.swift` (93 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+SetAlgebra isDisjoint.swift` (108 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+SetAlgebra isEqualSet.swift` (110 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+SetAlgebra isStrictSubset.swift` (161 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+SetAlgebra isStrictSuperset.swift` (125 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+SetAlgebra isSubset.swift` (139 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+SetAlgebra isSuperset.swift` (113 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+SetAlgebra subtract.swift` (119 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+SetAlgebra subtracting.swift` (94 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+SetAlgebra symmetricDifference.swift` (97 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+SetAlgebra union.swift` (94 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet+Sorted Collection APIs.swift` (51 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet.Counted.swift` (1356 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet.Index.swift` (95 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet._UnsafeHandle.swift` (252 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/BitSet/BitSet.swift` (103 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/Shared/Range+Utilities.swift` (38 lines, .swift) -- extension Range where Bound: FixedWidthInteger {
+- `./.build/checkouts/swift-collections/Sources/BitCollections/Shared/Slice+Utilities.swift` (18 lines, .swift) -- extension Slice {
+- `./.build/checkouts/swift-collections/Sources/BitCollections/Shared/UInt+Tricks.swift` (38 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/BitCollections/Shared/_Word.swift` (76 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/Collections/BitCollections reexports.swift` (166 lines, .swift) -- import BitCollections
+- `./.build/checkouts/swift-collections/Sources/Collections/Collections.docc/Collections.md` (20 lines, .md) -- - [**Basic Containers**](./basiccontainers) - Defines [`UniqueArray`](./basiccontainers/uniquearray) and [`RigidArray`](
+- `./.build/checkouts/swift-collections/Sources/Collections/DequeModule reexports.swift` (18 lines, .swift) -- import DequeModule
+- `./.build/checkouts/swift-collections/Sources/Collections/HashTreeCollections reexports.swift` (19 lines, .swift) -- import HashTreeCollections
+- `./.build/checkouts/swift-collections/Sources/Collections/HeapModule reexports.swift` (18 lines, .swift) -- import HeapModule
+- `./.build/checkouts/swift-collections/Sources/Collections/OrderedCollections reexports.swift` (19 lines, .swift) -- import OrderedCollections
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/ContainersPreview.docc/ContainersPreview.md` (13 lines, .md) -- This module provides previews of new standard constructs intended to aide using Swift's ownership facilities.
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/ContainersPreview.docc/Extensions/Box.md` (9 lines, .md) -- - ``init(_:)``
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Extensions/OutputSpan+Extras.swift` (161 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Extensions/TemporaryAllocation.swift` (38 lines, .swift) -- @_alwaysEmitIntoClient @_transparent
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/BorrowingIteratorProtocol+Copy.swift` (63 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/BorrowingIteratorProtocol+ElementsEqual.swift` (190 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/BorrowingIteratorProtocol+Filter.swift` (67 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/BorrowingIteratorProtocol+Map.swift` (94 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/BorrowingIteratorProtocol+Reduce.swift` (55 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/BorrowingIteratorProtocol+SpanwiseZip.swift` (84 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/BorrowingIteratorProtocol.swift` (198 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/BorrowingSequence+Standard Conformances.swift` (190 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/BorrowingSequence+Utilities.swift` (41 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/BorrowingSequence.swift` (70 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/Container/BidirectionalContainer.swift` (39 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/Container/Container+Filter.swift` (113 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/Container/Container+SpanwiseZip.swift` (64 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/Container/Container.swift` (431 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/Container/ContainerIterator.swift` (79 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/Container/DynamicContainer.swift` (91 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/Container/MutableContainer.swift` (40 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/Container/PermutableContainer.swift` (22 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/Container/RandomAccessContainer.swift` (144 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/Container/RangeExpression2.swift` (80 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/Container/RangeReplaceableContainer.swift` (423 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/Drain+Map.swift` (87 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/Drain+Reduce.swift` (55 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/Drain.swift` (217 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/Producer+Collect.swift` (60 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/Producer+Filter.swift` (92 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/Producer+Map.swift` (93 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/Producer+Reduce.swift` (72 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Protocols/Producer.swift` (277 lines, .swift) -- @_alwaysEmitIntoClient
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Types/Borrow.swift` (94 lines, .swift) -- import Builtin
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Types/Box.swift` (158 lines, .swift) -- @available(*, unavailable, message: \"struct Box requires a Swift 6.2 toolchain\")
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Types/Inout.swift` (135 lines, .swift) -- import Builtin
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Types/InputSpan.swift` (581 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/ContainersPreview/Types/Shared.swift` (166 lines, .swift) -- import Builtin // For Shared.isIdentical
+- `./.build/checkouts/swift-collections/Sources/DequeModule/Deque/Deque+Codable.swift` (53 lines, .swift) -- extension Deque: Encodable where Element: Encodable {
+- `./.build/checkouts/swift-collections/Sources/DequeModule/Deque/Deque+Collection.swift` (922 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/Deque/Deque+CustomReflectable.swift` (21 lines, .swift) -- extension Deque: CustomReflectable {
+- `./.build/checkouts/swift-collections/Sources/DequeModule/Deque/Deque+Descriptions.swift` (32 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/Deque/Deque+Equatable.swift` (34 lines, .swift) -- extension Deque: Equatable where Element: Equatable {
+- `./.build/checkouts/swift-collections/Sources/DequeModule/Deque/Deque+ExpressibleByArrayLiteral.swift` (29 lines, .swift) -- extension Deque: ExpressibleByArrayLiteral {
+- `./.build/checkouts/swift-collections/Sources/DequeModule/Deque/Deque+Extras.swift` (194 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/Deque/Deque+Hashable.swift` (26 lines, .swift) -- extension Deque: Hashable where Element: Hashable {
+- `./.build/checkouts/swift-collections/Sources/DequeModule/Deque/Deque+Testing.swift` (92 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/Deque/Deque._Storage.swift` (222 lines, .swift) -- extension Deque {
+- `./.build/checkouts/swift-collections/Sources/DequeModule/Deque/Deque._UnsafeHandle.swift` (831 lines, .swift) -- extension Deque {
+- `./.build/checkouts/swift-collections/Sources/DequeModule/Deque/Deque.swift` (109 lines, .swift) -- @frozen
+- `./.build/checkouts/swift-collections/Sources/DequeModule/Deque/_DequeBuffer.swift` (51 lines, .swift) -- @_fixed_layout
+- `./.build/checkouts/swift-collections/Sources/DequeModule/Deque/_DequeBufferHeader.swift` (51 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/DequeModule/DequeModule.docc/DequeModule.md` (8 lines, .md) -- <!--@START_MENU_TOKEN@-->Summary<!--@END_MENU_TOKEN@-->
+- `./.build/checkouts/swift-collections/Sources/DequeModule/DequeModule.docc/Extensions/Deque.md` (7 lines, .md) -- <!-- Summary -->
+- `./.build/checkouts/swift-collections/Sources/DequeModule/RigidDeque/RigidDeque+Append.swift` (383 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/RigidDeque/RigidDeque+Consumption.swift` (241 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/RigidDeque/RigidDeque+Container.swift` (161 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/RigidDeque/RigidDeque+Descriptions.swift` (32 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/DequeModule/RigidDeque/RigidDeque+Equatable.swift` (49 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/RigidDeque/RigidDeque+Experimental.swift` (44 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/RigidDeque/RigidDeque+Hashable.swift` (33 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/RigidDeque/RigidDeque+Initializers.swift` (221 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/RigidDeque/RigidDeque+Insertions.swift` (493 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/RigidDeque/RigidDeque+Prepend.swift` (493 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/RigidDeque/RigidDeque+Removals.swift` (155 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/RigidDeque/RigidDeque+Replacements.swift` (618 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/RigidDeque/RigidDeque+Testing.swift` (62 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/RigidDeque/RigidDeque.swift` (363 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/UniqueDeque/UniqueDeque+Append.swift` (383 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/UniqueDeque/UniqueDeque+Consumption.swift` (169 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/UniqueDeque/UniqueDeque+Container.swift` (114 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/UniqueDeque/UniqueDeque+Descriptions.swift` (32 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/DequeModule/UniqueDeque/UniqueDeque+Equatable.swift` (31 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/UniqueDeque/UniqueDeque+Experimental.swift` (38 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/UniqueDeque/UniqueDeque+Hashable.swift` (24 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/DequeModule/UniqueDeque/UniqueDeque+Initializers.swift` (223 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/UniqueDeque/UniqueDeque+Insertions.swift` (518 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/UniqueDeque/UniqueDeque+Prepend.swift` (537 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/UniqueDeque/UniqueDeque+Removals.swift` (152 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/UniqueDeque/UniqueDeque+Replacements.swift` (630 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/UniqueDeque/UniqueDeque.swift` (325 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/_DequeSlot.swift` (80 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/DequeModule/_UnsafeDequeHandle.swift` (1463 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/DequeModule/_UnsafeDequeSegments.swift` (297 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_AncestorHashSlots.swift` (113 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_Bitmap.swift` (223 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_Bucket.swift` (73 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_Hash.swift` (96 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashLevel.swift` (103 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Builder.swift` (362 lines, .swift) -- extension _HashNode {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Debugging.swift` (123 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Initializers.swift` (263 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Invariants.swift` (109 lines, .swift) -- extension _HashNodeHeader {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Lookups.swift` (271 lines, .swift) -- extension _HashNode {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Primitive Insertions.swift` (119 lines, .swift) -- extension _HashNode.UnsafeHandle {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Primitive Removals.swift` (153 lines, .swift) -- extension _HashNode.UnsafeHandle {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Primitive Replacement.swift` (92 lines, .swift) -- extension _HashNode {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Storage.swift` (288 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Structural compactMapValues.swift` (48 lines, .swift) -- extension _HashNode {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Structural filter.swift` (85 lines, .swift) -- extension _HashNode {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Structural intersection.swift` (197 lines, .swift) -- extension _HashNode {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Structural isDisjoint.swift` (113 lines, .swift) -- extension _HashNode {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Structural isEqualSet.swift` (63 lines, .swift) -- extension _HashNode {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Structural isSubset.swift` (91 lines, .swift) -- extension _HashNode {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Structural mapValues.swift` (92 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Structural merge.swift` (331 lines, .swift) -- extension _HashNode {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Structural subtracting.swift` (201 lines, .swift) -- extension _HashNode {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Structural symmetricDifference.swift` (270 lines, .swift) -- extension _HashNode {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Structural union.swift` (259 lines, .swift) -- extension _HashNode {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Subtree Insertions.swift` (580 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Subtree Modify.swift` (274 lines, .swift) -- extension _HashNode {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+Subtree Removals.swift` (277 lines, .swift) -- extension _HashNode {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode+UnsafeHandle.swift` (297 lines, .swift) -- extension _HashNode {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNode.swift` (140 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashNodeHeader.swift` (137 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashSlot.swift` (113 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashStack.swift` (122 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashTreeIterator.swift` (133 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_HashTreeStatistics.swift` (131 lines, .swift) -- public struct _HashTreeStatistics {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_RawHashNode+UnsafeHandle.swift` (118 lines, .swift) -- extension _RawHashNode {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_RawHashNode.swift` (75 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_UnmanagedHashNode.swift` (111 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashNode/_UnsafePath.swift` (892 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashTreeCollections.docc/Extensions/TreeDictionary.md` (84 lines, .md) -- <!-- Summary -->
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashTreeCollections.docc/Extensions/TreeSet.md` (171 lines, .md) -- `TreeSet` and `TreeDictionary` are based on a Swift adaptation
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/HashTreeCollections.docc/HashTreeCollections.md` (20 lines, .md) -- - [`Swift Collections` on GitHub](https://github.com/apple/swift-collections/)
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeDictionary/TreeDictionary+Codable.swift` (190 lines, .swift) -- internal struct _DictionaryCodingKey: CodingKey {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeDictionary/TreeDictionary+Collection.swift` (307 lines, .swift) -- extension TreeDictionary {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeDictionary/TreeDictionary+CustomReflectable.swift` (21 lines, .swift) -- extension TreeDictionary: CustomReflectable {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeDictionary/TreeDictionary+Debugging.swift` (47 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeDictionary/TreeDictionary+Descriptions.swift` (32 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeDictionary/TreeDictionary+Equatable.swift` (25 lines, .swift) -- extension TreeDictionary: Equatable where Value: Equatable {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeDictionary/TreeDictionary+ExpressibleByDictionaryLiteral.swift` (37 lines, .swift) -- extension TreeDictionary: ExpressibleByDictionaryLiteral {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeDictionary/TreeDictionary+Filter.swift` (60 lines, .swift) -- extension TreeDictionary {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeDictionary/TreeDictionary+Hashable.swift` (30 lines, .swift) -- extension TreeDictionary: Hashable where Value: Hashable {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeDictionary/TreeDictionary+Initializers.swift` (315 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeDictionary/TreeDictionary+Keys.swift` (331 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeDictionary/TreeDictionary+MapValues.swift` (70 lines, .swift) -- extension TreeDictionary {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeDictionary/TreeDictionary+Merge.swift` (269 lines, .swift) -- extension TreeDictionary {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeDictionary/TreeDictionary+Sendable.swift` (15 lines, .swift) -- extension TreeDictionary: @unchecked Sendable
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeDictionary/TreeDictionary+Sequence.swift` (75 lines, .swift) -- extension TreeDictionary: Sequence {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeDictionary/TreeDictionary+Values.swift` (168 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeDictionary/TreeDictionary.swift` (554 lines, .swift) -- @frozen // Not really -- this package is not at all ABI stable
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+Codable.swift` (50 lines, .swift) -- extension TreeSet: Encodable where Element: Encodable {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+Collection.swift` (374 lines, .swift) -- extension TreeSet {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+CustomReflectable.swift` (21 lines, .swift) -- extension TreeSet: CustomReflectable {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+Debugging.swift` (47 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+Descriptions.swift` (32 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+Equatable.swift` (33 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+ExpressibleByArrayLiteral.swift` (36 lines, .swift) -- extension TreeSet: ExpressibleByArrayLiteral {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+Extras.swift` (73 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+Filter.swift` (57 lines, .swift) -- extension TreeSet {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+Hashable.swift` (30 lines, .swift) -- extension TreeSet: Hashable {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+Sendable.swift` (14 lines, .swift) -- extension TreeSet: @unchecked Sendable where Element: Sendable {}
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+Sequence.swift` (55 lines, .swift) -- extension TreeSet: Sequence {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+SetAlgebra Initializers.swift` (75 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+SetAlgebra basics.swift` (136 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+SetAlgebra formIntersection.swift` (78 lines, .swift) -- extension TreeSet {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+SetAlgebra formSymmetricDifference.swift` (73 lines, .swift) -- extension TreeSet {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+SetAlgebra formUnion.swift` (94 lines, .swift) -- extension TreeSet {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+SetAlgebra intersection.swift` (115 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+SetAlgebra isDisjoint.swift` (82 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+SetAlgebra isEqualSet.swift` (125 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+SetAlgebra isStrictSubset.swift` (142 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+SetAlgebra isStrictSuperset.swift` (127 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+SetAlgebra isSubset.swift` (115 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+SetAlgebra isSuperset.swift` (92 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+SetAlgebra subtract.swift` (73 lines, .swift) -- extension TreeSet {
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+SetAlgebra subtracting.swift` (102 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+SetAlgebra symmetricDifference.swift` (117 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet+SetAlgebra union.swift` (112 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HashTreeCollections/TreeSet/TreeSet.swift` (86 lines, .swift) -- @frozen // Not really -- this package is not at all ABI stable
+- `./.build/checkouts/swift-collections/Sources/HeapModule/Heap+Descriptions.swift` (38 lines, .swift) -- extension Heap: CustomStringConvertible {
+- `./.build/checkouts/swift-collections/Sources/HeapModule/Heap+ExpressibleByArrayLiteral.swift` (27 lines, .swift) -- extension Heap: ExpressibleByArrayLiteral {
+- `./.build/checkouts/swift-collections/Sources/HeapModule/Heap+Invariants.swift` (73 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/HeapModule/Heap+UnsafeHandle.swift` (389 lines, .swift) -- extension Heap {
+- `./.build/checkouts/swift-collections/Sources/HeapModule/Heap.swift` (397 lines, .swift) -- @frozen
+- `./.build/checkouts/swift-collections/Sources/HeapModule/HeapModule.docc/Extensions/Heap.md` (7 lines, .md) -- <!-- Summary -->
+- `./.build/checkouts/swift-collections/Sources/HeapModule/HeapModule.docc/HeapModule.md` (13 lines, .md) -- <!--@START_MENU_TOKEN@-->Summary<!--@END_MENU_TOKEN@-->
+- `./.build/checkouts/swift-collections/Sources/HeapModule/_HeapNode.swift` (176 lines, .swift) -- @usableFromInline @frozen
+- `./.build/checkouts/swift-collections/Sources/InternalCollectionsUtilities/Debugging.swift` (27 lines, .swift) -- @inlinable @inline(__always)
+- `./.build/checkouts/swift-collections/Sources/InternalCollectionsUtilities/Descriptions.swift` (69 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/InternalCollectionsUtilities/IntegerTricks/FixedWidthInteger+roundUpToPowerOfTwo.swift` (23 lines, .swift) -- extension FixedWidthInteger {
+- `./.build/checkouts/swift-collections/Sources/InternalCollectionsUtilities/IntegerTricks/Integer rank.swift` (152 lines, .swift) -- extension FixedWidthInteger {
+- `./.build/checkouts/swift-collections/Sources/InternalCollectionsUtilities/IntegerTricks/UInt+first and last set bit.swift` (27 lines, .swift) -- extension UInt {
+- `./.build/checkouts/swift-collections/Sources/InternalCollectionsUtilities/IntegerTricks/UInt+reversed.swift` (29 lines, .swift) -- extension UInt {
+- `./.build/checkouts/swift-collections/Sources/InternalCollectionsUtilities/LifetimeOverride.swift` (85 lines, .swift) -- @unsafe
+- `./.build/checkouts/swift-collections/Sources/InternalCollectionsUtilities/RandomAccessCollection+Offsets.swift` (29 lines, .swift) -- extension RandomAccessCollection {
+- `./.build/checkouts/swift-collections/Sources/InternalCollectionsUtilities/Span+Extras.swift` (75 lines, .swift) -- @available(SwiftStdlib 5.0, *)
+- `./.build/checkouts/swift-collections/Sources/InternalCollectionsUtilities/String+Padding.swift` (37 lines, .swift) -- extension String {
+- `./.build/checkouts/swift-collections/Sources/InternalCollectionsUtilities/UnsafeBitSet/_UnsafeBitSet+Index.swift` (93 lines, .swift) -- extension _UnsafeBitSet {
+- `./.build/checkouts/swift-collections/Sources/InternalCollectionsUtilities/UnsafeBitSet/_UnsafeBitSet+_Word.swift` (360 lines, .swift) -- extension _UnsafeBitSet {
+- `./.build/checkouts/swift-collections/Sources/InternalCollectionsUtilities/UnsafeBitSet/_UnsafeBitSet.swift` (468 lines, .swift) -- @frozen
+- `./.build/checkouts/swift-collections/Sources/InternalCollectionsUtilities/UnsafeBufferPointer+Extras.swift` (160 lines, .swift) -- extension UnsafeBufferPointer where Element: ~Copyable{
+- `./.build/checkouts/swift-collections/Sources/InternalCollectionsUtilities/UnsafeMutableBufferPointer+Extras.swift` (393 lines, .swift) -- extension UnsafeMutableBufferPointer where Element: ~Copyable {
+- `./.build/checkouts/swift-collections/Sources/InternalCollectionsUtilities/UnsafeMutableRawBufferPointer+Extras.swift` (23 lines, .swift) -- extension UnsafeMutableRawBufferPointer {
+- `./.build/checkouts/swift-collections/Sources/InternalCollectionsUtilities/UnsafeRawBufferPointer+Extras.swift` (21 lines, .swift) -- extension UnsafeRawBufferPointer {
+- `./.build/checkouts/swift-collections/Sources/InternalCollectionsUtilities/_SortedCollection.swift` (30 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/InternalCollectionsUtilities/_UniqueCollection.swift` (40 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/HashTable/_HashTable+Bucket.swift` (39 lines, .swift) -- extension _HashTable {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/HashTable/_HashTable+BucketIterator.swift` (267 lines, .swift) -- extension _HashTable {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/HashTable/_HashTable+Constants.swift` (100 lines, .swift) -- extension _HashTable {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/HashTable/_HashTable+CustomStringConvertible.swift` (63 lines, .swift) -- extension _HashTable.Header: CustomStringConvertible {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/HashTable/_HashTable+Testing.swift` (66 lines, .swift) -- extension _HashTable.Bucket: CustomStringConvertible {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/HashTable/_HashTable+UnsafeHandle.swift` (599 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/HashTable/_HashTable.swift` (236 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/HashTable/_Hashtable+Header.swift` (101 lines, .swift) -- extension _HashTable {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedCollections.docc/Extensions/OrderedDictionary.Elements.md` (37 lines, .md) -- - ``isEmpty``
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedCollections.docc/Extensions/OrderedDictionary.Values.md` (24 lines, .md) -- - ``isEmpty``
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedCollections.docc/Extensions/OrderedDictionary.md` (94 lines, .md) -- - ``init()``
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedCollections.docc/Extensions/OrderedSet.UnorderedView.md` (59 lines, .md) -- <!-- Summary -->
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedCollections.docc/Extensions/OrderedSet.md` (140 lines, .md) -- <!-- Summary -->
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedCollections.docc/OrderedCollections.md` (20 lines, .md) -- - [`Swift Collections` on GitHub](https://github.com/apple/swift-collections/)
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedDictionary/OrderedDictionary+Codable.swift` (91 lines, .swift) -- extension OrderedDictionary: Encodable where Key: Encodable, Value: Encodable {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedDictionary/OrderedDictionary+CustomReflectable.swift` (21 lines, .swift) -- extension OrderedDictionary: CustomReflectable {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedDictionary/OrderedDictionary+Deprecations.swift` (54 lines, .swift) -- extension OrderedDictionary {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedDictionary/OrderedDictionary+Descriptions.swift` (32 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedDictionary/OrderedDictionary+Elements.SubSequence.swift` (360 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedDictionary/OrderedDictionary+Elements.swift` (668 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedDictionary/OrderedDictionary+Equatable.swift` (25 lines, .swift) -- extension OrderedDictionary: Equatable where Value: Equatable {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedDictionary/OrderedDictionary+ExpressibleByDictionaryLiteral.swift` (37 lines, .swift) -- extension OrderedDictionary: ExpressibleByDictionaryLiteral {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedDictionary/OrderedDictionary+Hashable.swift` (27 lines, .swift) -- extension OrderedDictionary: Hashable where Value: Hashable {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedDictionary/OrderedDictionary+Initializers.swift` (465 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedDictionary/OrderedDictionary+Invariants.swift` (39 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedDictionary/OrderedDictionary+Partial MutableCollection.swift` (195 lines, .swift) -- extension OrderedDictionary {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedDictionary/OrderedDictionary+Partial RangeReplaceableCollection.swift` (186 lines, .swift) -- extension OrderedDictionary {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedDictionary/OrderedDictionary+Sendable.swift` (15 lines, .swift) -- extension OrderedDictionary: @unchecked Sendable
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedDictionary/OrderedDictionary+Sequence.swift` (68 lines, .swift) -- extension OrderedDictionary: Sequence {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedDictionary/OrderedDictionary+Values.swift` (407 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedDictionary/OrderedDictionary.swift` (1061 lines, .swift) -- @frozen
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Codable.swift` (50 lines, .swift) -- extension OrderedSet: Encodable where Element: Encodable {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+CustomReflectable.swift` (21 lines, .swift) -- extension OrderedSet: CustomReflectable {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Descriptions.swift` (32 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Diffing.swift` (102 lines, .swift) -- extension OrderedSet {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Equatable.swift` (30 lines, .swift) -- extension OrderedSet: Equatable {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+ExpressibleByArrayLiteral.swift` (38 lines, .swift) -- extension OrderedSet: ExpressibleByArrayLiteral {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Hashable.swift` (26 lines, .swift) -- extension OrderedSet: Hashable {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Initializers.swift` (155 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Insertions.swift` (263 lines, .swift) -- extension OrderedSet {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Invariants.swift` (70 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Partial MutableCollection.swift` (448 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Partial RangeReplaceableCollection.swift` (224 lines, .swift) -- extension OrderedSet {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Partial SetAlgebra formIntersection.swift` (87 lines, .swift) -- extension OrderedSet {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Partial SetAlgebra formSymmetricDifference.swift` (89 lines, .swift) -- extension OrderedSet {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Partial SetAlgebra formUnion.swift` (105 lines, .swift) -- extension OrderedSet {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Partial SetAlgebra intersection.swift` (112 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Partial SetAlgebra isDisjoint.swift` (132 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Partial SetAlgebra isEqualSet.swift` (86 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Partial SetAlgebra isStrictSubset.swift` (164 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Partial SetAlgebra isStrictSuperset.swift` (162 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Partial SetAlgebra isSubset.swift` (157 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Partial SetAlgebra isSuperset.swift` (126 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Partial SetAlgebra subtract.swift` (76 lines, .swift) -- extension OrderedSet {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Partial SetAlgebra subtracting.swift` (112 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Partial SetAlgebra symmetricDifference.swift` (139 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Partial SetAlgebra union.swift` (110 lines, .swift) -- extension OrderedSet {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Partial SetAlgebra+Basics.swift` (78 lines, .swift) -- extension OrderedSet {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+RandomAccessCollection.swift` (309 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+ReserveCapacity.swift` (131 lines, .swift) -- extension OrderedSet {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Sendable.swift` (14 lines, .swift) -- extension OrderedSet: @unchecked Sendable where Element: Sendable {}
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+SubSequence.swift` (382 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+Testing.swift` (138 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+UnorderedView.swift` (1012 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet+UnstableInternals.swift` (53 lines, .swift) -- extension OrderedSet {
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/OrderedSet/OrderedSet.swift` (584 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/OrderedCollections/Utilities/_UnsafeBitset.swift` (19 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Basics/BigString+Builder.swift` (151 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Basics/BigString+Contents.swift` (562 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Basics/BigString+Debugging.swift` (23 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Basics/BigString+Index.swift` (241 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Basics/BigString+Ingester.swift` (175 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Basics/BigString+Invariants.swift` (41 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Basics/BigString+Metrics.swift` (299 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Basics/BigString+Summary.swift` (84 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Basics/BigString.swift` (29 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Chunk/BigString+Chunk+Append and Insert.swift` (245 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Chunk/BigString+Chunk+Breaks.swift` (81 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Chunk/BigString+Chunk+Character.swift` (304 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Chunk/BigString+Chunk+Counts.swift` (154 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Chunk/BigString+Chunk+Description.swift` (73 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Chunk/BigString+Chunk+Index.swift` (145 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Chunk/BigString+Chunk+RopeElement.swift` (158 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Chunk/BigString+Chunk+Splitting.swift` (147 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Chunk/BigString+Chunk+UTF16.swift` (181 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Chunk/BigString+Chunk+UTF8.swift` (28 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Chunk/BigString+Chunk+UnicodeScalar.swift` (142 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Chunk/BigString+Chunk.swift` (198 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Conformances/BigString+BidirectionalCollection.swift` (77 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Conformances/BigString+Comparable.swift` (41 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Conformances/BigString+CustomDebugStringConvertible.swift` (23 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Conformances/BigString+CustomStringConvertible.swift` (23 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Conformances/BigString+Equatable.swift` (107 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Conformances/BigString+ExpressibleByStringLiteral.swift` (23 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Conformances/BigString+Hashing.swift` (57 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Conformances/BigString+LosslessStringConvertible.swift` (21 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Conformances/BigString+RangeReplaceableCollection.swift` (224 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Conformances/BigString+Sequence.swift` (237 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Conformances/BigString+TextOutputStream.swift` (36 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Operations/BigString+Append.swift` (200 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Operations/BigString+Initializers.swift` (166 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Operations/BigString+Insert.swift` (102 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Operations/BigString+Managing Breaks.swift` (278 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Operations/BigString+RemoveSubrange.swift` (50 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Operations/BigString+ReplaceSubrange.swift` (90 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Operations/BigString+Split.swift` (44 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Operations/Range+BigString.swift` (23 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Views/BigString+UTF16View.swift` (154 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Views/BigString+UTF8View.swift` (190 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Views/BigString+UnicodeScalarView.swift` (400 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Views/BigSubstring+UTF16View.swift` (207 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Views/BigSubstring+UTF8View.swift` (179 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Views/BigSubstring+UnicodeScalarView.swift` (326 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/BigString/Views/BigSubstring.swift` (365 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Basics/Rope+Builder.swift` (485 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Basics/Rope+Debugging.swift` (96 lines, .swift) -- import InternalCollectionsUtilities
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Basics/Rope+Invariants.swift` (72 lines, .swift) -- extension Rope {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Basics/Rope+_Node.swift` (620 lines, .swift) -- extension Rope {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Basics/Rope+_Storage.swift` (60 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Basics/Rope+_UnmanagedLeaf.swift` (50 lines, .swift) -- extension Rope {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Basics/Rope+_UnsafeHandle.swift` (231 lines, .swift) -- extension Rope {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Basics/Rope.swift` (73 lines, .swift) -- @frozen // Not really! This module isn't ABI stable.
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Basics/RopeElement.swift` (79 lines, .swift) -- public protocol RopeElement {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Basics/RopeMetric.swift` (37 lines, .swift) -- public protocol RopeMetric<Element>: Sendable {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Basics/RopeSummary.swift` (64 lines, .swift) -- public protocol RopeSummary: Equatable, Sendable {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Basics/_RopeItem.swift` (93 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Basics/_RopePath.swift` (125 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Basics/_RopeVersion.swift` (50 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Conformances/Rope+Collection.swift` (495 lines, .swift) -- extension Rope {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Conformances/Rope+Index.swift` (96 lines, .swift) -- extension Rope {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Conformances/Rope+Sequence.swift` (49 lines, .swift) -- extension Rope: Sequence {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Operations/Rope+Append.swift` (76 lines, .swift) -- extension Rope {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Operations/Rope+Extract.swift` (93 lines, .swift) -- extension Rope {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Operations/Rope+Find.swift` (88 lines, .swift) -- extension Rope {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Operations/Rope+ForEachWhile.swift` (92 lines, .swift) -- extension Rope {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Operations/Rope+Insert.swift` (223 lines, .swift) -- extension Rope {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Operations/Rope+Join.swift` (133 lines, .swift) -- extension Rope {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Operations/Rope+MutatingForEach.swift` (99 lines, .swift) -- extension Rope {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Operations/Rope+Remove.swift` (212 lines, .swift) -- extension Rope {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Operations/Rope+RemoveSubrange.swift` (323 lines, .swift) -- extension Rope {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Rope/Operations/Rope+Split.swift` (150 lines, .swift) -- extension Rope {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Utilities/Optional Utilities.swift` (21 lines, .swift) -- extension Optional {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Utilities/String Utilities.swift` (136 lines, .swift) -- extension StringProtocol {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Utilities/String.Index+ABI.swift` (115 lines, .swift) -- extension String.Index {
+- `./.build/checkouts/swift-collections/Sources/RopeModule/Utilities/_CharacterRecognizer.swift` (200 lines, .swift) -- @available(SwiftStdlib 6.2, *)
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_BTree+BidirectionalCollection.swift` (211 lines, .swift) -- extension _BTree: BidirectionalCollection {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_BTree+CustomDebugStringConvertible.swift` (31 lines, .swift) -- extension _BTree: CustomDebugStringConvertible {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_BTree+CustomReflectable.swift` (26 lines, .swift) -- extension _BTree: CustomReflectable {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_BTree+Invariants.swift` (108 lines, .swift) -- extension _BTree {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_BTree+Partial RangeReplaceableCollection.swift` (147 lines, .swift) -- extension _BTree {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_BTree+Sequence.swift` (195 lines, .swift) -- extension _BTree: Sequence {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_BTree+SubSequence.swift` (193 lines, .swift) -- extension _BTree {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_BTree+UnsafeCursor.swift` (514 lines, .swift) -- extension _BTree {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_BTree.Builder.swift` (376 lines, .swift) -- extension _BTree {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_BTree.Index.swift` (148 lines, .swift) -- extension _BTree {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_BTree.swift` (589 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_FixedSizeArray.swift` (141 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_Node+CustomDebugString.swift` (23 lines, .swift) -- extension _Node: CustomDebugStringConvertible {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_Node+Testing.swift` (70 lines, .swift) -- extension _Node {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_Node.Splinter.swift` (57 lines, .swift) -- extension _Node {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_Node.Storage.swift` (250 lines, .swift) -- extension _Node {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_Node.UnsafeHandle+CustomDebugStringConvertible.swift` (157 lines, .swift) -- extension _Node.UnsafeHandle: CustomDebugStringConvertible {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_Node.UnsafeHandle+Deletion.swift` (497 lines, .swift) -- extension _Node.UnsafeHandle {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_Node.UnsafeHandle+Insertion.swift` (528 lines, .swift) -- extension _Node.UnsafeHandle {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_Node.UnsafeHandle.swift` (791 lines, .swift) -- extension _Node {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/BTree/_Node.swift` (367 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedDictionary/SortedDictionary+BidirectionalCollection.swift` (181 lines, .swift) -- extension SortedDictionary: BidirectionalCollection {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedDictionary/SortedDictionary+Codable.swift` (83 lines, .swift) -- extension SortedDictionary: Encodable where Key: Codable, Value: Codable {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedDictionary/SortedDictionary+CustomReflectable.swift` (25 lines, .swift) -- extension SortedDictionary: CustomReflectable {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedDictionary/SortedDictionary+CustomStringConvertible.swift` (60 lines, .swift) -- extension SortedDictionary: CustomStringConvertible, CustomDebugStringConvertible {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedDictionary/SortedDictionary+Equatable.swift` (39 lines, .swift) -- extension SortedDictionary: Equatable where Value: Equatable {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedDictionary/SortedDictionary+ExpressibleByDictionaryLiteral.swift` (39 lines, .swift) -- extension SortedDictionary: ExpressibleByDictionaryLiteral {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedDictionary/SortedDictionary+Hashable.swift` (32 lines, .swift) -- extension SortedDictionary: Hashable where Key: Hashable, Value: Hashable {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedDictionary/SortedDictionary+Initializers.swift` (150 lines, .swift) -- extension SortedDictionary {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedDictionary/SortedDictionary+Keys.swift` (265 lines, .swift) -- extension SortedDictionary {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedDictionary/SortedDictionary+Partial RangeReplaceableCollection.swift` (179 lines, .swift) -- extension SortedDictionary {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedDictionary/SortedDictionary+Sendable.swift` (19 lines, .swift) -- extension SortedDictionary: @unchecked Sendable
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedDictionary/SortedDictionary+Sequence.swift` (56 lines, .swift) -- extension SortedDictionary: Sequence {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedDictionary/SortedDictionary+SubSequence.swift` (327 lines, .swift) -- extension SortedDictionary {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedDictionary/SortedDictionary+Subscripts.swift` (182 lines, .swift) -- extension SortedDictionary {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedDictionary/SortedDictionary+Values.swift` (284 lines, .swift) -- extension SortedDictionary {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedDictionary/SortedDictionary.Index.swift` (62 lines, .swift) -- extension SortedDictionary {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedDictionary/SortedDictionary.swift` (227 lines, .swift) -- public struct SortedDictionary<Key: Comparable, Value> {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedSet/SortedSet+BidirectionalCollection.swift` (181 lines, .swift) -- extension SortedSet: BidirectionalCollection {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedSet/SortedSet+Codable.swift` (60 lines, .swift) -- extension SortedSet: Encodable where Element: Encodable {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedSet/SortedSet+CustomReflectable.swift` (25 lines, .swift) -- extension SortedSet: CustomReflectable {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedSet/SortedSet+CustomStringConvertible.swift` (53 lines, .swift) -- extension SortedSet: CustomStringConvertible, CustomDebugStringConvertible {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedSet/SortedSet+Equatable.swift` (39 lines, .swift) -- extension SortedSet: Equatable {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedSet/SortedSet+ExpressibleByArrayLiteral.swift` (38 lines, .swift) -- extension SortedSet: ExpressibleByArrayLiteral {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedSet/SortedSet+Hashable.swift` (31 lines, .swift) -- extension SortedSet: Hashable where Element: Hashable {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedSet/SortedSet+Initializers.swift` (59 lines, .swift) -- extension SortedSet {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedSet/SortedSet+Partial RangeReplaceableCollection.swift` (179 lines, .swift) -- extension SortedSet {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedSet/SortedSet+Sendable.swift` (18 lines, .swift) -- extension SortedSet: @unchecked Sendable where Element: Sendable {}
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedSet/SortedSet+Sequence.swift` (60 lines, .swift) -- extension SortedSet: Sequence {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedSet/SortedSet+SetAlgebra.swift` (376 lines, .swift) -- extension SortedSet: SetAlgebra {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedSet/SortedSet+SubSequence.swift` (326 lines, .swift) -- extension SortedSet {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedSet/SortedSet+Subscripts.swift` (51 lines, .swift) -- extension SortedSet {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedSet/SortedSet.Index.swift` (62 lines, .swift) -- extension SortedSet {
+- `./.build/checkouts/swift-collections/Sources/SortedCollections/SortedSet/SortedSet.swift` (43 lines, .swift) -- public struct SortedSet<Element: Comparable> {
+- `./.build/checkouts/swift-collections/Sources/TrailingElementsModule/TrailingArray.swift` (408 lines, .swift) -- @frozen
+- `./.build/checkouts/swift-collections/Sources/TrailingElementsModule/TrailingElements.swift` (23 lines, .swift) -- public protocol TrailingElements: ~Copyable {
+- `./.build/checkouts/swift-collections/Sources/TrailingElementsModule/TrailingElementsModule.docc/TrailingElementsModule.md` (115 lines, .md) -- This module provides types that manage values consisting of a fixed-size header
+- `./.build/checkouts/swift-collections/Sources/TrailingElementsModule/TrailingPadding.swift` (143 lines, .swift) -- @frozen
+- `./.build/checkouts/swift-collections/Tests/BasicContainersTests/ArrayLayout.swift` (142 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/BasicContainersTests/RawCollider.swift` (53 lines, .swift) -- package struct RawCollider:
+- `./.build/checkouts/swift-collections/Tests/BasicContainersTests/RigidArrayTests.swift` (1389 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/BasicContainersTests/RigidDictionaryTests.swift` (431 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/BasicContainersTests/RigidSetTests.swift` (548 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/BasicContainersTests/UniqueArrayTests.swift` (980 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/BasicContainersTests/UniqueDictionaryTests.swift` (338 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/BasicContainersTests/UniqueSetTests.swift` (279 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/BitCollectionsTests/BitArrayTests.swift` (1023 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/BitCollectionsTests/BitSet.Counted Tests.swift` (255 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/BitCollectionsTests/BitSetTests.swift` (1564 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/CollectionsTestSupportTests/CombinatoricsChecks.swift` (55 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/CollectionsTestSupportTests/IndexRangeCollectionTests.swift` (31 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/CollectionsTestSupportTests/MinimalTypeConformances.swift` (48 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/CollectionsTestSupportTests/UtilitiesTests.swift` (33 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/ContainersTests/BorrowTests.swift` (29 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/ContainersTests/BoxTests.swift` (46 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/ContainersTests/InoutTests.swift` (38 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/DequeTests/DequeInternals.swift` (156 lines, .swift) -- @_spi(Testing) import Collections
+- `./.build/checkouts/swift-collections/Tests/DequeTests/DequeTests.swift` (379 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/DequeTests/MutableCollectionTests.swift` (169 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/DequeTests/RangeReplaceableCollectionTests.swift` (502 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/DequeTests/RigidDequeCrashTests.swift` (84 lines, .swift) -- import Testing
+- `./.build/checkouts/swift-collections/Tests/DequeTests/RigidDequeTests.swift` (1548 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/DequeTests/UniqueDequeTests.swift` (200 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/HashTreeCollectionsTests/Colliders.swift` (100 lines, .swift) -- struct Collider:
+- `./.build/checkouts/swift-collections/Tests/HashTreeCollectionsTests/Hash.swift` (82 lines, .swift) -- struct Hash {
+- `./.build/checkouts/swift-collections/Tests/HashTreeCollectionsTests/TreeDictionary Smoke Tests.swift` (630 lines, .swift) -- import Collections
+- `./.build/checkouts/swift-collections/Tests/HashTreeCollectionsTests/TreeDictionary Tests.swift` (2623 lines, .swift) -- import Collections
+- `./.build/checkouts/swift-collections/Tests/HashTreeCollectionsTests/TreeDictionary.Keys Tests.swift` (186 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/HashTreeCollectionsTests/TreeDictionary.Values Tests.swift` (47 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/HashTreeCollectionsTests/TreeHashedCollections Fixtures.swift` (477 lines, .swift) -- import Collections
+- `./.build/checkouts/swift-collections/Tests/HashTreeCollectionsTests/TreeSet Tests.swift` (798 lines, .swift) -- import Collections
+- `./.build/checkouts/swift-collections/Tests/HashTreeCollectionsTests/Utilities.swift` (235 lines, .swift) -- import Collections
+- `./.build/checkouts/swift-collections/Tests/HeapTests/HeapNodeTests.swift` (36 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/HeapTests/HeapTests.swift` (709 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/OrderedCollectionsTests/HashTable/HashTableTests.swift` (626 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/OrderedCollectionsTests/OrderedDictionary/OrderedDictionary Tests.swift` (1368 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/OrderedCollectionsTests/OrderedDictionary/OrderedDictionary Utils.swift` (36 lines, .swift) -- import Collections
+- `./.build/checkouts/swift-collections/Tests/OrderedCollectionsTests/OrderedDictionary/OrderedDictionary+Elements Tests.swift` (507 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/OrderedCollectionsTests/OrderedDictionary/OrderedDictionary+Values Tests.swift` (261 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/OrderedCollectionsTests/OrderedSet/OrderedSet Diffing Tests.swift` (149 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/OrderedCollectionsTests/OrderedSet/OrderedSet.UnorderedView Tests.swift` (87 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/OrderedCollectionsTests/OrderedSet/OrderedSetInternals.swift` (87 lines, .swift) -- @_spi(Testing) import Collections
+- `./.build/checkouts/swift-collections/Tests/OrderedCollectionsTests/OrderedSet/OrderedSetTests.swift` (1584 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/OrderedCollectionsTests/OrderedSet/RandomAccessCollection+Extras.swift` (54 lines, .swift) -- import Collections
+- `./.build/checkouts/swift-collections/Tests/README.md` (3 lines, .md) -- Beware! The contents of this directory are not source stable. They are provided as is, with no compatibility promises ac
+- `./.build/checkouts/swift-collections/Tests/RopeModuleTests/Availability.swift` (19 lines, .swift) -- var isRunningOnSwiftStdlib5_8: Bool {
+- `./.build/checkouts/swift-collections/Tests/RopeModuleTests/SampleStrings.swift` (172 lines, .swift) -- import _CollectionsTestSupport
+- `./.build/checkouts/swift-collections/Tests/RopeModuleTests/TestBigString.swift` (1153 lines, .swift) -- @preconcurrency import XCTest
+- `./.build/checkouts/swift-collections/Tests/RopeModuleTests/TestRope.swift` (704 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/SortedCollectionsTests/BTree/BTree Tests.swift` (181 lines, .swift) -- import _CollectionsTestSupport
+- `./.build/checkouts/swift-collections/Tests/SortedCollectionsTests/BTree/BTree+Deletion Tests.swift` (63 lines, .swift) -- import _CollectionsTestSupport
+- `./.build/checkouts/swift-collections/Tests/SortedCollectionsTests/BTree/BTree.Builder Tests.swift` (37 lines, .swift) -- import _CollectionsTestSupport
+- `./.build/checkouts/swift-collections/Tests/SortedCollectionsTests/BTree/Node Utils.swift` (91 lines, .swift) -- import _CollectionsTestSupport
+- `./.build/checkouts/swift-collections/Tests/SortedCollectionsTests/BTree/Node+Balancing Tests.swift` (244 lines, .swift) -- import _CollectionsTestSupport
+- `./.build/checkouts/swift-collections/Tests/SortedCollectionsTests/BTree/Node+Insertion Tests.swift` (553 lines, .swift) -- import _CollectionsTestSupport
+- `./.build/checkouts/swift-collections/Tests/SortedCollectionsTests/BTree/Node+Join Tests.swift` (113 lines, .swift) -- import _CollectionsTestSupport
+- `./.build/checkouts/swift-collections/Tests/SortedCollectionsTests/BTree/NodeTests.swift` (151 lines, .swift) -- import _CollectionsTestSupport
+- `./.build/checkouts/swift-collections/Tests/SortedCollectionsTests/SortedDictionary/SortedDictionary Tests.swift` (291 lines, .swift) -- import _CollectionsTestSupport
+- `./.build/checkouts/swift-collections/Tests/SortedCollectionsTests/SortedDictionary/SortedDictionary Utils.swift` (40 lines, .swift) -- import _CollectionsTestSupport
+- `./.build/checkouts/swift-collections/Tests/SortedCollectionsTests/SortedSet/SortedSet Tests.swift` (484 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/TrailingElementsTests/TrailingElementsTests.swift` (186 lines, .swift) -- import Testing
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/AssertionContexts/Assertions+Containers.swift` (347 lines, .swift) -- import Collections
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/AssertionContexts/Assertions.swift` (503 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/AssertionContexts/CollectionTestCase.swift` (45 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/AssertionContexts/Combinatorics.swift` (281 lines, .swift) -- public func withEvery<Element>(
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/AssertionContexts/TestContext.swift` (276 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/ConformanceCheckers/CheckBidirectionalCollection.swift` (202 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/ConformanceCheckers/CheckCollection.swift` (285 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/ConformanceCheckers/CheckComparable.swift` (195 lines, .swift) -- public enum ExpectedComparisonResult: Hashable {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/ConformanceCheckers/CheckContainer.swift` (138 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/ConformanceCheckers/CheckEquatable.swift` (138 lines, .swift) -- public func checkEquatable<Instance: Equatable>(
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/ConformanceCheckers/CheckHashable.swift` (125 lines, .swift) -- private func _hash<H: Hashable>(_ value: H, seed: Int? = nil) -> Int {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/ConformanceCheckers/CheckSequence.swift` (97 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/MinimalTypes/CustomDrain.swift` (63 lines, .swift) -- import Collections
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/MinimalTypes/CustomProducer.swift` (55 lines, .swift) -- import Collections
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/MinimalTypes/MinimalBidirectionalCollection.swift` (156 lines, .swift) -- public struct MinimalBidirectionalCollection<Element> {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/MinimalTypes/MinimalCollection.swift` (150 lines, .swift) -- public struct MinimalCollection<Element> {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/MinimalTypes/MinimalDecoder.swift` (758 lines, .swift) -- public class MinimalDecoder {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/MinimalTypes/MinimalEncoder.swift` (718 lines, .swift) -- public class MinimalEncoder {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/MinimalTypes/MinimalIndex.swift` (60 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/MinimalTypes/MinimalIterator.swift` (55 lines, .swift) -- internal class _MinimalIteratorSharedState<Element> {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/MinimalTypes/MinimalMutableRandomAccessCollection.swift` (195 lines, .swift) -- public struct MinimalMutableRandomAccessCollection<Element> {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/MinimalTypes/MinimalMutableRangeReplaceableRandomAccessCollection.swift` (262 lines, .swift) -- public struct MinimalMutableRangeReplaceableRandomAccessCollection<Element> {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/MinimalTypes/MinimalRandomAccessCollection.swift` (138 lines, .swift) -- public struct MinimalRandomAccessCollection<Element> {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/MinimalTypes/MinimalRangeReplaceableRandomAccessCollection.swift` (217 lines, .swift) -- public struct MinimalRangeReplaceableRandomAccessCollection<Element> {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/MinimalTypes/MinimalSequence.swift` (97 lines, .swift) -- public enum UnderestimatedCountBehavior {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/MinimalTypes/ResettableValue.swift` (38 lines, .swift) -- public class ResettableValue<Value> {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/MinimalTypes/StaccatoContainer.swift` (184 lines, .swift) -- import Collections
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/MinimalTypes/_CollectionState.swift` (242 lines, .swift) -- final class _CollectionState {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/MinimalTypes/_MinimalCollectionCore.swift` (357 lines, .swift) -- struct _MinimalCollectionCore<Element> {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/Utilities/AllOnesRandomNumberGenerator.swift` (23 lines, .swift) -- public struct AllOnesRandomNumberGenerator: RandomNumberGenerator {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/Utilities/ClassBox.swift` (17 lines, .swift) -- public final class ClassBox<T> {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/Utilities/DictionaryAPIChecker.swift` (149 lines, .swift) -- package protocol DictionaryAPIChecker {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/Utilities/HashableBox.swift` (25 lines, .swift) -- public final class HashableBox<T: Hashable>: Hashable {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/Utilities/IndexRangeCollection.swift` (92 lines, .swift) -- public struct IndexRangeCollection<Bound: Strideable>
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/Utilities/Integer Square Root.swift` (28 lines, .swift) -- extension FixedWidthInteger {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/Utilities/LifetimeTracked.swift` (92 lines, .swift) -- import Collections
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/Utilities/LifetimeTrackedStruct.swift` (118 lines, .swift) -- @frozen
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/Utilities/LifetimeTracker.swift` (97 lines, .swift) -- import Collections
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/Utilities/RandomStableSample.swift` (71 lines, .swift) -- extension Collection {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/Utilities/RepeatableRandomNumberGenerator.swift` (51 lines, .swift) -- public struct RepeatableRandomNumberGenerator: RandomNumberGenerator {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/Utilities/SetAPIChecker.swift` (83 lines, .swift) -- package protocol SetAPIChecker {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/Utilities/SortedCollectionAPIChecker.swift` (35 lines, .swift) -- import Collections
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/Utilities/StringConvertibleValue.swift` (35 lines, .swift) -- public struct StringConvertibleValue {
+- `./.build/checkouts/swift-collections/Tests/_CollectionsTestSupport/Utilities/TestPrintable.swift` (127 lines, .swift) -- import Collections
+- `./.build/checkouts/swift-collections/Utils/README.md` (11 lines, .md) -- This directory contains scripts that are used to maintain this package.
+- `./.build/checkouts/swift-collections/Utils/generate-docs.sh` (82 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-collections/Utils/run-benchmarks.sh` (47 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-collections/Utils/run-full-tests.sh` (145 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-collections/Utils/shuffle-sources.sh` (48 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-collections/Xcode/README.md` (5 lines, .md) -- The project file here is used to build a variant of this package with Xcode. The project file is a regular Xcode project
+- `./.build/checkouts/swift-crypto/.github/ISSUE_TEMPLATE/BUG_REPORT.md` (40 lines, .md) -- name: 🐛 Bug Report
+- `./.build/checkouts/swift-crypto/.github/ISSUE_TEMPLATE/FEATURE_REQUEST.md` (15 lines, .md) -- name: 💡 Feature Request
+- `./.build/checkouts/swift-crypto/.github/ISSUE_TEMPLATE/QUESTION.md` (18 lines, .md) -- name: ❓ Support Question
+- `./.build/checkouts/swift-crypto/.github/ISSUE_TEMPLATE/REGRESSION.md` (33 lines, .md) -- name: 😱 Regression
+- `./.build/checkouts/swift-crypto/.github/PULL_REQUEST_TEMPLATE.md` (24 lines, .md) -- _[One line description of your change]_
+- `./.build/checkouts/swift-crypto/Benchmarks/Benchmarks/Benchmarks.swift` (211 lines, .swift) -- import Benchmark
+- `./.build/checkouts/swift-crypto/Benchmarks/Package.swift` (25 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-crypto/CODE_OF_CONDUCT.md` (3 lines, .md) -- The code of conduct for this project can be found at https://swift.org/code-of-conduct.
+- `./.build/checkouts/swift-crypto/CONTRIBUTING.md` (109 lines, .md) -- By submitting a pull request, you represent that you have the right to license
+- `./.build/checkouts/swift-crypto/Package.swift` (273 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-crypto/README.md` (148 lines, .md) -- Swift Crypto is an open-source implementation of a substantial portion of the API of [Apple CryptoKit](https://developer
+- `./.build/checkouts/swift-crypto/SECURITY.md` (12 lines, .md) -- This document specifies the security process for Swift Crypto.
+- `./.build/checkouts/swift-crypto/Sources/Crypto/AEADs/AES/GCM/AES-GCM.swift` (216 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/AEADs/AES/GCM/BoringSSL/AES-GCM_boring.swift` (100 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/AEADs/ChachaPoly/BoringSSL/ChaChaPoly_boring.swift` (131 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/AEADs/ChachaPoly/ChaChaPoly.swift` (181 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/AEADs/Cipher.swift` (80 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/AEADs/Nonces.swift` (172 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/ASN1/ASN1.swift` (778 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/ASN1/Basic ASN1 Types/ASN1Any.swift` (83 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/ASN1/Basic ASN1 Types/ASN1BitString.swift` (86 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/ASN1/Basic ASN1 Types/ASN1Boolean.swift` (67 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/ASN1/Basic ASN1 Types/ASN1Identifier.swift` (162 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/ASN1/Basic ASN1 Types/ASN1Integer.swift` (302 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/ASN1/Basic ASN1 Types/ASN1Null.swift` (55 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/ASN1/Basic ASN1 Types/ASN1OctetString.swift` (79 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/ASN1/Basic ASN1 Types/ASN1Strings.swift` (305 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/ASN1/Basic ASN1 Types/ArraySliceBigint.swift` (54 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/ASN1/Basic ASN1 Types/GeneralizedTime.swift` (421 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/ASN1/Basic ASN1 Types/ObjectIdentifier.swift` (237 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/ASN1/ECDSASignature.swift` (70 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/ASN1/PEMDocument.swift` (130 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/ASN1/PKCS8PrivateKey.swift` (113 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/ASN1/SEC1PrivateKey.swift` (121 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/ASN1/SubjectPublicKeyInfo.swift` (136 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/CryptoError_boring.swift` (18 lines, .swift) -- @available(iOS 13.0, macOS 10.15, watchOS 6.0, tvOS 13.0, *)
+- `./.build/checkouts/swift-crypto/Sources/Crypto/CryptoKitErrors.swift` (124 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Digests/BoringSSL/Digest_boring.swift` (213 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Digests/Digest.swift` (118 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Digests/Digests.swift` (696 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Digests/HashFunctions.swift` (174 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Digests/HashFunctions_SHA2.swift` (279 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Digests/HashFunctions_SHA3.swift` (231 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Digests/XKCP/Digest_xkcp.swift` (160 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Docs.docc/index.md` (54 lines, .md) -- A cryptography library for Swift.
+- `./.build/checkouts/swift-crypto/Sources/Crypto/HPKE/Ciphersuite/HPKE-AEAD.swift` (135 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/HPKE/Ciphersuite/HPKE-Ciphersuite.swift` (86 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/HPKE/Ciphersuite/HPKE-KDF.swift` (113 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/HPKE/Ciphersuite/HPKE-KexKeyDerivation.swift` (59 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/HPKE/Ciphersuite/HPKE-LabeledExtract.swift` (83 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/HPKE/Ciphersuite/HPKE-Utils.swift` (67 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/HPKE/Ciphersuite/KEM/Conformances/DHKEM.swift` (188 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/HPKE/Ciphersuite/KEM/Conformances/HPKE-KEM-Curve25519.swift` (76 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/HPKE/Ciphersuite/KEM/Conformances/HPKE-NIST-EC-KEMs.swift` (180 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/HPKE/Ciphersuite/KEM/HPKE-KEM.swift` (107 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/HPKE/HPKE-Errors.swift` (52 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/HPKE/HPKE.swift` (367 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/HPKE/Key Schedule/HPKE-Context.swift` (84 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/HPKE/Key Schedule/HPKE-KeySchedule.swift` (166 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/HPKE/Modes/HPKE-Modes.swift` (43 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Insecure/Insecure.swift` (24 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Insecure/Insecure_HashFunctions.swift` (180 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/KEM/BoringSSL/MLKEM_boring.swift` (571 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/KEM/BoringSSL/MLKEM_wrapper.swift` (292 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/KEM/BoringSSL/XWing_boring.swift` (260 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/KEM/KEM-Errors.swift` (41 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/KEM/KEM.swift` (82 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/KEM/MLKEM.swift` (286 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/KEM/XWing.swift` (172 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Key Agreement/BoringSSL/ECDH_boring.swift` (48 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Key Agreement/DH.swift` (179 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Key Agreement/ECDH.swift` (1454 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Key Derivation/ANSIx963.swift` (76 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Key Derivation/HKDF.swift` (178 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Key Wrapping/AESWrap.swift` (73 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Key Wrapping/BoringSSL/AESWrap_boring.swift` (149 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Keys/EC/BoringSSL/Ed25519_boring.swift` (126 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Keys/EC/BoringSSL/NISTCurvesKeys_boring.swift` (700 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Keys/EC/BoringSSL/X25519Keys_boring.swift` (165 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Keys/EC/Curve25519.swift` (20 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Keys/EC/Ed25519Keys.swift` (113 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Keys/EC/NISTCurvesKeys.swift` (74 lines, .swift) -- import SwiftSystem
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Keys/EC/X25519Keys.swift` (138 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Keys/Symmetric/SymmetricKeys.swift` (155 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Message Authentication Codes/HMAC/HMAC.swift` (251 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Message Authentication Codes/MACFunctions.swift` (79 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Message Authentication Codes/MessageAuthenticationCode.swift` (90 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/PRF/AES.swift` (38 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Signatures/BoringSSL/ECDSASignature_boring.swift` (122 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Signatures/BoringSSL/ECDSA_boring.swift` (176 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Signatures/BoringSSL/EdDSA_boring.swift` (147 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Signatures/BoringSSL/MLDSA_boring.swift` (645 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Signatures/BoringSSL/MLDSA_wrapper.swift` (174 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Signatures/ECDSA.swift` (574 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Signatures/Ed25519.swift` (88 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Signatures/MLDSA.swift` (332 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Signatures/Signature.swift` (43 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Util/BoringSSL/CryptoKitErrors_boring.swift` (27 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Util/BoringSSL/Optional+withUnsafeBytes_boring.swift` (30 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Util/BoringSSL/RNG_boring.swift` (46 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Util/BoringSSL/SafeCompare_boring.swift` (47 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Util/BoringSSL/Zeroization_boring.swift` (29 lines, .swift) -- @_implementationOnly import CCryptoBoringSSL
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Util/PrettyBytes.swift` (121 lines, .swift) -- import SwiftSystem
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Util/SafeCompare.swift` (36 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Util/SecureBytes.swift` (695 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/Crypto/Util/Zeroization.swift` (65 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/CryptoBoringWrapper/AEAD/BoringSSLAEAD.swift` (429 lines, .swift) -- @_implementationOnly import CCryptoBoringSSL
+- `./.build/checkouts/swift-crypto/Sources/CryptoBoringWrapper/CryptoKitErrors_boring.swift` (43 lines, .swift) -- @_implementationOnly import CCryptoBoringSSL
+- `./.build/checkouts/swift-crypto/Sources/CryptoBoringWrapper/EC/EllipticCurve.swift` (143 lines, .swift) -- @_implementationOnly import CCryptoBoringSSL
+- `./.build/checkouts/swift-crypto/Sources/CryptoBoringWrapper/EC/EllipticCurvePoint.swift` (669 lines, .swift) -- @_implementationOnly import CCryptoBoringSSL
+- `./.build/checkouts/swift-crypto/Sources/CryptoBoringWrapper/Util/ArbitraryPrecisionInteger.swift` (774 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/CryptoBoringWrapper/Util/FiniteFieldArithmeticContext.swift` (318 lines, .swift) -- @_exported import CryptoKit
+- `./.build/checkouts/swift-crypto/Sources/CryptoBoringWrapper/Util/RandomBytes.swift` (58 lines, .swift) -- @available(macOS 10.15, iOS 13, watchOS 6, tvOS 13, macCatalyst 13, visionOS 1.0, *)
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/AES/AES_CBC.swift` (228 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/AES/AES_CFB.swift` (80 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/AES/AES_CTR.swift` (91 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/AES/AES_GCM_SIV.swift` (170 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/AES/Block Function.swift` (261 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/AES/BoringSSL/AES_CFB_boring.swift` (91 lines, .swift) -- @_implementationOnly import CCryptoBoringSSL
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/AES/BoringSSL/AES_CTR_boring.swift` (78 lines, .swift) -- @_implementationOnly import CCryptoBoringSSL
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/AES/BoringSSL/AES_GCM_SIV_boring.swift` (135 lines, .swift) -- @_implementationOnly import CCryptoBoringSSL
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/AES/CMAC.swift` (214 lines, .swift) -- @_implementationOnly import CCryptoBoringSSL
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/ARC/ARC+API.swift` (784 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/ARC/ARC.swift` (74 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/ARC/ARCCredential.swift` (115 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/ARC/ARCEncoding.swift` (272 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/ARC/ARCPrecredential.swift` (59 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/ARC/ARCPresentation.swift` (152 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/ARC/ARCRequest.swift` (91 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/ARC/ARCResponse.swift` (174 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/ARC/ARCServer.swift` (105 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/ChaCha20CTR/BoringSSL/ChaCha20CTR_boring.swift` (94 lines, .swift) -- @_implementationOnly import CCryptoBoringSSL
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/ChaCha20CTR/ChaCha20CTR.swift` (128 lines, .swift) -- @_implementationOnly import CCryptoBoringSSL
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Docs.docc/index.md` (25 lines, .md) -- Provides additional cryptographic APIs that are not available in CryptoKit (and therefore the core Crypto library).
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/EC/Curve25519+PEM.swift` (180 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/EC/ObjectIdentifier.swift` (37 lines, .swift) -- import SwiftASN1
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/EC/PKCS8DERRepresentation.swift` (66 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/EC/PKCS8PrivateKey.swift` (93 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/EC/RFC8410AlgorithmIdentifier.swift` (74 lines, .swift) -- import SwiftASN1
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/ECToolbox/BoringSSL/ECToolbox_boring.swift` (338 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/ECToolbox/ECToolbox.swift` (101 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/H2G/HashToField.swift` (100 lines, .swift) -- import ucrt
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Key Derivation/KDF.swift` (30 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Key Derivation/PBKDF2/BoringSSL/PBKDF2_boring.swift` (96 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Key Derivation/PBKDF2/BoringSSL/PBKDF2_commoncrypto.swift` (96 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Key Derivation/PBKDF2/PBKDF2.swift` (81 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Key Derivation/Scrypt/BoringSSL/Scrypt_boring.swift` (115 lines, .swift) -- @_implementationOnly import CCryptoBoringSSL
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Key Derivation/Scrypt/Scrypt.swift` (44 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/OPRFs/OPRF.swift` (135 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/OPRFs/OPRFClient.swift` (58 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/OPRFs/OPRFServer.swift` (115 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/OPRFs/VOPRF+API.swift` (454 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/OPRFs/VOPRFClient.swift` (103 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/OPRFs/VOPRFServer.swift` (59 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/RSA/BoringSSLPassphraseCallbackManager.swift` (87 lines, .swift) -- internal protocol CallbackManagerProtocol: AnyObject {
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/RSA/RSA+BlindSigning.swift` (538 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/RSA/RSA.swift` (852 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/RSA/RSA_boring.swift` (1132 lines, .swift) -- @_implementationOnly import CCryptoBoringSSL
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Reexport.swift` (15 lines, .swift) -- @_exported import Crypto
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Util/BoringSSLHelpers.swift` (102 lines, .swift) -- @_implementationOnly import CCryptoBoringSSL
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Util/CryptoKitErrors_boring.swift` (25 lines, .swift) -- @_implementationOnly import CCryptoBoringSSL
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Util/Data+Extensions.swift` (32 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Util/DigestType.swift` (57 lines, .swift) -- @_implementationOnly import CCryptoBoringSSL
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Util/Error.swift` (18 lines, .swift) -- @available(macOS 10.15, iOS 13, watchOS 6, tvOS 13, macCatalyst 13, visionOS 1.0, *)
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Util/I2OSP.swift` (50 lines, .swift) -- import ucrt
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Util/IntegerEncoding.swift` (92 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Util/PEMDocument.swift` (121 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Util/PrettyBytes.swift` (113 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Util/SubjectPublicKeyInfo.swift` (134 lines, .swift) -- import SwiftASN1
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Util/ThreadSpecific/ThreadOps.swift` (35 lines, .swift) -- protocol ThreadOps {
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Util/ThreadSpecific/ThreadPosix.swift` (73 lines, .swift) -- @preconcurrency import Glibc
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Util/ThreadSpecific/ThreadSpecific.swift` (111 lines, .swift) -- final class ThreadSpecificVariable<Value: AnyObject> {
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/Util/ThreadSpecific/ThreadWindows.swift` (56 lines, .swift) -- import WinSDK
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/ZKPs/DLEQ.swift` (155 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/ZKPs/Prover.swift` (107 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/ZKPs/Verifier.swift` (82 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Sources/CryptoExtras/ZKPs/ZKPToolbox.swift` (87 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Sources/_CryptoExtras/Exports.swift` (15 lines, .swift) -- @_exported import CryptoExtras
+- `./.build/checkouts/swift-crypto/Sources/crypto-shasum/main.swift` (156 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-crypto/Tests/CXKCPTests/CXKCPTests.swift` (136 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoBoringWrapperTests/ArbitraryPrecisionIntegerTests.swift` (333 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoBoringWrapperTests/EllipticCurvePointTests.swift` (60 lines, .swift) -- import CryptoBoringWrapper
+- `./.build/checkouts/swift-crypto/Tests/CryptoBoringWrapperTests/FiniteFieldArithmeticTests.swift` (128 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/AES Block Function Tests.swift` (267 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/AES-GCM-SIV-Runner.swift` (236 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/AES_CBCTests.swift` (215 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/AES_CFBTests.swift` (102 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/AES_CTRTests.swift` (163 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/ARC/ARCAPITests.swift` (352 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/ARC/ARCEncodingTests.swift` (179 lines, .swift) -- @testable import CryptoExtras
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/ARC/ARCPublicAPITests.swift` (110 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/ARC/ARCTestVectors.swift` (353 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/ARC/ARCTests.swift` (194 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/CMACTests.swift` (197 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/ChaCha20CTRTests.swift` (103 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/Curve25519DERTests.swift` (91 lines, .swift) -- import CryptoExtras
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/Curve25519PEMTests.swift` (140 lines, .swift) -- import CryptoExtras
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/ECToolbox/BoringSSL/ECToolboxBoringSSLTests.swift` (105 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/ECToolbox/HashToCurveTests.swift` (125 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/EncryptedPEMTests.swift` (130 lines, .swift) -- import CryptoExtras
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/MLDSATests.swift` (358 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/MLKEMTests.swift` (127 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/OPRFs/ECVOPRFTests.swift` (287 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/OPRFs/VOPRFAPITests.swift` (107 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/OPRFs/VOPRFPublicAPITests.swift` (82 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/PBKDF2Tests.swift` (91 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/PKCS8DERRepresentationTests.swift` (201 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/ScryptTests.swift` (87 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/TestRSABlindSigning.swift` (238 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/TestRSABlindSigningAPI.swift` (59 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/TestRSAEncryption.swift` (276 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/TestRSASigning.swift` (998 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/Util/IntegerEncodingTests.swift` (153 lines, .swift) -- @testable import CryptoExtras
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/Utils/BytesUtil.swift` (117 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/Utils/RFCVector.swift` (304 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/Utils/SplitData.swift` (41 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/Utils/Wycheproof.swift` (50 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/Utils/XCTestUtils.swift` (45 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoExtrasTests/ZKPs/ZKPToolbox.swift` (177 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/ASN1/ASN1Tests.swift` (1746 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/ASN1/GeneralizedTimeTests.swift` (189 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Authenticated Encryption/AES-GCM-Runner.swift` (249 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Authenticated Encryption/ChaChaPoly-Runner.swift` (212 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Digests/DigestsTests.swift` (180 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/ECDH/BoringSSL/ASN1.swift` (345 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/ECDH/BoringSSL/secpECDH_Runner_boring.swift` (188 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/ECDH/X25519-Runner.swift` (209 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/ECDH/secpECDH_Runner.swift` (131 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Encodings/BoringSSL/DERTests_boring.swift` (31 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Encodings/DERTests.swift` (60 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Encodings/ECKeyEncodingsTests.swift` (944 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/HPKE/HPKETests-TestVectors.swift` (203 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/HPKE/HPKETests.swift` (179 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/KEM/Boring/XWingTests_boring.swift` (52 lines, .swift) -- @testable import CryptoKit
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/KEM/MLKEMKeyGenTests.swift` (101 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/KEM/MLKEMTests.swift` (160 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/KEM/XWingTests.swift` (150 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Key Derivation/HKDFTests.swift` (147 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Key Derivation/SharedSecretTests.swift` (37 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Key Derivation/X963KDFTests.swift` (94 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Key Wrapping/KeyWrapping.swift` (98 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/MAC/HMACTests.swift` (236 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/SecureBytes/SecureBytesTests.swift` (223 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Signatures/ECDSA/ECDSASignatureTests.swift` (393 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Signatures/ECDSA/RawECDSASignaturesTests.swift` (89 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Signatures/EdDSA/Ed25519-Runner.swift` (142 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Signatures/MLDSA/MLDSAKeyGenTests.swift` (100 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Signatures/MLDSA/MLDSATests.swift` (84 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Utils/Boring/CTRDRBG.swift` (76 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Utils/Boring/SequenceDRBG.swift` (34 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Utils/PrettyBytes.swift` (112 lines, .swift) -- import SwiftSystem
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Utils/RFCVector.swift` (308 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Utils/SplitData.swift` (41 lines, .swift) -- import FoundationEssentials
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Utils/Wycheproof.swift` (55 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/Tests/CryptoTests/Utils/XCTestUtils.swift` (68 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-crypto/scripts/build-asm.py` (205 lines, .py) -- import os
+- `./.build/checkouts/swift-crypto/scripts/environment.sh` (40 lines, .sh) -- read -p \"This will replace your current pasteboard. Continue? [y/n]\" -n 1 -r
+- `./.build/checkouts/swift-crypto/scripts/generate-linux-sdks.sh` (78 lines, .sh) -- set -e
+- `./.build/checkouts/swift-crypto/scripts/generate_boilerplate_files_with_gyb.sh` (20 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-crypto/scripts/gyb.py` (1259 lines, .py) -- from __future__ import print_function
+- `./.build/checkouts/swift-crypto/scripts/update-swiftformatingore.sh` (27 lines, .sh) -- set -euo pipefail
+- `./.build/checkouts/swift-crypto/scripts/vendor-boringssl.sh` (432 lines, .sh) -- set -eou pipefail
+- `./.build/checkouts/swift-crypto/scripts/vendor-xkcp.sh` (67 lines, .sh) -- set -euo pipefail
+- `./.build/checkouts/swift-huggingface/Package.swift` (61 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-huggingface/Package@swift-6.0.swift` (55 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-huggingface/README.md` (1122 lines, .md) -- A Swift client for [Hugging Face](https://huggingface.co), providing access to both
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/AccessRequest.swift` (127 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/Billing.swift` (199 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/Collection.swift` (160 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/CommaSeparatedList.swift` (193 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/Dataset.swift` (191 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/Discussion.swift` (172 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/File.swift` (162 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/Git.swift` (104 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/HubCache.swift` (631 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/HubClient+Collections.swift` (120 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/HubClient+Datasets.swift` (379 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/HubClient+Discussions.swift` (203 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/HubClient+Files.swift` (2162 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/HubClient+Git.swift` (523 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/HubClient+Models.swift` (375 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/HubClient+OAuth.swift` (14 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/HubClient+Organizations.swift` (138 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/HubClient+Pagination.swift` (221 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/HubClient+Papers.swift` (70 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/HubClient+Repos.swift` (163 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/HubClient+Spaces.swift` (445 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/HubClient+User.swift` (13 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/HubClient.swift` (197 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/Model.swift` (176 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/OAuth.swift` (107 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/Organization.swift` (77 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/Pagination.swift` (186 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/Paper.swift` (91 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/Repo.swift` (263 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/ResourceGroup.swift` (45 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/Space.swift` (206 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/Tags.swift` (92 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Hub/User.swift` (62 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/InferenceProviders/ChatCompletion.swift` (935 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/InferenceProviders/FeatureExtraction.swift` (90 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/InferenceProviders/InferenceClient.swift` (137 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/InferenceProviders/Message.swift` (285 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/InferenceProviders/Provider.swift` (356 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/InferenceProviders/SpeechToText.swift` (85 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/InferenceProviders/TextToImage.swift` (244 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/InferenceProviders/TextToVideo.swift` (149 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/OAuth/HuggingFaceAuthenticationManager.swift` (502 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/OAuth/OAuthClient.swift` (369 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/OAuth/TokenStorage.swift` (194 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Shared/CacheLocationProvider.swift` (252 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Shared/Extensions/Data+Extensions.swift` (84 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Shared/Extensions/JSONDecoder+Extensions.swift` (39 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Shared/Extensions/URL+Extensions.swift` (16 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Shared/Extensions/URLSession+Linux.swift` (239 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Shared/FileLock.swift` (396 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Shared/HTTPClient.swift` (437 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Shared/MultipartBuilder.swift` (211 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Shared/TokenProvider.swift` (331 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Sources/HuggingFace/Shared/Value.swift` (253 lines, .swift) -- import struct Foundation.Data
+- `./.build/checkouts/swift-huggingface/Tests/HubBenchmarks/DownloadSnapshotBenchmarks.swift` (447 lines, .swift) --     import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/Helpers/MockURLProtocol.swift` (201 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/CacheLocationProviderTests.swift` (385 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/CollectionTests.swift` (198 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/CommaSeparatedListTests.swift` (93 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/DatasetTests.swift` (471 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/DiscussionTests.swift` (472 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/FileLockTests.swift` (571 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/FileOperationsTests.swift` (2191 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/GatedModeTests.swift` (57 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/GitOperationsTests.swift` (309 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/GitTests.swift` (189 lines, .swift) -- import Testing
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/HubCacheTests.swift` (1010 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/HubClientTests.swift` (46 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/ModelTests.swift` (357 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/OrganizationTests.swift` (254 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/PaginationTests.swift` (573 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/PaperTests.swift` (235 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/RepoIDTests.swift` (51 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/RepoTests.swift` (403 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/SpaceTests.swift` (320 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/HubTests/UserTests.swift` (134 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/InferenceProvidersTests/ChatCompletionTests.swift` (516 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/InferenceProvidersTests/FeatureExtractionTests.swift` (336 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/InferenceProvidersTests/InferenceClientTests.swift` (277 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/InferenceProvidersTests/MessageCodableTests.swift` (129 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/InferenceProvidersTests/ProviderTests.swift` (88 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/InferenceProvidersTests/SpeechToTextTests.swift` (172 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/InferenceProvidersTests/TextToImageTests.swift` (421 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/InferenceProvidersTests/TextToVideoTests.swift` (181 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/OAuthTests/HuggingFaceAuthenticationManagerTests.swift` (192 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/OAuthTests/OAuthClientTests.swift` (250 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/OAuthTests/TokenStorageTests.swift` (151 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-huggingface/Tests/HuggingFaceTests/SharedTests/MultipartBuilderTests.swift` (83 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-jinja/Package.swift` (38 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-jinja/README.md` (560 lines, .md) -- A Swift implementation of the
+- `./.build/checkouts/swift-jinja/Sources/Jinja/AST.swift` (195 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-jinja/Sources/Jinja/Error.swift` (22 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-jinja/Sources/Jinja/Filters.swift` (2151 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-jinja/Sources/Jinja/Globals.swift` (448 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-jinja/Sources/Jinja/Interpreter.swift` (883 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-jinja/Sources/Jinja/Lexer.swift` (492 lines, .swift) -- public enum Lexer: Sendable {
+- `./.build/checkouts/swift-jinja/Sources/Jinja/Macro.swift` (74 lines, .swift) -- public struct Macro: Hashable, Sendable {
+- `./.build/checkouts/swift-jinja/Sources/Jinja/Parser.swift` (763 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-jinja/Sources/Jinja/PropertyMembers.swift` (292 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-jinja/Sources/Jinja/Template.swift` (91 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-jinja/Sources/Jinja/Tests.swift` (615 lines, .swift) -- public enum Tests {
+- `./.build/checkouts/swift-jinja/Sources/Jinja/Token.swift` (175 lines, .swift) -- public struct Token: Hashable, Sendable {
+- `./.build/checkouts/swift-jinja/Sources/Jinja/Utilities.swift` (65 lines, .swift) -- internal func resolveCallArguments(
+- `./.build/checkouts/swift-jinja/Sources/Jinja/Value.swift` (660 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-jinja/Tests/JinjaTests/ErrorTests.swift` (31 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-jinja/Tests/JinjaTests/FiltersTests.swift` (1936 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-jinja/Tests/JinjaTests/GlobalsTests.swift` (402 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-jinja/Tests/JinjaTests/IntegrationTests.swift` (1698 lines, .swift) -- import OrderedCollections
+- `./.build/checkouts/swift-jinja/Tests/JinjaTests/InterpreterTests.swift` (676 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-jinja/Tests/JinjaTests/MacroTests.swift` (172 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-jinja/Tests/JinjaTests/PerformanceTests.swift` (657 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-jinja/Tests/JinjaTests/PropertyMembersTests.swift` (519 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-jinja/Tests/JinjaTests/TemplateTests.swift` (2422 lines, .swift) -- import Testing
+- `./.build/checkouts/swift-jinja/Tests/JinjaTests/TestsTests.swift` (859 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-jinja/Tests/JinjaTests/TokenTests.swift` (83 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-jinja/Tests/JinjaTests/ValueTests.swift` (847 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-log/.github/ISSUE_TEMPLATE.md` (20 lines, .md) -- _[what you expected to happen]_
+- `./.build/checkouts/swift-log/.github/PULL_REQUEST_TEMPLATE.md` (13 lines, .md) -- _[One line description of your change]_
+- `./.build/checkouts/swift-log/Benchmarks/MaxLogLevelWarning/Benchmarks/MaxLogLevelWarningBenchmarks/MaxLogLevelWarning.swift` (33 lines, .swift) -- import Benchmark
+- `./.build/checkouts/swift-log/Benchmarks/MaxLogLevelWarning/Package.swift` (38 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-log/Benchmarks/NoTraits/Benchmarks/NoTraitsBenchmarks/NoTraits.swift` (27 lines, .swift) -- import Benchmark
+- `./.build/checkouts/swift-log/Benchmarks/NoTraits/Package.swift` (37 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-log/Benchmarks/Package.swift` (27 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-log/Benchmarks/Sources/BenchmarksFactory/MakeBenchmark.swift` (55 lines, .swift) -- import Benchmark
+- `./.build/checkouts/swift-log/Benchmarks/Sources/BenchmarksFactory/NoOpLogHandler.swift` (84 lines, .swift) -- import Logging
+- `./.build/checkouts/swift-log/CODE_OF_CONDUCT.md` (3 lines, .md) -- The code of conduct for this project can be found at https://swift.org/code-of-conduct.
+- `./.build/checkouts/swift-log/CONTRIBUTING.md` (125 lines, .md) -- By submitting a pull request, you represent that you have the right to license
+- `./.build/checkouts/swift-log/Package.swift` (85 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-log/Package@swift-6.0.swift` (61 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-log/Package@swift-6.1.swift` (79 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-log/README.md` (64 lines, .md) -- This repository contains a logging API implementation for Swift.
+- `./.build/checkouts/swift-log/Snippets/basic-usage.swift` (8 lines, .swift) -- import Logging
+- `./.build/checkouts/swift-log/Sources/InMemoryLogging/InMemoryLogHandler.swift` (147 lines, .swift) -- public import Logging
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/BestPractices/001-ChoosingLogLevels.md` (138 lines, .md) -- Select appropriate log levels in applications and libraries.
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/BestPractices/002-StructuredLogging.md` (96 lines, .md) -- Use metadata to create machine-readable, searchable log entries.
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/BestPractices/003-AcceptingLoggers.md` (100 lines, .md) -- Accept loggers through method parameters to ensure proper metadata propagation.
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/DisableLogLevelsDuringCompilation.md` (73 lines, .md) -- SwiftLog provides compile-time traits to eliminate less severe log levels from
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/ImplementingALogHandler.md` (212 lines, .md) -- Create a custom logging backend that provides logging services for your apps and libraries.
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/LoggingBestPractices.md` (43 lines, .md) -- Best practices for effective logging with SwiftLog.
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/Proposals/Proposals.md` (38 lines, .md) -- Collaborate on API changes to SwiftLog by writing a proposal.
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/Proposals/SLG-0001-metadata-providers.md` (328 lines, .md) -- While global metadata attributes may be manually set on a `LogHandler` level, there's currently no way of reliably provi
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/Proposals/SLG-0002.md` (173 lines, .md) -- Enable compile-time elimination of log levels to achieve zero runtime overhead for logs that will never be needed in pro
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/Proposals/SLG-0003.md` (416 lines, .md) -- Add standardized way of attaching data from `Error` instances to log entries.
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/Proposals/SLG-0005-log-event-LogHandler-API.md` (180 lines, .md) -- Replace the flat-parameter `log(level:message:metadata:source:file:function:line:)` method on `LogHandler` with
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/Proposals/SLG-NNNN.md` (49 lines, .md) -- Feature abstract – a one sentence summary.
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/Reference/LogHandler.md` (20 lines, .md) -- - ``log(level:message:metadata:source:file:function:line:)-8kgt7``
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/Reference/Logger-Level.md` (13 lines, .md) -- - ``trace``
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/Reference/Logger-Message.md` (12 lines, .md) -- - ``init(stringLiteral:)``
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/Reference/Logger-MetadataProvider.md` (15 lines, .md) -- - ``init(_:)``
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/Reference/Logger-MetadataValue.md` (11 lines, .md) -- - ``string(_:)``
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/Reference/Logger.md` (60 lines, .md) -- - ``init(label:)``
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/Reference/LoggingSystem.md` (13 lines, .md) -- - ``bootstrap(_:)``
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/Reference/MultiplexLogHandler.md` (22 lines, .md) -- - ``init(_:)``
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/Reference/StreamLogHandler.md` (24 lines, .md) -- - ``standardOutput(label:)``
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/Reference/SwiftLogNoOpLogHandler.md` (22 lines, .md) -- - ``init()``
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/UnderstandingLoggers.md` (86 lines, .md) -- Learn how to create and configure loggers, set log levels, and use metadata to add context to your log messages.
+- `./.build/checkouts/swift-log/Sources/Logging/Docs.docc/index.md` (99 lines, .md) -- A unified, performant, and ergonomic logging API for Swift.
+- `./.build/checkouts/swift-log/Sources/Logging/Locks.swift` (311 lines, .swift) -- import Darwin
+- `./.build/checkouts/swift-log/Sources/Logging/LogEvent.swift` (87 lines, .swift) -- public struct LogEvent: Sendable {
+- `./.build/checkouts/swift-log/Sources/Logging/LogHandler.swift` (313 lines, .swift) -- public protocol LogHandler: _SwiftLogSendableLogHandler {
+- `./.build/checkouts/swift-log/Sources/Logging/Logging.swift` (1961 lines, .swift) -- import Darwin
+- `./.build/checkouts/swift-log/Sources/Logging/MetadataProvider.swift` (101 lines, .swift) -- import Darwin
+- `./.build/checkouts/swift-log/Tests/InMemoryLoggingTests/InMemoryLogHandlerTests.swift` (98 lines, .swift) -- import InMemoryLogging
+- `./.build/checkouts/swift-log/Tests/LoggingTests/CompatibilityTest.swift` (178 lines, .swift) -- import Logging
+- `./.build/checkouts/swift-log/Tests/LoggingTests/GlobalLoggingTest.swift` (286 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-log/Tests/LoggingTests/LocalLoggingTest.swift` (201 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-log/Tests/LoggingTests/LockTest.swift` (74 lines, .swift) -- import Testing
+- `./.build/checkouts/swift-log/Tests/LoggingTests/LogEventTest.swift` (189 lines, .swift) -- import Testing
+- `./.build/checkouts/swift-log/Tests/LoggingTests/LoggingTest.swift` (1381 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-log/Tests/LoggingTests/MDCTest.swift` (51 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-log/Tests/LoggingTests/MetadataProviderTest.swift` (125 lines, .swift) -- import Testing
+- `./.build/checkouts/swift-log/Tests/LoggingTests/SubDirectoryOfLoggingTests/EmitALogFromSubDirectory.swift` (25 lines, .swift) -- import Logging
+- `./.build/checkouts/swift-log/Tests/LoggingTests/TestLogger.swift` (453 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-log/Tests/LoggingTests/TestSendable.swift` (46 lines, .swift) -- import Testing
+- `./.build/checkouts/swift-nio/.github/ISSUE_TEMPLATE/bug-report.md` (37 lines, .md) -- name: Bug Report
+- `./.build/checkouts/swift-nio/.github/PULL_REQUEST_TEMPLATE.md` (13 lines, .md) -- _[One line description of your change]_
+- `./.build/checkouts/swift-nio/Benchmarks/Benchmarks/NIOCoreBenchmarks/Benchmarks.swift` (349 lines, .swift) -- import Benchmark
+- `./.build/checkouts/swift-nio/Benchmarks/Benchmarks/NIOPosixBenchmarks/Benchmarks.swift` (208 lines, .swift) -- import Benchmark
+- `./.build/checkouts/swift-nio/Benchmarks/Benchmarks/NIOPosixBenchmarks/NIOThreadPoolBenchmark.swift` (28 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/Benchmarks/Benchmarks/NIOPosixBenchmarks/TCPEcho.swift` (90 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Benchmarks/Benchmarks/NIOPosixBenchmarks/TCPEchoAsyncChannel.swift` (97 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Benchmarks/Benchmarks/NIOPosixBenchmarks/UDPEcho.swift` (151 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Benchmarks/Benchmarks/NIOPosixBenchmarks/Util/GlobalExecutor.swift` (33 lines, .swift) -- import Darwin.C
+- `./.build/checkouts/swift-nio/Benchmarks/Package.swift` (40 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-nio/CODE_OF_CONDUCT.md` (5 lines, .md) -- The code of conduct for this project can be found at https://swift.org/code-of-conduct.
+- `./.build/checkouts/swift-nio/CONTRIBUTING.md` (111 lines, .md) -- By submitting a pull request, you represent that you have the right to license
+- `./.build/checkouts/swift-nio/IntegrationTests/allocation-counter-tests-framework/run-allocation-counter.sh` (324 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-nio/IntegrationTests/allocation-counter-tests-framework/template/AtomicCounter/Package.swift` (31 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-nio/IntegrationTests/allocation-counter-tests-framework/template/HookedFunctionsDoHook/Package.swift` (30 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-nio/IntegrationTests/allocation-counter-tests-framework/template/HookedFunctionsDoNotHook/Package.swift` (30 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-nio/IntegrationTests/allocation-counter-tests-framework/template/scaffolding.swift` (232 lines, .swift) -- import AtomicCounter
+- `./.build/checkouts/swift-nio/IntegrationTests/plugin_echo.sh` (58 lines, .sh) -- function plugin_echo_test_suite_begin() {
+- `./.build/checkouts/swift-nio/IntegrationTests/plugin_junit_xml.sh` (119 lines, .sh) -- junit_testsuite_time=0
+- `./.build/checkouts/swift-nio/IntegrationTests/run-single-test.sh` (38 lines, .sh) -- (
+- `./.build/checkouts/swift-nio/IntegrationTests/run-tests.sh` (161 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-nio/IntegrationTests/test_functions.sh` (86 lines, .sh) -- function fail() {
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/defines.sh` (217 lines, .sh) -- function server_lsof() {
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_01_get_file.sh` (30 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_02_get_random_bytes.sh` (29 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_03_post_random_bytes.sh` (25 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_04_keep_alive_works.sh` (38 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_05_repeated_reqs_work.sh` (26 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_06_http_1.0.sh` (25 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_07_headers_work.sh` (26 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_08_survive_signals.sh` (41 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_09_curl_happy_with_trailers.sh` (37 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_10_connection_drop_in_body_ok.sh` (34 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_11_res_body_streaming.sh` (42 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_12_headers_too_large.sh` (56 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_13_http_pipelining.sh` (84 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_14_strict_mode_assertion.sh` (40 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_15_post_in_chunked_encoding.sh` (26 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_16_tcp_client_ip.sh` (33 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_17_serve_massive_sparse_file.sh` (29 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_18_close_with_no_keepalive.sh` (60 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_19_connection_drop_while_waiting_for_response_uds.sh` (31 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_20_connection_drop_while_waiting_for_response_tcp.sh` (30 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_21_connection_reset_tcp.sh` (34 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_22_http_1.0_keep_alive.sh` (25 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_23_repeated_reqs_with_half_closure.sh` (27 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_01_http/test_24_http_over_stdio.sh` (45 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_02_syscall_wrappers/defines.sh` (68 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_02_syscall_wrappers/test_01_syscall_wrapper_fast.sh` (55 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_02_syscall_wrappers/test_02_unacceptable_errnos.sh` (98 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_02_syscall_wrappers/test_03_unacceptable_read_errnos.sh` (116 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_03_debug_binary_checks/defines.sh` (21 lines, .sh) -- here=\"$( cd \"$( dirname \"${BASH_SOURCE[0]}\" )\" && pwd )\"
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_03_debug_binary_checks/test_01_check_we_do_not_link_Foundation.sh` (44 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_03_debug_binary_checks/test_02_expected_crashes_work.sh` (19 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/defines.sh` (14 lines, .sh) -- <empty>
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_allocation_counts.sh` (83 lines, .sh) -- source defines.sh
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/README.md` (36 lines, .md) -- This briefly describes how the allocation counting test works.
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/run-nio-alloc-counter-tests.sh` (45 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/shared.swift` (257 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_10000000_asyncsequenceproducer.swift` (59 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_1000000_asyncwriter.swift` (42 lines, .swift) -- import DequeModule
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_1000_addHandlers.swift` (37 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_1000_addHandlers_sync.swift` (37 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_1000_addRemoveHandlers.swift` (71 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_1000_autoReadGetAndSet.swift` (41 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_1000_autoReadGetAndSet_sync.swift` (37 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_1000_copying_bytebufferview_to_array.swift` (29 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_1000_copying_circularbuffer_to_array.swift` (29 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_1000_getHandlers.swift` (36 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_1000_getHandlers_sync.swift` (36 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_1000_reqs_1_conn.swift` (21 lines, .swift) -- func run(identifier: String) {
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_1000_rst_connections.swift` (60 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_1000_tcpbootstraps.swift` (37 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_1000_tcpconnections.swift` (90 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_1000_udp_reqs.swift` (121 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_1000_udpbootstraps.swift` (34 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_1000_udpconnections.swift` (77 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_1_reqs_1000_conn.swift` (25 lines, .swift) -- func run(identifier: String) {
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_assume_isolated_scheduling_10000_executions.swift` (34 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_bytebuffer_lots_of_rw.swift` (66 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_creating_10000_headers.swift` (28 lines, .swift) -- import NIOHTTP1
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_decode_1000_ws_frames.swift` (44 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_encode_1000_ws_frames.swift` (158 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_execute_hop_10000_tasks.swift` (33 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_flat_schedule_10000_tasks.swift` (41 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_flat_schedule_assume_isolated_10000_tasks.swift` (41 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_future_assume_isolated_lots_of_callbacks.swift` (122 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_future_erase_result.swift` (41 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_future_lots_of_callbacks.swift` (118 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_get_100000_headers_canonical_form.swift` (53 lines, .swift) -- import NIOHTTP1
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_modifying_1000_circular_buffer_elements.swift` (32 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_modifying_byte_buffer_view.swift` (40 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_ping_pong_1000_reqs_1_conn.swift` (154 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_read_10000_chunks_from_file.swift` (71 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_schedule_10000_tasks.swift` (37 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_schedule_and_run_10000_tasks.swift` (42 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_schedule_assume_isolated_10000_tasks.swift` (37 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_schedule_with_deadline_10000_tasks.swift` (40 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_schedule_with_deadline_assume_isolated_10000_tasks.swift` (41 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_scheduling_10000_executions.swift` (34 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_submit_10000_tasks.swift` (38 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_submit_assume_isolated_10000_tasks.swift` (38 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_udp_1000_reqs_1_conn.swift` (23 lines, .swift) -- import NIOPosix
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_04_performance/test_01_resources/test_udp_1_reqs_1000_conn.swift` (27 lines, .swift) -- import NIOPosix
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_05_assertions/defines.sh` (56 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-nio/IntegrationTests/tests_05_assertions/test_01_syscall_wrapper_fast.sh` (52 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-nio/Package.swift` (650 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-nio/README.md` (367 lines, .md) -- [![sswg:graduated|104x20](https://img.shields.io/badge/sswg-graduated-green.svg)](https://github.com/swift-server/sswg/b
+- `./.build/checkouts/swift-nio/SECURITY.md` (42 lines, .md) -- This document specifies the security process for the SwiftNIO project.
+- `./.build/checkouts/swift-nio/Snippets/NIOFileSystemTour.swift` (103 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/CNIOLLHTTP/update_and_patch_llhttp.sh` (166 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-nio/Sources/CNIOSHA1/update_and_patch_sha1.sh` (73 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-nio/Sources/NIO/Docs.docc/Articles/Debugging Allocation Regressions.md` (407 lines, .md) -- This document explains different approaches to debugging allocation regressions.
+- `./.build/checkouts/swift-nio/Sources/NIO/Docs.docc/Articles/Running Alloction Counting Tests.md` (180 lines, .md) -- This document explains the different type of allocation counting tests and how
+- `./.build/checkouts/swift-nio/Sources/NIO/Docs.docc/index.md` (194 lines, .md) -- Event-driven, non-blocking, network application framework for high performance protocol servers & clients.
+- `./.build/checkouts/swift-nio/Sources/NIO/Exports.swift` (16 lines, .swift) -- @_exported import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOAsyncAwaitDemo/AsyncChannelIO.swift` (44 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOAsyncAwaitDemo/FullRequestResponse.swift` (134 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOAsyncAwaitDemo/main.swift` (97 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/Sources/NIOChatClient/README.md` (12 lines, .md) -- This sample application provides a client for the `NIOChatServer`. Invoke
+- `./.build/checkouts/swift-nio/Sources/NIOChatClient/main.swift` (97 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOChatServer/README.md` (11 lines, .md) -- This sample application provides a chat server that allows multile users to speak to one another. Invoke it using one of
+- `./.build/checkouts/swift-nio/Sources/NIOChatServer/main.swift` (208 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/Sources/NIOConcurrencyHelpers/NIOAtomic.swift` (331 lines, .swift) -- import CNIOAtomics
+- `./.build/checkouts/swift-nio/Sources/NIOConcurrencyHelpers/NIOLock.swift` (276 lines, .swift) -- import Darwin
+- `./.build/checkouts/swift-nio/Sources/NIOConcurrencyHelpers/NIOLockedValueBox.swift` (84 lines, .swift) -- public struct NIOLockedValueBox<Value> {
+- `./.build/checkouts/swift-nio/Sources/NIOConcurrencyHelpers/NIOThreadPoolWorkAvailable.swift` (187 lines, .swift) -- import Darwin
+- `./.build/checkouts/swift-nio/Sources/NIOConcurrencyHelpers/atomics.swift` (613 lines, .swift) -- import CNIOAtomics
+- `./.build/checkouts/swift-nio/Sources/NIOConcurrencyHelpers/lock.swift` (339 lines, .swift) -- import Darwin
+- `./.build/checkouts/swift-nio/Sources/NIOCore/AddressedEnvelope.swift` (109 lines, .swift) -- public struct AddressedEnvelope<DataType> {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/AsyncAwaitSupport.swift` (535 lines, .swift) -- @available(macOS 10.15, iOS 13, tvOS 13, watchOS 6, *)
+- `./.build/checkouts/swift-nio/Sources/NIOCore/AsyncChannel/AsyncChannel.swift` (534 lines, .swift) -- @available(macOS 10.15, iOS 13, tvOS 13, watchOS 6, *)
+- `./.build/checkouts/swift-nio/Sources/NIOCore/AsyncChannel/AsyncChannelHandler.swift` (498 lines, .swift) -- import DequeModule
+- `./.build/checkouts/swift-nio/Sources/NIOCore/AsyncChannel/AsyncChannelInboundStream.swift` (165 lines, .swift) -- @available(macOS 10.15, iOS 13, tvOS 13, watchOS 6, *)
+- `./.build/checkouts/swift-nio/Sources/NIOCore/AsyncChannel/AsyncChannelOutboundWriter.swift` (171 lines, .swift) -- @available(macOS 10.15, iOS 13, tvOS 13, watchOS 6, *)
+- `./.build/checkouts/swift-nio/Sources/NIOCore/AsyncSequences/NIOAsyncSequenceProducer.swift` (350 lines, .swift) -- import DequeModule
+- `./.build/checkouts/swift-nio/Sources/NIOCore/AsyncSequences/NIOAsyncSequenceProducerStrategies.swift` (56 lines, .swift) -- public enum NIOAsyncSequenceProducerBackPressureStrategies: Sendable {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/AsyncSequences/NIOAsyncWriter.swift` (1671 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Sources/NIOCore/AsyncSequences/NIOThrowingAsyncSequenceProducer.swift` (1342 lines, .swift) -- import DequeModule
+- `./.build/checkouts/swift-nio/Sources/NIOCore/BSDSocketAPI.swift` (615 lines, .swift) -- import ucrt
+- `./.build/checkouts/swift-nio/Sources/NIOCore/ByteBuffer-aux.swift` (1144 lines, .swift) -- import _NIOBase64
+- `./.build/checkouts/swift-nio/Sources/NIOCore/ByteBuffer-binaryEncodedLengthPrefix.swift` (315 lines, .swift) -- public protocol NIOBinaryIntegerEncodingStrategy {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/ByteBuffer-conversions.swift` (72 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/Sources/NIOCore/ByteBuffer-core.swift` (1508 lines, .swift) -- import ucrt
+- `./.build/checkouts/swift-nio/Sources/NIOCore/ByteBuffer-hex.swift` (420 lines, .swift) -- extension ByteBuffer {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/ByteBuffer-int.swift` (221 lines, .swift) -- extension ByteBuffer {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/ByteBuffer-lengthPrefix.swift` (170 lines, .swift) -- extension ByteBuffer {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/ByteBuffer-multi-int.swift` (2847 lines, .swift) -- extension ByteBuffer {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/ByteBuffer-quicBinaryEncodingStrategy.swift` (145 lines, .swift) -- extension ByteBuffer {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/ByteBuffer-views.swift` (349 lines, .swift) -- public struct ByteBufferView: RandomAccessCollection, Sendable {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/Channel.swift` (516 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Sources/NIOCore/ChannelHandler.swift` (361 lines, .swift) -- public protocol ChannelHandler: AnyObject {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/ChannelHandlers.swift` (397 lines, .swift) -- public final class AcceptBackoffHandler: ChannelDuplexHandler, RemovableChannelHandler {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/ChannelInvoker.swift` (302 lines, .swift) -- public protocol ChannelOutboundInvoker {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/ChannelOption.swift` (589 lines, .swift) -- public protocol ChannelOption: Equatable, _NIOPreconcurrencySendable {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/ChannelPipeline.swift` (2678 lines, .swift) -- public final class ChannelPipeline: ChannelInvoker {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/CircularBuffer.swift` (853 lines, .swift) -- public struct CircularBuffer<Element>: CustomStringConvertible {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/Codec.swift` (861 lines, .swift) -- public enum DecodingState: Sendable {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/ConvenienceOptionSupport.swift` (192 lines, .swift) -- extension NIOClientTCPBootstrapProtocol {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/DeadChannel.swift` (117 lines, .swift) -- private final class DeadChannelCore: ChannelCore {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/DispatchQueue+WithFuture.swift` (50 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/Sources/NIOCore/Docs.docc/ByteBuffer-lengthPrefix.md` (117 lines, .md) -- This article explains how to write data prefixed with a length, where the length could be encoded in various ways.
+- `./.build/checkouts/swift-nio/Sources/NIOCore/Docs.docc/index.md` (174 lines, .md) -- The core abstractions that make up SwiftNIO.
+- `./.build/checkouts/swift-nio/Sources/NIOCore/Docs.docc/loops-futures-concurrency.md` (222 lines, .md) -- This article aims to communicate how NIO's ``EventLoop``s and ``EventLoopFuture``s interact with the Swift 6
+- `./.build/checkouts/swift-nio/Sources/NIOCore/Docs.docc/swift-concurrency.md` (343 lines, .md) -- This article explains how to interface between NIO and Swift Concurrency.
+- `./.build/checkouts/swift-nio/Sources/NIOCore/EventLoop+Deprecated.swift` (36 lines, .swift) -- extension EventLoop {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/EventLoop+SerialExecutor.swift` (92 lines, .swift) -- @available(macOS 14.0, iOS 17.0, watchOS 10.0, tvOS 17.0, *)
+- `./.build/checkouts/swift-nio/Sources/NIOCore/EventLoop.swift` (1615 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Sources/NIOCore/EventLoopFuture+AssumeIsolated.swift` (851 lines, .swift) -- public struct NIOIsolatedEventLoop {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/EventLoopFuture+Deprecated.swift` (111 lines, .swift) -- extension EventLoopFuture {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/EventLoopFuture+WithEventLoop.swift` (150 lines, .swift) -- extension EventLoopFuture {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/EventLoopFuture.swift` (2153 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Sources/NIOCore/FileDescriptor.swift` (33 lines, .swift) -- public protocol FileDescriptor {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/FileHandle.swift` (449 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Sources/NIOCore/FileRegion.swift` (122 lines, .swift) -- import ucrt
+- `./.build/checkouts/swift-nio/Sources/NIOCore/GlobalSingletons.swift` (223 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Sources/NIOCore/IO.swift` (213 lines, .swift) -- import ucrt
+- `./.build/checkouts/swift-nio/Sources/NIOCore/IOData.swift` (72 lines, .swift) -- public enum IOData: Sendable {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/IPProtocol.swift` (303 lines, .swift) -- public struct NIOIPProtocol: RawRepresentable, Hashable, Sendable {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/IntegerBitPacking.swift` (111 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-nio/Sources/NIOCore/IntegerTypes.swift` (122 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-nio/Sources/NIOCore/Interfaces.swift` (519 lines, .swift) -- @preconcurrency import Glibc
+- `./.build/checkouts/swift-nio/Sources/NIOCore/Linux.swift` (172 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Sources/NIOCore/MarkedCircularBuffer.swift` (194 lines, .swift) -- public struct MarkedCircularBuffer<Element>: CustomStringConvertible {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/MulticastChannel.swift` (177 lines, .swift) -- public protocol MulticastChannel: Channel {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/NIOAny.swift` (286 lines, .swift) -- public struct NIOAny {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/NIOCloseOnErrorHandler.swift` (27 lines, .swift) -- public final class NIOCloseOnErrorHandler: ChannelInboundHandler, Sendable {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/NIOCoreSendableMetatype.swift` (19 lines, .swift) -- public typealias _NIOCoreSendableMetatype = SendableMetatype
+- `./.build/checkouts/swift-nio/Sources/NIOCore/NIODecodedAsyncSequence.swift` (222 lines, .swift) -- @available(macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0, *)
+- `./.build/checkouts/swift-nio/Sources/NIOCore/NIOLoopBound.swift` (196 lines, .swift) -- public struct NIOLoopBound<Value>: @unchecked Sendable {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/NIOPooledRecvBufferAllocator.swift` (258 lines, .swift) -- public struct NIOPooledRecvBufferAllocator: Sendable {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/NIOScheduledCallback.swift` (194 lines, .swift) -- public protocol NIOScheduledCallbackHandler {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/NIOSendable.swift` (56 lines, .swift) -- @available(*, deprecated, renamed: \"Sendable\")
+- `./.build/checkouts/swift-nio/Sources/NIOCore/NIOSplitLinesMessageDecoder.swift` (414 lines, .swift) -- @available(macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0, *)
+- `./.build/checkouts/swift-nio/Sources/NIOCore/NIOTransportAccessibleChannelCore.swift` (43 lines, .swift) -- public protocol NIOTransportAccessibleChannelCore<Transport>: ChannelCore {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/RecvByteBufferAllocator.swift` (137 lines, .swift) -- public protocol RecvByteBufferAllocator: _NIOPreconcurrencySendable {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/SingleStepByteToMessageDecoder.swift` (388 lines, .swift) -- public protocol NIOSingleStepByteToMessageDecoder: ByteToMessageDecoder {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/SocketAddresses.swift` (819 lines, .swift) -- import ucrt
+- `./.build/checkouts/swift-nio/Sources/NIOCore/SocketOptionProvider.swift` (534 lines, .swift) -- import Darwin
+- `./.build/checkouts/swift-nio/Sources/NIOCore/SystemCallHelpers.swift` (253 lines, .swift) -- import Darwin.C
+- `./.build/checkouts/swift-nio/Sources/NIOCore/TimeAmount+Duration.swift` (52 lines, .swift) -- extension TimeAmount {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/TypeAssistedChannelHandler.swift` (108 lines, .swift) -- public protocol _EmittingChannelHandler {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/UniversalBootstrapSupport.swift` (279 lines, .swift) -- public protocol NIOClientTCPBootstrapProtocol {
+- `./.build/checkouts/swift-nio/Sources/NIOCore/Utilities.swift` (318 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Sources/NIOCrashTester/CrashTestSuites.swift` (26 lines, .swift) -- func makeCrashTestSuites() -> [String: Any] {
+- `./.build/checkouts/swift-nio/Sources/NIOCrashTester/CrashTests+ByteBuffer.swift` (32 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOCrashTester/CrashTests+EventLoop.swift` (212 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/Sources/NIOCrashTester/CrashTests+HTTP.swift` (61 lines, .swift) -- import NIOEmbedded
+- `./.build/checkouts/swift-nio/Sources/NIOCrashTester/CrashTests+LoopBound.swift` (75 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOCrashTester/CrashTests+Strict.swift` (32 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOCrashTester/CrashTests+System.swift` (30 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOCrashTester/OutputGrepper.swift` (105 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOCrashTester/main.swift` (238 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOEchoClient/README.md` (11 lines, .md) -- This sample application provides a simple echo client that will send a single line to an echo server and wait for a resp
+- `./.build/checkouts/swift-nio/Sources/NIOEchoClient/main.swift` (120 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOEchoServer/README.md` (11 lines, .md) -- This sample application provides a simple echo server that sends clients back whatever data they send it. Invoke it usin
+- `./.build/checkouts/swift-nio/Sources/NIOEchoServer/main.swift` (121 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOEmbedded/AsyncTestingChannel.swift` (733 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Sources/NIOEmbedded/AsyncTestingEventLoop.swift` (539 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Sources/NIOEmbedded/Embedded.swift` (1292 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Sources/NIOFS/Array+FileSystem.swift` (54 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOFS/ArraySlice+FileSystem.swift` (56 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOFS/BufferedReader.swift` (226 lines, .swift) -- import DequeModule
+- `./.build/checkouts/swift-nio/Sources/NIOFS/BufferedWriter.swift` (248 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOFS/ByteBuffer+FileSystem.swift` (97 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOFS/ByteCount.swift` (117 lines, .swift) -- public struct ByteCount: Hashable, Sendable {
+- `./.build/checkouts/swift-nio/Sources/NIOFS/Convenience.swift` (202 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/NIOFS/DirectoryEntries.swift` (742 lines, .swift) -- import CNIODarwin
+- `./.build/checkouts/swift-nio/Sources/NIOFS/DirectoryEntry.swift` (47 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/NIOFS/Exports.swift` (21 lines, .swift) -- @_exported import enum SystemPackage.CInterop
+- `./.build/checkouts/swift-nio/Sources/NIOFS/FileChunks.swift` (547 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Sources/NIOFS/FileHandle.swift` (357 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOFS/FileHandleProtocol.swift` (769 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOFS/FileInfo.swift` (278 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/NIOFS/FileSystem.swift` (1953 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Sources/NIOFS/FileSystemError+Syscall.swift` (1171 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/NIOFS/FileSystemError.swift` (280 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/NIOFS/FileSystemProtocol.swift` (685 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/NIOFS/FileType.swift` (171 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/NIOFS/IOStrategy.swift` (184 lines, .swift) -- enum IOStrategy: Hashable, Sendable {
+- `./.build/checkouts/swift-nio/Sources/NIOFS/Internal/BufferedOrAnyStream.swift` (98 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOFS/Internal/BufferedStream.swift` (1732 lines, .swift) -- import DequeModule
+- `./.build/checkouts/swift-nio/Sources/NIOFS/Internal/Cancellation.swift` (56 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOFS/Internal/Concurrency Primitives/TokenBucket.swift` (125 lines, .swift) -- import DequeModule
+- `./.build/checkouts/swift-nio/Sources/NIOFS/Internal/ParallelDirCopy.swift` (171 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOFS/Internal/ParallelRemoval.swift` (72 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOFS/Internal/String+UnsafeUnititializedCapacity.swift` (61 lines, .swift) -- extension String {
+- `./.build/checkouts/swift-nio/Sources/NIOFS/Internal/System Calls/CInterop.swift` (83 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/NIOFS/Internal/System Calls/Errno.swift` (148 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/NIOFS/Internal/System Calls/FileDescriptor+Syscalls.swift` (328 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOFS/Internal/System Calls/Mocking.swift` (375 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/NIOFS/Internal/System Calls/Syscall.swift` (541 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/NIOFS/Internal/System Calls/Syscalls.swift` (543 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/NIOFS/Internal/SystemFileHandle.swift` (1537 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Sources/NIOFS/Internal/Utilities.swift` (48 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/NIOFS/NIOFilePath.swift` (107 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/NIOFS/NIOFileSystemSendableMetatype.swift` (19 lines, .swift) -- public typealias NIOFileSystemSendableMetatype = SendableMetatype
+- `./.build/checkouts/swift-nio/Sources/NIOFS/OpenOptions.swift` (297 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/NIOFS/String+FileSystem.swift` (56 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOFSFoundationCompat/Data+FileSystem.swift` (57 lines, .swift) -- import NIOFS
+- `./.build/checkouts/swift-nio/Sources/NIOFSFoundationCompat/Date+FileInfo.swift` (31 lines, .swift) -- import NIOFS
+- `./.build/checkouts/swift-nio/Sources/NIOFileSystem/Docs.docc/index.md` (13 lines, .md) -- > Warning: Do not use this module. Instead use [`_NIOFileSystem`][_fs-docs].
+- `./.build/checkouts/swift-nio/Sources/NIOFileSystem/Exports.swift` (15 lines, .swift) -- @_exported import _NIOFileSystem
+- `./.build/checkouts/swift-nio/Sources/NIOFoundationCompat/ByteBuffer-foundation.swift` (434 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/Sources/NIOFoundationCompat/Codable+ByteBuffer.swift` (157 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/Sources/NIOFoundationCompat/JSONSerialization+ByteBuffer.swift` (33 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/Sources/NIOFoundationCompat/WaitSpinningRunLoop.swift` (76 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1/ByteCollectionUtils.swift` (74 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1/HTTPDecoder.swift` (1032 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1/HTTPEncoder.swift` (713 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1/HTTPHeaderValidator.swift` (113 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1/HTTPHeaders+Validation.swift` (205 lines, .swift) -- extension String {
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1/HTTPPipelineSetup.swift` (955 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1/HTTPServerPipelineHandler.swift` (708 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1/HTTPServerProtocolErrorHandler.swift` (76 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1/HTTPServerUpgradeHandler.swift` (413 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1/HTTPTypedPipelineSetup.swift` (250 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1/HTTPTypes.swift` (1535 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1/NIOHTTPClientUpgradeHandler.swift` (431 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1/NIOHTTPObjectAggregator.swift` (416 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1/NIOTypedHTTPClientUpgradeHandler.swift` (311 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1/NIOTypedHTTPClientUpgraderStateMachine.swift` (338 lines, .swift) -- import DequeModule
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1/NIOTypedHTTPServerUpgradeHandler.swift` (456 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1/NIOTypedHTTPServerUpgraderStateMachine.swift` (458 lines, .swift) -- import DequeModule
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1Client/README.md` (11 lines, .md) -- This sample application provides a simple echo client that will send a basic HTTP request, containing a single line of t
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1Client/main.swift` (138 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1Server/README.md` (36 lines, .md) -- This sample application provides a HTTP server that supports a number of query methods for testing purposes. Invoke it u
+- `./.build/checkouts/swift-nio/Sources/NIOHTTP1Server/main.swift` (687 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOMulticastChat/main.swift` (116 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/Benchmark.swift` (58 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/ByteBufferViewContainsBenchmark.swift` (46 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/ByteBufferViewCopyToArrayBenchmark.swift` (44 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/ByteBufferViewIteratorBenchmark.swift` (49 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/ByteBufferWriteMultipleBenchmarks.swift` (97 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/ByteToMessageDecoderDecodeManySmallsBenchmark.swift` (54 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/ChannelPipelineBenchmark.swift` (63 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/ChannelPipelineInstantiationBenchmark.swift` (52 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/CircularBufferCopyToArrayBenchmark.swift` (44 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/CircularBufferIntoByteBufferBenchmark.swift` (48 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/DeadlineNowBenchmark.swift` (38 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/ExecuteBenchmark.swift` (66 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/LockBenchmark.swift` (85 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/NIOAsyncSequenceProducerBenchmark.swift` (61 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/NIOAsyncWriterSingleWritesBenchmark.swift` (61 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/NIOThreadPoolSubmitBenchmark.swift` (51 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/RunIfActiveBenchmark.swift` (73 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/SchedulingAndRunningBenchmark.swift` (66 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/TCPThroughputBenchmark.swift` (181 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/UDPBenchmark.swift` (298 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/WebSocketFrameDecoderBenchmark.swift` (86 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/WebSocketFrameEncoderBenchmark.swift` (141 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/main.swift` (1268 lines, .swift) -- @preconcurrency import Glibc
+- `./.build/checkouts/swift-nio/Sources/NIOPerformanceTester/resources.swift` (993 lines, .swift) -- let htmlASCIIOnly: String = \"\"\"
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/BSDSocketAPICommon.swift` (397 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/BSDSocketAPIPosix.swift` (432 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/BSDSocketAPIWindows.swift` (808 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/BaseSocket.swift` (425 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/BaseSocketChannel+AccessibleTransport.swift` (45 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/BaseSocketChannel+SocketOptionProvider.swift` (89 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/BaseSocketChannel.swift` (1491 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/BaseStreamSocketChannel.swift` (307 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/Bootstrap.swift` (2707 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/ControlMessage.swift` (444 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/DatagramVectorReadManager.swift` (302 lines, .swift) -- import CNIODarwin
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/Docs.docc/GSO-GRO-Linux.md` (188 lines, .md) -- Use Generic Segmentation Offload (GSO) and Generic Receive Offload (GRO) on a per-message basis for fine-grained control
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/Docs.docc/index.md` (15 lines, .md) -- Platform-specific implementations of SwiftNIO abstractions for POSIX systems.
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/Errors+Any.swift` (40 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/FileDescriptor.swift` (36 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/GetaddrinfoResolver.swift` (241 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/HappyEyeballs.swift` (763 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/IO.swift` (51 lines, .swift) -- extension IOResult where T: FixedWidthInteger {
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/IntegerBitPacking.swift` (134 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/IntegerTypes.swift` (137 lines, .swift) -- @usableFromInline
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/Linux.swift` (213 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/LinuxCPUSet.swift` (104 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/LinuxUring.swift` (636 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/MultiThreadedEventLoopGroup.swift` (695 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/NIOPosixSendableMetatype.swift` (22 lines, .swift) -- public typealias _NIOPosixSendableMetatype = SendableMetatype
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/NIOThreadPool.swift` (553 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/NonBlockingFileIO.swift` (1331 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/PendingDatagramWritesManager.swift` (723 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/PendingWritesManager.swift` (698 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/PipeChannel.swift` (158 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/PipePair.swift` (245 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/Pool.swift` (389 lines, .swift) -- protocol PoolElement {
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/PosixSingletons+ConcurrencyTakeOver.swift` (144 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/PosixSingletons.swift` (125 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/RawSocketBootstrap.swift` (386 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/Resolver.swift` (53 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/Selectable.swift` (28 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/SelectableChannel.swift` (63 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/SelectableEventLoop.swift` (1252 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/SelectorEpoll.swift` (347 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/SelectorGeneric.swift` (538 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/SelectorKqueue.swift` (483 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/SelectorUring.swift` (429 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/SelectorWSAPoll.swift` (198 lines, .swift) -- import CNIOWindows
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/ServerSocket.swift` (155 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/Socket.swift` (380 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/SocketChannel.swift` (1289 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/SocketProtocols.swift` (133 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/StructuredConcurrencyHelpers.swift` (63 lines, .swift) -- @inlinable
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/System.swift` (1138 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/Thread.swift` (290 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/ThreadPosix.swift` (240 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/ThreadWindows.swift` (98 lines, .swift) -- import WinSDK
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/Utilities.swift` (37 lines, .swift) -- @inlinable
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/VsockAddress.swift` (297 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/VsockChannelEvents.swift` (44 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOPosix/Windows.swift` (138 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOTCPEchoClient/Client.swift` (113 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOTCPEchoClient/README.md` (11 lines, .md) -- This sample application provides a simple TCP echo client that will send multiple messages to an
+- `./.build/checkouts/swift-nio/Sources/NIOTCPEchoServer/README.md` (11 lines, .md) -- This sample application provides a simple TCP server that sends clients back whatever they send it.
+- `./.build/checkouts/swift-nio/Sources/NIOTCPEchoServer/Server.swift` (123 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOTLS/ApplicationProtocolNegotiationHandler.swift` (173 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOTLS/NIOTypedApplicationProtocolNegotiationHandler.swift` (180 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOTLS/ProtocolNegotiationHandlerStateMachine.swift` (179 lines, .swift) -- import DequeModule
+- `./.build/checkouts/swift-nio/Sources/NIOTLS/SNIHandler.swift` (439 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOTLS/TLSEvents.swift` (26 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOTestUtils/ByteToMessageDecoderVerifier.swift` (255 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOTestUtils/EventCounterHandler.swift` (367 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Sources/NIOTestUtils/ManualTaskExecutor.swift` (162 lines, .swift) -- import DequeModule
+- `./.build/checkouts/swift-nio/Sources/NIOTestUtils/NIOHTTP1TestServer.swift` (495 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Sources/NIOUDPEchoClient/README.md` (10 lines, .md) -- This sample application provides a simple UDP echo client that will send a single line to a UDP echo server and wait for
+- `./.build/checkouts/swift-nio/Sources/NIOUDPEchoClient/main.swift` (158 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOUDPEchoServer/README.md` (11 lines, .md) -- This sample application provides a simple UDP echo server that sends clients back whatever data they send it. Invoke it 
+- `./.build/checkouts/swift-nio/Sources/NIOUDPEchoServer/main.swift` (108 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOWebSocket/NIOWebSocketClientUpgrader.swift` (203 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOWebSocket/NIOWebSocketFrameAggregator.swift` (138 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOWebSocket/NIOWebSocketServerUpgrader.swift` (334 lines, .swift) -- import CNIOSHA1
+- `./.build/checkouts/swift-nio/Sources/NIOWebSocket/SHA1.swift` (81 lines, .swift) -- import CNIOSHA1
+- `./.build/checkouts/swift-nio/Sources/NIOWebSocket/WebSocketErrorCodes.swift` (198 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOWebSocket/WebSocketFrame.swift` (449 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOWebSocket/WebSocketFrameDecoder.swift` (279 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOWebSocket/WebSocketFrameEncoder.swift` (226 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOWebSocket/WebSocketOpcode.swift` (144 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOWebSocket/WebSocketProtocolErrorHandler.swift` (72 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOWebSocketClient/Client.swift` (140 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/NIOWebSocketClient/README.md` (11 lines, .md) -- This sample application provides a simple WebSocket client. First it performs an upgrade from a HTTP connection. Once up
+- `./.build/checkouts/swift-nio/Sources/NIOWebSocketServer/README.md` (20 lines, .md) -- This sample application provides a simple WebSocket server which replies to a limited number of WebSocket message types.
+- `./.build/checkouts/swift-nio/Sources/NIOWebSocketServer/Server.swift` (289 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/_NIOBase64/Base64.swift` (241 lines, .swift) -- extension String {
+- `./.build/checkouts/swift-nio/Sources/_NIOConcurrency/Empty.swift` (19 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/_NIODataStructures/Heap.swift` (277 lines, .swift) -- import Darwin.C
+- `./.build/checkouts/swift-nio/Sources/_NIODataStructures/PriorityQueue.swift` (107 lines, .swift) -- public struct PriorityQueue<Element: Comparable> {
+- `./.build/checkouts/swift-nio/Sources/_NIODataStructures/_TinyArray.swift` (358 lines, .swift) -- public struct _TinyArray<Element> {
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Array+FileSystem.swift` (54 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/ArraySlice+FileSystem.swift` (56 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/BufferedReader.swift` (244 lines, .swift) -- import DequeModule
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/BufferedWriter.swift` (248 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/ByteBuffer+FileSystem.swift` (97 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/ByteCount.swift` (117 lines, .swift) -- public struct ByteCount: Hashable, Sendable {
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Convenience.swift` (202 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/DirectoryEntries.swift` (742 lines, .swift) -- import CNIODarwin
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/DirectoryEntry.swift` (47 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Docs.docc/Extensions/DirectoryFileHandleProtocol.md` (27 lines, .md) -- - ``listContents()``
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Docs.docc/Extensions/FileHandleProtocol.md` (27 lines, .md) -- - ``info()``
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Docs.docc/Extensions/FileSystemProtocol.md` (47 lines, .md) -- Files and directories can be opened and have their lifecycles managed by using the
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Docs.docc/Extensions/ReadableFileHandleProtocol.md` (19 lines, .md) -- - ``bufferedReader(startingAtAbsoluteOffset:capacity:)``
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Docs.docc/Extensions/WritableFileHandleProtocol.md` (12 lines, .md) -- - ``write(contentsOf:toAbsoluteOffset:)``
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Docs.docc/index.md` (79 lines, .md) -- A file system library for Swift.
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Exports.swift` (21 lines, .swift) -- @_exported import enum SystemPackage.CInterop
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/FileChunks.swift` (547 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/FileHandle.swift` (357 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/FileHandleProtocol.swift` (772 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/FileInfo.swift` (278 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/FileSystem.swift` (1947 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/FileSystemError+Syscall.swift` (1171 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/FileSystemError.swift` (280 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/FileSystemProtocol.swift` (774 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/FileType.swift` (171 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/IOStrategy.swift` (184 lines, .swift) -- enum IOStrategy: Hashable, Sendable {
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Internal/BufferedOrAnyStream.swift` (98 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Internal/BufferedStream.swift` (1732 lines, .swift) -- import DequeModule
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Internal/Cancellation.swift` (56 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Internal/Concurrency Primitives/TokenBucket.swift` (125 lines, .swift) -- import DequeModule
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Internal/ParallelDirCopy.swift` (171 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Internal/ParallelRemoval.swift` (72 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Internal/String+UnsafeUnititializedCapacity.swift` (61 lines, .swift) -- extension String {
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Internal/System Calls/CInterop.swift` (83 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Internal/System Calls/Errno.swift` (148 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Internal/System Calls/FileDescriptor+Syscalls.swift` (328 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Internal/System Calls/Mocking.swift` (380 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Internal/System Calls/Syscall.swift` (541 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Internal/System Calls/Syscalls.swift` (543 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Internal/SystemFileHandle.swift` (1537 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/Internal/Utilities.swift` (48 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/NIOFilePath.swift` (107 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/NIOFileSystemSendableMetatype.swift` (19 lines, .swift) -- public typealias _NIOFileSystemSendableMetatype = SendableMetatype
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/OpenOptions.swift` (298 lines, .swift) -- import SystemPackage
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystem/String+FileSystem.swift` (56 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystemFoundationCompat/Data+FileSystem.swift` (57 lines, .swift) -- import _NIOFileSystem
+- `./.build/checkouts/swift-nio/Sources/_NIOFileSystemFoundationCompat/Date+FileInfo.swift` (31 lines, .swift) -- import _NIOFileSystem
+- `./.build/checkouts/swift-nio/Tests/NIOBase64Tests/Base64Test.swift` (88 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOConcurrencyHelpersTests/NIOConcurrencyHelpersTests.swift` (1159 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/AddressedEnvelopeTests.swift` (101 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/AsyncChannel/AsyncChannelInboundStreamTests.swift` (64 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/AsyncChannel/AsyncChannelOutboundWriterTests.swift` (42 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/AsyncChannel/AsyncChannelTests.swift` (624 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/AsyncSequenceTests.swift` (216 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/AsyncSequences/NIOAsyncSequenceProducer+HighLowWatermarkBackPressureStrategyTests.swift` (71 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/AsyncSequences/NIOAsyncSequenceTests.swift` (770 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/AsyncSequences/NIOAsyncWriterTests.swift` (730 lines, .swift) -- import DequeModule
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/AsyncSequences/NIOThrowingAsyncSequenceTests.swift` (931 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/BaseObjectsTest.swift` (122 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/ByteBufferBinaryEncodedLengthPrefixTests.swift` (332 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/ByteBufferCustomAllocatorTest.swift` (255 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/ByteBufferLengthPrefixTests.swift` (280 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/ByteBufferQUICBinaryEncodingStrategyTests.swift` (138 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/ByteBufferSpanTests.swift` (348 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/ByteBufferTest.swift` (4557 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/ChannelOptionStorageTest.swift` (155 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/CircularBufferTests.swift` (1165 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/CustomChannelTests.swift` (91 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/DispatchQueue+WithFutureTest.swift` (80 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/IOErrorTest.swift` (29 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/IntegerTypesTest.swift` (103 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/LinuxTest.swift` (219 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/MarkedCircularBufferTests.swift` (158 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/NIOAnyDebugTest.swift` (72 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/NIOCloseOnErrorHandlerTest.swift` (65 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/NIODecodedAsyncSequenceTests.swift` (134 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/NIOIsolatedEventLoopTests.swift` (61 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/NIOPooledRecvBufferAllocatorTests.swift` (199 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/NIOSplitLinesMessageDecoderTests.swift` (313 lines, .swift) -- import Testing
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/RecvByteBufAllocatorTest.swift` (159 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/SingleStepByteToMessageDecoderTest.swift` (592 lines, .swift) -- import NIOEmbedded
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/TimeAmount+DurationTests.swift` (118 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/TimeAmountTests.swift` (165 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/TypeAssistedChannelHandlerTests.swift` (30 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/UtilitiesTest.swift` (85 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/XCTest+AsyncAwait.swift` (104 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOCoreTests/XCTest+Extensions.swift` (95 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIODataStructuresTests/HeapTests.swift` (142 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIODataStructuresTests/PriorityQueueTests.swift` (152 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOEmbeddedTests/AsyncTestingChannelTests.swift` (856 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOEmbeddedTests/AsyncTestingEventLoopTests.swift` (639 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOEmbeddedTests/EmbeddedChannelTest.swift` (852 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOEmbeddedTests/EmbeddedEventLoopTest.swift` (536 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOEmbeddedTests/TestUtils.swift` (83 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOEmbeddedTests/XCTest+AsyncAwait.swift` (71 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOFSFoundationCompatTests/FileSystemFoundationCompatTests.swift` (79 lines, .swift) -- import NIOFS
+- `./.build/checkouts/swift-nio/Tests/NIOFSIntegrationTests/BufferedReaderTests.swift` (281 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOFSIntegrationTests/BufferedWriterTests.swift` (255 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOFSIntegrationTests/ConvenienceTests.swift` (100 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOFSIntegrationTests/FileHandleTests.swift` (1318 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOFSIntegrationTests/FileSystemTests+SPI.swift` (27 lines, .swift) -- @_spi(Testing) import NIOFS
+- `./.build/checkouts/swift-nio/Tests/NIOFSIntegrationTests/FileSystemTests.swift` (2615 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Tests/NIOFSIntegrationTests/Test Data/README.md` (5 lines, .md) -- This directory contains known files and directories for integration testing. This avoids having to
+- `./.build/checkouts/swift-nio/Tests/NIOFSIntegrationTests/XCTestExtensions.swift` (82 lines, .swift) -- import NIOFS
+- `./.build/checkouts/swift-nio/Tests/NIOFSTests/ByteCountTests.swift` (91 lines, .swift) -- import NIOFS
+- `./.build/checkouts/swift-nio/Tests/NIOFSTests/DirectoryEntriesTests.swift` (72 lines, .swift) -- import NIOFS
+- `./.build/checkouts/swift-nio/Tests/NIOFSTests/FileChunksTests.swift` (40 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOFSTests/FileHandleTests.swift` (272 lines, .swift) -- @_spi(Testing) import NIOFS
+- `./.build/checkouts/swift-nio/Tests/NIOFSTests/FileInfoTests.swift` (169 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Tests/NIOFSTests/FileOpenOptionsTests.swift` (100 lines, .swift) -- @_spi(Testing) import NIOFS
+- `./.build/checkouts/swift-nio/Tests/NIOFSTests/FilePathTests.swift` (39 lines, .swift) -- @_spi(Testing) @testable import NIOFS
+- `./.build/checkouts/swift-nio/Tests/NIOFSTests/FileSystemErrorTests.swift` (625 lines, .swift) -- @_spi(Testing) import NIOFS
+- `./.build/checkouts/swift-nio/Tests/NIOFSTests/FileTypeTests.swift` (83 lines, .swift) -- @_spi(Testing) import NIOFS
+- `./.build/checkouts/swift-nio/Tests/NIOFSTests/Internal/CancellationTests.swift` (89 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOFSTests/Internal/Concurrency Primitives/BufferedStreamTests.swift` (1141 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOFSTests/Internal/MockingInfrastructure.swift` (254 lines, .swift) -- @_spi(Testing) import NIOFS
+- `./.build/checkouts/swift-nio/Tests/NIOFSTests/Internal/SyscallTests.swift` (592 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Tests/NIOFSTests/XCTestExtensions.swift` (69 lines, .swift) -- import NIOFS
+- `./.build/checkouts/swift-nio/Tests/NIOFoundationCompatTests/ByteBuffer+UUIDTests.swift` (142 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/Tests/NIOFoundationCompatTests/ByteBufferDataProtocolTests.swift` (97 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/Tests/NIOFoundationCompatTests/ByteBufferView+MutableDataProtocolTest.swift` (42 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/Tests/NIOFoundationCompatTests/Codable+ByteBufferTest.swift` (274 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/Tests/NIOFoundationCompatTests/JSONSerialization+ByteBufferTest.swift` (70 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/Tests/NIOFoundationCompatTests/WaitSpinningRunLoopTests.swift` (64 lines, .swift) -- import NIO
+- `./.build/checkouts/swift-nio/Tests/NIOHTTP1Tests/ByteBufferUtilsTest.swift` (121 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOHTTP1Tests/ContentLengthTests.swift` (135 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOHTTP1Tests/HTTPClientUpgradeTests.swift` (1649 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/Tests/NIOHTTP1Tests/HTTPDecoderLengthTest.swift` (681 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOHTTP1Tests/HTTPDecoderTest.swift` (1572 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOHTTP1Tests/HTTPHeaderValidationTests.swift` (645 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/Tests/NIOHTTP1Tests/HTTPHeadersTest.swift` (425 lines, .swift) -- import NIOEmbedded
+- `./.build/checkouts/swift-nio/Tests/NIOHTTP1Tests/HTTPRequestEncoderTest.swift` (461 lines, .swift) -- import NIOEmbedded
+- `./.build/checkouts/swift-nio/Tests/NIOHTTP1Tests/HTTPResponseEncoderTest.swift` (360 lines, .swift) -- import NIOEmbedded
+- `./.build/checkouts/swift-nio/Tests/NIOHTTP1Tests/HTTPResponseStatusTests.swift` (93 lines, .swift) -- import NIOHTTP1
+- `./.build/checkouts/swift-nio/Tests/NIOHTTP1Tests/HTTPServerClientTest.swift` (832 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/Tests/NIOHTTP1Tests/HTTPServerPipelineHandlerTest.swift` (1406 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOHTTP1Tests/HTTPServerProtocolErrorHandlerTest.swift` (259 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOHTTP1Tests/HTTPServerUpgradeTests.swift` (2420 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Tests/NIOHTTP1Tests/HTTPTest.swift` (304 lines, .swift) -- import NIOEmbedded
+- `./.build/checkouts/swift-nio/Tests/NIOHTTP1Tests/HTTPTypesTest.swift` (106 lines, .swift) -- import NIOHTTP1
+- `./.build/checkouts/swift-nio/Tests/NIOHTTP1Tests/NIOHTTPObjectAggregatorTest.swift` (597 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOHTTP1Tests/TestUtils.swift` (868 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/AcceptBackoffHandlerTest.swift` (395 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/AsyncChannelBootstrapTests.swift` (1789 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/BlockingIOThreadPoolTest.swift` (190 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/BootstrapTest.swift` (933 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/ChannelNotificationTest.swift` (583 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/ChannelPipelineTest.swift` (2857 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/ChannelTests.swift` (3655 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/CoWValue.swift` (31 lines, .swift) -- struct CoWValue: @unchecked Sendable {
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/CodecTest.swift` (2019 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/ControlMessageTests.swift` (130 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/DatagramChannelTests.swift` (2232 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/EchoServerClientTest.swift` (1049 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/EventLoopFutureIsolatedTests.swift` (614 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/EventLoopFutureTest.swift` (1917 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/EventLoopMetricsDelegateTests.swift` (117 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/EventLoopTest.swift` (2489 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/FileRegionTest.swift` (364 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/GetAddrInfoResolverTest.swift` (55 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/HappyEyeballsTest.swift` (1470 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/IPv4Header.swift` (387 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/IdleStateHandlerTest.swift` (194 lines, .swift) -- import NIOEmbedded
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/IntegerBitPackingTests.swift` (110 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/MulticastTest.swift` (804 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/NIOFileHandleTest.swift` (171 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/NIOLoopBoundTests.swift` (162 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/NIOScheduledCallbackTests.swift` (488 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/NIOThreadPoolTest.swift` (270 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/NIOTransportAccessibleChannelCoreTests.swift` (119 lines, .swift) -- import NIOCore  // NOTE: Not @testable import here -- testing public API surface.
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/NonBlockingFileIOTest.swift` (1967 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/PendingDatagramWritesManagerTests.swift` (852 lines, .swift) -- import CNIODarwin
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/PipeChannelTest.swift` (277 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/RawSocketBootstrapTests.swift` (220 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/SALChannelTests.swift` (1130 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/SALEventLoopTests.swift` (59 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/SelectorTest.swift` (507 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/SerialExecutorTests.swift` (96 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/SocketAddressTest.swift` (702 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/SocketChannelTest.swift` (1216 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/SocketOptionProviderTest.swift` (353 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/StreamChannelsTest.swift` (1262 lines, .swift) -- import Atomics
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/SyscallAbstractionLayer.swift` (1148 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/SyscallAbstractionLayerContext.swift` (169 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/SystemCallWrapperHelpers.swift` (138 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/SystemTest.swift` (187 lines, .swift) -- import CNIOLinux
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/TestUtils.swift` (865 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/ThreadTest.swift` (439 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/UniversalBootstrapSupportTest.swift` (256 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/VsockAddressTest.swift` (83 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOPosixTests/XCTest+AsyncAwait.swift` (83 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-nio/Tests/NIOSingletonsTests/GlobalSingletonsTests.swift` (70 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/Tests/NIOTLSTests/ApplicationProtocolNegotiationHandlerTests.swift` (278 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOTLSTests/NIOTypedApplicationProtocolNegotiationHandlerTests.swift` (222 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOTLSTests/SNIHandlerTests.swift` (501 lines, .swift) -- import NIOEmbedded
+- `./.build/checkouts/swift-nio/Tests/NIOTestUtilsTests/ByteToMessageDecoderVerifierTest.swift` (195 lines, .swift) -- import NIOPosix
+- `./.build/checkouts/swift-nio/Tests/NIOTestUtilsTests/EventCounterHandlerTest.swift` (184 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOTestUtilsTests/ManualTaskExecutorTest.swift` (65 lines, .swift) -- import NIOTestUtils
+- `./.build/checkouts/swift-nio/Tests/NIOTestUtilsTests/NIOHTTP1TestServerTest.swift` (648 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOTests/NIOTests.swift` (32 lines, .swift) -- import NIO
+- `./.build/checkouts/swift-nio/Tests/NIOWebSocketTests/ByteBufferWebSocketTests.swift` (163 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOWebSocketTests/NIOWebSocketClientUpgraderTests.swift` (45 lines, .swift) -- import NIOWebSocket
+- `./.build/checkouts/swift-nio/Tests/NIOWebSocketTests/NIOWebSocketFrameAggregatorTests.swift` (171 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOWebSocketTests/WebSocketClientEndToEndTests.swift` (752 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/Tests/NIOWebSocketTests/WebSocketFrameDecoderTest.swift` (670 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOWebSocketTests/WebSocketFrameEncoderTest.swift` (352 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOWebSocketTests/WebSocketMaskingKeyTests.swift` (83 lines, .swift) -- import NIOCore
+- `./.build/checkouts/swift-nio/Tests/NIOWebSocketTests/WebSocketServerEndToEndTests.swift` (696 lines, .swift) -- import NIOConcurrencyHelpers
+- `./.build/checkouts/swift-nio/dev/generate-bytebuffer-multi-int.sh` (195 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-nio/dev/stackdiff-dtrace.py` (183 lines, .py) -- import collections
+- `./.build/checkouts/swift-nio/dev/stackdiff/Package.swift` (46 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-nio/dev/stackdiff/Sources/Stacks/AggregateStacks.swift` (119 lines, .swift) -- public struct AggregateStacks {
+- `./.build/checkouts/swift-nio/dev/stackdiff/Sources/Stacks/Parsing/BPFTraceParser.swift` (148 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/dev/stackdiff/Sources/Stacks/Parsing/DTraceParser.swift` (137 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/dev/stackdiff/Sources/Stacks/Parsing/HeaptrackParser.swift` (138 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-nio/dev/stackdiff/Sources/Stacks/Parsing/StackParser.swift` (74 lines, .swift) -- public protocol StackParser {
+- `./.build/checkouts/swift-nio/dev/stackdiff/Sources/Stacks/Similarity.swift` (64 lines, .swift) -- public enum Similarity {
+- `./.build/checkouts/swift-nio/dev/stackdiff/Sources/stackdiff/StackFormatter.swift` (111 lines, .swift) -- import Stacks
+- `./.build/checkouts/swift-nio/dev/stackdiff/Sources/stackdiff/Stackdiff+Diff.swift` (97 lines, .swift) -- import ArgumentParser
+- `./.build/checkouts/swift-nio/dev/stackdiff/Sources/stackdiff/Stackdiff+Dump.swift` (46 lines, .swift) -- import ArgumentParser
+- `./.build/checkouts/swift-nio/dev/stackdiff/Sources/stackdiff/Stackdiff+Merge.swift` (474 lines, .swift) -- import ArgumentParser
+- `./.build/checkouts/swift-nio/dev/stackdiff/Sources/stackdiff/Stackdiff.swift` (119 lines, .swift) -- import ArgumentParser
+- `./.build/checkouts/swift-nio/dev/stackdiff/Tests/StacksTests/AggregateStackTests.swift` (131 lines, .swift) -- import Stacks
+- `./.build/checkouts/swift-nio/dev/stackdiff/Tests/StacksTests/DTraceParserTests.swift` (84 lines, .swift) -- import Stacks
+- `./.build/checkouts/swift-nio/dev/stackdiff/Tests/StacksTests/HeaptrackParserTests.swift` (118 lines, .swift) -- import Stacks
+- `./.build/checkouts/swift-nio/dev/stackdiff/Tests/StacksTests/SimilarityTests.swift` (55 lines, .swift) -- import Stacks
+- `./.build/checkouts/swift-nio/dev/thresholds-from-benchmark-output.sh` (194 lines, .sh) -- set -uo pipefail
+- `./.build/checkouts/swift-nio/dev/update-integration-test-thresholds.sh` (285 lines, .sh) -- set -uo pipefail
+- `./.build/checkouts/swift-nio/docs/advanced-performance-analysis.md` (180 lines, .md) -- Most performance problems can be handily debugged with [Instruments, `perf`, or FlameGraphs](https://github.com/swift-se
+- `./.build/checkouts/swift-nio/docs/debugging-allocations.md` (445 lines, .md) -- Usually, your journey will start by detecting that an allocation test regressed. So let's first start by looking at how 
+- `./.build/checkouts/swift-nio/docs/io_uring.md` (30 lines, .md) -- Linux has fairly recently received a new asynchrounus I/O interface — `io_uring` — that allows high-performance AIO 
+- `./.build/checkouts/swift-nio/docs/migration-guide-NIO1-to-NIO2.md` (5 lines, .md) -- Please take a look at the [migration guide included with SwiftNIO 2.29.0](https://github.com/apple/swift-nio/blob/2.29.0
+- `./.build/checkouts/swift-nio/docs/optimization-tips.md` (33 lines, .md) -- Swift NIO Optimization Tips
+- `./.build/checkouts/swift-nio/docs/public-api.md` (117 lines, .md) -- The SwiftNIO project (which includes all of `github.com/apple/swift-nio*`) aims to follow [SemVer 2.0.0](https://semver.
+- `./.build/checkouts/swift-nio/docs/public-async-nio-apis.md` (1121 lines, .md) -- This is a summary of all the new APIs we introduced to make NIO and the various
+- `./.build/checkouts/swift-nio/docs/workarounds.md` (21 lines, .md) -- The following list of PRs and commits were applied in order to work around bugs
+- `./.build/checkouts/swift-nio/scripts/analyze_performance_results.rb` (183 lines, .rb) -- require 'optparse'
+- `./.build/checkouts/swift-nio/scripts/bench-alloc-counter.sh` (57 lines, .sh) -- set -euo pipefail
+- `./.build/checkouts/swift-nio/scripts/check-cxx-interop-compatibility.sh` (48 lines, .sh) -- set -euo pipefail
+- `./.build/checkouts/swift-nio/scripts/check-matrix-job.sh` (57 lines, .sh) -- set -euo pipefail
+- `./.build/checkouts/swift-nio/scripts/check_benchmark_thresholds.sh` (60 lines, .sh) -- set -uo pipefail
+- `./.build/checkouts/swift-nio/scripts/cmake-build.sh` (41 lines, .sh) -- set -uo pipefail
+- `./.build/checkouts/swift-nio/scripts/compare_perf_of_swift_versions.sh` (99 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-nio/scripts/generate_matrix.sh` (330 lines, .sh) -- set -uo pipefail
+- `./.build/checkouts/swift-nio/scripts/install_android_ndk.sh` (48 lines, .sh) -- set -uo pipefail
+- `./.build/checkouts/swift-nio/scripts/install_swift_prerequisites.sh` (50 lines, .sh) -- set -uo pipefail
+- `./.build/checkouts/swift-nio/scripts/install_swift_sdk.sh` (239 lines, .sh) -- set -uo pipefail
+- `./.build/checkouts/swift-nio/scripts/integration_tests.sh` (19 lines, .sh) -- set +ex
+- `./.build/checkouts/swift-nio/scripts/swift-build-with-android-sdk.sh` (34 lines, .sh) -- set -uo pipefail
+- `./.build/checkouts/swift-nio/scripts/swift-build-with-wasm-sdk.sh` (34 lines, .sh) -- set -uo pipefail
+- `./.build/checkouts/swift-nio/scripts/update-cmake-lists.sh` (136 lines, .sh) -- set -eu
+- `./.build/checkouts/swift-numerics/CONTRIBUTING.md` (9 lines, .md) -- By submitting a pull request, you represent that you have the right to license your
+- `./.build/checkouts/swift-numerics/Package.swift` (74 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-numerics/README.md` (138 lines, .md) -- Swift Numerics provides a set of modules that support numerical computing in Swift.
+- `./.build/checkouts/swift-numerics/Sources/ComplexModule/Complex+AdditiveArithmetic.swift` (42 lines, .swift) -- import RealModule
+- `./.build/checkouts/swift-numerics/Sources/ComplexModule/Complex+AlgebraicField.swift` (182 lines, .swift) -- import RealModule
+- `./.build/checkouts/swift-numerics/Sources/ComplexModule/Complex+Codable.swift` (36 lines, .swift) -- import RealModule
+- `./.build/checkouts/swift-numerics/Sources/ComplexModule/Complex+ElementaryFunctions.swift` (482 lines, .swift) -- import RealModule
+- `./.build/checkouts/swift-numerics/Sources/ComplexModule/Complex+Hashable.swift` (42 lines, .swift) -- import RealModule
+- `./.build/checkouts/swift-numerics/Sources/ComplexModule/Complex+IntegerLiteral.swift` (19 lines, .swift) -- extension Complex: ExpressibleByIntegerLiteral {
+- `./.build/checkouts/swift-numerics/Sources/ComplexModule/Complex+Numeric.swift` (59 lines, .swift) -- extension Complex: Numeric {
+- `./.build/checkouts/swift-numerics/Sources/ComplexModule/Complex+StringConvertible.swift` (26 lines, .swift) -- extension Complex: CustomStringConvertible {
+- `./.build/checkouts/swift-numerics/Sources/ComplexModule/Complex.swift` (208 lines, .swift) -- import RealModule
+- `./.build/checkouts/swift-numerics/Sources/ComplexModule/Documentation.docc/Complex.md` (67 lines, .md) -- A complex number type represented by its real and imaginary parts, and equipped
+- `./.build/checkouts/swift-numerics/Sources/ComplexModule/Documentation.docc/ComplexModule.md` (88 lines, .md) -- Types and operations for working with complex numbers.
+- `./.build/checkouts/swift-numerics/Sources/ComplexModule/Documentation.docc/Infinity.md` (55 lines, .md) -- Semantics of `Complex` zero and infinity values, and important considerations
+- `./.build/checkouts/swift-numerics/Sources/ComplexModule/Documentation.docc/Magnitude.md` (144 lines, .md) -- Introduction to the concept of norm and discussion of the `Complex` type's
+- `./.build/checkouts/swift-numerics/Sources/ComplexModule/Polar.swift` (130 lines, .swift) -- import RealModule
+- `./.build/checkouts/swift-numerics/Sources/ComplexModule/README.md` (76 lines, .md) -- This module provides a `Complex` number type generic over an underlying `RealType`:
+- `./.build/checkouts/swift-numerics/Sources/ComplexModule/Scale.swift` (41 lines, .swift) -- extension Complex {
+- `./.build/checkouts/swift-numerics/Sources/Numerics/Numerics.swift` (14 lines, .swift) -- @_exported import ComplexModule
+- `./.build/checkouts/swift-numerics/Sources/Numerics/README.md` (7 lines, .md) -- This umbrella module provides an easy way to get access to *all* of the Swift Numerics
+- `./.build/checkouts/swift-numerics/Sources/RealModule/AlgebraicField.swift` (132 lines, .swift) -- public protocol AlgebraicField: SignedNumeric where Magnitude: AlgebraicField {
+- `./.build/checkouts/swift-numerics/Sources/RealModule/ApproximateEquality.swift` (247 lines, .swift) -- extension Numeric where Magnitude: FloatingPoint {
+- `./.build/checkouts/swift-numerics/Sources/RealModule/AugmentedArithmetic.swift` (147 lines, .swift) -- public enum Augmented { }
+- `./.build/checkouts/swift-numerics/Sources/RealModule/Documentation.docc/Augmented.md` (37 lines, .md) -- A namespace for a family of algorithms that compute the results of floating-
+- `./.build/checkouts/swift-numerics/Sources/RealModule/Documentation.docc/ElementaryFunctions.md` (68 lines, .md) --  A type that has elementary functions (`sin`, `cos`, etc.) available.
+- `./.build/checkouts/swift-numerics/Sources/RealModule/Documentation.docc/RealFunctions.md` (27 lines, .md) -- A type that extends ``ElementaryFunctions`` with additional operations that
+- `./.build/checkouts/swift-numerics/Sources/RealModule/Documentation.docc/RealModule.md` (28 lines, .md) -- Extensions on the Swift standard library that provide functionality for
+- `./.build/checkouts/swift-numerics/Sources/RealModule/Documentation.docc/Relaxed.md` (53 lines, .md) -- A namespace for a family of operations that \"relax\" the usual rules for
+- `./.build/checkouts/swift-numerics/Sources/RealModule/Double+Real.swift` (232 lines, .swift) -- import _NumericsShims
+- `./.build/checkouts/swift-numerics/Sources/RealModule/ElementaryFunctions.swift` (224 lines, .swift) -- public protocol ElementaryFunctions: AdditiveArithmetic {
+- `./.build/checkouts/swift-numerics/Sources/RealModule/Float+Real.swift` (205 lines, .swift) -- import _NumericsShims
+- `./.build/checkouts/swift-numerics/Sources/RealModule/Float16+Real.swift` (192 lines, .swift) -- import _NumericsShims
+- `./.build/checkouts/swift-numerics/Sources/RealModule/Float80+Real.swift` (179 lines, .swift) -- import _NumericsShims
+- `./.build/checkouts/swift-numerics/Sources/RealModule/README.md` (77 lines, .md) -- [SE-0246] proposed an API for \"basic math functions\" that would make operations like sine and logarithm available in g
+- `./.build/checkouts/swift-numerics/Sources/RealModule/Real.swift` (150 lines, .swift) -- public protocol Real: FloatingPoint, RealFunctions, AlgebraicField { }
+- `./.build/checkouts/swift-numerics/Sources/RealModule/RealFunctions.swift` (98 lines, .swift) -- public protocol RealFunctions: ElementaryFunctions {
+- `./.build/checkouts/swift-numerics/Sources/RealModule/RelaxedArithmetic.swift` (82 lines, .swift) -- import _NumericsShims
+- `./.build/checkouts/swift-numerics/Sources/_NumericsShims/README.md` (6 lines, .md) -- This module provides no stable Swift API.
+- `./.build/checkouts/swift-numerics/Sources/_TestSupport/BlackHole.swift` (19 lines, .swift) -- import _NumericsShims
+- `./.build/checkouts/swift-numerics/Sources/_TestSupport/DoubleWidth.swift` (782 lines, .swift) -- public struct DoubleWidth<Base : FixedWidthInteger> {
+- `./.build/checkouts/swift-numerics/Sources/_TestSupport/Error.swift` (32 lines, .swift) -- import ComplexModule
+- `./.build/checkouts/swift-numerics/Sources/_TestSupport/Interval.swift` (51 lines, .swift) -- public struct Interval<Element>: Sequence where Element: FloatingPoint {
+- `./.build/checkouts/swift-numerics/Sources/_TestSupport/RealTestSupport.swift` (33 lines, .swift) -- import RealModule
+- `./.build/checkouts/swift-numerics/Tests/ComplexTests/ApproximateEqualityTests.swift` (68 lines, .swift) -- import Numerics
+- `./.build/checkouts/swift-numerics/Tests/ComplexTests/ArithmeticTests.swift` (255 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-numerics/Tests/ComplexTests/ElementaryFunctionTests.swift` (461 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-numerics/Tests/ComplexTests/PropertyTests.swift` (132 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-numerics/Tests/RealTests/ApproximateEqualityTests.swift` (145 lines, .swift) -- import RealModule
+- `./.build/checkouts/swift-numerics/Tests/RealTests/AugmentedArithmeticTests.swift` (160 lines, .swift) -- import RealModule
+- `./.build/checkouts/swift-numerics/Tests/RealTests/ElementaryFunctionChecks.swift` (178 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-numerics/Tests/RealTests/IntegerExponentTests.swift` (198 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-numerics/Tests/RealTests/RelaxedArithmeticTests.swift` (129 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-sdk/Package.swift` (80 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-sdk/Package@swift-6.0.swift` (49 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-sdk/README.md` (1605 lines, .md) -- Official Swift SDK for the [Model Context Protocol][mcp] (MCP).
+- `./.build/checkouts/swift-sdk/SECURITY.md` (21 lines, .md) -- Thank you for helping keep the Model Context Protocol and its ecosystem secure.
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Authorization/OAuthAuthorizationCodeFlow.swift` (253 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Authorization/OAuthAuthorizer.swift` (865 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Authorization/OAuthClientRegistrar.swift` (186 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Authorization/OAuthConfiguration.swift` (415 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Authorization/OAuthConstants.swift` (139 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Authorization/OAuthDiscovery.swift` (361 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Authorization/OAuthDiscoveryClient.swift` (118 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Authorization/OAuthErrors.swift` (203 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Authorization/OAuthModels.swift` (247 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Authorization/OAuthTokenEndpointClient.swift` (90 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Authorization/OAuthURLValidator.swift` (135 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Authorization/OAuthWWWAuthenticateParser.swift` (189 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Authorization/PKCE.swift` (62 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Authorization/TokenStorage.swift` (37 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Error.swift` (331 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/ID.swift` (69 lines, .swift) -- import struct Foundation.UUID
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Icon.swift` (67 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Lifecycle.swift` (93 lines, .swift) -- public enum Initialize: Method {
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Messages.swift` (427 lines, .swift) -- import class Foundation.JSONDecoder
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/PendingRequest.swift` (43 lines, .swift) -- import class Foundation.JSONDecoder
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Transport.swift` (20 lines, .swift) -- import Logging
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Transports/HTTPClientTransport.swift` (686 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Transports/HTTPServer/HTTPRequestValidation.swift` (724 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Transports/HTTPServer/HTTPServerTypes.swift` (267 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Transports/HTTPServer/StatefulHTTPServerTransport.swift` (566 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Transports/HTTPServer/StatelessHTTPServerTransport.swift` (252 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Transports/InMemoryTransport.swift` (197 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Transports/NetworkTransport.swift` (801 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Transports/StdioTransport.swift` (235 lines, .swift) -- import Logging
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/UnitInterval.swift` (126 lines, .swift) -- public struct UnitInterval: Hashable, Sendable {
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Utilities/Cancellation.swift` (29 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Utilities/Ping.swift` (5 lines, .swift) -- public enum Ping: Method {
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Utilities/Progress.swift` (153 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Utilities/RequestContext.swift` (34 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Value.swift` (402 lines, .swift) -- import struct Foundation.Data
+- `./.build/checkouts/swift-sdk/Sources/MCP/Base/Versioning.swift` (30 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Client/Client.swift` (1145 lines, .swift) -- import Logging
+- `./.build/checkouts/swift-sdk/Sources/MCP/Client/Elicitation.swift` (233 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Client/Roots.swift` (100 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Client/Sampling.swift` (600 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Extensions/Data+Extensions.swift` (87 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Server/Completion.swift` (183 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Server/Logging.swift` (72 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Server/Prompts.swift` (379 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Server/Resources.swift` (445 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCP/Server/Server.swift` (1053 lines, .swift) -- import Logging
+- `./.build/checkouts/swift-sdk/Sources/MCP/Server/Tools.swift` (466 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCPConformance/Client/main.swift` (737 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCPConformance/Server/HTTPApp.swift` (432 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Sources/MCPConformance/Server/main.swift` (520 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/Base64DataTests.swift` (142 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/CancellationTests.swift` (249 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/ClientTests.swift` (775 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/CompletionTests.swift` (598 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/ElicitationTests.swift` (631 lines, .swift) -- import Testing
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/HTTPClientTransportTests.swift` (2398 lines, .swift) -- @preconcurrency import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/HTTPServerTransportTests.swift` (1054 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/Helpers/MockTransport.swift` (124 lines, .swift) -- import Logging
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/IDTests.swift` (51 lines, .swift) -- import Testing
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/InMemoryTransportTests.swift` (409 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/LoggingTests.swift` (509 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/MetaFieldsTests.swift` (297 lines, .swift) -- import Testing
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/MockResponses.swift` (216 lines, .swift) -- @preconcurrency import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/NetworkTransportTests.swift` (665 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/NotificationTests.swift` (172 lines, .swift) -- import Testing
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/OAuthAuthorizationCodeFlowTests.swift` (178 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/OAuthAuthorizationTests.swift` (735 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/OAuthAuthorizerTests.swift` (384 lines, .swift) -- @preconcurrency import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/OAuthClientRegistrarTests.swift` (194 lines, .swift) -- @preconcurrency import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/OAuthComponentTestHelpers.swift` (90 lines, .swift) -- @preconcurrency import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/OAuthDiscoveryClientTests.swift` (213 lines, .swift) -- @preconcurrency import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/OAuthTestScenarios.swift` (2361 lines, .swift) -- @preconcurrency import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/OAuthTokenEndpointClientTests.swift` (194 lines, .swift) -- @preconcurrency import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/OAuthURLValidatorTests.swift` (141 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/ProgressTests.swift` (390 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/PromptTests.swift` (892 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/RequestTests.swift` (308 lines, .swift) -- import Testing
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/ResourceTests.swift` (172 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/ResponseTests.swift` (119 lines, .swift) -- import Testing
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/RootsTests.swift` (494 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/RoundtripTests.swift` (215 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/SamplingTests.swift` (1093 lines, .swift) -- import Logging
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/ServerTests.swift` (219 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/StdioTransportTests.swift` (127 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/ToolTests.swift` (578 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/UnitIntervalTests.swift` (219 lines, .swift) -- import Testing
+- `./.build/checkouts/swift-sdk/Tests/MCPTests/VersioningTests.swift` (62 lines, .swift) -- import Testing
+- `./.build/checkouts/swift-sdk/scripts/run-conformance.sh` (113 lines, .sh) -- set -euo pipefail
+- `./.build/checkouts/swift-system/CODE_OF_CONDUCT.md` (38 lines, .md) -- To be a truly great community, Swift.org needs to welcome developers from all walks of life, with different backgrounds,
+- `./.build/checkouts/swift-system/CONTRIBUTING.md` (9 lines, .md) -- By submitting a pull request, you represent that you have the right to license your
+- `./.build/checkouts/swift-system/Package.swift` (143 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-system/README.md` (126 lines, .md) -- Swift System provides idiomatic interfaces to system calls and low-level currency types. Our vision is for System to act
+- `./.build/checkouts/swift-system/Sources/System/Errno.swift` (1573 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/ErrnoWindows.swift` (20 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/FileDescriptor.swift` (510 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/FileHelpers.swift` (122 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/FileOperations.swift` (553 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/FilePath/FilePath.swift` (90 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/FilePath/FilePathComponentView.swift` (219 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/FilePath/FilePathComponents.swift` (290 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/FilePath/FilePathParsing.swift` (392 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/FilePath/FilePathString.swift` (603 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/FilePath/FilePathSyntax.swift` (593 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/FilePath/FilePathTemp.swift` (97 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/FilePath/FilePathTempPosix.swift` (153 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/FilePath/FilePathTempWindows.swift` (114 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/FilePath/FilePathWindows.swift` (538 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/FilePermissions.swift` (174 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/IORing/IOCompletion.swift` (71 lines, .swift) -- import CSystem
+- `./.build/checkouts/swift-system/Sources/System/IORing/IORequest.swift` (497 lines, .swift) -- import CSystem
+- `./.build/checkouts/swift-system/Sources/System/IORing/IORing.swift` (904 lines, .swift) -- import CSystem
+- `./.build/checkouts/swift-system/Sources/System/IORing/RawIORequest.swift` (205 lines, .swift) -- import CSystem
+- `./.build/checkouts/swift-system/Sources/System/Internals/Backcompat.swift` (29 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/Internals/CInterop.swift` (81 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/Internals/Constants.swift` (641 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/Internals/Exports.swift` (223 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/Internals/Mocking.swift` (209 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/Internals/RawBuffer.swift` (108 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/Internals/Syscalls.swift` (271 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/Internals/WindowsSyscallAdapters.swift` (674 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/MachPort.swift` (377 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/PlatformString.swift` (197 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/SystemString.swift` (331 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/Util+StringArray.swift` (117 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/Util.swift` (164 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Sources/System/UtilConsumers.swift` (73 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Tests/SystemTests/ErrnoTest.swift` (239 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Tests/SystemTests/FileDescriptorExtras.swift` (25 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Tests/SystemTests/FileOperationsTest.swift` (281 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Tests/SystemTests/FileOperationsTestWindows.swift` (294 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Tests/SystemTests/FilePathTests/FilePathComponentsTest.swift` (292 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Tests/SystemTests/FilePathTests/FilePathDecodable.swift` (129 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Tests/SystemTests/FilePathTests/FilePathExtras.swift` (107 lines, .swift) -- @testable import SystemPackage
+- `./.build/checkouts/swift-system/Tests/SystemTests/FilePathTests/FilePathParsingTest.swift` (107 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Tests/SystemTests/FilePathTests/FilePathSyntaxTest.swift` (1240 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Tests/SystemTests/FilePathTests/FilePathTempTest.swift` (58 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Tests/SystemTests/FilePathTests/FilePathTest.swift` (105 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Tests/SystemTests/FileTypesTest.swift` (96 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Tests/SystemTests/IORequestTests.swift` (34 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-system/Tests/SystemTests/IORingTests.swift` (132 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-system/Tests/SystemTests/MachPortTests.swift` (242 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Tests/SystemTests/MockingTest.swift` (50 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Tests/SystemTests/SystemCharTest.swift` (39 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Tests/SystemTests/SystemStringTests.swift` (425 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Tests/SystemTests/TestingInfrastructure.swift` (247 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-system/Tests/SystemTests/UtilTests.swift` (89 lines, .swift) --  This source file is part of the Swift System open source project
+- `./.build/checkouts/swift-transformers/Examples/Mistral7B/README.md` (27 lines, .md) -- ```shell
+- `./.build/checkouts/swift-transformers/Examples/Mistral7B/export.py` (230 lines, .py) -- import logging
+- `./.build/checkouts/swift-transformers/Examples/Mistral7B/generate.py` (99 lines, .py) -- import argparse
+- `./.build/checkouts/swift-transformers/Examples/transformers-cli/Package.swift` (24 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-transformers/Examples/transformers-cli/Sources/transformers-cli/Transformers.swift` (189 lines, .swift) -- import ArgumentParser
+- `./.build/checkouts/swift-transformers/Package.swift` (50 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/swift-transformers/README.md` (171 lines, .md) -- <p align=\"center\">
+- `./.build/checkouts/swift-transformers/Sources/Generation/Decoders.swift` (55 lines, .swift) -- import CoreML
+- `./.build/checkouts/swift-transformers/Sources/Generation/Generation.swift` (199 lines, .swift) -- public enum GenerationMode {
+- `./.build/checkouts/swift-transformers/Sources/Generation/GenerationConfig.swift` (123 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Sources/Generation/LogitsWarper/LogitsProcessor.swift` (59 lines, .swift) -- import CoreML
+- `./.build/checkouts/swift-transformers/Sources/Generation/LogitsWarper/MinPLogitsWarper.swift` (98 lines, .swift) -- import CoreML
+- `./.build/checkouts/swift-transformers/Sources/Generation/LogitsWarper/RepetitionPenaltyLogitsProcessor.swift` (92 lines, .swift) -- import CoreML
+- `./.build/checkouts/swift-transformers/Sources/Generation/LogitsWarper/TemperatureLogitsWarper.swift` (34 lines, .swift) -- import CoreML
+- `./.build/checkouts/swift-transformers/Sources/Generation/LogitsWarper/TopKLogitsWarper.swift` (85 lines, .swift) -- import CoreML
+- `./.build/checkouts/swift-transformers/Sources/Generation/LogitsWarper/TopPLogitsWarper.swift` (105 lines, .swift) -- import CoreML
+- `./.build/checkouts/swift-transformers/Sources/Hub/BinaryDistinct.swift` (270 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Sources/Hub/Config.swift` (844 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Sources/Hub/Hub.swift` (380 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Sources/Hub/HubApi.swift` (1444 lines, .swift) -- import Crypto
+- `./.build/checkouts/swift-transformers/Sources/Hub/YYJSONParser.swift` (155 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Sources/Models/LanguageModel.swift` (591 lines, .swift) -- import CoreML
+- `./.build/checkouts/swift-transformers/Sources/Models/LanguageModelTypes.swift` (120 lines, .swift) -- import CoreML
+- `./.build/checkouts/swift-transformers/Sources/Models/Weights.swift` (146 lines, .swift) -- import CoreML
+- `./.build/checkouts/swift-transformers/Sources/Tokenizers/BPETokenizer.swift` (242 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Sources/Tokenizers/BertTokenizer.swift` (346 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Sources/Tokenizers/ByteEncoder.swift` (272 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Sources/Tokenizers/Decoder.swift` (276 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Sources/Tokenizers/Normalizer.swift` (369 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Sources/Tokenizers/PostProcessor.swift` (214 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Sources/Tokenizers/PreTokenizer.swift` (288 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Sources/Tokenizers/String+PreTokenization.swift` (158 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Sources/Tokenizers/TokenLattice.swift` (152 lines, .swift) -- struct TokenLattice {
+- `./.build/checkouts/swift-transformers/Sources/Tokenizers/Tokenizer.swift` (1023 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Sources/Tokenizers/Trie.swift` (101 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Sources/Tokenizers/UnigramTokenizer.swift` (161 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Tests/Benchmarks/JSONParserBenchmarkTests.swift` (273 lines, .swift) -- import Dispatch
+- `./.build/checkouts/swift-transformers/Tests/GenerationTests/GenerationIntegrationTests.swift` (361 lines, .swift) -- import CoreML
+- `./.build/checkouts/swift-transformers/Tests/GenerationTests/LogitsProcessorTests.swift` (337 lines, .swift) -- import CoreML
+- `./.build/checkouts/swift-transformers/Tests/HubTests/ConfigTests.swift` (442 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Tests/HubTests/HubApiTests.swift` (1357 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-transformers/Tests/HubTests/HubTests.swift` (123 lines, .swift) -- import XCTest
+- `./.build/checkouts/swift-transformers/Tests/ModelsTests/WeightsTests.swift` (113 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Tests/TokenizersTests/BertTokenizerTests.swift` (254 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Tests/TokenizersTests/ChatTemplateTests.swift` (407 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Tests/TokenizersTests/DecoderTests.swift` (54 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Tests/TokenizersTests/FactoryTests.swift` (69 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Tests/TokenizersTests/NormalizerTests.swift` (267 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Tests/TokenizersTests/PostProcessorTests.swift` (108 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Tests/TokenizersTests/PreTokenizerTests.swift` (441 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Tests/TokenizersTests/TokenizerTests.swift` (404 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Tests/TokenizersTests/TrieTests.swift` (68 lines, .swift) -- import Foundation
+- `./.build/checkouts/swift-transformers/Tests/TokenizersTests/YYJSONParserTests.swift` (338 lines, .swift) -- import Foundation
+- `./.build/checkouts/yyjson/.github/ISSUE_TEMPLATE/bug_report.md` (18 lines, .md) -- name: Bug report
+- `./.build/checkouts/yyjson/.github/ISSUE_TEMPLATE/discussion.md` (10 lines, .md) -- name: Discussion
+- `./.build/checkouts/yyjson/.github/ISSUE_TEMPLATE/feature_request.md` (20 lines, .md) -- name: Feature request
+- `./.build/checkouts/yyjson/CHANGELOG.md` (206 lines, .md) -- All notable changes to this project will be documented in this file.
+- `./.build/checkouts/yyjson/Package.swift` (24 lines, .swift) -- import PackageDescription
+- `./.build/checkouts/yyjson/README.md` (257 lines, .md) -- [![Build](https://img.shields.io/github/actions/workflow/status/ibireme/yyjson/cmake.yml?branch=master&style=flat-square
+- `./.build/checkouts/yyjson/doc/API.md` (1770 lines, .md) -- API
+- `./.build/checkouts/yyjson/doc/BuildAndTest.md` (290 lines, .md) -- Building and testing
+- `./.build/checkouts/yyjson/doc/DataStructure.md` (95 lines, .md) -- Data Structures
+- `./.build/checkouts/yyjson/doc/Performance.md` (1 lines, .md) -- TODO
+- `./.build/checkouts/yyjson/doc/doxygen/html/annotated_dup.js` (22 lines, .js) -- var annotated_dup =
+- `./.build/checkouts/yyjson/doc/doxygen/html/clipboard.js` (61 lines, .js) -- The code below is based on the Doxygen Awesome project, see
+- `./.build/checkouts/yyjson/doc/doxygen/html/cookie.js` (58 lines, .js) --  Cookie helper functions
+- `./.build/checkouts/yyjson/doc/doxygen/html/dir_68267d1309a1af8e8297ef4c3efbcdba.js` (4 lines, .js) -- var dir_68267d1309a1af8e8297ef4c3efbcdba =
+- `./.build/checkouts/yyjson/doc/doxygen/html/doxygen-awesome-darkmode-toggle.js` (157 lines, .js) -- Doxygen Awesome
+- `./.build/checkouts/yyjson/doc/doxygen/html/dynsections.js` (198 lines, .js) --  @licstart  The following is the entire license notice for the JavaScript code in this file.
+- `./.build/checkouts/yyjson/doc/doxygen/html/files_dup.js` (4 lines, .js) -- var files_dup =
+- `./.build/checkouts/yyjson/doc/doxygen/html/globals_dup.js` (5 lines, .js) -- var globals_dup =
+- `./.build/checkouts/yyjson/doc/doxygen/html/globals_func.js` (4 lines, .js) -- var globals_func =
+- `./.build/checkouts/yyjson/doc/doxygen/html/index.js` (12 lines, .js) -- var index =
+- `./.build/checkouts/yyjson/doc/doxygen/html/jquery.js` (204 lines, .js) -- !function(e,t){\"use strict\";\"object\"==typeof module&&\"object\"==typeof module.exports?module.exports=e.document?t(e
+- `./.build/checkouts/yyjson/doc/doxygen/html/menu.js` (134 lines, .js) --  @licstart  The following is the entire license notice for the JavaScript code in this file.
+- `./.build/checkouts/yyjson/doc/doxygen/html/menudata.js` (75 lines, .js) --  @licstart  The following is the entire license notice for the JavaScript code in this file.
+- `./.build/checkouts/yyjson/doc/doxygen/html/navtree.js` (483 lines, .js) --  @licstart  The following is the entire license notice for the JavaScript code in this file.
+- `./.build/checkouts/yyjson/doc/doxygen/html/navtreedata.js` (202 lines, .js) --  @licstart  The following is the entire license notice for the JavaScript code in this file.
+- `./.build/checkouts/yyjson/doc/doxygen/html/navtreeindex0.js` (253 lines, .js) -- var NAVTREEINDEX0 =
+- `./.build/checkouts/yyjson/doc/doxygen/html/navtreeindex1.js` (253 lines, .js) -- var NAVTREEINDEX1 =
+- `./.build/checkouts/yyjson/doc/doxygen/html/navtreeindex2.js` (186 lines, .js) -- var NAVTREEINDEX2 =
+- `./.build/checkouts/yyjson/doc/doxygen/html/resize.js` (147 lines, .js) --  @licstart  The following is the entire license notice for the JavaScript code in this file.
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_0.js` (41 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_1.js` (17 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_10.js` (21 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_11.js` (6 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_12.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_13.js` (14 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_14.js` (29 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_15.js` (8 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_16.js` (18 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_17.js` (10 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_18.js` (11 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_19.js` (21 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_1a.js` (19 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_1b.js` (44 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_1c.js` (20 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_1d.js` (12 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_1e.js` (9 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_1f.js` (15 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_2.js` (20 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_20.js` (512 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_3.js` (5 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_4.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_5.js` (5 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_6.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_7.js` (5 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_8.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_9.js` (6 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_a.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_b.js` (30 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_c.js` (7 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_d.js` (26 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_e.js` (12 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/all_f.js` (7 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/classes_0.js` (22 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/defines_0.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/defines_1.js` (59 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/files_0.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/functions_0.js` (327 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/pages_0.js` (5 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/pages_1.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/pages_2.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/pages_3.js` (5 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/pages_4.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/pages_5.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/pages_6.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/pages_7.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/search.js` (694 lines, .js) --  @licstart  The following is the entire license notice for the JavaScript code in this file.
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/searchdata.js` (36 lines, .js) -- var indexSectionsWithContent =
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/typedefs_0.js` (12 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/variables_0.js` (5 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/variables_1.js` (7 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/variables_2.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/variables_3.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/variables_4.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/variables_5.js` (6 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/variables_6.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/variables_7.js` (5 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/variables_8.js` (6 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/variables_9.js` (5 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/variables_a.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/variables_b.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/variables_c.js` (4 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/variables_d.js` (5 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/search/variables_e.js` (66 lines, .js) -- var searchData=
+- `./.build/checkouts/yyjson/doc/doxygen/html/yyjson_8h.js` (548 lines, .js) -- var yyjson_8h =
+- `./.build/checkouts/yyjson/doc/doxygen/html/yyjson_8h_structyyjson__alc.js` (7 lines, .js) -- var yyjson_8h_structyyjson__alc =
+- `./.build/checkouts/yyjson/doc/doxygen/html/yyjson_8h_structyyjson__arr__iter.js` (6 lines, .js) -- var yyjson_8h_structyyjson__arr__iter =
+- `./.build/checkouts/yyjson/doc/doxygen/html/yyjson_8h_structyyjson__doc.js` (8 lines, .js) -- var yyjson_8h_structyyjson__doc =
+- `./.build/checkouts/yyjson/doc/doxygen/html/yyjson_8h_structyyjson__mut__arr__iter.js` (8 lines, .js) -- var yyjson_8h_structyyjson__mut__arr__iter =
+- `./.build/checkouts/yyjson/doc/doxygen/html/yyjson_8h_structyyjson__mut__doc.js` (7 lines, .js) -- var yyjson_8h_structyyjson__mut__doc =
+- `./.build/checkouts/yyjson/doc/doxygen/html/yyjson_8h_structyyjson__mut__obj__iter.js` (8 lines, .js) -- var yyjson_8h_structyyjson__mut__obj__iter =
+- `./.build/checkouts/yyjson/doc/doxygen/html/yyjson_8h_structyyjson__mut__val.js` (6 lines, .js) -- var yyjson_8h_structyyjson__mut__val =
+- `./.build/checkouts/yyjson/doc/doxygen/html/yyjson_8h_structyyjson__obj__iter.js` (7 lines, .js) -- var yyjson_8h_structyyjson__obj__iter =
+- `./.build/checkouts/yyjson/doc/doxygen/html/yyjson_8h_structyyjson__patch__err.js` (7 lines, .js) -- var yyjson_8h_structyyjson__patch__err =
+- `./.build/checkouts/yyjson/doc/doxygen/html/yyjson_8h_structyyjson__ptr__ctx.js` (6 lines, .js) -- var yyjson_8h_structyyjson__ptr__ctx =
+- `./.build/checkouts/yyjson/doc/doxygen/html/yyjson_8h_structyyjson__ptr__err.js` (6 lines, .js) -- var yyjson_8h_structyyjson__ptr__err =
+- `./.build/checkouts/yyjson/doc/doxygen/html/yyjson_8h_structyyjson__read__err.js` (6 lines, .js) -- var yyjson_8h_structyyjson__read__err =
+- `./.build/checkouts/yyjson/doc/doxygen/html/yyjson_8h_structyyjson__val.js` (5 lines, .js) -- var yyjson_8h_structyyjson__val =
+- `./.build/checkouts/yyjson/doc/doxygen/html/yyjson_8h_structyyjson__write__err.js` (5 lines, .js) -- var yyjson_8h_structyyjson__write__err =
+- `./.build/checkouts/yyjson/doc/doxygen/theme/doxygen-awesome-darkmode-toggle.js` (157 lines, .js) -- Doxygen Awesome
+- `./.build/checkouts/yyjson/test/data/json/README.md` (64 lines, .md) -- Source: <https://github.com/nst/JSONTestSuite>
+- `./.build/checkouts/yyjson/test/data/num/README.md` (16 lines, .md) -- This directory contains test cases used to validate JSON number parsing.
+- `./.build/out/Intermediates.noindex/GrizzyClawMac.build/Debug/GrizzyClawCore-t.build/DerivedSources/resource_bundle_accessor.swift` (46 lines, .swift) -- import class Foundation.Bundle
+- `./.build/out/Intermediates.noindex/swift-crypto.build/Debug/Crypto-t.build/DerivedSources/resource_bundle_accessor.swift` (46 lines, .swift) -- import class Foundation.Bundle
+- `./.build/out/Intermediates.noindex/swift-nio.build/Debug/NIOPosix-t.build/DerivedSources/resource_bundle_accessor.swift` (46 lines, .swift) -- import class Foundation.Bundle
+- `./.build/out/Intermediates.noindex/swift-transformers.build/Debug/Hub-t.build/DerivedSources/resource_bundle_accessor.swift` (46 lines, .swift) -- import class Foundation.Bundle
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/adguardhome/SKILL.md` (256 lines, .md) -- name: >-
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/anygen/SKILL.md` (174 lines, .md) -- name: >-
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/audacity/SKILL.md` (245 lines, .md) -- name: >-
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/blender/SKILL.md` (242 lines, .md) -- name: >-
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/browser/SKILL.md` (178 lines, .md) -- name: \"cli-anything-browser\"
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/cli-hub-meta-skill/SKILL.md` (58 lines, .md) -- name: cli-hub-meta-skill
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/codex-skill/SKILL.md` (110 lines, .md) -- name: cli-anything
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/comfyui/SKILL.md` (191 lines, .md) -- name: >-
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/docs-hub/SKILL.md` (141 lines, .md) -- name: cli-anything-hub
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/drawio/SKILL.md` (214 lines, .md) -- name: >-
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/gimp/SKILL.md` (238 lines, .md) -- name: >-
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/inkscape/SKILL.md` (274 lines, .md) -- name: >-
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/iterm2_ctl/SKILL.md` (100 lines, .md) -- name: \"cli-anything-iterm2\"
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/kdenlive/SKILL.md` (234 lines, .md) -- name: >-
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/krita/SKILL.md` (113 lines, .md) -- name: \"cli-anything-krita\"
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/libreoffice/SKILL.md` (227 lines, .md) -- name: >-
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/mermaid/SKILL.md` (183 lines, .md) -- name: >-
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/mubu/SKILL.md` (202 lines, .md) -- name: >-
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/musescore/SKILL.md` (94 lines, .md) -- name: musescore
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/notebooklm/SKILL.md` (78 lines, .md) -- name: cli-anything-notebooklm
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/novita/SKILL.md` (171 lines, .md) -- name: >-
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/obs_studio/SKILL.md` (231 lines, .md) -- name: >-
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/ollama/SKILL.md` (221 lines, .md) -- name: >-
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/openclaw-skill/SKILL.md` (110 lines, .md) -- name: cli-anything
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/shotcut/SKILL.md` (247 lines, .md) -- name: >-
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/CLIAnything/zoom/SKILL.md` (177 lines, .md) -- name: >-
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/Osaurus/content-summarizer/SKILL.md` (39 lines, .md) -- name: Content Summarizer
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/Osaurus/creative-brainstormer/SKILL.md` (40 lines, .md) -- name: Creative Brainstormer
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/Osaurus/data-visualizer/SKILL.md` (31 lines, .md) -- name: Data Visualizer
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/Osaurus/debug-assistant/SKILL.md` (45 lines, .md) -- name: Debug Assistant
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/Osaurus/productivity-coach/SKILL.md` (40 lines, .md) -- name: Productivity Coach
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/Osaurus/research-analyst/SKILL.md` (39 lines, .md) -- name: Research Analyst
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/Osaurus/sandbox-plugin-creator/SKILL.md` (191 lines, .md) -- name: Sandbox Plugin Creator
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/BundledSkills/Osaurus/study-tutor/SKILL.md` (40 lines, .md) -- name: Study Tutor
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/OsaurusPlugins/README.md` (10 lines, .md) -- JSON files in this directory are copied from the upstream
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/mcp_call_tool.py` (361 lines, .py) -- Invoke a single MCP tool (stdio or streamable HTTP). Same protocol stack as GrizzyClaw Python `call_mcp_tool`.
+- `./.build/out/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/mcp_discover.py` (309 lines, .py) -- Discover MCP tools from a Cursor/GrizzyClaw-style mcpServers JSON file.
+- `./.github/agents/Coder.agent.md` (16 lines, .md) -- name: Coder
+- `./App/MacHost/GrizzyClawMacApp.swift` (17 lines, .swift) -- import GrizzyClawUI
+- `./Build/Build/Intermediates.noindex/GrizzyClawMac.build/Debug/GrizzyClawCore.build/DerivedSources/resource_bundle_accessor.swift` (46 lines, .swift) -- import class Foundation.Bundle
+- `./Build/Build/Intermediates.noindex/swift-crypto.build/Debug/Crypto.build/DerivedSources/resource_bundle_accessor.swift` (46 lines, .swift) -- import class Foundation.Bundle
+- `./Build/Build/Intermediates.noindex/swift-nio.build/Debug/NIOPosix.build/DerivedSources/resource_bundle_accessor.swift` (46 lines, .swift) -- import class Foundation.Bundle
+- `./Build/Build/Intermediates.noindex/swift-transformers.build/Debug/Hub.build/DerivedSources/resource_bundle_accessor.swift` (46 lines, .swift) -- import class Foundation.Bundle
+- `./Build/Build/Products/Debug/GrizzyClawMac.app/Contents/Resources/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/Resources/mcp_call_tool.py` (323 lines, .py) -- Invoke a single MCP tool (stdio or streamable HTTP). Same protocol stack as GrizzyClaw Python `call_mcp_tool`.
+- `./Build/Build/Products/Debug/GrizzyClawMac.app/Contents/Resources/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/Resources/mcp_discover.py` (309 lines, .py) -- Discover MCP tools from a Cursor/GrizzyClaw-style mcpServers JSON file.
+- `./Build/Build/Products/Debug/GrizzyClawMac.app/Contents/Resources/mcp_call_tool.py` (323 lines, .py) -- Invoke a single MCP tool (stdio or streamable HTTP). Same protocol stack as GrizzyClaw Python `call_mcp_tool`.
+- `./Build/Build/Products/Debug/GrizzyClawMac.app/Contents/Resources/mcp_discover.py` (309 lines, .py) -- Discover MCP tools from a Cursor/GrizzyClaw-style mcpServers JSON file.
+- `./Build/Build/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/Resources/mcp_call_tool.py` (323 lines, .py) -- Invoke a single MCP tool (stdio or streamable HTTP). Same protocol stack as GrizzyClaw Python `call_mcp_tool`.
+- `./Build/Build/Products/Debug/GrizzyClawMac_GrizzyClawCore.bundle/Contents/Resources/Resources/mcp_discover.py` (309 lines, .py) -- Discover MCP tools from a Cursor/GrizzyClaw-style mcpServers JSON file.
+- `./Package.swift` (128 lines, .swift) -- import PackageDescription
+- `./README.md` (358 lines, .md) -- Native macOS rebuild of GrizzyClaw in Swift. This repo contains the SwiftUI desktop app, shared runtime and agent module
+- `./Scripts/test.sh` (23 lines, .sh) -- set -euo pipefail
+- `./Sources/GrizzyClawAgent/AgentToolGating.swift` (27 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/AgentToolGatingMessages.swift` (9 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/AnthropicStreamClient.swift` (186 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/CanvasPromptAugmentor.swift` (16 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/ChatConnectionTest.swift` (95 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/ChatMessage.swift` (21 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/ChatTranscriptFilter.swift` (69 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/GrizzyClawInternalToolStubs.swift` (685 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/LLMErrorHints.swift` (162 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/LLMStreamHTTPError.swift` (15 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/LLMStreamSession.swift` (31 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/LMStudioV1StreamClient.swift` (253 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/MCPSystemPromptAugmentor.swift` (160 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/ModelListFetch.swift` (378 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/ModelPickerModels.swift` (224 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/OpenAICompatBaseURLResolution.swift` (77 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/OpenAICompatibleStreamClient.swift` (172 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/OsaurusBrowserBuiltinTools.swift` (124 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/OsaurusBuiltinHTTPClient.swift` (75 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/OsaurusBuiltinToolArguments.swift` (48 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/OsaurusBundledPluginToolHandlers.swift` (160 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/OsaurusContactsBuiltinTools.swift` (140 lines, .swift) -- import Contacts
+- `./Sources/GrizzyClawAgent/OsaurusEventKitBuiltinTools.swift` (307 lines, .swift) -- import EventKit
+- `./Sources/GrizzyClawAgent/OsaurusFetchBuiltinTools.swift` (206 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/OsaurusHTMLReadabilityLite.swift` (68 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/OsaurusImagesBuiltinTools.swift` (77 lines, .swift) -- import CoreGraphics
+- `./Sources/GrizzyClawAgent/OsaurusMacOSUseBuiltinSubset.swift` (111 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/OsaurusMapsBuiltinTools.swift` (169 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/OsaurusParityToolHandlers.swift` (508 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/OsaurusResendBuiltinTools.swift` (126 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/OsaurusSearchBuiltinTools.swift` (237 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/OsaurusTelegramBuiltinTools.swift` (107 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/OsaurusTimeBuiltinTools.swift` (381 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/OsaurusVisionBuiltinTools.swift` (116 lines, .swift) -- import CoreGraphics
+- `./Sources/GrizzyClawAgent/ResolvedChatParameters.swift` (445 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/SessionTrim.swift` (37 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/SkillPromptAugmentor.swift` (56 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/ToolCallCommandParsing.swift` (601 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawAgent/ToolCallValidation.swift` (35 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCLI/GrizzyClawCLIEntry.swift` (106 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/AsyncTimeout.swift` (38 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/AutomationTriggersModels.swift` (101 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/AutomationTriggersPersistence.swift` (42 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/BuiltInWorkspaceTemplates.swift` (77 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/BuiltinClawHubSkills.swift` (41 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/BuiltinOsaurusSkills.swift` (123 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/CLIAnythingBundledCatalog.swift` (45 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/CachedMLXHubRepoIds.swift` (101 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/ChatImportParser.swift` (84 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/ClawHubPythonBridge.swift` (181 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/ClawHubSkillResolution.swift` (39 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/ConfigYamlDocument.swift` (141 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/CronNextRun.swift` (71 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/Daemon/FolderWatcherRunning.swift` (5 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/Daemon/GatewaySessionSendExecuting.swift` (7 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/Daemon/GrizzyClawDaemonUnixSocketListener.swift` (65 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/Daemon/GrizzyClawFolderWatcherService.swift` (210 lines, .swift) -- import CoreServices
+- `./Sources/GrizzyClawCore/Daemon/GrizzyClawGatewayMessageRouter.swift` (130 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/Daemon/GrizzyClawGatewayWebSocketServer.swift` (280 lines, .swift) -- import CryptoKit
+- `./Sources/GrizzyClawCore/Daemon/GrizzyClawNativeDaemonController.swift` (99 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/Daemon/GrizzyClawScheduledTaskService.swift` (287 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/Daemon/GrizzyClawSubagentRegistry.swift` (220 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/Daemon/GrizzyClawSwarmActivityStore.swift` (35 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/Daemon/GrizzyClawTelegramConfig.swift` (55 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/Daemon/GrizzyClawTelegramPollingService.swift` (148 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/Daemon/GrizzyClawWebChatHTTPServer.swift` (358 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/Daemon/ScheduledTaskRunning.swift` (6 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/Daemon/WebChatServing.swift` (8 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/FolderWatcherGlobMatching.swift` (80 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/FolderWatcherRecord.swift` (122 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/GatewaySessionsClient.swift` (347 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/GitHubSkillImportService.swift` (255 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/GrizzyAsyncTimeout.swift` (65 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/GrizzyChartTranscriptParser.swift` (72 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/GrizzyClawAirFirstPartyToolCatalog.swift` (159 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/GrizzyClawControlHTTPServer.swift` (142 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/GrizzyClawCore.swift` (31 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/GrizzyClawDaemonProcess.swift` (27 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/GrizzyClawDoctorService.swift` (178 lines, .swift) -- import Darwin
+- `./Sources/GrizzyClawCore/GrizzyClawKeychain.swift` (57 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/GrizzyClawLog.swift` (31 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/GrizzyClawNotificationPosting.swift` (14 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/GrizzyClawPaths.swift` (195 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/GrizzyMCPNativeRuntime.swift` (630 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/GrizzyMCPValueConversion.swift` (99 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/GrizzyOutboundHTTPURLPolicy.swift` (82 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/GuiChatPreferences.swift` (81 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/HostArchitecture.swift` (13 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/InstalledSkillStore.swift` (226 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/JSONValue+Serialization.swift` (33 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/JSONValue+WorkspaceAccess.swift` (94 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/JSONValue.swift` (91 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/LocalHTTPSession.swift` (42 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/MCPAutoStart.swift` (47 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/MCPBonjourDiscovery.swift` (66 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/MCPEnablementFromStoredPairs.swift` (52 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/MCPIdentityResolution.swift` (80 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/MCPLocalMCPProcessController.swift` (398 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/MCPMarketplaceCatalog.swift` (165 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/MCPServerRuntimeStatus.swift` (230 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/MCPServersFileIO.swift` (153 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/MCPToolCaller.swift` (245 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/MCPToolCallerMetrics.swift` (30 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/MCPToolsDiscovery.swift` (595 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/MacShellBootstrap.swift` (44 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/McpToolTranscriptFormatting.swift` (50 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/OsaurusBundledPluginToolRegistry.swift` (194 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/OsaurusBundledSkillsInstaller.swift` (48 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/OsaurusCentralPluginCatalog.swift` (282 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/OsaurusParityMCPSetup.swift` (47 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/OsaurusParityToolDescriptors.swift` (242 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/OsaurusRenderChartParity.swift` (286 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/OsaurusToolArgumentHelpers.swift` (81 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/adguardhome/SKILL.md` (256 lines, .md) -- name: >-
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/anygen/SKILL.md` (174 lines, .md) -- name: >-
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/audacity/SKILL.md` (245 lines, .md) -- name: >-
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/blender/SKILL.md` (242 lines, .md) -- name: >-
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/browser/SKILL.md` (178 lines, .md) -- name: \"cli-anything-browser\"
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/cli-hub-meta-skill/SKILL.md` (58 lines, .md) -- name: cli-hub-meta-skill
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/codex-skill/SKILL.md` (110 lines, .md) -- name: cli-anything
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/comfyui/SKILL.md` (191 lines, .md) -- name: >-
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/docs-hub/SKILL.md` (141 lines, .md) -- name: cli-anything-hub
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/drawio/SKILL.md` (214 lines, .md) -- name: >-
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/gimp/SKILL.md` (238 lines, .md) -- name: >-
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/inkscape/SKILL.md` (274 lines, .md) -- name: >-
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/iterm2_ctl/SKILL.md` (100 lines, .md) -- name: \"cli-anything-iterm2\"
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/kdenlive/SKILL.md` (234 lines, .md) -- name: >-
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/krita/SKILL.md` (113 lines, .md) -- name: \"cli-anything-krita\"
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/libreoffice/SKILL.md` (227 lines, .md) -- name: >-
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/mermaid/SKILL.md` (183 lines, .md) -- name: >-
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/mubu/SKILL.md` (202 lines, .md) -- name: >-
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/musescore/SKILL.md` (94 lines, .md) -- name: musescore
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/notebooklm/SKILL.md` (78 lines, .md) -- name: cli-anything-notebooklm
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/novita/SKILL.md` (171 lines, .md) -- name: >-
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/obs_studio/SKILL.md` (231 lines, .md) -- name: >-
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/ollama/SKILL.md` (221 lines, .md) -- name: >-
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/openclaw-skill/SKILL.md` (110 lines, .md) -- name: cli-anything
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/shotcut/SKILL.md` (247 lines, .md) -- name: >-
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/CLIAnything/zoom/SKILL.md` (177 lines, .md) -- name: >-
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/Osaurus/content-summarizer/SKILL.md` (39 lines, .md) -- name: Content Summarizer
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/Osaurus/creative-brainstormer/SKILL.md` (40 lines, .md) -- name: Creative Brainstormer
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/Osaurus/data-visualizer/SKILL.md` (31 lines, .md) -- name: Data Visualizer
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/Osaurus/debug-assistant/SKILL.md` (45 lines, .md) -- name: Debug Assistant
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/Osaurus/productivity-coach/SKILL.md` (40 lines, .md) -- name: Productivity Coach
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/Osaurus/research-analyst/SKILL.md` (39 lines, .md) -- name: Research Analyst
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/Osaurus/sandbox-plugin-creator/SKILL.md` (191 lines, .md) -- name: Sandbox Plugin Creator
+- `./Sources/GrizzyClawCore/Resources/BundledSkills/Osaurus/study-tutor/SKILL.md` (40 lines, .md) -- name: Study Tutor
+- `./Sources/GrizzyClawCore/Resources/OsaurusPlugins/README.md` (10 lines, .md) -- JSON files in this directory are copied from the upstream
+- `./Sources/GrizzyClawCore/Resources/mcp_call_tool.py` (361 lines, .py) -- Invoke a single MCP tool (stdio or streamable HTTP). Same protocol stack as GrizzyClaw Python `call_mcp_tool`.
+- `./Sources/GrizzyClawCore/Resources/mcp_discover.py` (309 lines, .py) -- Discover MCP tools from a Cursor/GrizzyClaw-style mcpServers JSON file.
+- `./Sources/GrizzyClawCore/RoutingExtras.swift` (75 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/ScheduledRunHistory.swift` (104 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/ScheduledTaskLastFirePersistence.swift` (47 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/ScheduledTaskOutputDelivery.swift` (58 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/ScheduledTaskPostActionTemplates.swift` (73 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/ScheduledTaskPromptAugmentor.swift` (19 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/ScheduledTaskRuntimeState.swift` (42 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/ScheduledTaskSchedulerOwnership.swift` (73 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/ScheduledTasksDisabledPersistence.swift` (34 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/ScheduledTasksModels.swift` (126 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/ScheduledTasksRepository.swift` (89 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/SessionPersistence.swift` (143 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/SingleInstanceLock.swift` (31 lines, .swift) -- import Darwin
+- `./Sources/GrizzyClawCore/SkillMarketplace.swift` (85 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/SkillNameNormalizer.swift` (26 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/SwarmReadiness.swift` (41 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/SwarmSetupModels.swift` (120 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/SwarmWorkspaceTemplateCatalog.swift` (34 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/ToolEnvelope.swift` (99 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/UserConfigLoader.swift` (36 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/UserConfigSecrets.swift` (118 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/UserConfigSnapshot.swift` (347 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/UserConfigYAMLPatch.swift` (38 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/WatchersPersistence.swift` (78 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/WorkspaceActivePersistence.swift` (74 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/WorkspaceBootstrap.swift` (111 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/WorkspaceMemoryDatabase.swift` (264 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/WorkspaceModels.swift` (332 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/WorkspaceMutationError.swift` (27 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/WorkspaceShareLink.swift` (62 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/WorkspaceTemplatePickerRow.swift` (20 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawCore/WorkspaceTemplatesLoader.swift` (155 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawMLX/MLXHubModels.swift` (32 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawMLX/MLXModelCache.swift` (40 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawMLX/MLXStreamClient.swift` (141 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawUI/AgentTurnExecutor.swift` (335 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawUI/AppearanceTheme.swift` (378 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/AutomationTriggersMainView.swift` (183 lines, .swift) -- import GrizzyClawCore
+- `./Sources/GrizzyClawUI/BrowserMainView.swift` (288 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/CanvasExtraction.swift` (165 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawUI/ChatComposerNSTextView.swift` (139 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/ChatComposerToolbar.swift` (727 lines, .swift) -- import GrizzyClawAgent
+- `./Sources/GrizzyClawUI/ChatExportPresenter.swift` (54 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/ChatImportPresenter.swift` (22 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/ChatPane.swift` (861 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/ChatSessionModel.swift` (496 lines, .swift) -- import Combine
+- `./Sources/GrizzyClawUI/ClawHubPreferencesView.swift` (306 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/ConfigStore.swift` (52 lines, .swift) -- import Combine
+- `./Sources/GrizzyClawUI/ConfigSummaryView.swift` (104 lines, .swift) -- import GrizzyClawCore
+- `./Sources/GrizzyClawUI/ConfigYamlDocument+SwiftUI.swift` (47 lines, .swift) -- import GrizzyClawCore
+- `./Sources/GrizzyClawUI/ConversationHistoryMainView.swift` (87 lines, .swift) -- import GrizzyClawCore
+- `./Sources/GrizzyClawUI/CreateWorkspaceDialog.swift` (245 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/FolderWatcherRunner.swift` (34 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawUI/GatewaySessionAgentExecutor.swift` (57 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawUI/GrizzyClawAgentRuntime.swift` (8 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawUI/GrizzyClawAppDelegate.swift` (57 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/GrizzyClawBanners.swift` (71 lines, .swift) -- import SwiftUI
+- `./Sources/GrizzyClawUI/GrizzyClawLaunchDiagnostics.swift` (40 lines, .swift) -- import Darwin
+- `./Sources/GrizzyClawUI/GrizzyClawNativeDaemonBootstrap.swift` (40 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawUI/GrizzyClawRootApp+Commands.swift` (76 lines, .swift) -- import GrizzyClawCore
+- `./Sources/GrizzyClawUI/GrizzyClawRootContentView.swift` (180 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/GrizzyClawSession.swift` (44 lines, .swift) -- import Combine
+- `./Sources/GrizzyClawUI/GrizzyClawUI.swift` (285 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/GrizzyClawWebChatService.swift` (32 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawUI/GuiChatPrefsStore+AgentToolGating.swift` (6 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawUI/GuiChatPrefsStore.swift` (289 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawUI/LLMPreferencesControls.swift` (115 lines, .swift) -- import GrizzyClawCore
+- `./Sources/GrizzyClawUI/MCPMarketplacePickerView.swift` (279 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/MCPServersPreferencesView.swift` (1273 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/MainChromeViews.swift` (594 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/MemoryMainView.swift` (313 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/MessageBubbleView.swift` (264 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/NativeDaemonLauncher.swift` (22 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawUI/PreferencesGeneralForm.swift` (237 lines, .swift) -- import GrizzyClawCore
+- `./Sources/GrizzyClawUI/PreferencesMainView.swift` (1100 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/PreferencesTheme.swift` (76 lines, .swift) -- import SwiftUI
+- `./Sources/GrizzyClawUI/ScheduledTaskRunner.swift` (120 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawUI/ScheduledTasksStore.swift` (168 lines, .swift) -- import Combine
+- `./Sources/GrizzyClawUI/SchedulerChatDirectActions.swift` (115 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawUI/SchedulerMainView.swift` (744 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/SessionsMainView.swift` (240 lines, .swift) -- import GrizzyClawCore
+- `./Sources/GrizzyClawUI/ShellActions.swift` (93 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/StatusBarStore.swift` (47 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawUI/SubagentsMainView.swift` (223 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/SwarmActivityMainView.swift` (72 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/SwarmSetupPreferencesView.swift` (296 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/UsageDashboardMainView.swift` (277 lines, .swift) -- import GrizzyClawCore
+- `./Sources/GrizzyClawUI/VisualCanvasModel.swift` (130 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/VisualCanvasView.swift` (162 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/WatcherStore.swift` (63 lines, .swift) -- import Combine
+- `./Sources/GrizzyClawUI/WatchersMainView.swift` (721 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/WorkspaceFullEditorView.swift` (1483 lines, .swift) -- import AppKit
+- `./Sources/GrizzyClawUI/WorkspaceStore+SwarmSetup.swift` (131 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawUI/WorkspaceStore.swift` (574 lines, .swift) -- import Combine
+- `./Sources/GrizzyClawUI/WorkspacesMainView.swift` (342 lines, .swift) -- import GrizzyClawCore
+- `./Sources/GrizzyClawWorkspaceUI/CLIAnythingBundledSkillsSheet.swift` (81 lines, .swift) -- import GrizzyClawCore
+- `./Sources/GrizzyClawWorkspaceUI/GitHubSkillImportSheet.swift` (146 lines, .swift) -- import GrizzyClawCore
+- `./Sources/GrizzyClawWorkspaceUI/WorkspaceEditorMCPCache.swift` (8 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawWorkspaceUI/WorkspaceSkillEditorSection.swift` (555 lines, .swift) -- import GrizzyClawCore
+- `./Sources/GrizzyClawWorkspaceUI/WorkspaceToolAllowlistHelpers.swift` (43 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawWorkspaceUI/WorkspaceToolDiscoveryBootstrap.swift` (44 lines, .swift) -- import Foundation
+- `./Sources/GrizzyClawWorkspaceUI/WorkspaceToolsEditorContent.swift` (326 lines, .swift) -- import GrizzyClawCore
+- `./Sources/RunGrizzy/RunGrizzyEntry.swift` (17 lines, .swift) -- import GrizzyClawUI
+- `./Tests/GrizzyClawAgentTests/AgentToolGatingTests.swift` (52 lines, .swift) -- import GrizzyClawAgent
+- `./Tests/GrizzyClawAgentTests/ChatTranscriptFilterTests.swift` (61 lines, .swift) -- import XCTest
+- `./Tests/GrizzyClawAgentTests/ModelListFetchTests.swift` (119 lines, .swift) -- import Foundation
+- `./Tests/GrizzyClawAgentTests/OpenAICompatBaseURLResolutionTests.swift` (61 lines, .swift) -- import XCTest
+- `./Tests/GrizzyClawAgentTests/OsaurusParityToolsTests.swift` (41 lines, .swift) -- import XCTest
+- `./Tests/GrizzyClawAgentTests/OsaurusTimeBuiltinToolsTests.swift` (46 lines, .swift) -- @testable import GrizzyClawAgent
+- `./Tests/GrizzyClawAgentTests/PromptAugmentorTests.swift` (79 lines, .swift) -- import XCTest
+- `./Tests/GrizzyClawAgentTests/ScheduledTaskToolTests.swift` (190 lines, .swift) -- import XCTest
+- `./Tests/GrizzyClawAgentTests/ToolCallCommandParsingTests.swift` (157 lines, .swift) -- import XCTest
+- `./Tests/GrizzyClawAgentTests/ToolCallValidationTests.swift` (35 lines, .swift) -- import XCTest
+- `./Tests/GrizzyClawCoreTests/CronNextRunTests.swift` (95 lines, .swift) -- import Foundation
+- `./Tests/GrizzyClawCoreTests/GrizzyClawDoctorServiceTests.swift` (22 lines, .swift) -- import GrizzyClawCore
+- `./Tests/GrizzyClawCoreTests/GrizzyClawGatewayMessageRouterTests.swift` (77 lines, .swift) -- import Foundation
+- `./Tests/GrizzyClawCoreTests/GuiChatPreferencesCodableTests.swift` (33 lines, .swift) -- import XCTest
+- `./Tests/GrizzyClawCoreTests/MCPEnablementFromStoredPairsTests.swift` (51 lines, .swift) -- import XCTest
+- `./Tests/GrizzyClawCoreTests/MCPIdentityResolutionTests.swift` (128 lines, .swift) -- import XCTest
+- `./Tests/GrizzyClawCoreTests/MCPToolCallerMetricsTests.swift` (21 lines, .swift) -- import XCTest
+- `./Tests/GrizzyClawCoreTests/MCPToolsDiscoveryTests.swift` (85 lines, .swift) -- import XCTest
+- `./Tests/GrizzyClawCoreTests/McpToolTranscriptFormattingTests.swift` (29 lines, .swift) -- import XCTest
+- `./Tests/GrizzyClawCoreTests/OsaurusBuiltinToolParityTests.swift` (75 lines, .swift) -- import XCTest
+- `./Tests/GrizzyClawCoreTests/OsaurusBundledPluginManifestTests.swift` (21 lines, .swift) -- import GrizzyClawCore
+- `./Tests/GrizzyClawCoreTests/OsaurusParityMCPSetupTests.swift` (26 lines, .swift) -- import GrizzyClawCore
+- `./Tests/GrizzyClawCoreTests/ScheduledTaskOutputDeliveryTests.swift` (63 lines, .swift) -- import XCTest
+- `./Tests/GrizzyClawCoreTests/ScheduledTaskPostActionTemplatesTests.swift` (20 lines, .swift) -- import XCTest
+- `./Tests/GrizzyClawCoreTests/SchedulerImprovementsTests.swift` (163 lines, .swift) -- import XCTest
+- `./Tests/GrizzyClawCoreTests/WorkspaceAllowlistFilterTests.swift` (26 lines, .swift) -- import XCTest
+- `./Tests/GrizzyClawUITests/ScheduledTasksStoreIntegrationTests.swift` (89 lines, .swift) -- import Combine
+- `./Tests/GrizzyClawUITests/SchedulerChatDirectActionsTests.swift` (35 lines, .swift) -- import XCTest
+- `./docs/next-tasks.md` (64 lines, .md) -- Actionable backlog for **GrizzyClaw-mac**. Pick items by track; many can ship as small PRs. Update this file when someth
+- `./docs/parity-checklist.md` (65 lines, .md) -- This checklist tracks feature parity between the **legacy Python / PyQt** app (`../GrizzyClaw`) and the **native Swift**
+- `./docs/python-swift-coexistence.md` (34 lines, .md) -- Both the Python desktop app and the **GrizzyClaw** macOS Swift UI read and write the same user data directory:
+- `./docs/scheduler-checklist.md` (38 lines, .md) -- Run this after any change to scheduled tasks, the Scheduler UI, MCP scheduler tools, or `GrizzyClawScheduledTaskService`
+- `./docs/swift-migration-roadmap.md` (27 lines, .md) -- Full parity with the Python tree (`grizzyclaw/`, ~hundreds of modules) is a **multi-phase** effort. Work lands in this r
+- `./docs/xcode-app-target.md` (91 lines, .md) -- The repo contains:
+
+## By language
+- .swift: 2511
+- .md: 395
+- .py: 151
+- .js: 100
+- .sh: 92
+- .rs: 1
+- .rb: 1

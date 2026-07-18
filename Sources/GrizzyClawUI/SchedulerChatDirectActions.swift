@@ -1,0 +1,115 @@
+import Foundation
+import GrizzyClawAgent
+import GrizzyClawCore
+
+/// Runs scheduler tools directly when chat intent is clear — local models often emit empty `<tool_call>` tags instead of TOOL_CALL JSON.
+@MainActor
+enum SchedulerChatDirectActions {
+    static func shouldHandleRun(userMessage: String) -> Bool {
+        let lower = userMessage.lowercased()
+        let needles = [
+            "run the scheduled task",
+            "run scheduled task",
+            "run the scheduler",
+            "run scheduler task",
+            "execute scheduled task",
+            "trigger scheduled task",
+            "fire scheduled task",
+            "run scheduled tasks",
+            "execute the scheduled task",
+        ]
+        return needles.contains { lower.contains($0) }
+    }
+
+    static func shouldInferFromAssistant(_ assistantText: String, userMessage: String) -> Bool {
+        if shouldHandleRun(userMessage: userMessage) { return true }
+        let a = assistantText.lowercased()
+        if ToolCallCommandParsing.looksLikeToolCallAttempt(in: assistantText), a.isEmpty { return false }
+        return a.contains("list scheduled task")
+            || a.contains("scheduled task id")
+            || a.contains("task_id")
+            || a.contains("identify the correct task")
+    }
+
+    /// Lists and runs matching scheduled tasks; returns synthetic tool transcript text, or nil if not applicable.
+    static func executeIfNeeded(
+        userMessage: String,
+        assistantText: String? = nil,
+        sessionId: String,
+        config: UserConfigSnapshot
+    ) async -> String? {
+        let infer = shouldHandleRun(userMessage: userMessage)
+            || (assistantText.map { shouldInferFromAssistant($0, userMessage: userMessage) } ?? false)
+        guard infer else { return nil }
+
+        var parts: [String] = []
+
+        let listOut = GrizzyClawInternalToolStubs.result(
+            tool: "list_scheduled_tasks",
+            arguments: [:],
+            workspaceId: sessionId,
+            config: config
+        )
+        parts.append("[Tool result grizzyclaw.list_scheduled_tasks]\n\(listOut)")
+
+        let tasks: [ScheduledTaskRecord]
+        do {
+            tasks = try ScheduledTasksRepository.load()
+        } catch {
+            parts.append(
+                "[Tool error grizzyclaw.run_scheduled_task]\n"
+                    + ToolEnvelope.failure(
+                        tool: "grizzyclaw.run_scheduled_task",
+                        kind: "load_failed",
+                        message: error.localizedDescription
+                    )
+            )
+            return parts.joined(separator: "\n\n") + McpToolTranscriptFormatting.llmFollowUpInstructionSuffix
+        }
+
+        guard !tasks.isEmpty else {
+            parts.append(
+                "[Tool result grizzyclaw.run_scheduled_task]\n"
+                    + ToolEnvelope.failure(
+                        tool: "grizzyclaw.run_scheduled_task",
+                        kind: "no_tasks",
+                        message: "No scheduled tasks in ~/.grizzyclaw/scheduled_tasks.json."
+                    )
+            )
+            return parts.joined(separator: "\n\n") + McpToolTranscriptFormatting.llmFollowUpInstructionSuffix
+        }
+
+        let selected = selectTasks(tasks, userMessage: userMessage)
+        for task in selected {
+            let runOut = await GrizzyClawInternalToolStubs.resultAsync(
+                tool: "run_scheduled_task",
+                arguments: ["task_id": task.taskId, "wait": true],
+                workspaceId: sessionId,
+                config: config
+            )
+            parts.append("[Tool result grizzyclaw.run_scheduled_task]\n\(runOut)")
+        }
+
+        return parts.joined(separator: "\n\n") + McpToolTranscriptFormatting.llmFollowUpInstructionSuffix
+    }
+
+    private static func selectTasks(_ tasks: [ScheduledTaskRecord], userMessage: String) -> [ScheduledTaskRecord] {
+        let lower = userMessage.lowercased()
+        if let byId = tasks.first(where: { lower.contains($0.taskId.lowercased()) }) {
+            return [byId]
+        }
+        let nameMatches = tasks.filter { t in
+            let n = t.name.lowercased()
+            return !n.isEmpty && lower.contains(n)
+        }
+        if !nameMatches.isEmpty { return nameMatches }
+
+        for kw in ["security", "audit", "backup", "nightly", "report"] where lower.contains(kw) {
+            let kwMatches = tasks.filter {
+                $0.name.lowercased().contains(kw) || $0.message.lowercased().contains(kw)
+            }
+            if !kwMatches.isEmpty { return kwMatches }
+        }
+        return tasks
+    }
+}

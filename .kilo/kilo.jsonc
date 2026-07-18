@@ -1,0 +1,88 @@
+{
+  "$schema": "https://app.kilo.ai/config.json",
+  "model": "custom/qwen3-coder-next-mlx@5bit",
+  "provider": {
+    "custom": {
+      "baseURL": "http://192.168.1.176:1234/v1",
+      "apiKey": "lm-studio"
+    },
+    "lmstudio-2": {
+      "name": "LmStudio",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "http://192.168.1.176:1234/v1"
+      },
+      "models": {
+        "bio-medical-llama-3.2-1b-mlx": { "name": "bio-medical-llama-3.2-1b-mlx" },
+        "distil-gpt5.5-minute.codex.nsfw-0.1b": { "name": "distil-gpt5.5-minute.codex.nsfw-0.1b" },
+        "distil-pii-llama-3.2-1b-instruct": { "name": "distil-pii-llama-3.2-1b-instruct" },
+        "gemma-4-31b-mlx": { "name": "gemma-4-31b-mlx" },
+        "gpt-oss-120b-fable-5-distilled": { "name": "gpt-oss-120b-fable-5-distilled" },
+        "llama-3.1-70b-instruct": { "name": "llama-3.1-70b-instruct" },
+        "llama-3.1-70b-instruct-swan-mlx": { "name": "llama-3.1-70b-instruct-swan-mlx" },
+        "llama-3.2-1b-instruct": { "name": "llama-3.2-1b-instruct" },
+        "ornith-1.0-35b-mxfp8-mlx": { "name": "ornith-1.0-35b-mxfp8-mlx" },
+        "qwen3-55b-a3b-2507-total-recall-v2-master-coder-hi-mlx": { "name": "qwen3-55b-a3b-2507-total-recall-v2-master-coder-hi-mlx" },
+        "qwen3-coder-next-mlx": { "name": "qwen3-coder-next-mlx" },
+        "text-embedding-gte-qwen2-7b-instruct": { "name": "text-embedding-gte-qwen2-7b-instruct" },
+        "text-embedding-nomic-embed-text-v1.5": { "name": "text-embedding-nomic-embed-text-v1.5" }
+      }
+    }
+  },
+  "permission": {
+    "bash": "allow"
+  },
+  "auto_collapse_reasoning": true,
+  "terminal_command_display": "collapsed",
+  "disabled_providers": [],
+  "mcp": {
+    "ddg-search": {
+      "type": "local",
+      "command": "uvx",
+      "args": ["duckduckgo-mcp-server"],
+      "enabled": true
+    },
+    "firecrawl-mcp": {
+      "type": "local",
+      "command": "npx",
+      "args": ["-y", "firecrawl-mcp"],
+      "env": {
+        "FIRECRAWL_API_KEY": "fc-71d35490c6d7486185b76aee8c0ca639",
+        "FIRECRAWL_RETRY_MAX_ATTEMPTS": "5",
+        "FIRECRAWL_RETRY_INITIAL_DELAY": "2000",
+        "FIRECRAWL_RETRY_MAX_DELAY": "30000",
+        "FIRECRAWL_RETRY_BACKOFF_FACTOR": "3",
+        "FIRECRAWL_CREDIT_WARNING_THRESHOLD": "300",
+        "FIRECRAWL_CREDIT_CRITICAL_THRESHOLD": "100"
+      },
+      "enabled": true
+    },
+    "fast-filesystem": {
+      "type": "local",
+      "command": "npx",
+      "args": ["-y", "fast-filesystem-mcp", "/Users/ewg", "/Users/ewg/Documents", "/Volumes/Storage", "/Volumes/AppsX", "/"],
+      "enabled": true
+    },
+    "context7": {
+      "type": "local",
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp", "--api-key", "ctx7sk-a55f7f7e-5be2-473a-adaa-3b2e4dacdd2f"],
+      "enabled": true
+    },
+    "hf-mcp-server": {
+      "type": "remote",
+      "url": "https://huggingface.co/mcp",
+      "headers": {
+        "Authorization": "HF_TOKEN_REMOVED"
+      },
+      "enabled": true
+    },
+    "superpowers-mcp": {
+      "type": "local",
+      "command": "node",
+      "args": ["/Volumes/AppsX/MCP-Servers-4/superpower-mcp/superpowers-mcp.js"],
+      "enabled": true
+    }
+  },
+  "snapshot": false
+}

@@ -18,8 +18,14 @@ public enum AgentTurnExecutor {
         options: AgentTurnOptions = AgentTurnOptions(),
         onAssistantToken: ((String) -> Void)? = nil
     ) async throws -> String {
+        let outboundMessage = try PrivacyFilter.applyForSend(
+            userMessage,
+            settings: Self.privacySettings(from: userSnap),
+            logContext: "run_turn_user_message"
+        )
+
         var turns = try SessionPersistence.loadTurns(workspaceId: sessionId, userId: userId)
-        turns.append(PersistedChatTurn(role: "user", content: userMessage))
+        turns.append(PersistedChatTurn(role: "user", content: outboundMessage))
 
         let maxMsgs = workspace.config?.int(forKey: "max_session_messages") ?? userSnap.maxSessionMessages
         var messages = turns.map { ChatMessage(role: ChatMessage.Role(rawValue: $0.role) ?? .user, content: $0.content) }
@@ -27,6 +33,7 @@ public enum AgentTurnExecutor {
         try await runToolLoop(
             messages: &messages,
             sessionId: sessionId,
+            userId: userId,
             maxMessages: maxMsgs,
             userSnap: userSnap,
             routing: routing,
@@ -54,6 +61,7 @@ public enum AgentTurnExecutor {
     public static func runTurnOnMessages(
         messages: inout [ChatMessage],
         sessionId: String,
+        userId: String = SessionPersistence.defaultUserId,
         userSnap: UserConfigSnapshot,
         routing: RoutingExtras,
         secrets: UserConfigSecrets,
@@ -64,10 +72,23 @@ public enum AgentTurnExecutor {
         onAssistantMessageUpdated: (() -> Void)? = nil,
         onMessagesUpdate: (([ChatMessage]) -> Void)? = nil
     ) async throws {
+        if let idx = messages.lastIndex(where: { $0.role == .user }) {
+            let outbound = try PrivacyFilter.applyForSend(
+                messages[idx].content,
+                settings: Self.privacySettings(from: userSnap),
+                logContext: "chat_user_message"
+            )
+            if outbound != messages[idx].content {
+                messages[idx].content = outbound
+                onMessagesUpdate?(messages)
+            }
+        }
+
         let maxMsgs = workspace.config?.int(forKey: "max_session_messages") ?? userSnap.maxSessionMessages
         try await runToolLoop(
             messages: &messages,
             sessionId: sessionId,
+            userId: userId,
             maxMessages: maxMsgs,
             userSnap: userSnap,
             routing: routing,
@@ -84,6 +105,7 @@ public enum AgentTurnExecutor {
     private static func runToolLoop(
         messages: inout [ChatMessage],
         sessionId: String,
+        userId: String,
         maxMessages: Int,
         userSnap: UserConfigSnapshot,
         routing: RoutingExtras,
@@ -108,6 +130,10 @@ public enum AgentTurnExecutor {
             .mergingPythonInternalTools()
             .filteredByWorkspaceAllowlist(allowPairs)
 
+        let lastUserMessage = messages.last(where: { $0.role == .user })?
+            .content
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+
         let mcpSuffix = MCPSystemPromptAugmentor.mcpSuffix(discovery: filtered) { srv, tool in
             options.toolGating?.isToolOn(server: srv, tool: tool) ?? true
         }
@@ -115,7 +141,12 @@ public enum AgentTurnExecutor {
             enabledSkillIDs: ClawHubSkillResolver.resolvedSkillIDs(user: userSnap, workspace: workspace)
         )
         let canvasSuffix = CanvasPromptAugmentor.suffix()
-        let suffixParts = [mcpSuffix, skillSuffix, canvasSuffix, options.extraSystemPromptSuffix ?? ""]
+        let memorySuffix = MemoryPromptAugmentor.suffix(
+            userId: userId,
+            workspace: workspace,
+            query: lastUserMessage
+        )
+        let suffixParts = [mcpSuffix, skillSuffix, canvasSuffix, memorySuffix, options.extraSystemPromptSuffix ?? ""]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
         let systemPromptSuffix: String? = suffixParts.isEmpty ? nil : suffixParts.joined(separator: "\n\n")
@@ -128,6 +159,23 @@ public enum AgentTurnExecutor {
             guiLlmOverride: guiLlmOverride,
             systemPromptSuffix: systemPromptSuffix
         )
+
+        var didDirectSchedulerRun = false
+        if SchedulerChatDirectActions.shouldHandleRun(userMessage: lastUserMessage),
+           let direct = await SchedulerChatDirectActions.executeIfNeeded(
+               userMessage: lastUserMessage,
+               sessionId: sessionId,
+               config: userSnap
+           )
+        {
+            didDirectSchedulerRun = true
+            messages.append(ChatMessage(role: .assistant, content: "Running scheduled task(s) now."))
+            onAssistantMessageUpdated?()
+            onMessagesUpdate?(messages)
+            messages.append(ChatMessage(role: .tool, content: direct))
+            onAssistantMessageUpdated?()
+            onMessagesUpdate?(messages)
+        }
 
         var toolRound = 0
         while toolRound < options.maxToolRounds {
@@ -148,20 +196,52 @@ public enum AgentTurnExecutor {
                 onMessagesUpdate?(messages)
             }
 
-            let jsonBodies = ToolCallCommandParsing.findToolCallJsonObjects(in: assistantText)
-            messages[assistantIndex].content = CanvasExtraction.stripMLXChannelFormat(
-                ToolCallCommandParsing.stripToolCallBlocks(assistantText)
-            )
+            let assistantSnapshot = assistantText
+            let jsonBodies = await Task.detached(priority: .userInitiated) { @Sendable in
+                ToolCallCommandParsing.findToolCallJsonObjects(in: assistantSnapshot)
+            }.value
+            messages[assistantIndex].content = await Task.detached(priority: .userInitiated) { @Sendable in
+                CanvasExtraction.stripMLXChannelFormat(
+                    ToolCallCommandParsing.stripToolCallBlocks(assistantSnapshot)
+                )
+            }.value
             onAssistantMessageUpdated?()
             onMessagesUpdate?(messages)
 
-            if jsonBodies.isEmpty { break }
+            if jsonBodies.isEmpty {
+                if !didDirectSchedulerRun,
+                   let direct = await SchedulerChatDirectActions.executeIfNeeded(
+                       userMessage: lastUserMessage,
+                       assistantText: assistantSnapshot,
+                       sessionId: sessionId,
+                       config: userSnap
+                   )
+                {
+                    didDirectSchedulerRun = true
+                    messages.append(ChatMessage(role: .tool, content: direct))
+                    onAssistantMessageUpdated?()
+                    onMessagesUpdate?(messages)
+                    continue
+                }
+                if ToolCallCommandParsing.looksLikeToolCallAttempt(in: assistantSnapshot) {
+                    let hint =
+                        "[Tool result grizzyclaw.tool_format]\n"
+                        + "**Tool call was not executed.** GrizzyClaw only runs tools emitted as plain text:\n"
+                        + "TOOL_CALL = { \"mcp\": \"server_name\", \"tool\": \"tool_name\", \"arguments\": { ... } }\n"
+                        + "Do NOT use `<tool_call>` XML tags or empty tool-call placeholders. "
+                        + "Put the full JSON object on one line with valid \"arguments\": { ... }. "
+                        + "Retry immediately with a correct TOOL_CALL."
+                    messages.append(ChatMessage(role: .tool, content: hint + McpToolTranscriptFormatting.llmFollowUpInstructionSuffix))
+                    onAssistantMessageUpdated?()
+                    onMessagesUpdate?(messages)
+                    continue
+                }
+                break
+            }
 
             var parts: [String] = []
             for body in jsonBodies {
-                guard let data = body.data(using: .utf8),
-                      let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-                else { continue }
+                guard let obj = ToolCallCommandParsing.parseToolCallPayload(body) else { continue }
                 let mcpName = ToolCallCommandParsing.normalizeMcpIdentifier(
                     ((obj["mcp"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
                 )
@@ -204,7 +284,7 @@ public enum AgentTurnExecutor {
                 }
 
                 if canonMcp == "grizzyclaw" {
-                    let r = GrizzyClawInternalToolStubs.result(
+                    let r = await GrizzyClawInternalToolStubs.resultAsync(
                         tool: canonTool,
                         arguments: args,
                         workspaceId: sessionId,
@@ -278,5 +358,13 @@ public enum AgentTurnExecutor {
         case .mlx(let p):
             return MLXStreamClient.stream(parameters: p, conversation: conversation)
         }
+    }
+
+    private static func privacySettings(from snap: UserConfigSnapshot) -> PrivacyFilterSettings {
+        PrivacyFilterSettings(
+            enabled: snap.privacyFilterEnabled,
+            redactBeforeCloudSend: snap.privacyFilterRedactBeforeCloudSend,
+            failClosed: snap.privacyFilterFailClosed
+        )
     }
 }

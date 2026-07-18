@@ -1,0 +1,115 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1783102069811,
+  "projectRoot": "/Volumes/Share_Files/Projects/AiAssistants/GrizzyClaw-mac",
+  "techStack": {
+    "languages": [],
+    "frameworks": [],
+    "packageManager": null,
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": null,
+    "testCommand": null,
+    "lintCommand": null,
+    "devCommand": null,
+    "scripts": {}
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "docs"
+    ],
+    "gitBranches": {
+      "defaultBranch": "main",
+      "branchingStrategy": null
+    }
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "App": {
+      "path": "App",
+      "purpose": "Application code",
+      "fileCount": 0,
+      "lastAccessed": 1783102069768,
+      "keyFiles": []
+    },
+    "Build": {
+      "path": "Build",
+      "purpose": "Build output",
+      "fileCount": 2,
+      "lastAccessed": 1783102069774,
+      "keyFiles": [
+        "info.plist"
+      ]
+    },
+    "GrizzyClawMac.xcodeproj": {
+      "path": "GrizzyClawMac.xcodeproj",
+      "purpose": null,
+      "fileCount": 1,
+      "lastAccessed": 1783102069779,
+      "keyFiles": [
+        "project.pbxproj"
+      ]
+    },
+    "Scripts": {
+      "path": "Scripts",
+      "purpose": "Build/utility scripts",
+      "fileCount": 1,
+      "lastAccessed": 1783102069784,
+      "keyFiles": [
+        "test.sh"
+      ]
+    },
+    "Sources": {
+      "path": "Sources",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1783102069789,
+      "keyFiles": []
+    },
+    "Tests": {
+      "path": "Tests",
+      "purpose": "Test files",
+      "fileCount": 0,
+      "lastAccessed": 1783102069796,
+      "keyFiles": []
+    },
+    "docs": {
+      "path": "docs",
+      "purpose": "Documentation",
+      "fileCount": 6,
+      "lastAccessed": 1783102069797,
+      "keyFiles": [
+        "next-tasks.md",
+        "parity-checklist.md",
+        "python-swift-coexistence.md",
+        "scheduler-checklist.md",
+        "swift-migration-roadmap.md"
+      ]
+    },
+    "ijfw": {
+      "path": "ijfw",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1783102069799,
+      "keyFiles": []
+    },
+    "Build/Build": {
+      "path": "Build/Build",
+      "purpose": "Build output",
+      "fileCount": 0,
+      "lastAccessed": 1783102069804,
+      "keyFiles": []
+    }
+  },
+  "hotPaths": [],
+  "userDirectives": []
+}

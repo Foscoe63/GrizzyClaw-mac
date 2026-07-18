@@ -1,0 +1,244 @@
+{
+  "type": "software",
+  "primary_type": "software",
+  "secondary_types": [],
+  "confidence": 0.905,
+  "scan_incomplete": false,
+  "detected_at": "2026-07-03T18:07:52.188Z",
+  "signals": [
+    {
+      "kind": "manifest",
+      "weight": 0.9,
+      "manifests": [
+        "Package.swift",
+        "package.json"
+      ]
+    },
+    {
+      "kind": "file_extension_ratio",
+      "weight": 0.7,
+      "domain": "software",
+      "ratio": 0.975,
+      "count": 4351
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    },
+    {
+      "kind": "filename_pattern",
+      "weight": 0.2,
+      "domain": "content",
+      "name": "post-update.sample"
+    }
+  ],
+  "fallback_reason": null,
+  "file_tree_hash": "edbf805e94a18497",
+  "branch_hash": "6a73e42b660b072f"
+}
