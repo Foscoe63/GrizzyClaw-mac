@@ -1,9 +1,6 @@
 # pack-refs with: peeled fully-peeled sorted 
 22f93480ddd8009d55ff3d0a383383420a7e1c27 refs/heads/bj/use-an-aspect-hint-instead-of-the-swift_module-tag
 5f525b9286de8e29c8ab3f6089cbb629ad9cc649 refs/heads/depend_on_foundation_essentials
-19cb6c7c9373550cea869835e13be98b47fb4834 refs/heads/dependabot/bundler/activesupport-7.2.3.1
-100ba6f069a1a4ce4d5f54db4a11d41185bb9bd1 refs/heads/dependabot/bundler/addressable-2.9.0
-f5be915c5e7527addd7fd06221512bbfb351ea0f refs/heads/dependabot/bundler/json-2.19.2
 5ec2b206675887ed5783385e7e34493a5ce1ce84 refs/heads/gh-pages
 1f5cc7ac33a8f134b007e1d91b9502a68a4693fc refs/heads/jp-no-foundation
 a99c294290caffd7d5acf52fdc9bd5746b613b69 refs/heads/jp-swiftlint-deadcode
@@ -339,24 +336,18 @@ a0a73b8496733f0d8011687310bc0ba45438478c refs/pull/463/head
 c63a510b1fc4f10d74afd44f22cf0379c6664d69 refs/pull/464/head
 618379e1332387415d2f735ddd0db5bbb23a828d refs/pull/465/head
 87f0ced9f9682d2b5bb1ae1544a311b663abdd33 refs/pull/467/head
-cb187f9470f3a4b943de3b3ff10ef6968bde8a2b refs/pull/467/merge
 64af0276c5629dcbe89a960c47545cc4317da290 refs/pull/468/head
 4e568a19e7554b6e7b622822884e86a12865cecf refs/pull/469/head
 6714123433fda582c5920ba4aa5e2f99876edd8b refs/pull/47/head
 5e596097c6820b12049085c5e17a3ad7f897d312 refs/pull/470/head
 d3d3f6006e701f16d33e8d882a03af9051fb0e5d refs/pull/470/merge
 cfaf41a4ed5a7e8930e72a70e1c0c627b292ab07 refs/pull/472/head
-ab41295c8bcb68c94cf1ccce572497cbc50351e8 refs/pull/472/merge
 f5be915c5e7527addd7fd06221512bbfb351ea0f refs/pull/474/head
-12f8a6fdb7e102c1a2da4bf3583790430573e1aa refs/pull/474/merge
 19cb6c7c9373550cea869835e13be98b47fb4834 refs/pull/475/head
-9621f2b3b3565dd5192b19943b2ad30f2c83cafa refs/pull/475/merge
 72c68ab3c3c398997a418cb5e8650caf7035b94a refs/pull/476/head
 3d8da245af6f3e0287fa65de3df8fe067ef11160 refs/pull/476/merge
 88b2d18b44e5ca171e5d3b0dd2bdd3afa8386a23 refs/pull/477/head
-89c2f8a5eb9d1f42b63b5bcbf6387221e8fefd79 refs/pull/477/merge
 100ba6f069a1a4ce4d5f54db4a11d41185bb9bd1 refs/pull/478/head
-92e9dfc838f9f8799cf0168372fdccf2709e66d8 refs/pull/478/merge
 b6d12c47d5d33100c08e042fd9883f740ee5de26 refs/pull/48/head
 ceec9f44ee14e2adbdb332a3d00eb9774aa35316 refs/pull/49/head
 ba1ebe23f664e5dda124298f5f7d1178ddea6625 refs/pull/5/head

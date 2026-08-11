@@ -34,7 +34,10 @@ public enum LLMErrorHints {
         let tail = body.trimmingCharacters(in: .whitespacesAndNewlines)
         var line = (error as LocalizedError).errorDescription
             ?? (tail.isEmpty ? "HTTP \(code)" : "HTTP \(code): \(tail.prefix(500))")
-        if let h = httpHint(statusCode: code) {
+        let lower = tail.lowercased()
+        if lower.contains("model") && (lower.contains("not found") || lower.contains("does not exist") || lower.contains("invalid model")) {
+            line += "\n\nHint: That model is not loaded on this LM Studio server. Tap ↻ beside Model and choose one from the refreshed list."
+        } else if let h = httpHint(statusCode: code) {
             line += "\n\n\(h)"
         }
         return line
@@ -47,7 +50,9 @@ public enum LLMErrorHints {
         case 403:
             return "Hint: Forbidden — key or token may be invalid for this model/region, or account lacks access."
         case 404:
-            return "Hint: Verify base URL, model name, and that the server exposes this endpoint."
+            return "Hint: Verify base URL, model name, and that the server exposes this endpoint. If you just switched LM Studio hosts, open the Model menu and pick a model that exists on this server (or tap ↻ to refresh)."
+        case 400:
+            return "Hint: Bad request — often an unknown model id. Refresh the model list and select a model loaded in LM Studio."
         case 408, 504:
             return "Hint: Server or network timed out — retry, or increase timeouts if your provider allows it."
         case 429:

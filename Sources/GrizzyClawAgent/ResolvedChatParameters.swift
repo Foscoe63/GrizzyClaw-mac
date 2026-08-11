@@ -43,7 +43,7 @@ public enum ChatResolutionError: LocalizedError, Sendable {
                 return "Set cursor_url (and cursor_api_key) in ~/.grizzyclaw/config.yaml. Reload Config, then try again."
             }
             if s.contains("custom_provider_url") {
-                return "Set custom_provider_url in the workspace config (Workspaces → Edit)."
+                return "Set custom_provider_url in Preferences → LLM Providers → Custom Provider (or a workspace override)."
             }
             if s.contains("omlx_url") {
                 return "Set omlx_url in ~/.grizzyclaw/config.yaml or the workspace (default http://localhost:8000/v1). For another Mac on your LAN use http://<ip>:<port>/v1; the server must listen on 0.0.0.0."
@@ -240,10 +240,11 @@ public enum ChatParameterResolver {
             return openAIParams(providerId: provider, chatCompletionsURL: url, apiKey: nil, model: model)
 
         case "lmstudio":
-            let base = OpenAICompatBaseURLResolution.resolveLmStudioOpenAICompat(
-                workspace: cfg?.string(forKey: "lmstudio_url"),
-                global: user.lmstudioUrl
-            )
+            // Same host as model-list refresh: Preferences `lmstudio_url` (workspace copies were poisoning chat).
+            let global = user.lmstudioUrl.trimmingCharacters(in: .whitespacesAndNewlines)
+            let base = global.isEmpty
+                ? OpenAICompatBaseURLResolution.effectiveLmStudioOpenAICompatDefault(user.lmstudioUrlDefault)
+                : global
             let url = try openAICompatURL(hostBase: base)
             let model = pickModel(cfg?.string(forKey: "llm_model"), user.lmstudioModel)
             let key = pickKey("lmstudio_api_key", secrets.lmstudioApiKey)
@@ -283,7 +284,7 @@ public enum ChatParameterResolver {
 
         case "lmstudio_v1":
             let rawBase = OpenAICompatBaseURLResolution.resolveLmStudioV1Base(
-                workspace: cfg?.string(forKey: "lmstudio_v1_url"),
+                workspace: nil,
                 global: user.lmstudioV1Url,
                 globalOpenAICompat: user.lmstudioUrl
             )
@@ -299,8 +300,8 @@ public enum ChatParameterResolver {
             return .lmStudioV1(
                 LMStudioV1StreamParameters(
                     providerId: provider,
-                    chatURL: chatURL,
-                    modelsURL: modelsURL,
+                    chatURL: LocalHTTPSession.preferIPv4Loopback(chatURL),
+                    modelsURL: LocalHTTPSession.preferIPv4Loopback(modelsURL),
                     apiKey: key,
                     model: model,
                     temperature: temperature,
@@ -376,13 +377,15 @@ public enum ChatParameterResolver {
             return openAIParams(providerId: provider, chatCompletionsURL: full, apiKey: key, model: model)
 
         case "custom":
-            guard let raw = cfg?.string(forKey: "custom_provider_url"), !raw.isEmpty else {
-                throw ChatResolutionError.invalidURL("custom_provider_url")
-            }
-            let full = try openAICompatURL(hostBase: raw)
-            let key = pickKey("custom_provider_api_key", secrets.customProviderApiKey)
-            let model = pickModel(cfg?.string(forKey: "llm_model"), user.defaultModel)
-            return openAIParams(providerId: provider, chatCompletionsURL: full, apiKey: key, model: model)
+            return try resolveCustomProvider(
+                providerId: provider,
+                cfg: cfg,
+                user: user,
+                secrets: secrets,
+                pickKey: pickKey,
+                pickModel: pickModel,
+                openAIParams: openAIParams
+            )
 
         case "anthropic":
             let key = pickKey("anthropic_api_key", secrets.anthropicApiKey)
@@ -405,8 +408,51 @@ public enum ChatParameterResolver {
             )
 
         default:
+            // Custom provider may be named something other than "custom" (Preferences → Name).
+            if Self.isCustomProviderId(provider, user: user) {
+                return try resolveCustomProvider(
+                    providerId: provider,
+                    cfg: cfg,
+                    user: user,
+                    secrets: secrets,
+                    pickKey: pickKey,
+                    pickModel: pickModel,
+                    openAIParams: openAIParams
+                )
+            }
             throw ChatResolutionError.unsupportedProvider(provider)
         }
+    }
+
+    public static func isCustomProviderId(_ provider: String, user: UserConfigSnapshot) -> Bool {
+        let p = provider.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if p == "custom" { return true }
+        return p == user.effectiveCustomProviderId.lowercased()
+    }
+
+    private static func resolveCustomProvider(
+        providerId: String,
+        cfg: JSONValue?,
+        user: UserConfigSnapshot,
+        secrets: UserConfigSecrets,
+        pickKey: (String, String?) -> String?,
+        pickModel: (String?, String) -> String,
+        openAIParams: (String, URL, String?, String) -> ResolvedLLMStreamRequest
+    ) throws -> ResolvedLLMStreamRequest {
+        let wsURL = cfg?.string(forKey: "custom_provider_url")?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let globalURL = user.customProviderUrl.trimmingCharacters(in: .whitespacesAndNewlines)
+        let raw = !wsURL.isEmpty ? wsURL : globalURL
+        guard !raw.isEmpty else {
+            throw ChatResolutionError.invalidURL("custom_provider_url")
+        }
+        let full = try openAICompatURL(hostBase: raw)
+        let key = pickKey("custom_provider_api_key", secrets.customProviderApiKey)
+        let fallbackModel = {
+            let m = user.customProviderModel.trimmingCharacters(in: .whitespacesAndNewlines)
+            return m.isEmpty ? user.defaultModel : m
+        }()
+        let model = pickModel(cfg?.string(forKey: "llm_model"), fallbackModel)
+        return openAIParams(providerId, full, key, model)
     }
 
     /// Aligns with `_normalize_v1_base_url` in `grizzyclaw/llm/lmstudio_v1.py`.

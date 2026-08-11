@@ -60,6 +60,10 @@ public enum GrizzyClawInternalToolStubs {
             return createScheduledTask(arguments: arguments, scheduledTasksURL: scheduledTasksURL)
         case "update_scheduled_task":
             return updateScheduledTask(arguments: arguments, scheduledTasksURL: scheduledTasksURL)
+        case "delete_scheduled_task":
+            return deleteScheduledTask(arguments: arguments, scheduledTasksURL: scheduledTasksURL)
+        case "delete_all_scheduled_tasks":
+            return deleteAllScheduledTasks(from: scheduledTasksURL)
         case "list_scheduled_tasks":
             return listScheduledTasks(from: scheduledTasksURL)
         case "run_scheduled_task":
@@ -250,6 +254,54 @@ private extension GrizzyClawInternalToolStubs {
             )
         } catch {
             return ToolEnvelope.fromError(error, tool: "grizzyclaw.update_scheduled_task")
+        }
+    }
+
+    static func deleteScheduledTask(arguments: [String: Any], scheduledTasksURL: URL) -> String {
+        let taskId = firstNonEmptyString(in: arguments, keys: ["task_id", "id", "taskId"])
+        guard !taskId.isEmpty else {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.delete_scheduled_task",
+                kind: "invalid_args",
+                message: "Missing required argument `task_id`.",
+                field: "task_id"
+            )
+        }
+
+        do {
+            try ScheduledTasksRepository.delete(taskId: taskId, to: scheduledTasksURL)
+            return ToolEnvelope.success(
+                tool: "grizzyclaw.delete_scheduled_task",
+                result: [
+                    "task_id": taskId,
+                    "deleted": true,
+                    "storage_path": scheduledTasksURL.path,
+                ]
+            )
+        } catch let error as ScheduledTasksRepositoryError {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.delete_scheduled_task",
+                kind: "not_found",
+                message: error.localizedDescription,
+                field: "task_id"
+            )
+        } catch {
+            return ToolEnvelope.fromError(error, tool: "grizzyclaw.delete_scheduled_task")
+        }
+    }
+
+    static func deleteAllScheduledTasks(from scheduledTasksURL: URL) -> String {
+        do {
+            let deleted = try ScheduledTasksRepository.deleteAll(to: scheduledTasksURL)
+            return ToolEnvelope.success(
+                tool: "grizzyclaw.delete_all_scheduled_tasks",
+                result: [
+                    "deleted_count": deleted,
+                    "storage_path": scheduledTasksURL.path,
+                ]
+            )
+        } catch {
+            return ToolEnvelope.fromError(error, tool: "grizzyclaw.delete_all_scheduled_tasks")
         }
     }
 

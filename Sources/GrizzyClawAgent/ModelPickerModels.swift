@@ -62,7 +62,14 @@ public enum ModelPickerModels: Sendable {
         out["mlx"] = await mlx
         out["omlx"] = await omlx
         out["vmlx"] = await vmlx
-        out["custom"] = await custom
+        if let customRows = await custom {
+            let key = user.effectiveCustomProviderId.lowercased()
+            out[key] = customRows
+            // Keep `custom` as an alias when the display name differs so older selections still resolve.
+            if key != "custom" {
+                out["custom"] = customRows
+            }
+        }
         return out
     }
 
@@ -100,10 +107,11 @@ public enum ModelPickerModels: Sendable {
     }
 
     private static func lmstudioRows(cfg: JSONValue?, user: UserConfigSnapshot, secrets: UserConfigSecrets) async -> [Row] {
-        let base = OpenAICompatBaseURLResolution.resolveLmStudioOpenAICompat(
-            workspace: cfg?.string(forKey: "lmstudio_url"),
-            global: user.lmstudioUrl
-        )
+        // Model discovery follows Preferences (`config.yaml`), not a stale workspace copy of lmstudio_url.
+        let base = {
+            let g = user.lmstudioUrl.trimmingCharacters(in: .whitespacesAndNewlines)
+            return g.isEmpty ? OpenAICompatBaseURLResolution.effectiveLmStudioOpenAICompatDefault(user.lmstudioUrlDefault) : g
+        }()
         let key = workspaceOrGlobalApiKey(cfg: cfg, secrets: secrets, workspaceKey: "lmstudio_api_key", global: secrets.lmstudioApiKey)
         var ids = await ModelListFetch.lmStudioOpenAINativeModelIds(lmstudioOpenAICompatURL: base, apiKey: key)
         if ids.isEmpty {
@@ -114,7 +122,7 @@ public enum ModelPickerModels: Sendable {
 
     private static func lmstudioV1Rows(cfg: JSONValue?, user: UserConfigSnapshot, secrets: UserConfigSecrets) async -> [Row] {
         let raw = OpenAICompatBaseURLResolution.resolveLmStudioV1Base(
-            workspace: cfg?.string(forKey: "lmstudio_v1_url"),
+            workspace: nil,
             global: user.lmstudioV1Url,
             globalOpenAICompat: user.lmstudioUrl
         )
@@ -207,18 +215,30 @@ public enum ModelPickerModels: Sendable {
         return ids.map { Row(modelId: $0, displayName: $0) }
     }
 
-    private static func customRows(cfg: JSONValue?, user: UserConfigSnapshot, secrets: UserConfigSecrets) async -> [Row] {
-        if let raw = cfg?.string(forKey: "custom_provider_url"),
-           !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            let key = workspaceOrGlobalApiKey(cfg: cfg, secrets: secrets, workspaceKey: "custom_provider_api_key", global: secrets.customProviderApiKey)
-            let k = key ?? ""
-            var ids: [String] = []
-            if !k.isEmpty {
-                ids = await ModelListFetch.openAIStyleModelIds(baseURL: raw, apiKey: k)
+    /// Returns rows when a custom provider URL is configured (workspace override or global Preferences); otherwise `nil`.
+    private static func customRows(cfg: JSONValue?, user: UserConfigSnapshot, secrets: UserConfigSecrets) async -> [Row]? {
+        let wsURL = cfg?.string(forKey: "custom_provider_url")?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let globalURL = user.customProviderUrl.trimmingCharacters(in: .whitespacesAndNewlines)
+        let raw = !wsURL.isEmpty ? wsURL : globalURL
+        guard !raw.isEmpty else { return nil }
+
+        let key = workspaceOrGlobalApiKey(
+            cfg: cfg,
+            secrets: secrets,
+            workspaceKey: "custom_provider_api_key",
+            global: secrets.customProviderApiKey
+        )
+        var ids = await ModelListFetch.openAIStyleModelIdsOptionalAuth(baseURL: raw, apiKey: key)
+        if ids.isEmpty {
+            let fallback = user.customProviderModel.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !fallback.isEmpty {
+                ids = [fallback]
+            } else {
+                let def = user.defaultModel.trimmingCharacters(in: .whitespacesAndNewlines)
+                ids = def.isEmpty ? [] : [def]
             }
-            if ids.isEmpty { ids = [user.defaultModel] }
-            return ids.map { Row(modelId: $0, displayName: $0) }
         }
-        return [user.defaultModel].map { Row(modelId: $0, displayName: $0) }
+        guard !ids.isEmpty else { return nil }
+        return ids.map { Row(modelId: $0, displayName: $0) }
     }
 }

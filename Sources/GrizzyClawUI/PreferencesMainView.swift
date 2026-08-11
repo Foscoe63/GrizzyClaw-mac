@@ -29,6 +29,7 @@ public struct PreferencesMainView: View {
     @State private var llmFetchZen: [String]?
     @State private var llmFetchOmlx: [String]?
     @State private var llmFetchVmlx: [String]?
+    @State private var llmFetchCustom: [String]?
     #if arch(arm64)
     @State private var llmFetchMLX: [String]?
     @State private var mlxDownloadRepoID = ""
@@ -212,8 +213,7 @@ public struct PreferencesMainView: View {
     private func saveToDisk(showSavedFeedback: Bool = false) {
         saveError = nil
         do {
-            try doc.save()
-            configStore.reload()
+            try persistProviderURLsAndPropagate()
             if showSavedFeedback {
                 saveButtonTitle = "Saved!"
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
@@ -223,6 +223,100 @@ public struct PreferencesMainView: View {
         } catch {
             saveError = error.localizedDescription
         }
+    }
+
+    /// Writes Preferences (including live URL fields) to `config.yaml`, reloads `ConfigStore`, and clears
+    /// stale workspace URL copies so chat / workspace model refresh follow the new host.
+    @discardableResult
+    private func persistProviderURLsAndPropagate() throws -> Int {
+        let previous = configStore.snapshot
+        try doc.save()
+        configStore.reload()
+        let current = configStore.snapshot
+        let changes: [OpenAICompatBaseURLResolution.ProviderURLChange] = [
+            .init(
+                configKey: "lmstudio_url",
+                previous: previous.lmstudioUrl,
+                current: current.lmstudioUrl,
+                defaultBase: OpenAICompatBaseURLResolution.effectiveLmStudioOpenAICompatDefault(current.lmstudioUrlDefault)
+            ),
+            .init(
+                configKey: "lmstudio_v1_url",
+                previous: previous.lmstudioV1Url,
+                current: current.lmstudioV1Url,
+                defaultBase: OpenAICompatBaseURLResolution.defaultLmStudioV1Base
+            ),
+            .init(
+                configKey: "omlx_url",
+                previous: previous.omlxUrl,
+                current: current.omlxUrl,
+                defaultBase: OpenAICompatBaseURLResolution.defaultOmlxVmlxBase
+            ),
+            .init(
+                configKey: "vmlx_url",
+                previous: previous.vmlxUrl,
+                current: current.vmlxUrl,
+                defaultBase: OpenAICompatBaseURLResolution.defaultOmlxVmlxBase
+            ),
+            .init(
+                configKey: "ollama_url",
+                previous: previous.ollamaUrl,
+                current: current.ollamaUrl,
+                defaultBase: OpenAICompatBaseURLResolution.defaultOllamaBase
+            ),
+        ]
+        // Always clear workspace keys that still point at the *previous* host OR the template default.
+        // Also force-clear keys that differ from the newly saved global (Preferences is source of truth
+        // for shared provider bases; per-workspace custom URLs can be re-entered in the workspace editor).
+        let removed = try OpenAICompatBaseURLResolution.propagateGlobalProviderURLChanges(changes)
+        var forced = 0
+        let urlChanged = changes.contains {
+            OpenAICompatBaseURLResolution.normalizedEquals($0.previous, $0.current) == false
+        }
+        if urlChanged {
+            // Preferences URL edit wins: drop every workspace copy so chat/workspace refresh cannot keep the old host.
+            forced = try OpenAICompatBaseURLResolution.forceClearWorkspaceProviderURLsDifferingFromGlobal([
+                ("lmstudio_url", current.lmstudioUrl, OpenAICompatBaseURLResolution.defaultLmStudioOpenAICompatBase),
+                ("lmstudio_v1_url", current.lmstudioV1Url, OpenAICompatBaseURLResolution.defaultLmStudioV1Base),
+                ("omlx_url", current.omlxUrl, OpenAICompatBaseURLResolution.defaultOmlxVmlxBase),
+                ("vmlx_url", current.vmlxUrl, OpenAICompatBaseURLResolution.defaultOmlxVmlxBase),
+                ("ollama_url", current.ollamaUrl, OpenAICompatBaseURLResolution.defaultOllamaBase),
+            ])
+        }
+        if removed + forced > 0 {
+            workspaceStore.reload()
+        }
+        return removed + forced
+    }
+
+    /// Persist URL field changes when Preferences model refresh succeeds (chat was still reading stale disk).
+    private func persistAfterProviderModelRefresh(providerLabel: String, modelCount: Int) {
+        do {
+            _ = try persistProviderURLsAndPropagate()
+            if modelCount > 0 {
+                // Keep success quiet unless we want a breadcrumb — empty already alerts.
+            }
+        } catch {
+            llmModelFetchAlert = "Models loaded (\(modelCount)), but saving \(providerLabel) URL failed: \(error.localizedDescription)"
+        }
+    }
+
+    /// Effective fallback LM Studio OpenAI-compat base URL: user-configurable `lmstudio_url_default` or the built-in.
+    private func lmStudioOpenAICompatDefaultURL() -> String {
+        OpenAICompatBaseURLResolution.effectiveLmStudioOpenAICompatDefault(
+            doc.string("lmstudio_url_default", default: OpenAICompatBaseURLResolution.defaultLmStudioOpenAICompatBase)
+        )
+    }
+
+    /// Live binding for the LM Studio OpenAI-compat URL: shows the configurable default when `lmstudio_url` is unset.
+    private var lmStudioOpenAICompatURLBinding: Binding<String> {
+        Binding(
+            get: {
+                let v = doc.string("lmstudio_url", default: "").trimmingCharacters(in: .whitespacesAndNewlines)
+                return v.isEmpty ? lmStudioOpenAICompatDefaultURL() : v
+            },
+            set: { doc.set("lmstudio_url", value: $0) }
+        )
     }
 
     // MARK: - Tab 1 LLM
@@ -263,8 +357,11 @@ public struct PreferencesMainView: View {
                     Text("Provider id: lmstudio — OpenAI-compatible HTTP API at /v1/chat/completions.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    TextField("URL:", text: doc.bindingString("lmstudio_url", default: "http://localhost:1234/v1"))
-                    Text("Default: http://localhost:1234/v1").font(.caption).foregroundStyle(.secondary)
+                    TextField("URL:", text: lmStudioOpenAICompatURLBinding)
+                    TextField("Default URL (fallback when URL is empty):", text: doc.bindingString("lmstudio_url_default", default: OpenAICompatBaseURLResolution.defaultLmStudioOpenAICompatBase))
+                    Text("Change the default to your LM Studio host, e.g. http://192.168.1.176:1234/v1. Workspaces without their own URL fall back to this value.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     LLMModelField(
                         doc: doc,
                         modelKey: "lmstudio_model",
@@ -274,18 +371,21 @@ public struct PreferencesMainView: View {
                         isRefreshing: $llmRefreshBusy
                     ) {
                         let r = await ModelListFetch.lmStudioOpenAINativeModelIds(
-                            lmstudioOpenAICompatURL: doc.string("lmstudio_url", default: "http://localhost:1234/v1"),
+                            lmstudioOpenAICompatURL: doc.string("lmstudio_url", default: lmStudioOpenAICompatDefaultURL()),
                             apiKey: doc.optionalString("lmstudio_api_key")
                         )
-                        if r.isEmpty {
-                            await MainActor.run { llmModelFetchAlert = "No models found for this provider." }
+                        await MainActor.run {
+                            persistAfterProviderModelRefresh(providerLabel: "LM Studio", modelCount: r.count)
+                            if r.isEmpty {
+                                llmModelFetchAlert = "No models found for this provider."
+                            }
                         }
                         return r
                     }
                     SecureField("API Key:", text: doc.bindingOptionalStringNull("lmstudio_api_key"))
                         .textContentType(.password)
                     Text("Optional — for remote LM Studio or proxy auth").font(.caption).foregroundStyle(.secondary)
-                    Text("Click Save at the bottom for chat to use this URL and model.")
+                    Text("Refreshing models also saves this URL so chat and workspaces use the same host.")
                         .font(.caption)
                         .italic()
                         .foregroundStyle(.secondary)
@@ -395,8 +495,11 @@ public struct PreferencesMainView: View {
                             base: doc.string("lmstudio_v1_url", default: "http://localhost:1234"),
                             apiKey: doc.optionalString("lmstudio_v1_api_key")
                         )
-                        if r.isEmpty {
-                            await MainActor.run { llmModelFetchAlert = "No models found for this provider." }
+                        await MainActor.run {
+                            persistAfterProviderModelRefresh(providerLabel: "LM Studio v1", modelCount: r.count)
+                            if r.isEmpty {
+                                llmModelFetchAlert = "No models found for this provider."
+                            }
                         }
                         return r
                     }
@@ -641,14 +744,47 @@ public struct PreferencesMainView: View {
 
                 Section("Custom Provider") {
                     TextField("Name:", text: doc.bindingString("custom_provider_name", default: "custom"))
-                    Text("This name will appear in the workspace LLM provider list.")
+                    Text("This name will appear in the workspace LLM provider list and the chat model picker.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     TextField("URL:", text: doc.bindingOptionalStringNull("custom_provider_url"))
-                    Text("Base URL for the API endpoint").font(.caption).foregroundStyle(.secondary)
+                    Text("OpenAI-compatible base URL (e.g. http://localhost:8000/v1).")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     SecureField("API Key:", text: doc.bindingOptionalStringNull("custom_provider_api_key"))
                         .textContentType(.password)
-                    TextField("Model", text: doc.bindingString("custom_provider_model", default: ""))
+                    Text("Optional for local servers that do not require auth.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    LLMModelField(
+                        doc: doc,
+                        modelKey: "custom_provider_model",
+                        defaultModel: "",
+                        seeds: [],
+                        fetched: $llmFetchCustom,
+                        isRefreshing: $llmRefreshBusy
+                    ) {
+                        let url = doc.optionalString("custom_provider_url")
+                            .trimmingCharacters(in: .whitespacesAndNewlines)
+                        if url.isEmpty {
+                            await MainActor.run {
+                                llmModelFetchAlert = "Enter the custom provider URL first."
+                            }
+                            return []
+                        }
+                        let key = doc.optionalString("custom_provider_api_key")
+                        let r = await ModelListFetch.openAIStyleModelIdsOptionalAuth(
+                            baseURL: url,
+                            apiKey: key.isEmpty ? nil : key
+                        )
+                        if r.isEmpty {
+                            await MainActor.run {
+                                llmModelFetchAlert =
+                                    "No models found at \(url). Check the URL (OpenAI-compatible …/v1) and API key."
+                            }
+                        }
+                        return r
+                    }
                     Toggle("Show in Workspace API Keys", isOn: Binding(
                         get: { doc.isCustomWorkspaceProviderEnabled() },
                         set: { doc.setCustomWorkspaceProviderEnabled($0) }

@@ -295,7 +295,7 @@ The app uses the shared GrizzyClaw data root:
 
 Cron runs **inside the GrizzyClaw macOS app** while it is open. There is no background `launchd` job or SMAppService yet—quit the app and scheduled fires stop.
 
-- Edit tasks in the **Scheduler** sidebar tab or via MCP tools (`create_scheduled_task`, `list_scheduled_tasks`, `run_scheduled_task` waits for completion by default; pass `wait: false` to fire-and-forget).
+- Edit tasks in the **Scheduler** sidebar tab or via MCP tools (`create_scheduled_task`, `update_scheduled_task`, `delete_scheduled_task`, `list_scheduled_tasks`; `run_scheduled_task` waits for completion by default — pass `wait: false` to fire-and-forget).
 - All task writes go through **`ScheduledTasksRepository`** (single disk + notification path for UI and MCP).
 - After scheduler changes, run the smoke checklist in [docs/scheduler-checklist.md](docs/scheduler-checklist.md).
 - Optional per-task **`workspace_id`** overrides the active workspace for that run.

@@ -1,9 +1,8 @@
-1f8dcd4726717a4b724e5408ca24829bdef67a49	not-for-merge	branch 'action-xcode-versions' of https://github.com/apple/swift-collections
 7ae9880f0fb622992a8a5328fd4af78af5b6b26f	not-for-merge	branch 'dn/remove-retain-release-during-find' of https://github.com/apple/swift-collections
+3a073885285739ec5a1e7a1eec08ad9d4863e8d9	not-for-merge	branch 'dn/temporary-array' of https://github.com/apple/swift-collections
 ebd51171f0e45788e2cdb3cc6d54233e11d7443c	not-for-merge	branch 'future' of https://github.com/apple/swift-collections
-23da1a4c4108f7a0ec619dd963e2aec65d677a61	not-for-merge	branch 'main' of https://github.com/apple/swift-collections
+899809d3f83cabe30a59a6f00223a0981270be52	not-for-merge	branch 'main' of https://github.com/apple/swift-collections
 68c32ed80b138d1f8a6ec5dcf1b105f32fcaaf12	not-for-merge	branch 'maxd/run-wasm-tests' of https://github.com/apple/swift-collections
-762bc5757de4bcf86cc3b3266e3df93f76469089	not-for-merge	branch 'nate/zip_dispatch_benchmarking' of https://github.com/apple/swift-collections
 d029d9d39c87bed85b1c50adee7c41795261a192	not-for-merge	branch 'release/1.0' of https://github.com/apple/swift-collections
 c11818f3cae0780656baa430b49e7f163f08dffd	not-for-merge	branch 'release/1.1' of https://github.com/apple/swift-collections
 2d1f4172091ca272b461397748fd2c32847036dd	not-for-merge	branch 'release/1.2' of https://github.com/apple/swift-collections
@@ -284,7 +283,7 @@ ebe01ea88769ec788cdcd91bdd9d24ae5ceb4f55	not-for-merge	'refs/pull/43/head' of ht
 2709b9694779797954b7bebb18764c2a85876e7e	not-for-merge	'refs/pull/433/head' of https://github.com/apple/swift-collections
 98d345bd66496d36a1d62506d405e6d7b07e8cde	not-for-merge	'refs/pull/436/head' of https://github.com/apple/swift-collections
 2d4df7d85dea6c6e81edb7a51de92c413318b6c9	not-for-merge	'refs/pull/438/head' of https://github.com/apple/swift-collections
-90b72eb5b315867174954b510d34c8a0ebed2b56	not-for-merge	'refs/pull/438/merge' of https://github.com/apple/swift-collections
+4c433bd784d8e7e71ece5d74218354103059940b	not-for-merge	'refs/pull/438/merge' of https://github.com/apple/swift-collections
 117c81053b70de031bac51b53288c001662c9305	not-for-merge	'refs/pull/44/head' of https://github.com/apple/swift-collections
 4450b7c62274bc08f21b94269e0316e2799afe90	not-for-merge	'refs/pull/445/head' of https://github.com/apple/swift-collections
 99db3179fcfab1add1a2418ed5f5392f25156aa0	not-for-merge	'refs/pull/446/head' of https://github.com/apple/swift-collections
@@ -384,8 +383,8 @@ e2e2d0088182c22f26a007d3ea4fdb3497cc830a	not-for-merge	'refs/pull/538/head' of h
 54ca53612f09d09abbb7b0c6f40030d2abe53acc	not-for-merge	'refs/pull/541/head' of https://github.com/apple/swift-collections
 1d63cdd629a5fc9e2b15a25b667f804d872f9e47	not-for-merge	'refs/pull/542/head' of https://github.com/apple/swift-collections
 a617f5e2b1e7bee60846a2033645f28015990d2b	not-for-merge	'refs/pull/543/head' of https://github.com/apple/swift-collections
-8c8337622755a11b79609d4fbd64f20e50db5749	not-for-merge	'refs/pull/545/head' of https://github.com/apple/swift-collections
-cf642a237ea2c2c0e345fdb856e203d418aedc81	not-for-merge	'refs/pull/545/merge' of https://github.com/apple/swift-collections
+f202ffb5d9753a83ae523e5fd27d0f4558c6dadf	not-for-merge	'refs/pull/545/head' of https://github.com/apple/swift-collections
+d583ce700c1b43e2f0cfb0447b77228c494db5a4	not-for-merge	'refs/pull/545/merge' of https://github.com/apple/swift-collections
 347825dd43e9c7f3b346aff777ae4a0cffe93ea0	not-for-merge	'refs/pull/547/head' of https://github.com/apple/swift-collections
 2b5cbd54cf8d59e4780dad338b31cf31c3ea4aa8	not-for-merge	'refs/pull/547/merge' of https://github.com/apple/swift-collections
 68c32ed80b138d1f8a6ec5dcf1b105f32fcaaf12	not-for-merge	'refs/pull/548/head' of https://github.com/apple/swift-collections
@@ -398,7 +397,7 @@ a0e7df98638abbdaa452dc08b929538bda94ae18	not-for-merge	'refs/pull/552/head' of h
 174b3135c3a20094b65edb2e2c4e3e1c13693d58	not-for-merge	'refs/pull/553/head' of https://github.com/apple/swift-collections
 c5d5d97c43f38162bb49fef37149ea6c4a136c50	not-for-merge	'refs/pull/554/head' of https://github.com/apple/swift-collections
 20cf40d40f1d2dc1bf74f727c0b29f8e96bc036c	not-for-merge	'refs/pull/556/head' of https://github.com/apple/swift-collections
-70ec44da270dea7f8c75a6546c672147788bbc7e	not-for-merge	'refs/pull/556/merge' of https://github.com/apple/swift-collections
+632a09ff827fce7f17f624c43ee2628a8eab8d0b	not-for-merge	'refs/pull/556/merge' of https://github.com/apple/swift-collections
 80b8a6fb80ebb1ce7f5e918027b77a99fc57759c	not-for-merge	'refs/pull/557/head' of https://github.com/apple/swift-collections
 417bcbc6e38d854c9c30c9a81b295086a7d84dcc	not-for-merge	'refs/pull/558/head' of https://github.com/apple/swift-collections
 fdaf3fe24c72ac54998e4d2361aaa5d9fedd12b5	not-for-merge	'refs/pull/560/head' of https://github.com/apple/swift-collections
@@ -418,7 +417,7 @@ e3321bb6b30245e16c8db6e4774779ae286d9966	not-for-merge	'refs/pull/576/head' of h
 81f270d7ff7ac687a662f74c18e35c1c5487e2a2	not-for-merge	'refs/pull/577/head' of https://github.com/apple/swift-collections
 b52dcf61e8aa52395cfde6c9a57d9700ca2af60e	not-for-merge	'refs/pull/578/head' of https://github.com/apple/swift-collections
 b387eba4c1a54ee716edf220f95e2a705e32b811	not-for-merge	'refs/pull/579/head' of https://github.com/apple/swift-collections
-94e11cd1eb20d0f16458d99f04eb880cbd97348b	not-for-merge	'refs/pull/579/merge' of https://github.com/apple/swift-collections
+c5c02bb1bad8f68dfe3f4d145ea2f092c1951e06	not-for-merge	'refs/pull/579/merge' of https://github.com/apple/swift-collections
 b7d2cf8908b42f35b5a3929e18ab63d3a321a3a1	not-for-merge	'refs/pull/58/head' of https://github.com/apple/swift-collections
 6ca3b59890deebc115e338970ecc33622d0631d8	not-for-merge	'refs/pull/581/head' of https://github.com/apple/swift-collections
 4c5fb9f676cac7c87c9b03c82737162c2e96997a	not-for-merge	'refs/pull/582/head' of https://github.com/apple/swift-collections
@@ -444,28 +443,91 @@ de436301e567c9f8fdef572404613eaaf528b718	not-for-merge	'refs/pull/597/head' of h
 7552ac03ec477651025a768d49c7d721223faf70	not-for-merge	'refs/pull/600/head' of https://github.com/apple/swift-collections
 fda65e149be284b0deaea43121de0104bf4c366f	not-for-merge	'refs/pull/601/head' of https://github.com/apple/swift-collections
 edc11604975af7ea102069cd581d405b2c94601d	not-for-merge	'refs/pull/602/head' of https://github.com/apple/swift-collections
-b50beaa75c5f2a2bc605dddfb805e778c0d31ee2	not-for-merge	'refs/pull/602/merge' of https://github.com/apple/swift-collections
+41f7446c2a275b1f817773e35546e271790c498a	not-for-merge	'refs/pull/602/merge' of https://github.com/apple/swift-collections
 ea00086c7a9689552c6e8f407eeb0a9ee5b1b27b	not-for-merge	'refs/pull/603/head' of https://github.com/apple/swift-collections
 8f88cce7c7f3f748ab79be7cf16d3714e7e270ef	not-for-merge	'refs/pull/605/head' of https://github.com/apple/swift-collections
 5e70e6e8467b06cb2aae0c9089433a1d8c4d9b7b	not-for-merge	'refs/pull/606/head' of https://github.com/apple/swift-collections
-6ac9e4587469c711866e6e00d8bd19470757c88f	not-for-merge	'refs/pull/607/head' of https://github.com/apple/swift-collections
-fe38dbc57b342ed6a539573c8600ab1ae75e9ea5	not-for-merge	'refs/pull/607/merge' of https://github.com/apple/swift-collections
+863607d6af43e795f8b20ed6a900e0ec7b16fcd7	not-for-merge	'refs/pull/607/head' of https://github.com/apple/swift-collections
 e0ec6b0976e361b5f918bf01a41e4d8e084b99a9	not-for-merge	'refs/pull/609/head' of https://github.com/apple/swift-collections
 083102e1e2bad3bfc869f3072f134fc48a401550	not-for-merge	'refs/pull/61/head' of https://github.com/apple/swift-collections
 967f7dab63152df9d8555993351906dba9a65e2c	not-for-merge	'refs/pull/610/head' of https://github.com/apple/swift-collections
 390d6a42c41e88642224296683450350fa977829	not-for-merge	'refs/pull/612/head' of https://github.com/apple/swift-collections
 2e756e628f2e4fbdc2cfbecb66f14386a3d59042	not-for-merge	'refs/pull/614/head' of https://github.com/apple/swift-collections
 fb63a6735c073dd6e2db0a1715e10135bce725ff	not-for-merge	'refs/pull/615/head' of https://github.com/apple/swift-collections
-9426246879a2f08a9186ba9cc5d6e612b949d0cc	not-for-merge	'refs/pull/616/head' of https://github.com/apple/swift-collections
-24594aefbd26a420ee4989d864118918bdfb1c33	not-for-merge	'refs/pull/616/merge' of https://github.com/apple/swift-collections
+8c5830ee4604f2bbeece3520adce7cf011c8734a	not-for-merge	'refs/pull/616/head' of https://github.com/apple/swift-collections
 2417a006e27bb2806ab06c78a26562e3685e8579	not-for-merge	'refs/pull/617/head' of https://github.com/apple/swift-collections
 6e952d6a1e5eb8b3937aef93987638ecf338f758	not-for-merge	'refs/pull/618/head' of https://github.com/apple/swift-collections
-a790b41c193e34f4eea3a7e045025c442c0fa4ef	not-for-merge	'refs/pull/618/merge' of https://github.com/apple/swift-collections
+59dfa0cfca0d71fece2cb1b234dff9f5644feacc	not-for-merge	'refs/pull/618/merge' of https://github.com/apple/swift-collections
 bf8441dc95c7dbc22dc5e1118c263ea5c25396e6	not-for-merge	'refs/pull/619/head' of https://github.com/apple/swift-collections
 0b963fe790c694a35c34b2b31caa84a681f74945	not-for-merge	'refs/pull/62/head' of https://github.com/apple/swift-collections
+5b04586a1cc98a45753fbd84e0380da878954c35	not-for-merge	'refs/pull/620/head' of https://github.com/apple/swift-collections
+3f82930e44ca84afb0685d69934ebff129baace1	not-for-merge	'refs/pull/621/head' of https://github.com/apple/swift-collections
+396577ca2788b9fd5c3c1329e8c158dd0ef955d7	not-for-merge	'refs/pull/622/head' of https://github.com/apple/swift-collections
+1c95e19aeb9d47f59395616c84a4516c753a642f	not-for-merge	'refs/pull/623/head' of https://github.com/apple/swift-collections
+a27e8a0ef09e2714ac24cdff025bedbdc3cca56c	not-for-merge	'refs/pull/624/head' of https://github.com/apple/swift-collections
+27f54055aa5694d292f361439b40980ca1a4c1d8	not-for-merge	'refs/pull/625/head' of https://github.com/apple/swift-collections
+b03e9b68fdf97421f8e853c7cb40ffd5477a9471	not-for-merge	'refs/pull/626/head' of https://github.com/apple/swift-collections
+084be39d7e30d758ea106137a8f27487391ec9cc	not-for-merge	'refs/pull/627/head' of https://github.com/apple/swift-collections
+b75bd4ef019eb766c84d8260a667739f77858115	not-for-merge	'refs/pull/628/head' of https://github.com/apple/swift-collections
+d8ace00d148ae7dbe012c1ae29ad58d67c651573	not-for-merge	'refs/pull/629/head' of https://github.com/apple/swift-collections
 cfe64fa1f270ff99ae4c5bf36502656d5c77596f	not-for-merge	'refs/pull/63/head' of https://github.com/apple/swift-collections
+5bd8ab095d5222d6638c12e9dd87fb8f315c1e40	not-for-merge	'refs/pull/630/head' of https://github.com/apple/swift-collections
+793bcd5d66651efdd6a5b480e98fb1e0cdc46820	not-for-merge	'refs/pull/631/head' of https://github.com/apple/swift-collections
+0fa494d3a8cf39dde2274b5ab734e4a72c8b6ea2	not-for-merge	'refs/pull/632/head' of https://github.com/apple/swift-collections
+6cce7de52eca0387e9e575af1cf99faf2d4793f8	not-for-merge	'refs/pull/633/head' of https://github.com/apple/swift-collections
+f652543a507944c2eb9295c5becd8da95ece2b80	not-for-merge	'refs/pull/634/head' of https://github.com/apple/swift-collections
+0ede027242efc38285bfbe0db495ee1d1ae4529f	not-for-merge	'refs/pull/635/head' of https://github.com/apple/swift-collections
+c8e68e3cc1d6e062b7e933006f4c2c72754e6a66	not-for-merge	'refs/pull/636/head' of https://github.com/apple/swift-collections
+6c900d0629ef0206f6ef68cc4226b99cce7416a4	not-for-merge	'refs/pull/636/merge' of https://github.com/apple/swift-collections
+1447248b49662a70f91d0206935a3e2a5500d50f	not-for-merge	'refs/pull/637/head' of https://github.com/apple/swift-collections
+6498b6781633943c9aa8bf2214d89988a279b93e	not-for-merge	'refs/pull/639/head' of https://github.com/apple/swift-collections
 787c4fac1492d4d877127ccf086195b5051b5c01	not-for-merge	'refs/pull/64/head' of https://github.com/apple/swift-collections
+3a55ce888c672892f49c0731d1040a3c15344447	not-for-merge	'refs/pull/640/head' of https://github.com/apple/swift-collections
+022795168a5d879fa1e1992c670c0b2eafd561fc	not-for-merge	'refs/pull/641/head' of https://github.com/apple/swift-collections
+50f93dd05fb7828211b97788e5239944dbdd53a4	not-for-merge	'refs/pull/642/head' of https://github.com/apple/swift-collections
+05f19cf77110456d7ea73f083ce167d67ffc6f77	not-for-merge	'refs/pull/643/head' of https://github.com/apple/swift-collections
+3c373b900c6ce3de54b7aef63b4a2f71a1b4427f	not-for-merge	'refs/pull/644/head' of https://github.com/apple/swift-collections
+8871b5df6cf003a26c711ce7a46d6fe4f6939588	not-for-merge	'refs/pull/645/head' of https://github.com/apple/swift-collections
+b511c04043e4278c3d5833ccdfd7be56d53533f2	not-for-merge	'refs/pull/645/merge' of https://github.com/apple/swift-collections
+40c730869d0ce7353ca5d26115dfdd195fc761cf	not-for-merge	'refs/pull/646/head' of https://github.com/apple/swift-collections
+599e65addc5ddefa1b04e719e042ee1a6f8de94b	not-for-merge	'refs/pull/647/head' of https://github.com/apple/swift-collections
+f674e13c3d23df120a1c785f4ae07f8777a27918	not-for-merge	'refs/pull/649/head' of https://github.com/apple/swift-collections
 478d3cc73fe173775883d35a2b0a073567da3b4b	not-for-merge	'refs/pull/65/head' of https://github.com/apple/swift-collections
+a731a7fdadeee3f3f9cbbc0b7b233dd476ed0e6b	not-for-merge	'refs/pull/650/head' of https://github.com/apple/swift-collections
+1b3ec29d618b9ab11e20947ce18edb64c47026c1	not-for-merge	'refs/pull/654/head' of https://github.com/apple/swift-collections
+8cacd3c125a8c4e438980d463ba335edd439e848	not-for-merge	'refs/pull/655/head' of https://github.com/apple/swift-collections
+3d68fc1107c216bc5ddb9594ee6577c5594e39b6	not-for-merge	'refs/pull/657/head' of https://github.com/apple/swift-collections
+a695a1f4007c776a2b4cd66d0706bb97d57fe99a	not-for-merge	'refs/pull/658/head' of https://github.com/apple/swift-collections
+fbbac85ece1885c15c71237a1b82f1fdb78891ae	not-for-merge	'refs/pull/658/merge' of https://github.com/apple/swift-collections
+0a3dcfd3a8be74eb04e6b3ea58dbe163dba7a186	not-for-merge	'refs/pull/659/head' of https://github.com/apple/swift-collections
+72f074a23aa9d3335068b82a0d2a9de1bdf3682f	not-for-merge	'refs/pull/660/head' of https://github.com/apple/swift-collections
+ce67d512d5ee9e1f9ee7ef304968c824e799aede	not-for-merge	'refs/pull/661/head' of https://github.com/apple/swift-collections
+bdd6b79403039ae6f05836eceb7579586bf16ae8	not-for-merge	'refs/pull/662/head' of https://github.com/apple/swift-collections
+c86ed20fc1e8ac25c4743c4d826e7f0ad965b6d2	not-for-merge	'refs/pull/664/head' of https://github.com/apple/swift-collections
+9d0f2adb6b355df0d2aed83e9b77c876e271dcee	not-for-merge	'refs/pull/665/head' of https://github.com/apple/swift-collections
+9aca86f36b57197101c10b620f614090e4a15544	not-for-merge	'refs/pull/667/head' of https://github.com/apple/swift-collections
+a3baec1887ed9a79bd5042d795da120be87664cb	not-for-merge	'refs/pull/668/head' of https://github.com/apple/swift-collections
+1f0184e99dd37f652f0dafbfc445dbcf51617fd8	not-for-merge	'refs/pull/669/head' of https://github.com/apple/swift-collections
+f37fe8e662682ba96dc94962e059f921fcc82e24	not-for-merge	'refs/pull/670/head' of https://github.com/apple/swift-collections
+2b46be2a8ae1d8998b32f1af95237036d39202ce	not-for-merge	'refs/pull/671/head' of https://github.com/apple/swift-collections
+3da62f07435721eef692611e1ef0bee2ceb3453e	not-for-merge	'refs/pull/672/head' of https://github.com/apple/swift-collections
+62a08e503ea462052c8b5a013ab0b7b32980e188	not-for-merge	'refs/pull/673/head' of https://github.com/apple/swift-collections
+646274ed7c20fc83410752b3207e7bce756cd913	not-for-merge	'refs/pull/674/head' of https://github.com/apple/swift-collections
+6fd433f5104f3e82a8c9add4c3bc4ddf28905057	not-for-merge	'refs/pull/677/head' of https://github.com/apple/swift-collections
+075cdf29f825c6690de184b2987386a4873bc557	not-for-merge	'refs/pull/678/head' of https://github.com/apple/swift-collections
+259b4d52c216a44bf08f9213a75bf41da35fcbeb	not-for-merge	'refs/pull/679/head' of https://github.com/apple/swift-collections
+f1a5ab48c7312012bb97686f40a08336e2f6567d	not-for-merge	'refs/pull/680/head' of https://github.com/apple/swift-collections
+5177af00cbb351ce399b9f76d54662f07e7ed9d8	not-for-merge	'refs/pull/680/merge' of https://github.com/apple/swift-collections
+a83e7641ad139d1cd1c88ed0fd085e888c0be98d	not-for-merge	'refs/pull/681/head' of https://github.com/apple/swift-collections
+9d462b4279dffd3fe6047c1b4947ba5cca162f99	not-for-merge	'refs/pull/681/merge' of https://github.com/apple/swift-collections
+ea581e47e191873dce193d09fc740bd66d634f2d	not-for-merge	'refs/pull/682/head' of https://github.com/apple/swift-collections
+203a39a3cedc7c640407e0812d32a69a1cc1ae6f	not-for-merge	'refs/pull/682/merge' of https://github.com/apple/swift-collections
+3a073885285739ec5a1e7a1eec08ad9d4863e8d9	not-for-merge	'refs/pull/683/head' of https://github.com/apple/swift-collections
+e5f00f287c9f39976d81624ae935863b26274ab5	not-for-merge	'refs/pull/683/merge' of https://github.com/apple/swift-collections
+c3cceeda781d063abd5814ec2f991ec436127c6e	not-for-merge	'refs/pull/684/head' of https://github.com/apple/swift-collections
+5c400be29e0272069e0fc9562e73fe2caa61fdf1	not-for-merge	'refs/pull/684/merge' of https://github.com/apple/swift-collections
+f2d090be1150ed6dc05a78cc2177fc1d66ab2013	not-for-merge	'refs/pull/688/head' of https://github.com/apple/swift-collections
+72408a0bf4f45c6344c4322df97dc429c4cf6496	not-for-merge	'refs/pull/688/merge' of https://github.com/apple/swift-collections
 2a60245369a3e88485ed4f8c92ca5c378ce77c06	not-for-merge	'refs/pull/76/head' of https://github.com/apple/swift-collections
 b70b6fec29949244914e7501725deb52370da0b0	not-for-merge	'refs/pull/77/head' of https://github.com/apple/swift-collections
 303e1990d6317fc39c5c072483d18e4f0235db60	not-for-merge	'refs/pull/78/head' of https://github.com/apple/swift-collections
@@ -514,3 +576,6 @@ c1805596154bb3a265fd91b8ac0c4433b4348fb0	not-for-merge	tag '1.2.0' of https://gi
 7b847a3b7008b2dc2f47ca3110d8c782fb2e5c7e	not-for-merge	tag '1.3.0' of https://github.com/apple/swift-collections
 8d9834a6189db730f6264db7556a7ffb751e99ee	not-for-merge	tag '1.4.0' of https://github.com/apple/swift-collections
 6675bc0ff86e61436e615df6fc5174e043e57924	not-for-merge	tag '1.4.1' of https://github.com/apple/swift-collections
+03cc312c2c933ed87abace34044a5dff7a3117c1	not-for-merge	tag '1.5.0' of https://github.com/apple/swift-collections
+fea17c02d767f46b23070fdfdacc28a03a39232a	not-for-merge	tag '1.5.1' of https://github.com/apple/swift-collections
+a0cb0954ecb21e4e31b0070e6ed5674e8556685a	not-for-merge	tag '1.6.0' of https://github.com/apple/swift-collections

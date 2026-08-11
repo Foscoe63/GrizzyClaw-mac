@@ -1,0 +1,14 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project GrizzyClawMac.xcodeproj -scheme GrizzyClawMac -configuration Debug -derivedDataPath /Users/ewg/Library/Developer/Xcode/DerivedData/GrizzyClawMac-dcvvcmouihadrqcdlohsxcutyhnr build
+
+Resolve Package Graph
+
+Package: grizzyclaw-mac
+
+Package: unknown
+
+2026-08-10 13:09:32.644 xcodebuild[46770:471644] Writing error result bundle to /var/folders/cn/gz6spvms05x_h0w8x2y3_s000000gn/T/ResultBundle_2026-10-08_13-09-0032.xcresult
+xcodebuild: error: Could not resolve package dependencies:
+  sandbox-exec: sandbox_apply: Operation not permitted
+  sandbox-exec: sandbox_apply: Operation not permitted
+

@@ -149,6 +149,21 @@ final class ToolCallCommandParsingTests: XCTestCase {
         XCTAssertFalse(stripped.contains("<tool_call>"))
     }
 
+    func testAtMentionToolCallParsed() {
+        let raw = #"I'll remove it. @grizzyclaw.delete_scheduled_task {"task_id":"task_8696d485"}"#
+        let objs = ToolCallCommandParsing.findToolCallJsonObjects(in: raw)
+        XCTAssertEqual(objs.count, 1)
+        let obj = ToolCallCommandParsing.parseToolCallPayload(objs[0])!
+        XCTAssertEqual(obj["mcp"] as? String, "grizzyclaw")
+        XCTAssertEqual(obj["tool"] as? String, "delete_scheduled_task")
+        let args = obj["arguments"] as! [String: Any]
+        XCTAssertEqual(args["task_id"] as? String, "task_8696d485")
+        XCTAssertTrue(ToolCallCommandParsing.looksLikeToolCallAttempt(in: raw))
+        let stripped = ToolCallCommandParsing.stripToolCallBlocks(raw)
+        XCTAssertTrue(stripped.contains("I'll remove it"))
+        XCTAssertFalse(stripped.contains("@grizzyclaw"))
+    }
+
     func testEmptyXmlToolCallDetectedAsAttempt() {
         let raw = "Waiting.\n<tool_call>\n</tool_call>\n"
         XCTAssertTrue(ToolCallCommandParsing.looksLikeToolCallAttempt(in: raw))

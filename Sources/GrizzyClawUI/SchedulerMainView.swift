@@ -148,7 +148,7 @@ public struct SchedulerMainView: View {
                                 Text("No scheduled tasks yet.")
                                     .font(.headline)
                                 Text(
-                                    "Enable grizzyclaw.create_scheduled_task and grizzyclaw.list_scheduled_tasks "
+                                    "Enable grizzyclaw.create_scheduled_task, grizzyclaw.delete_scheduled_task, and grizzyclaw.list_scheduled_tasks "
                                         + "in Workspace → Tools and the Chat Tools menu, then ask the agent to create tasks."
                                 )
                                 .font(.subheadline)
@@ -214,8 +214,28 @@ public struct SchedulerMainView: View {
                         }
                     }
                     LabeledContent("Message:") {
-                        TextField("What should happen when this task runs?", text: $messageField)
-                            .textFieldStyle(.roundedBorder)
+                        TextEditor(text: $messageField)
+                            .font(.body)
+                            .frame(minHeight: 88, maxHeight: 180)
+                            .scrollContentBackground(.hidden)
+                            .padding(6)
+                            .background(
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(Color(nsColor: .textBackgroundColor))
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 4)
+                                    .stroke(p.border, lineWidth: 1)
+                            )
+                            .overlay(alignment: .topLeading) {
+                                if messageField.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                    Text("What should happen when this task runs?")
+                                        .foregroundStyle(.tertiary)
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 12)
+                                        .allowsHitTesting(false)
+                                }
+                            }
                     }
                 }
 

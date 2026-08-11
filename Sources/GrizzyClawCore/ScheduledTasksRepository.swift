@@ -80,6 +80,21 @@ public enum ScheduledTasksRepository {
             throw ScheduledTasksRepositoryError.taskNotFound(taskId)
         }
         try replaceAll(tasks, to: url)
+        var disabled = ScheduledTasksDisabledPersistence.load()
+        if disabled.remove(taskId) != nil {
+            try ScheduledTasksDisabledPersistence.save(disabled)
+        }
+    }
+
+    /// Removes every scheduled task and clears the disabled sidecar.
+    @discardableResult
+    public static func deleteAll(to url: URL? = nil) throws -> Int {
+        let tasks = try load(from: url)
+        let count = tasks.count
+        guard count > 0 else { return 0 }
+        try replaceAll([], to: url)
+        try ScheduledTasksDisabledPersistence.save([])
+        return count
     }
 
     /// Replaces the on-disk task list and posts ``Notification.Name.grizzyClawScheduledTasksDidChange``.

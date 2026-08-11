@@ -32,7 +32,7 @@ public enum MCPSystemPromptAugmentor {
             && toolEnabled("grizzyclaw", "create_scheduled_task")
         if schedulerEnabled {
             lines.append(
-                "For reminders, recurring jobs, or anything that should run on a schedule: call `grizzyclaw.create_scheduled_task` (new) or `grizzyclaw.update_scheduled_task` (edit existing) with `name`, `cron`, and `message`. "
+                "For reminders, recurring jobs, or anything that should run on a schedule: call `grizzyclaw.create_scheduled_task` (new), `grizzyclaw.update_scheduled_task` (edit existing), `grizzyclaw.delete_scheduled_task` (remove one), or `grizzyclaw.delete_all_scheduled_tasks` (clear all) with the task's `task_id` when deleting one. "
                     + "Tasks appear in the GrizzyClaw Scheduler window (~/.grizzyclaw/scheduled_tasks.json). "
                     + "Never reply with a2ui/Visual Canvas cards for scheduler work — only use these tools."
             )
@@ -44,6 +44,9 @@ public enum MCPSystemPromptAugmentor {
             )
             lines.append(
                 "Never create system crontab entries, launchd plists, `crontab -e`, or shell scripts to schedule work — use `grizzyclaw.create_scheduled_task` instead."
+            )
+            lines.append(
+                "To delete scheduled tasks, call `grizzyclaw.delete_scheduled_task` with each `task_id`, or `grizzyclaw.delete_all_scheduled_tasks` to remove every task. Do not use `spawn_subagent` for deletes."
             )
         }
         if discovery.servers["grizzyclaw"]?.contains(where: { $0.name == "run_scheduled_task" }) == true,
@@ -106,6 +109,16 @@ public enum MCPSystemPromptAugmentor {
                 if srv == "grizzyclaw", t.name == "update_scheduled_task" {
                     lines.append(
                         "  Required: task_id. Optional: name, cron, message, workspace_id, mcp_post_action."
+                    )
+                }
+                if srv == "grizzyclaw", t.name == "delete_scheduled_task" {
+                    lines.append(
+                        "  Required: task_id from list_scheduled_tasks."
+                    )
+                }
+                if srv == "grizzyclaw", t.name == "delete_all_scheduled_tasks" {
+                    lines.append(
+                        "  No arguments. Removes every task from scheduled_tasks.json."
                     )
                 }
                 if srv == "grizzyclaw", t.name == "run_scheduled_task" {

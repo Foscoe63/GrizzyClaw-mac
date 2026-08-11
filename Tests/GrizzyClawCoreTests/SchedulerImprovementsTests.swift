@@ -81,6 +81,42 @@ final class SchedulerImprovementsTests: XCTestCase {
         )
     }
 
+    func testFolderWatcherPromptIncludesWatchPath() {
+        let watcher = FolderWatcherRecord(
+            id: "w1",
+            name: "Downloads",
+            instructions: "Organize by type.",
+            watchPath: "/Volumes/Storage/Downloads",
+            recursive: true,
+            responsiveness: "balanced",
+            enabled: true,
+            includeGlobs: [],
+            excludeGlobs: [],
+            maxConvergence: 5,
+            optionalLlmModel: nil,
+            workspaceId: "default",
+            createdAt: "2026-01-01T00:00:00Z",
+            lastTriggeredAt: nil,
+            lastError: nil
+        )
+        let manual = FolderWatcherPromptBuilder.userMessage(
+            watcher: watcher,
+            changedPaths: [],
+            manual: true
+        )
+        XCTAssertTrue(manual.contains("Watch path: /Volumes/Storage/Downloads"))
+        XCTAssertTrue(manual.contains("manual run once"))
+        XCTAssertTrue(manual.contains("Organize by type."))
+
+        let fs = FolderWatcherPromptBuilder.userMessage(
+            watcher: watcher,
+            changedPaths: ["/Volumes/Storage/Downloads/a.pdf"],
+            manual: false
+        )
+        XCTAssertTrue(fs.contains("- /Volumes/Storage/Downloads/a.pdf"))
+        XCTAssertTrue(fs.contains("Changed paths:"))
+    }
+
     func testMCPValueConversionNSNumberInt() throws {
         let values = try GrizzyMCPValueConversion.mcpValues(from: ["count": NSNumber(value: 42)])
         guard case .int(42) = values["count"] else {

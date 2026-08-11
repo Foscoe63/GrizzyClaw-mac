@@ -16,6 +16,12 @@ private extension String {
 
 /// Mirrors `grizzyclaw/agent/command_parsers.py` `find_json_blocks` for `TOOL_CALL` and balanced `{…}` extraction.
 public enum ToolCallCommandParsing {
+    /// Some models emit `@server.tool {…}` instead of `TOOL_CALL = { "mcp", "tool", "arguments" }`.
+    private static let atMentionToolCall = try! NSRegularExpression(
+        pattern: #"@([a-zA-Z0-9_.-]+)\.([a-zA-Z0-9_.-]+)\s*\{"#,
+        options: []
+    )
+
     /// Local models often omit `TOOL_CALL =` and emit `{"mcp":...}` (sometimes after junk like `commentary to=…json`).
     private static let looseMcpJsonStart = try! NSRegularExpression(
         pattern: #"\{\s*"mcp"\s*:"#,
@@ -138,6 +144,11 @@ public enum ToolCallCommandParsing {
     public static func looksLikeToolCallAttempt(in text: String) -> Bool {
         if text.range(of: "TOOL_CALL", options: .caseInsensitive) != nil { return true }
         if text.range(of: "<tool_call", options: .caseInsensitive) != nil { return true }
+        if atMentionToolCall.firstMatch(
+            in: text,
+            options: [],
+            range: NSRange(location: 0, length: (text as NSString).length)
+        ) != nil { return true }
         return looseMcpJsonStart.firstMatch(
             in: text,
             options: [],
@@ -157,6 +168,11 @@ public enum ToolCallCommandParsing {
         for syn in findCommentaryRoutedSyntheticJsonObjects(in: text) {
             if !blocks.contains(syn) {
                 blocks.append(syn)
+            }
+        }
+        for at in findAtMentionToolCallJsonObjects(in: text) {
+            if !blocks.contains(at) {
+                blocks.append(at)
             }
         }
         for fallback in findRegexFallbackToolCallJsonObjects(in: text) {
@@ -247,6 +263,38 @@ public enum ToolCallCommandParsing {
         let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let i = t.firstIndex(of: "[") else { return t }
         return String(t[..<i]).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Builds `{"mcp","tool","arguments"}` from `@server.tool { … }` when the model omits TOOL_CALL wrapper.
+    private static func findAtMentionToolCallJsonObjects(in text: String) -> [String] {
+        var out: [String] = []
+        let ns = text as NSString
+        let full = NSRange(location: 0, length: ns.length)
+        atMentionToolCall.enumerateMatches(in: text, options: [], range: full) { match, _, _ in
+            guard let match, match.numberOfRanges >= 3,
+                  let mcpR = Range(match.range(at: 1), in: text),
+                  let toolR = Range(match.range(at: 2), in: text),
+                  let fullR = Range(match.range(at: 0), in: text)
+            else { return }
+            guard let braceStart = text.safeIndex(before: fullR.upperBound),
+                  braceStart < text.endIndex, text[braceStart] == "{"
+            else { return }
+            guard let argRange = extractBalancedBrace(text, start: braceStart) else { return }
+            let argsRaw = String(text[argRange])
+            guard let argsData = argsRaw.data(using: .utf8),
+                  let argsObj = try? JSONSerialization.jsonObject(with: argsData),
+                  let argsDict = argsObj as? [String: Any]
+            else { return }
+            let mcp = normalizeMcpIdentifier(String(text[mcpR]))
+            let tool = normalizeMcpIdentifier(String(text[toolR]))
+            guard !mcp.isEmpty, !tool.isEmpty else { return }
+            let wrapper: [String: Any] = ["mcp": mcp, "tool": tool, "arguments": argsDict]
+            guard let wstr = safeJSONString(from: wrapper) else { return }
+            if !out.contains(wstr) {
+                out.append(wstr)
+            }
+        }
+        return out
     }
 
     /// Returns JSON object bodies (inside `{`…`}`) for each `TOOL_CALL = {` occurrence.
@@ -441,6 +489,7 @@ public enum ToolCallCommandParsing {
         }
         ranges.append(contentsOf: rangesOfLooseMcpToolJson(in: trimmed))
         ranges.append(contentsOf: rangesOfCommentaryRoutedPreamble(in: trimmed))
+        ranges.append(contentsOf: rangesOfAtMentionToolCallBlocks(in: trimmed))
         ranges.append(contentsOf: rangesOfXmlToolCallBlocks(in: trimmed))
         ranges.append(contentsOf: rangesOfOrphanToolCallTags(in: trimmed))
         guard !ranges.isEmpty else { return trimmed.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -467,6 +516,24 @@ public enum ToolCallCommandParsing {
             return String(text[r.lowerBound...])
         }
         return text
+    }
+
+    /// Strips `@server.tool {…}` blocks (common local-model format).
+    private static func rangesOfAtMentionToolCallBlocks(in text: String) -> [Range<String.Index>] {
+        let ns = text as NSString
+        let full = NSRange(location: 0, length: ns.length)
+        var ranges: [Range<String.Index>] = []
+        atMentionToolCall.enumerateMatches(in: text, options: [], range: full) { match, _, _ in
+            guard let match, match.numberOfRanges >= 3,
+                  let fullR = Range(match.range(at: 0), in: text)
+            else { return }
+            guard let braceStart = text.safeIndex(before: fullR.upperBound),
+                  braceStart < text.endIndex, text[braceStart] == "{"
+            else { return }
+            guard let argRange = extractBalancedBrace(text, start: braceStart) else { return }
+            ranges.append(fullR.lowerBound..<argRange.upperBound)
+        }
+        return ranges
     }
 
     /// Strips `commentary to=… .tool json{…}` / `commentary to=… tool=… json{…}` (same span as synthesized tool call).

@@ -322,7 +322,10 @@ public final class ChatSessionModel: ObservableObject {
             secrets = .empty
         }
 
-        let userSnap = configStore.snapshot
+        let userSnap = {
+            configStore.reload()
+            return configStore.snapshot
+        }()
         let routing = configStore.routingExtras
 
         guard let idx = workspaceStore.index else {

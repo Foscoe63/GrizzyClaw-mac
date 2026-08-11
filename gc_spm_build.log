@@ -1,0 +1,58 @@
+warning: /Users/ewg/Library/org.swift.swiftpm/configuration is not accessible or not writable, disabling user-level cache features.
+warning: /Users/ewg/Library/org.swift.swiftpm/security is not accessible or not writable, disabling user-level cache features.
+warning: 'grizzyclaw-mac': dependency 'swift-jinja' is not used by any target
+warning: 'grizzyclaw-mac': dependency 'swift-jinja' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Constructing description]
+[Pre-planning 1 / 2105]
+[Planning 1342 / 2105]
+[Planning 1962 / 2105]
+[Planning deferred tasks]
+[Finalizing plan]
+[Starting]
+[1 / 1014] swift-nio_NIOPosix
+[9 / 642] swift-crypto_Crypto
+[27 / 627]
+[28 / 649] _NIODataStructures
+[29 / 634] CSystem
+[35 / 634] MLXHuggingFaceMacros
+[36 / 634] Logging
+[37 / 636] _NIOBase64
+[38 / 641] InternalCollectionsUtilities
+[39 / 649] Crypto
+[41 / 657] RealModule
+[44 / 693] CSystem
+[45 / 693]
+[48 / 693] NIOConcurrencyHelpers
+[50 / 695] RealModule
+[52 / 704]
+[53 / 708] CNIOOpenBSD
+[55 / 709] Yams
+[56 / 746] CNIOLinux
+[62 / 761] SystemPackage
+[64 / 761] _NIODataStructures
+[72 / 778] NIOConcurrencyHelpers
+[74 / 778] _NIODataStructures
+[83 / 778]
+[89 / 778]
+[91 / 793]
+[94 / 793]
+[99 / 793]
+[101 / 793] Logging
+[104 / 793] Logging
+[108 / 793] Logging
+[113 / 793] SystemPackage
+[117 / 793]
+[119 / 793] InternalCollectionsUtilities
+[124 / 793]
+[127 / 793]
+[129 / 793]
+[0;1;31merror: [0m[1mfailed writing record '_blkcnt_t.h-3OAKIIP1GR1FS': failed to rename '/Volumes/Share_Files/Projects/AiAssistants/GrizzyClaw-mac/.build/out/v5/records/FS/_blkcnt_t.h-3OAKIIP1GR1FS-temp-00a28551' to '/Volumes/Share_Files/Projects/AiAssistants/GrizzyClaw-mac/.build/out/v5/records/FS/_blkcnt_t.h-3OAKIIP1GR1FS': File exists[0m
+1 error generated.
+Failed frontend command:
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -cc1 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -w -ferror-limit 19 -serialize-diagnostic-file /Volumes/Share_Files/Projects/AiAssistants/GrizzyClaw-mac/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/_DarwinFoundation2-6BDBSRANDH6HMMA4ASWCN028Y.dia -fcolor-diagnostics -index-store-path /Volumes/Share_Files/Projects/AiAssistants/GrizzyClaw-mac/.build/out -fsystem-module -fmodule-map-file\=/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/include/DarwinFoundation1.modulemap -fmodule-map-file\=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/21/include/module.modulemap -o /Volumes/Share_Files/Projects/AiAssistants/GrizzyClaw-mac/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/_DarwinFoundation2-6BDBSRANDH6HMMA4ASWCN028Y.pcm -disable-free -emit-module -x c /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/DarwinFoundation2.modulemap -target-abi darwinpcs -target-cpu apple-m1 -target-feature +v8.5a -target-feature +aes -target-feature +altnzcv -target-feature +ccdp -target-feature +ccpp -target-feature +complxnum -target-feature +crc -target-feature +dotprod -target-feature +flagm -target-feature +fp-armv8 -target-feature +fp16fml -target-feature +fptoint -target-feature +fullfp16 -target-feature +jsconv -target-feature +lse -target-feature +neon -target-feature +pauth -target-feature +perfmon -target-feature +predres -target-feature +ras -target-feature +rcpc -target-feature +rdm -target-feature +sb -target-feature +sha2 -target-feature +sha3 -target-feature +specrestrict -target-feature +ssbs -triple arm64-apple-macosx12.0.0 -target-linker-version 1166.2 -target-sdk-version\=27.0 -fmodules-validate-system-headers -fno-modules-prune-non-affecting-module-map-files -fno-modulemap-allow-subdirectory-search -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk -resource-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/21 -fmodule-format\=obj -fmodule-file\=_Builtin_stdarg\=/Volumes/Share_Files/Projects/AiAssistants/GrizzyClaw-mac/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdarg-DYZKU5L0T68J094L6MHMO4VL5.pcm -fmodule-file\=_Builtin_stddef\=/Volumes/Share_Files/Projects/AiAssistants/GrizzyClaw-mac/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stddef-EKN9UKUC6FCA1V8GB6OWA47GC.pcm -fmodule-file\=_DarwinFoundation1\=/Volumes/Share_Files/Projects/AiAssistants/GrizzyClaw-mac/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/_DarwinFoundation1-2R4MZIC941DSY7NHUUWQQF03M.pcm -isystem /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/21/include -internal-externc-isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/include -ivfsstatcache /Volumes/Share_Files/Projects/AiAssistants/GrizzyClaw-mac/.build/out/SDKStatCaches.noindex/macosx27.0-26A5388f-d68a5b1db82b20d06a422cd72382f7eb7231f6df4def33e022ae2eb8f782df1a.sdkstatcache -std\=gnu17 -fskip-odr-check-in-gmf -fmodules -fmodule-name\=_DarwinFoundation2 -fmodules-search-all -fno-implicit-modules -fmax-type-align\=16 -fstack-check -mdarwin-stkchk-strong-link -fno-odr-hash-protocols -pic-level 2 -disable-objc-default-synthesize-properties -stack-protector 1 -fbracket-depth 256 -fexperimental-max-bitint-width\=128 -fgnuc-version\=4.2.1 -fblocks -fno-convergent-functions -ffp-contract\=off -fclang-abi-compat\=4.0 -fno-experimental-relative-c++-abi-vtables -fno-file-reproducible -clang-vendor-feature\=+disableNonDependentMemberExprInCurrentInstantiation -clang-vendor-feature\=+enableAggressiveVLAFolding -clang-vendor-feature\=+revert09abecef7bbf -clang-vendor-feature\=+thisNoAlignAttr -clang-vendor-feature\=+thisNoNullAttr -clang-vendor-feature\=+disableAtImportPrivateFrameworkInImplementationError -O0 -fcommon -fdwarf2-cfi-asm -fno-sanitize-address-use-odr-indicator -fno-sanitize-memory-param-retval -fmerge-all-constants -fno-verbose-asm -fregister-global-dtors-with-atexit -fno-use-init-array -funique-basic-block-section-names -gno-structor-decl-linkage-names -dwarf-version\=4 -debugger-tuning\=lldb -llvm-verify-each -dwarf-ext-refs -no-struct-path-tbaa -fexperimental-assignment-tracking\=disabled -no-enable-noundef-analysis -stack-protector-buffer-size 0 -debug-info-kind\=standalone -fno-loop-interchange -fdiagnostics-hotness-threshold\=0 -fdiagnostics-misexpect-tolerance\=0 -D DEBUG\=1 -D SWIFT_PACKAGE -D Xcode -D _GNU_SOURCE -fdefine-target-os-macros -MT moduledependenciestarget -dependency-file /Volumes/Share_Files/Projects/AiAssistants/GrizzyClaw-mac/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/_DarwinFoundation2-6BDBSRANDH6HMMA4ASWCN028Y.d -skip-unused-modulemap-deps -module-file-deps\=direct -fdepfile-entry\=/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/SDKSettings.json
+error: PrecompileModule /Volumes/Share_Files/Projects/AiAssistants/GrizzyClaw-mac/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/_DarwinFoundation2-6BDBSRANDH6HMMA4ASWCN028Y.scan failed with a nonzero exit code. Command line:     cd /
+    builtin-precompileModule /Volumes/Share_Files/Projects/AiAssistants/GrizzyClaw-mac/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/_DarwinFoundation2-6BDBSRANDH6HMMA4ASWCN028Y.scan
+warning: missing creator for mutated node: ('/Volumes/Share_Files/Projects/AiAssistants/GrizzyClaw-mac/.build/out/Products/Debug/mlx-swift_Cmlx.bundle/Contents/MacOS')
+error: Build failed

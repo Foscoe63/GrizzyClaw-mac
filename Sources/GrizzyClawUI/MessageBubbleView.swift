@@ -172,13 +172,16 @@ struct MessageBubbleView: View {
         }
     }
 
-    /// QLabel: `setMaximumWidth(600)` — bubble hugs content width, never wider than 600 for text area.
+    /// QLabel: `setMaximumWidth(600)` — wrap within 600pt; height hugs the wrapped text.
+    /// (`fixedSize(horizontal: true)` was preventing wrap and left bubbles one line tall.)
     private var bubbleChrome: some View {
         bubbleTextCore
             .font(AppearanceTheme.swiftUIFont(fontSnapshot, delta: bubbleFontSizeDelta))
             .fontDesign(bubbleFontDesign)
             .foregroundColor(bubbleForeground)
             .multilineTextAlignment(isUser ? .trailing : .leading)
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
             .textSelection(.enabled)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
@@ -203,7 +206,6 @@ struct MessageBubbleView: View {
                 }
             }
             .frame(maxWidth: 600, alignment: isUser ? .trailing : .leading)
-            .fixedSize(horizontal: true, vertical: false)
     }
 
     private var bubbleFontSizeDelta: CGFloat {

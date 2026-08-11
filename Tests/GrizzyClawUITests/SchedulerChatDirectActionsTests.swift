@@ -23,6 +23,31 @@ final class SchedulerChatDirectActionsTests: XCTestCase {
         )
     }
 
+    @MainActor
+    func testDetectsDeleteScheduledTaskIntent() {
+        XCTAssertTrue(
+            SchedulerChatDirectActions.shouldHandleDelete(
+                userMessage: "please delete all scheduled tasks from the scheduler"
+            )
+        )
+        XCTAssertTrue(
+            SchedulerChatDirectActions.shouldHandleDelete(
+                userMessage: "why haven't you deleted the scheduled tasks"
+            )
+        )
+        XCTAssertFalse(SchedulerChatDirectActions.shouldHandleDelete(userMessage: "run scheduled task now"))
+    }
+
+    @MainActor
+    func testInfersDeleteFromAssistantWhenUserAskedToDelete() {
+        XCTAssertTrue(
+            SchedulerChatDirectActions.shouldInferDeleteFromAssistant(
+                "I'll delete each task using delete_scheduled_task.",
+                userMessage: "they are still listed in the scheduler"
+            )
+        )
+    }
+
     func testStripsOrphanToolCallTags() {
         let raw = """
         Let me try.

@@ -1,5 +1,5 @@
 af3eee91b950126cecd3bea0655f01f07a2882e2	not-for-merge	branch 'benchmarks_script_missing_diffs' of https://github.com/apple/swift-nio
-7d75ac29e50d32cf4f3ad38bc2c46854304fda87	not-for-merge	branch 'dependabot/github_actions/swiftlang/github-workflows/dot-github/workflows/soundness.yml-0.0.9' of https://github.com/apple/swift-nio
+0f41028ee0d1212fa4d6d179b49a108ef94b2903	not-for-merge	branch 'dependabot/github_actions/swiftlang/github-workflows/dot-github/workflows/soundness.yml-0.0.12' of https://github.com/apple/swift-nio
 661bfc5aea2dffa8552d1b964462a9346b38b8ec	not-for-merge	branch 'expose_bytebuffer_allocator' of https://github.com/apple/swift-nio
 73d86e24b962881079df30456e3371737bc3550a	not-for-merge	branch 'fb-ci-test' of https://github.com/apple/swift-nio
 23ea72e3bab56200b610376283b087473fb96a2b	not-for-merge	branch 'fb-gha-exclude-skipped' of https://github.com/apple/swift-nio
@@ -12,7 +12,8 @@ eb22dafade5a54a2ea6f63d2a3627a75cacf00c7	not-for-merge	branch 'integration_tests
 48916a49afedec69275b70893c773261fdd2cfde	not-for-merge	branch 'jw-96077266-repro' of https://github.com/apple/swift-nio
 72542cd9b409df9e3ae1197553fb861eab599600	not-for-merge	branch 'jw-clientboot-docs' of https://github.com/apple/swift-nio
 cc94b0b96a12a4a89768ec908dfa9b21aeef2c18	not-for-merge	branch 'jw-readme-updates' of https://github.com/apple/swift-nio
-f99e1b6a3001980622522a71e24dede480de7313	not-for-merge	branch 'main' of https://github.com/apple/swift-nio
+d09fc8998635eb79b068f7ec2a5230a80aa74a8c	not-for-merge	branch 'macos_benchmarks_multiple_packages' of https://github.com/apple/swift-nio
+590dd7b4bc222700b429aebb86945d2cd0dddadd	not-for-merge	branch 'main' of https://github.com/apple/swift-nio
 1be8840ef745b53e0c997a820c3dc2cb81cd1103	not-for-merge	branch 'matrix_fan_out_fan_in' of https://github.com/apple/swift-nio
 a061dc76c4199ac47a0254d8e0758ea56590c129	not-for-merge	branch 'matrix_fan_out_fan_in_test' of https://github.com/apple/swift-nio
 91508733e2173b2c541fadd2100c45248cd52f79	not-for-merge	branch 'matrix_mark_workspace_safe' of https://github.com/apple/swift-nio
@@ -38,6 +39,8 @@ d0f261ddd9eb8694290c09a16e18a00c76846182	not-for-merge	branch 'nio-2.39' of http
 110992e42491b0a4f26c192f23802a92fedf6c46	not-for-merge	branch 'nio-2.42' of https://github.com/apple/swift-nio
 ddbb0537566769fecc6c5f77ecb1daa2ec74ad07	not-for-merge	branch 'queue_outbound_close' of https://github.com/apple/swift-nio
 eea82a3fc2305a2d29638b883cefd975d36c5abb	not-for-merge	branch 'rnro-patch-1' of https://github.com/apple/swift-nio
+f16c4ce8474ced4d2fe9446339265331cc5fdb67	not-for-merge	branch 'sb/enable-xcode-latest-beta-ci' of https://github.com/apple/swift-nio
+9770c3a7c337af9fd729fa4f84df9b35702dc8e8	not-for-merge	branch 'sb/wasm-nightly-next' of https://github.com/apple/swift-nio
 dca6594f65308c761a9c409e09fbf35f48d50d34	not-for-merge	branch 'sendable-backport-branch' of https://github.com/apple/swift-nio
 22820caf2d2890e3a1620f5f4d61a8cf0da5e8b5	not-for-merge	branch 'test_visionos_build' of https://github.com/apple/swift-nio
 06a334fa2e606a92f6145af507fed647f3d162b1	not-for-merge	'refs/pull/1/head' of https://github.com/apple/swift-nio
@@ -375,7 +378,7 @@ ce1238a63141f1d9a95f6ef4c84e95663a9dbb2a	not-for-merge	'refs/pull/1404/head' of 
 e78d15e369a9b30d99fd759e8124e7ff2e2d4dac	not-for-merge	'refs/pull/1407/head' of https://github.com/apple/swift-nio
 e0c00f3d9b713d71bf4f2479112883becde8d615	not-for-merge	'refs/pull/1408/head' of https://github.com/apple/swift-nio
 37c77ec52462a634796c4ad6cb720265d0596130	not-for-merge	'refs/pull/1410/head' of https://github.com/apple/swift-nio
-17addb434c1c0e640f4a89a8c212541bd26182b7	not-for-merge	'refs/pull/1410/merge' of https://github.com/apple/swift-nio
+75f0b16651d07fcefb31842077d86b40e84a8a78	not-for-merge	'refs/pull/1410/merge' of https://github.com/apple/swift-nio
 ceeb1d5f0f52bf5a58b540e3baf4b0d4075e846a	not-for-merge	'refs/pull/1411/head' of https://github.com/apple/swift-nio
 58b6ad5e1b8e4a88e9cad587606834abf6def928	not-for-merge	'refs/pull/1412/head' of https://github.com/apple/swift-nio
 8b9d45d46c61c9e9eb756ae9b660d790942e5f20	not-for-merge	'refs/pull/1413/head' of https://github.com/apple/swift-nio
@@ -906,7 +909,7 @@ b71b55d0a5d765dfbd3fe4539a8f7e79e88eeb80	not-for-merge	'refs/pull/205/head' of h
 3a317aac18a75efe29373703109e52a45b735d75	not-for-merge	'refs/pull/2050/head' of https://github.com/apple/swift-nio
 1a5383d8f2f3773ea2fa6911b09c525f6718644a	not-for-merge	'refs/pull/2051/head' of https://github.com/apple/swift-nio
 963c56800c7586291b8e059963869f5593a23595	not-for-merge	'refs/pull/2054/head' of https://github.com/apple/swift-nio
-73c0605264a092e55850ec3e8b88a0e2b8d23fc9	not-for-merge	'refs/pull/2054/merge' of https://github.com/apple/swift-nio
+582c8caa7fb34ff10114251014c35a362fe3476b	not-for-merge	'refs/pull/2054/merge' of https://github.com/apple/swift-nio
 568c78f2cbe4819e2f6980470184abbd9ea4c412	not-for-merge	'refs/pull/2055/head' of https://github.com/apple/swift-nio
 82bc6db2317122c24c9b245b4831e0abba49fa65	not-for-merge	'refs/pull/2056/head' of https://github.com/apple/swift-nio
 9fc1d1e1a84b93020436e967466b7aa8d4136929	not-for-merge	'refs/pull/2058/head' of https://github.com/apple/swift-nio
@@ -1165,7 +1168,7 @@ c9c2357dc629019caf7d3e16a106b0d560ee63c7	not-for-merge	'refs/pull/2328/head' of 
 2ca5f97eff667dbc0ad2f8808f0d0643865aa9d1	not-for-merge	'refs/pull/2333/head' of https://github.com/apple/swift-nio
 49c11325d989f1db781c8d0d59de224b0c388c94	not-for-merge	'refs/pull/2334/head' of https://github.com/apple/swift-nio
 6480fada0ec649bf4949174aca7e684b57c2d0c9	not-for-merge	'refs/pull/2335/head' of https://github.com/apple/swift-nio
-1744dcc09856e7a987bfe5257fd89fa7d7e2882c	not-for-merge	'refs/pull/2335/merge' of https://github.com/apple/swift-nio
+9baffc4dfd909c00107b3b3a562ac96bcc5b71aa	not-for-merge	'refs/pull/2335/merge' of https://github.com/apple/swift-nio
 0731f876918754350517ae0d718bb3601b663247	not-for-merge	'refs/pull/2336/head' of https://github.com/apple/swift-nio
 35e1f6da282d721d779d9aa6cb606e51ca1f1066	not-for-merge	'refs/pull/2337/head' of https://github.com/apple/swift-nio
 762cfd0c4dc208d55b1798178e0557fabc1e5ab5	not-for-merge	'refs/pull/2338/head' of https://github.com/apple/swift-nio
@@ -1331,7 +1334,7 @@ a272a54aa8d02e250540b350828b96ff05c0cb0e	not-for-merge	'refs/pull/2515/head' of 
 bbeb5c7dac0a6cd3fca30aa9c72d3b7298dd2173	not-for-merge	'refs/pull/2519/head' of https://github.com/apple/swift-nio
 76637b188bc090cda2bf0d47506440a4caadcb7b	not-for-merge	'refs/pull/252/head' of https://github.com/apple/swift-nio
 72542cd9b409df9e3ae1197553fb861eab599600	not-for-merge	'refs/pull/2520/head' of https://github.com/apple/swift-nio
-602e27cc583bdd5f1ca43b63efa6ce69c2e9c8c3	not-for-merge	'refs/pull/2520/merge' of https://github.com/apple/swift-nio
+df2b65c79dfba33e371442b374390b29029bd3da	not-for-merge	'refs/pull/2520/merge' of https://github.com/apple/swift-nio
 f3483cc4683a1295cfc7a169a857bb8960ef6441	not-for-merge	'refs/pull/2522/head' of https://github.com/apple/swift-nio
 4a94843e0cf55783b80cf018966b639a873db05f	not-for-merge	'refs/pull/2523/head' of https://github.com/apple/swift-nio
 25d736e0d018461e7127b85fd0b989cf4127b3e8	not-for-merge	'refs/pull/2524/head' of https://github.com/apple/swift-nio
@@ -1509,7 +1512,7 @@ a46988e007d1bc25c0f1eb3e6cbe771a68e3cbeb	not-for-merge	'refs/pull/273/head' of h
 c5c2e5c585eefe9ddef4aae4db7ad60390fff7c6	not-for-merge	'refs/pull/2730/head' of https://github.com/apple/swift-nio
 762a2119af15182e44c55fea0cc96596011ee726	not-for-merge	'refs/pull/2731/head' of https://github.com/apple/swift-nio
 79ec0d78345cb75ee491ece3eae17e6069f99cc7	not-for-merge	'refs/pull/2732/head' of https://github.com/apple/swift-nio
-f9efc0bfffebb74561111cfa1628ff90b5e14183	not-for-merge	'refs/pull/2732/merge' of https://github.com/apple/swift-nio
+d1e612190a93c7dc55de48d97e46ed4e843a440e	not-for-merge	'refs/pull/2732/merge' of https://github.com/apple/swift-nio
 f834912a5ada167c24432426e7c579c8dc6757c9	not-for-merge	'refs/pull/2733/head' of https://github.com/apple/swift-nio
 87c7c992c5b2816c2f3c62752c846c875eea1c25	not-for-merge	'refs/pull/2735/head' of https://github.com/apple/swift-nio
 95fe7c45360af52b39a8c5f145c2d28828024006	not-for-merge	'refs/pull/2737/head' of https://github.com/apple/swift-nio
@@ -1855,7 +1858,7 @@ d8f5820b2acbdf520c5c8399e87c1ae907bfe09c	not-for-merge	'refs/pull/3105/head' of 
 10066b5df96510f7eb84d19a638f75e16935863b	not-for-merge	'refs/pull/3107/head' of https://github.com/apple/swift-nio
 eeb236fce03721612281477daedfba4dc977773a	not-for-merge	'refs/pull/3108/head' of https://github.com/apple/swift-nio
 70b9306cf8914c4fc5fb3f1f39db16b1f31ec292	not-for-merge	'refs/pull/3109/head' of https://github.com/apple/swift-nio
-a4b07eacb2f4a4460970547cb4d3f837a998e319	not-for-merge	'refs/pull/3109/merge' of https://github.com/apple/swift-nio
+ce700dfeb3a3d2c541b84b8e89e06c3d63309563	not-for-merge	'refs/pull/3109/merge' of https://github.com/apple/swift-nio
 3d7dcf5252486107100f42342ae7d0b127a05208	not-for-merge	'refs/pull/311/head' of https://github.com/apple/swift-nio
 b3fb4e921fed2f59991fe88cf6573b55a0e85ad6	not-for-merge	'refs/pull/3110/head' of https://github.com/apple/swift-nio
 a33b585907c82831f484f88f696a0abba3bd28af	not-for-merge	'refs/pull/3111/head' of https://github.com/apple/swift-nio
@@ -1969,7 +1972,7 @@ c6075c098bf9b27bb1d0d420b33de6bc89adc622	not-for-merge	'refs/pull/3220/head' of 
 3910b8c5faf12e41e75983ca39d1dfebc83efb50	not-for-merge	'refs/pull/3221/head' of https://github.com/apple/swift-nio
 f08e4f3a06c54b21862d9cdc1be715c73040e0cd	not-for-merge	'refs/pull/3224/head' of https://github.com/apple/swift-nio
 ffcfbcb99f8b8460449629f6feee4f205022d05a	not-for-merge	'refs/pull/3225/head' of https://github.com/apple/swift-nio
-dab1107c1bef0188159e156744044c4504a6fcd9	not-for-merge	'refs/pull/3225/merge' of https://github.com/apple/swift-nio
+7490dfb00c4325d1434383ea9747cc90e3fd522b	not-for-merge	'refs/pull/3225/merge' of https://github.com/apple/swift-nio
 b11fa348297f3d7c2f6f5130a71138becbe82daa	not-for-merge	'refs/pull/3226/head' of https://github.com/apple/swift-nio
 5c9946074e4df518e255a7506a3a251a6ad4e1f5	not-for-merge	'refs/pull/3227/head' of https://github.com/apple/swift-nio
 1561d6ce550ab3c3d2b01f71959e0b9ea9ae5c85	not-for-merge	'refs/pull/3228/head' of https://github.com/apple/swift-nio
@@ -2089,7 +2092,7 @@ b79c82fb8162c42a39e27a6f00a120c2307b4d89	not-for-merge	'refs/pull/3341/head' of 
 a6f6872ae8c8a21a67ce915a5356d4ef5ccaf314	not-for-merge	'refs/pull/3344/head' of https://github.com/apple/swift-nio
 6f173ee4fe6dea65158d7e7483f5d0d7cce2fb40	not-for-merge	'refs/pull/3345/head' of https://github.com/apple/swift-nio
 f252f9983547d461a78ec1991829e3281312e1ba	not-for-merge	'refs/pull/3346/head' of https://github.com/apple/swift-nio
-86af2e336943a75106b2179a934e762250cf5679	not-for-merge	'refs/pull/3346/merge' of https://github.com/apple/swift-nio
+c9f4f2dc96d49f718b9e6fbe145f090d54a90360	not-for-merge	'refs/pull/3346/merge' of https://github.com/apple/swift-nio
 4a1a8876f745b1dd3c298b7eb5ee07a210cd6aaf	not-for-merge	'refs/pull/3347/head' of https://github.com/apple/swift-nio
 7bd4d8b7653683d8b2e82c83c24d03abccdc80f7	not-for-merge	'refs/pull/3348/head' of https://github.com/apple/swift-nio
 0ec7f4afacd0cf9987044625fba197fa28b1f793	not-for-merge	'refs/pull/3349/head' of https://github.com/apple/swift-nio
@@ -2125,12 +2128,12 @@ f1f267c03b0be2305d1a97256c0070444f05df24	not-for-merge	'refs/pull/337/head' of h
 98ed95681208524751772e6a2b335340a94429ec	not-for-merge	'refs/pull/3376/head' of https://github.com/apple/swift-nio
 62c1510d8801335c5b8580e5d2006e5152e07d32	not-for-merge	'refs/pull/3377/head' of https://github.com/apple/swift-nio
 80643347c06cf8614e608247c8192d40aed73a11	not-for-merge	'refs/pull/3378/head' of https://github.com/apple/swift-nio
-34e5d71f0cbb08fccb76e2ef4b5364a5e8ac6e9f	not-for-merge	'refs/pull/3378/merge' of https://github.com/apple/swift-nio
+fc95bd257d3671d1ec3e697eff480b15b2057598	not-for-merge	'refs/pull/3378/merge' of https://github.com/apple/swift-nio
 59852f0937c9ba62d78eced203bb8724b246d4e9	not-for-merge	'refs/pull/3379/head' of https://github.com/apple/swift-nio
 7ac528c0ce8a5a2a2191d07b8d3d31587602898f	not-for-merge	'refs/pull/338/head' of https://github.com/apple/swift-nio
 ddc87d48afc1839aff816d0f46a452aaabe4b630	not-for-merge	'refs/pull/3380/head' of https://github.com/apple/swift-nio
 5e5645cc17399cc9c343dbd2db56bbdba5ecbd27	not-for-merge	'refs/pull/3384/head' of https://github.com/apple/swift-nio
-e71771de0071bd8c886d51e1768b05edcf151999	not-for-merge	'refs/pull/3384/merge' of https://github.com/apple/swift-nio
+11d2217864e76c87c74809f2f2307b78bb5f946f	not-for-merge	'refs/pull/3384/merge' of https://github.com/apple/swift-nio
 5a21840e8901975ddb737624fec08a524cd24609	not-for-merge	'refs/pull/3385/head' of https://github.com/apple/swift-nio
 65fd5f94e61782c387a24a1e85f7be2bb953f415	not-for-merge	'refs/pull/3387/head' of https://github.com/apple/swift-nio
 a08fbb5b9eba2e14772034067212b201be5766ad	not-for-merge	'refs/pull/3388/head' of https://github.com/apple/swift-nio
@@ -2150,13 +2153,13 @@ b6bbd49ef9e88e2c16c899c7a555a393a94cd5fe	not-for-merge	'refs/pull/3397/head' of 
 71da5dcb836539842dd1e25851ecc88b7894f968	not-for-merge	'refs/pull/34/head' of https://github.com/apple/swift-nio
 e2bbb9d70b87bbb9e38b81b74bccb6dee0153968	not-for-merge	'refs/pull/340/head' of https://github.com/apple/swift-nio
 34bb1ad4823934119643ad5241e37b9e73b065c6	not-for-merge	'refs/pull/3400/head' of https://github.com/apple/swift-nio
-d888eb76113e5fec1b3f2e1c10068882b148f0e9	not-for-merge	'refs/pull/3400/merge' of https://github.com/apple/swift-nio
+0ddcb27d2336c2c08ea9376227e81127d60e9310	not-for-merge	'refs/pull/3400/merge' of https://github.com/apple/swift-nio
 8c2cc8e3ca84ba070b2176e6a77e80eff5ce8c7d	not-for-merge	'refs/pull/3401/head' of https://github.com/apple/swift-nio
 07884433a5c0e81972976b62ceb923e1970c094f	not-for-merge	'refs/pull/3405/head' of https://github.com/apple/swift-nio
 e489714d5ef219b01a3c730d4865552ca32fb6fe	not-for-merge	'refs/pull/3407/head' of https://github.com/apple/swift-nio
 2b4b9bae0804ea240882a3e5360c497d380f39a7	not-for-merge	'refs/pull/3408/head' of https://github.com/apple/swift-nio
 cd9cb74672682516678c38bbf678f4d611d55893	not-for-merge	'refs/pull/3409/head' of https://github.com/apple/swift-nio
-08fb6aa71eab6661d1045dab491c5c066bcc87fa	not-for-merge	'refs/pull/3409/merge' of https://github.com/apple/swift-nio
+4ea87201e4d5f98a417cd93a64e92265329ed52d	not-for-merge	'refs/pull/3409/merge' of https://github.com/apple/swift-nio
 01b5e71fd691b063ca2889cc41d679688e373adf	not-for-merge	'refs/pull/341/head' of https://github.com/apple/swift-nio
 8ceda55a4f1317d6f7cb3c2759ad80ebcdca3d26	not-for-merge	'refs/pull/3410/head' of https://github.com/apple/swift-nio
 83359c0c7a1ea32f56c62b6b6bb8dc79d3d74708	not-for-merge	'refs/pull/3411/head' of https://github.com/apple/swift-nio
@@ -2167,7 +2170,7 @@ cd9cb74672682516678c38bbf678f4d611d55893	not-for-merge	'refs/pull/3409/head' of 
 5ccd6dcc31ae9e6cdccdcd5d631a1dc44f70a8a7	not-for-merge	'refs/pull/3417/head' of https://github.com/apple/swift-nio
 4dbda63d4a61d08c151267824aed4796ce42d320	not-for-merge	'refs/pull/3418/head' of https://github.com/apple/swift-nio
 545dd58aa8c0ba5537aeae9f37295dddd6ef9b09	not-for-merge	'refs/pull/3419/head' of https://github.com/apple/swift-nio
-1c8ca30c611709d3a3bd5f277d86c04244c79ada	not-for-merge	'refs/pull/3419/merge' of https://github.com/apple/swift-nio
+b1c89d3facee29ad98ea755935c4a560c0a429d1	not-for-merge	'refs/pull/3419/merge' of https://github.com/apple/swift-nio
 f2a9219d1d044c1842efe1cf01638ab39eabe945	not-for-merge	'refs/pull/3420/head' of https://github.com/apple/swift-nio
 22ae45aa87049af1d28a39099a1a26f8ca1ffdee	not-for-merge	'refs/pull/3421/head' of https://github.com/apple/swift-nio
 0c76959cac4f680895a36bfd7dd1a34ecac14806	not-for-merge	'refs/pull/3422/head' of https://github.com/apple/swift-nio
@@ -2176,7 +2179,7 @@ f2a9219d1d044c1842efe1cf01638ab39eabe945	not-for-merge	'refs/pull/3420/head' of 
 5201267db0049c763d21cfd1a5e803506c2108a6	not-for-merge	'refs/pull/3425/head' of https://github.com/apple/swift-nio
 b46f587102b8873ec5ef0a4376ba0e4a6d957688	not-for-merge	'refs/pull/3426/head' of https://github.com/apple/swift-nio
 9b0565e1a196239a9a6fcff56d88842aa7757255	not-for-merge	'refs/pull/3427/head' of https://github.com/apple/swift-nio
-c94065796879f2236ed407cdae082434750f61e2	not-for-merge	'refs/pull/3427/merge' of https://github.com/apple/swift-nio
+51a3bb098824ca2b31d352a59cac6bdb78ae9027	not-for-merge	'refs/pull/3427/merge' of https://github.com/apple/swift-nio
 37a85a987d185582341fbe1c2fa78bd04168cce2	not-for-merge	'refs/pull/3428/head' of https://github.com/apple/swift-nio
 dd2d4db8d8c8a481927aee2e2d2edeba9b6f6228	not-for-merge	'refs/pull/3428/merge' of https://github.com/apple/swift-nio
 ba504757020dd0cb62871b09b7a3f1739104946d	not-for-merge	'refs/pull/3429/head' of https://github.com/apple/swift-nio
@@ -2184,10 +2187,9 @@ ba504757020dd0cb62871b09b7a3f1739104946d	not-for-merge	'refs/pull/3429/head' of 
 65824ced6bdf3c4f893c379989e7a9795d7d3469	not-for-merge	'refs/pull/343/merge' of https://github.com/apple/swift-nio
 0c52481331ad843b37a5f12e2bbece99d7b77a25	not-for-merge	'refs/pull/3430/head' of https://github.com/apple/swift-nio
 92517de20a5e6c631a007fb7fad82e6c05e74a56	not-for-merge	'refs/pull/3431/head' of https://github.com/apple/swift-nio
-b6808fc7f2f8c0d8de10724b6e079b294713b082	not-for-merge	'refs/pull/3433/head' of https://github.com/apple/swift-nio
-36221ec93597f40c7f66d7f80ca2af7c0729adea	not-for-merge	'refs/pull/3433/merge' of https://github.com/apple/swift-nio
+0fc10d1080f7c0e9823573ca3c26dffae3125c2d	not-for-merge	'refs/pull/3433/head' of https://github.com/apple/swift-nio
 1a294d517cbe6553ffd2f7ece5a85cec6735abc0	not-for-merge	'refs/pull/3434/head' of https://github.com/apple/swift-nio
-15e9e62fd71bcbba6021b23286b4c7bd0e62262f	not-for-merge	'refs/pull/3434/merge' of https://github.com/apple/swift-nio
+47ecf6d727e2481ff1db22587f39a12649cad875	not-for-merge	'refs/pull/3434/merge' of https://github.com/apple/swift-nio
 3a97d75ade1e5679b711b653ba8efb0891fd581e	not-for-merge	'refs/pull/3435/head' of https://github.com/apple/swift-nio
 948e15bca5adef447a95ffd083975a8d35f84c65	not-for-merge	'refs/pull/3436/head' of https://github.com/apple/swift-nio
 25942907787318dd8ffd885edaa2232d21d2e564	not-for-merge	'refs/pull/3437/head' of https://github.com/apple/swift-nio
@@ -2200,7 +2202,7 @@ b6808fc7f2f8c0d8de10724b6e079b294713b082	not-for-merge	'refs/pull/3433/head' of 
 71ae422cae33e3cd2c8d6beec278b7faf47df45a	not-for-merge	'refs/pull/3443/head' of https://github.com/apple/swift-nio
 1a5b417507368d84cb70c98f7bced5a43bcf07d7	not-for-merge	'refs/pull/3444/head' of https://github.com/apple/swift-nio
 9bf86f97e1cc2a29d824859c72ceb2d8337c6b55	not-for-merge	'refs/pull/3445/head' of https://github.com/apple/swift-nio
-ead2f3b132301ef6d88bab75995973c1445ebccb	not-for-merge	'refs/pull/3445/merge' of https://github.com/apple/swift-nio
+a562979084ad656a3d78a42772f463444fd476b4	not-for-merge	'refs/pull/3445/merge' of https://github.com/apple/swift-nio
 526e19f0b83622bccc909b8bfb7375cb48415f30	not-for-merge	'refs/pull/3446/head' of https://github.com/apple/swift-nio
 c34fc54035c90d4c318f521dc097a1a912af98c4	not-for-merge	'refs/pull/3447/head' of https://github.com/apple/swift-nio
 259d54094ba4120a8e2895d127991abef78787bd	not-for-merge	'refs/pull/3450/head' of https://github.com/apple/swift-nio
@@ -2223,13 +2225,13 @@ d387dcc71f57fafff8109977408faff9fa363b18	not-for-merge	'refs/pull/3466/head' of 
 a9a80216a31697bc0f419305b29e10bce7da8dad	not-for-merge	'refs/pull/3467/head' of https://github.com/apple/swift-nio
 2293ac8de22e16267ad6f9e77c481aa8374ba855	not-for-merge	'refs/pull/3468/head' of https://github.com/apple/swift-nio
 3a219f0303001cf2ff8c0f8dad2a1712ed8800ed	not-for-merge	'refs/pull/3469/head' of https://github.com/apple/swift-nio
-d09f29ee21b86fe5bc26b0357f9c3b9076b03b74	not-for-merge	'refs/pull/3469/merge' of https://github.com/apple/swift-nio
+4ab16f57047ff1c16b5e35342a6dc2d687bbdb50	not-for-merge	'refs/pull/3469/merge' of https://github.com/apple/swift-nio
 26c2345b57b359c51ad509b287cf6a89a7d04d61	not-for-merge	'refs/pull/347/head' of https://github.com/apple/swift-nio
 efe0c4d0a6a4ae84ce3a96f2b2d03231baaa6ad6	not-for-merge	'refs/pull/3470/head' of https://github.com/apple/swift-nio
 51a62bca607f340043f1c711c7e78cd36d065525	not-for-merge	'refs/pull/3471/head' of https://github.com/apple/swift-nio
 8d627a32bfde9db0d4594566a9f81c4aedee3505	not-for-merge	'refs/pull/3473/head' of https://github.com/apple/swift-nio
 45506534d3d0514b2bc1848f4cf1d41ea2a79bd7	not-for-merge	'refs/pull/3475/head' of https://github.com/apple/swift-nio
-aa45dd0046fedd9a43484f11c4e0b899ccf61f47	not-for-merge	'refs/pull/3475/merge' of https://github.com/apple/swift-nio
+932a3c02b8525467d52f9694efff6c45c0e02a95	not-for-merge	'refs/pull/3475/merge' of https://github.com/apple/swift-nio
 80ee46b11a45d5ac4e1272011b4a557776f577cd	not-for-merge	'refs/pull/3476/head' of https://github.com/apple/swift-nio
 8e83b889572200dfce713dd28cda096ddb9b9325	not-for-merge	'refs/pull/3477/head' of https://github.com/apple/swift-nio
 31db388a95c8c394d4bc6d2a3978bb897c1a57e1	not-for-merge	'refs/pull/3478/head' of https://github.com/apple/swift-nio
@@ -2240,10 +2242,10 @@ fb6db90adc590b94a7e9ee73dbf6643880249ee0	not-for-merge	'refs/pull/3483/head' of 
 c92ef921939cdfb883f8862e7493c5d08ac31d21	not-for-merge	'refs/pull/3484/head' of https://github.com/apple/swift-nio
 f9ffa9b5ccff1710e8536524ecce450f4057a77e	not-for-merge	'refs/pull/3485/head' of https://github.com/apple/swift-nio
 1ac6e00add02e6d91fe42deba1c44983f73e7384	not-for-merge	'refs/pull/3486/head' of https://github.com/apple/swift-nio
-29eb97b16d154830c0596a736e27a177e729e5e6	not-for-merge	'refs/pull/3487/head' of https://github.com/apple/swift-nio
-d687da8db2c05ff571ae1ab8580eba4eb59d1685	not-for-merge	'refs/pull/3487/merge' of https://github.com/apple/swift-nio
-01ca404dfd52fd471fd6b7c545e91abf62f759e6	not-for-merge	'refs/pull/3488/head' of https://github.com/apple/swift-nio
-088b388bd3ba1f354951ef2f514a4be2240fb03a	not-for-merge	'refs/pull/3488/merge' of https://github.com/apple/swift-nio
+dc707b383f329404da91a854165d909be3145270	not-for-merge	'refs/pull/3487/head' of https://github.com/apple/swift-nio
+10b13d3aa9d26830acb01dcb1e776adfbbcf8e72	not-for-merge	'refs/pull/3487/merge' of https://github.com/apple/swift-nio
+40f85980f33f83eb54838298a1ca694d47f15241	not-for-merge	'refs/pull/3488/head' of https://github.com/apple/swift-nio
+ebeefbd0a61424306d8c20fb13e1c90c2544e768	not-for-merge	'refs/pull/3488/merge' of https://github.com/apple/swift-nio
 9565b505b5f82f9c73192668ef91a2cba45c16df	not-for-merge	'refs/pull/3489/head' of https://github.com/apple/swift-nio
 c6303d1efd961d5ba027856682e1c99e46f3b946	not-for-merge	'refs/pull/349/head' of https://github.com/apple/swift-nio
 50ed9d4289fc457244d836885aab86607906d26a	not-for-merge	'refs/pull/3490/head' of https://github.com/apple/swift-nio
@@ -2258,13 +2260,12 @@ fee03e264c1d97b4cb2a2fb9e87aa4a6ad4111e1	not-for-merge	'refs/pull/3495/head' of 
 ab2410b383959f00b96296e0af7bfbfeb0d54a82	not-for-merge	'refs/pull/3499/head' of https://github.com/apple/swift-nio
 1a652a88439e9cbb90fdd34ccba49d510ecf54d3	not-for-merge	'refs/pull/35/head' of https://github.com/apple/swift-nio
 2f963a547619b7c9897f2bb2bad99ed266ff7ff4	not-for-merge	'refs/pull/3501/head' of https://github.com/apple/swift-nio
-49758388d7959cac828402d80afde9baf73c9c61	not-for-merge	'refs/pull/3501/merge' of https://github.com/apple/swift-nio
+7a2ce796615d8e1f482e45300f4a9c8ce1beed64	not-for-merge	'refs/pull/3501/merge' of https://github.com/apple/swift-nio
 e4f1897f15afebe97a8f7c91b4e7937463238206	not-for-merge	'refs/pull/3502/head' of https://github.com/apple/swift-nio
 ddac3e429da74608381f05d23b415be2f4ca2cca	not-for-merge	'refs/pull/3503/head' of https://github.com/apple/swift-nio
 d9e92d8b9bec1ae6c60f0464bfce0b86807c5641	not-for-merge	'refs/pull/3504/head' of https://github.com/apple/swift-nio
 5f3a0e344a40b534ad2ee552272aa9db2e9819fc	not-for-merge	'refs/pull/3505/head' of https://github.com/apple/swift-nio
-4905028d484b32ad72950924916b1fc0bd8cac1f	not-for-merge	'refs/pull/3506/head' of https://github.com/apple/swift-nio
-b2c995170fb0f6232bf0815232491a14ae474956	not-for-merge	'refs/pull/3506/merge' of https://github.com/apple/swift-nio
+4cf9e09ac0ac47f57229d519c518f5b15a75a613	not-for-merge	'refs/pull/3506/head' of https://github.com/apple/swift-nio
 a9cfc26b6d7659bfee746f791bbb9751f62117e0	not-for-merge	'refs/pull/3507/head' of https://github.com/apple/swift-nio
 c1a1628578b21586d816e7794579728ac8a0a3d6	not-for-merge	'refs/pull/3508/head' of https://github.com/apple/swift-nio
 10e00f07004eb0f7bf429614ec227318760ca4b4	not-for-merge	'refs/pull/3509/head' of https://github.com/apple/swift-nio
@@ -2312,41 +2313,128 @@ a09ea3857462cef5f79f6f51c9cabe6b7d1bcc1e	not-for-merge	'refs/pull/3547/head' of 
 e46b14ec5c06835b3f40e9ad58af281c5f4393a0	not-for-merge	'refs/pull/3550/head' of https://github.com/apple/swift-nio
 cd7d17e64c97bf14677fed9dae3a2f0b86b3e57d	not-for-merge	'refs/pull/3551/head' of https://github.com/apple/swift-nio
 c59413eadb002f0ea52664425b6811c35e78ed83	not-for-merge	'refs/pull/3552/head' of https://github.com/apple/swift-nio
-2f7b53079cff581dda9a53b91eb4d216a0874cf8	not-for-merge	'refs/pull/3552/merge' of https://github.com/apple/swift-nio
+b9497a5bda8d44a58b4818766c710d0855334ad7	not-for-merge	'refs/pull/3552/merge' of https://github.com/apple/swift-nio
 32d38502214558a5187142f3acbab8e8edacd292	not-for-merge	'refs/pull/3553/head' of https://github.com/apple/swift-nio
 c3844b423c5ddf085f02314d828d7914c50d4b3b	not-for-merge	'refs/pull/3554/head' of https://github.com/apple/swift-nio
 433878dc6648cacf106c62d1d3f7eac97f20546a	not-for-merge	'refs/pull/3555/head' of https://github.com/apple/swift-nio
 9c903b8c11b227d208ffb7ab95389284981acf8f	not-for-merge	'refs/pull/3556/head' of https://github.com/apple/swift-nio
 2e1d2cfa0884d164fb7a1a78a354ba20794fed2b	not-for-merge	'refs/pull/3557/head' of https://github.com/apple/swift-nio
-fd5a42187c8514e604e4088905b7e9240ac06a1d	not-for-merge	'refs/pull/3558/head' of https://github.com/apple/swift-nio
-45af4dece3c81b5b5a47fb1130a427adc6b8055f	not-for-merge	'refs/pull/3558/merge' of https://github.com/apple/swift-nio
+ad1e79654917d74ad189835a46d8bb1892d71802	not-for-merge	'refs/pull/3558/head' of https://github.com/apple/swift-nio
 077e4e33351c6025396b2ae6ce55e30c09d84387	not-for-merge	'refs/pull/356/head' of https://github.com/apple/swift-nio
 d49ab643d7f3224c2518137cdcfda680ac4614b5	not-for-merge	'refs/pull/3560/head' of https://github.com/apple/swift-nio
 59f6498fc41211f6a3d09ef91227c14258b4bc74	not-for-merge	'refs/pull/3561/head' of https://github.com/apple/swift-nio
-8b2f0aaedef079632c7f6ecbebba8d935cfa5d04	not-for-merge	'refs/pull/3561/merge' of https://github.com/apple/swift-nio
+488fff9ce266b8271f1896695f021254a9fb019c	not-for-merge	'refs/pull/3561/merge' of https://github.com/apple/swift-nio
 206ac198f564638ccf04909692e2e8bab6ae822c	not-for-merge	'refs/pull/3562/head' of https://github.com/apple/swift-nio
-b2c478153931a5215755da3bdf96dec173b98404	not-for-merge	'refs/pull/3563/head' of https://github.com/apple/swift-nio
-85be9157ffccc8bef669318ac08c005cbf1fd2d0	not-for-merge	'refs/pull/3563/merge' of https://github.com/apple/swift-nio
+eb5ab56ea81209ca0695666ff90c89fdefd3dde7	not-for-merge	'refs/pull/3563/head' of https://github.com/apple/swift-nio
 8356eef4bfe2bc1cb55563f0ffa93fd54702e96e	not-for-merge	'refs/pull/3564/head' of https://github.com/apple/swift-nio
 d8099c9d4aa95df397fce8e077e9e14bbcae2740	not-for-merge	'refs/pull/3565/head' of https://github.com/apple/swift-nio
 194fb54dc07ec70c18cd726a884f7ad458d45278	not-for-merge	'refs/pull/3566/head' of https://github.com/apple/swift-nio
-cb6c7ef080943ecda1ce03fef9e6671f471bfb53	not-for-merge	'refs/pull/3567/head' of https://github.com/apple/swift-nio
-1ed3ac37f837458f1426eb0fbabc5f53618cdf74	not-for-merge	'refs/pull/3567/merge' of https://github.com/apple/swift-nio
+4125713dd7637fa121cd39e147ca1f988e4136e0	not-for-merge	'refs/pull/3567/head' of https://github.com/apple/swift-nio
 7d75ac29e50d32cf4f3ad38bc2c46854304fda87	not-for-merge	'refs/pull/3568/head' of https://github.com/apple/swift-nio
-b725fd454e939680ccc84a7ce4e1bbb08a694577	not-for-merge	'refs/pull/3568/merge' of https://github.com/apple/swift-nio
 975617ef70d842b133fac9e1a9947d04aaa2df57	not-for-merge	'refs/pull/3569/head' of https://github.com/apple/swift-nio
 0e92e7e0f055146015cce0e374d6a0fb287793f1	not-for-merge	'refs/pull/357/head' of https://github.com/apple/swift-nio
 0fc0e4e738f9861e343b11cfdf8144afdfdce764	not-for-merge	'refs/pull/3570/head' of https://github.com/apple/swift-nio
 6e3c972757a7cc58249084db0caa11b578870857	not-for-merge	'refs/pull/3571/head' of https://github.com/apple/swift-nio
+47e48ba2d9df01a88736aa14731ea27d5ea4180a	not-for-merge	'refs/pull/3572/head' of https://github.com/apple/swift-nio
+eb52bc9b4cc748bdb3d6946cb5fb04c35809362d	not-for-merge	'refs/pull/3573/head' of https://github.com/apple/swift-nio
+4726e4cd4c819edd334bb58f5e4c34a56e4593c1	not-for-merge	'refs/pull/3574/head' of https://github.com/apple/swift-nio
+efe8826fbd0129397b864b3cdabcf6ddf2ba6735	not-for-merge	'refs/pull/3575/head' of https://github.com/apple/swift-nio
+6e13ea267c8e50e9d8ee97d74e1e754bdfd88a35	not-for-merge	'refs/pull/3577/head' of https://github.com/apple/swift-nio
+9ee9511cdb8051d3be430e5a89e74fdfe6fc588a	not-for-merge	'refs/pull/3578/head' of https://github.com/apple/swift-nio
+2a4689216e5676e222e88ac6b8fb89e0521ce03b	not-for-merge	'refs/pull/3579/head' of https://github.com/apple/swift-nio
 823df29a47a49677431415a63ed85055be7638a1	not-for-merge	'refs/pull/358/head' of https://github.com/apple/swift-nio
+ffdf92e810f629e45cde913599bf8cb5b110d2a3	not-for-merge	'refs/pull/3580/head' of https://github.com/apple/swift-nio
+b877d478fa832f9d192a66522fc3f2c96cb2870b	not-for-merge	'refs/pull/3581/head' of https://github.com/apple/swift-nio
+59838114bd7ae997b616ef6d2605d33e64bafff7	not-for-merge	'refs/pull/3583/head' of https://github.com/apple/swift-nio
+dde08da2bf70c2fef39f3b479e974e993699af0a	not-for-merge	'refs/pull/3584/head' of https://github.com/apple/swift-nio
+63f7afd6582340616c6c296af234345794c52ca5	not-for-merge	'refs/pull/3585/head' of https://github.com/apple/swift-nio
+8a25821ad6b4d1f51a4adafaeb25c82f438af113	not-for-merge	'refs/pull/3586/head' of https://github.com/apple/swift-nio
+2965662ffdebc8d83df269b93fce32d9aa17725c	not-for-merge	'refs/pull/3587/head' of https://github.com/apple/swift-nio
+022fb07639d0be38b732dc81e63d80a44bbd533e	not-for-merge	'refs/pull/3588/head' of https://github.com/apple/swift-nio
+d8c034e3347d0390a4664d77bdb236700ce16880	not-for-merge	'refs/pull/3588/merge' of https://github.com/apple/swift-nio
+d124f853355d771375cb2736ebd64032f4125126	not-for-merge	'refs/pull/3589/head' of https://github.com/apple/swift-nio
 f2ca0e295a76821976e79a9329b13a5de38d259a	not-for-merge	'refs/pull/359/head' of https://github.com/apple/swift-nio
+cfe6cb57c2508f5ce0d71c40c5474193ba3019cb	not-for-merge	'refs/pull/3590/head' of https://github.com/apple/swift-nio
+5d955b776215381e39a7cf508c453283d43c2db9	not-for-merge	'refs/pull/3591/head' of https://github.com/apple/swift-nio
+07a8d9ee39b265ea6221c4511dcb1bf30602c1be	not-for-merge	'refs/pull/3592/head' of https://github.com/apple/swift-nio
+d658b7700a54fef5324eb3d716b87b5fe1179ac1	not-for-merge	'refs/pull/3593/head' of https://github.com/apple/swift-nio
+efbfccd5b9a389142505ebabce2d472153f7abaf	not-for-merge	'refs/pull/3594/head' of https://github.com/apple/swift-nio
+7682a0bfb9c3ca02b7038d1aed281a4048fafa8a	not-for-merge	'refs/pull/3595/head' of https://github.com/apple/swift-nio
+a01c52a22bf96bfb6bc255740599bac288988372	not-for-merge	'refs/pull/3597/head' of https://github.com/apple/swift-nio
+245270aa7d92a2b98b17e27f675b98fea8275045	not-for-merge	'refs/pull/3598/head' of https://github.com/apple/swift-nio
+e912bfd8de641ff5f31c9c642685eff293b6e91d	not-for-merge	'refs/pull/3599/head' of https://github.com/apple/swift-nio
 1124dde0d9a637dcbf93bd82a1e7894e82208af2	not-for-merge	'refs/pull/36/head' of https://github.com/apple/swift-nio
 fe57e9aa47e040033225089ecc03e5e4dc87e55b	not-for-merge	'refs/pull/360/head' of https://github.com/apple/swift-nio
+369b5b4e1ad23323740f8af8a44888895ca72704	not-for-merge	'refs/pull/3600/head' of https://github.com/apple/swift-nio
+5746ba1c0a078f4f182cb3cedb8547be6d9c7172	not-for-merge	'refs/pull/3601/head' of https://github.com/apple/swift-nio
+3d6f2e658119f0023347b1f4ade195d5b381d0cb	not-for-merge	'refs/pull/3602/head' of https://github.com/apple/swift-nio
+16ba6cb022a319bf5131e9b17ae55c89f85c72b9	not-for-merge	'refs/pull/3603/head' of https://github.com/apple/swift-nio
+752ceb5b3587e7505927c4eaa2cf0852872768ee	not-for-merge	'refs/pull/3604/head' of https://github.com/apple/swift-nio
+b722cfcd705d1ea2a143f53979350910783246ba	not-for-merge	'refs/pull/3604/merge' of https://github.com/apple/swift-nio
+752ceb5b3587e7505927c4eaa2cf0852872768ee	not-for-merge	'refs/pull/3605/head' of https://github.com/apple/swift-nio
+2827198fad6670e3f701281a9b33621a9d7ffdff	not-for-merge	'refs/pull/3606/head' of https://github.com/apple/swift-nio
+9ad2f3ab4287f8b2deee36c80f9fa724a8bd462b	not-for-merge	'refs/pull/3607/head' of https://github.com/apple/swift-nio
+46b5b629d55018e855ff54117227c4c2a660ac90	not-for-merge	'refs/pull/3609/head' of https://github.com/apple/swift-nio
 89fbc766134ec894633b26c463ece1934c74d05d	not-for-merge	'refs/pull/361/head' of https://github.com/apple/swift-nio
+2a8c8bf050a914c8a6c7f4562be12b4e90717e72	not-for-merge	'refs/pull/3610/head' of https://github.com/apple/swift-nio
+dc286644b95cd099cb6262e32432574e870f1439	not-for-merge	'refs/pull/3611/head' of https://github.com/apple/swift-nio
+bb68e520f6cf4fafcf61944d4c16f39109c4d607	not-for-merge	'refs/pull/3611/merge' of https://github.com/apple/swift-nio
+b1393d4e91f6a9d550e8ab17f394b7e0de2bfd37	not-for-merge	'refs/pull/3612/head' of https://github.com/apple/swift-nio
+f86ab82c1acefc976bd95870161fb98b69957436	not-for-merge	'refs/pull/3617/head' of https://github.com/apple/swift-nio
+74ad8f3fd29b26d3a3f318c7ddc30bcb9c647dc6	not-for-merge	'refs/pull/3618/head' of https://github.com/apple/swift-nio
+826d998c8c76345aa7b7ce56916e7c4ca68e7561	not-for-merge	'refs/pull/3619/head' of https://github.com/apple/swift-nio
 564a3cabfc5eea4cd7cbc5586e474835d041c81f	not-for-merge	'refs/pull/362/head' of https://github.com/apple/swift-nio
+9770c3a7c337af9fd729fa4f84df9b35702dc8e8	not-for-merge	'refs/pull/3620/head' of https://github.com/apple/swift-nio
+c3e2231d98dfdb61c97301570afe8d61c26e81c0	not-for-merge	'refs/pull/3620/merge' of https://github.com/apple/swift-nio
+131e2b0c8ef29bc00d3b64dd66175cce2312f3bf	not-for-merge	'refs/pull/3621/head' of https://github.com/apple/swift-nio
+2f893d40636f528d8d49f55bdc0c4f65f3603211	not-for-merge	'refs/pull/3623/head' of https://github.com/apple/swift-nio
+d328680f06c83c7aa2ae3c11341c34de7ed1df2f	not-for-merge	'refs/pull/3624/head' of https://github.com/apple/swift-nio
+f16c4ce8474ced4d2fe9446339265331cc5fdb67	not-for-merge	'refs/pull/3625/head' of https://github.com/apple/swift-nio
+2e19d76835a24468e24c90296ce98fec6d70af75	not-for-merge	'refs/pull/3626/head' of https://github.com/apple/swift-nio
+fc02b70216e7b9a41b061448004c2f2efba7f831	not-for-merge	'refs/pull/3627/head' of https://github.com/apple/swift-nio
+ab9f6d89104cd2b87a9ca85c4388940be0f78d0f	not-for-merge	'refs/pull/3628/head' of https://github.com/apple/swift-nio
+850816d60d1a03f1f8b4172244c169da5265aefd	not-for-merge	'refs/pull/3629/head' of https://github.com/apple/swift-nio
+69b277cd5d83a89e10d8f6f81e70537c9289e0d5	not-for-merge	'refs/pull/3629/merge' of https://github.com/apple/swift-nio
 d6613df05c97034acde7ddb70221888242040602	not-for-merge	'refs/pull/363/head' of https://github.com/apple/swift-nio
+243f85783108f196ddad1db6d0b9f57a20cda8f3	not-for-merge	'refs/pull/3631/head' of https://github.com/apple/swift-nio
+81cf65df0c40e148d5d9d328a39ead09617a20dc	not-for-merge	'refs/pull/3632/head' of https://github.com/apple/swift-nio
+6e58bfbe908b34f2479fab44aa7cb1f680b08319	not-for-merge	'refs/pull/3633/head' of https://github.com/apple/swift-nio
+b130f737c31e47c570104da97fa150cd4c42dcde	not-for-merge	'refs/pull/3634/head' of https://github.com/apple/swift-nio
+df9e782b59953dd4109bbed022b47cd8bdd97d21	not-for-merge	'refs/pull/3634/merge' of https://github.com/apple/swift-nio
+ced5e1ac283f2e08d750b60d81764211778459ce	not-for-merge	'refs/pull/3635/head' of https://github.com/apple/swift-nio
+e3d19b4c276fa7efac4aeeb60984462c3a8d000d	not-for-merge	'refs/pull/3635/merge' of https://github.com/apple/swift-nio
+102749aa3aa11f4d056d7479909b661a20dc8746	not-for-merge	'refs/pull/3636/head' of https://github.com/apple/swift-nio
+b18cab07a8369d19f33e3b210f9c04f3c15e8c07	not-for-merge	'refs/pull/3636/merge' of https://github.com/apple/swift-nio
+1072435b2f1d681bad090193e078f4db47fcb8ba	not-for-merge	'refs/pull/3637/head' of https://github.com/apple/swift-nio
+6b6cefc7a9a8ec774e5b2df578c6a807b791d24e	not-for-merge	'refs/pull/3637/merge' of https://github.com/apple/swift-nio
+ae178243873ad3d67f3b5e2fcc15374de84f5cd2	not-for-merge	'refs/pull/3638/head' of https://github.com/apple/swift-nio
+535c21af8a645a3612985b6b4bc0324900f010b5	not-for-merge	'refs/pull/3639/head' of https://github.com/apple/swift-nio
+d7467844c74a490308711ace80114cf86ad28613	not-for-merge	'refs/pull/3640/head' of https://github.com/apple/swift-nio
+0f41028ee0d1212fa4d6d179b49a108ef94b2903	not-for-merge	'refs/pull/3642/head' of https://github.com/apple/swift-nio
+cc10d273d638b91301f1f00915766ba4ba95568e	not-for-merge	'refs/pull/3642/merge' of https://github.com/apple/swift-nio
+7baa3ec22e01185d4152d27e4e19d15fa746cfe6	not-for-merge	'refs/pull/3643/head' of https://github.com/apple/swift-nio
+3108542576acc40f91b58d28d9b792a10ae4a116	not-for-merge	'refs/pull/3643/merge' of https://github.com/apple/swift-nio
+ae974242dd81294269968fed988f35591ded6162	not-for-merge	'refs/pull/3644/head' of https://github.com/apple/swift-nio
+ff77d514ec739708ef6e1b2be5ecda3c582285c2	not-for-merge	'refs/pull/3645/head' of https://github.com/apple/swift-nio
+328560597adfc5bd6aa065dc4cc9aedd51056ede	not-for-merge	'refs/pull/3646/head' of https://github.com/apple/swift-nio
+0bedf0ccc264f19b4517e08d0515a6f80e24643c	not-for-merge	'refs/pull/3649/head' of https://github.com/apple/swift-nio
 b1acdeabdf06c3146efa2878003743029d9214c8	not-for-merge	'refs/pull/365/head' of https://github.com/apple/swift-nio
+b003004947449be4b1068c7e88ef2eaaa35648a7	not-for-merge	'refs/pull/3651/head' of https://github.com/apple/swift-nio
+9bb154e8c3f2084b27a69e6fc07f5b10c57bff69	not-for-merge	'refs/pull/3652/head' of https://github.com/apple/swift-nio
+15c83769313433bce2b97cd6431aa6783d35da2e	not-for-merge	'refs/pull/3652/merge' of https://github.com/apple/swift-nio
+fd679f5f01ed71cd3d4203d7fa5b67c049ace185	not-for-merge	'refs/pull/3653/head' of https://github.com/apple/swift-nio
+a95fa3e9cacde9c1cf5947f6a972eb86f6b718c1	not-for-merge	'refs/pull/3653/merge' of https://github.com/apple/swift-nio
+ba458c02d23d34842036a2d80b05d7583214d0dd	not-for-merge	'refs/pull/3654/head' of https://github.com/apple/swift-nio
+dbce436d988a80ecb4f2486c3ae30bd2f5bc029c	not-for-merge	'refs/pull/3654/merge' of https://github.com/apple/swift-nio
+1ef50f01d9d24b3480fb16e4a464b093311a0509	not-for-merge	'refs/pull/3656/head' of https://github.com/apple/swift-nio
+1799dadf60d31184f762f61dd25b92ef482f380d	not-for-merge	'refs/pull/3656/merge' of https://github.com/apple/swift-nio
+c15ea3e31afbafdcc80a0be16f3b58cfab74d977	not-for-merge	'refs/pull/3658/head' of https://github.com/apple/swift-nio
+722edd699d292e8acb1ddceef34de6c602b9bd90	not-for-merge	'refs/pull/3659/head' of https://github.com/apple/swift-nio
 b8782f7bf7f5b2c1c4420e34200fdfc9e80f5042	not-for-merge	'refs/pull/366/head' of https://github.com/apple/swift-nio
+271cff57bd0645fe5dddad68e4a13bb28963ea93	not-for-merge	'refs/pull/3661/head' of https://github.com/apple/swift-nio
+ac0e8fe79eb0748a59f7d5523d218a917c118d5f	not-for-merge	'refs/pull/3662/head' of https://github.com/apple/swift-nio
+e25a0c5ec54475306bd134d08d363f2effbc9cf6	not-for-merge	'refs/pull/3663/head' of https://github.com/apple/swift-nio
+d953f38e04a07839fcb7f645d8652563620eb7d7	not-for-merge	'refs/pull/3663/merge' of https://github.com/apple/swift-nio
 6acf4a1144f77b6dd55d5d87e8435ee60f469dd8	not-for-merge	'refs/pull/367/head' of https://github.com/apple/swift-nio
 99a8154f27b0421316e74dd6811b90d1ac4aea49	not-for-merge	'refs/pull/368/head' of https://github.com/apple/swift-nio
 f6ad5cc77e14254c22a4fffddbb53e3b51515e36	not-for-merge	'refs/pull/369/head' of https://github.com/apple/swift-nio
@@ -2913,6 +3001,11 @@ c07fea1aa5fa8147a4f43929fff6d71ec17f01fb	not-for-merge	tag '2.0.1' of https://gi
 b2be49ada3d2cf3824e038505be32230d6e62893	not-for-merge	tag '2.1.1' of https://github.com/apple/swift-nio
 bc661cbb771328e09faa65432628e9ff6fd333d5	not-for-merge	tag '2.10.0' of https://github.com/apple/swift-nio
 ff01888051cd7efceb1bf8319c1dd3986c4bf6fc	not-for-merge	tag '2.10.1' of https://github.com/apple/swift-nio
+57c0a08a331aaea9f5d7a932ad94ef43be942a95	not-for-merge	tag '2.100.0' of https://github.com/apple/swift-nio
+77b84ac2cd2ac9e4ac67d19f045fd5b434f56967	not-for-merge	tag '2.101.0' of https://github.com/apple/swift-nio
+a8e036cb8628fcc1ff67dfec6ce8168617172c9b	not-for-merge	tag '2.101.1' of https://github.com/apple/swift-nio
+cd3e1152083706d77b223fb29110e590efcc70c0	not-for-merge	tag '2.101.2' of https://github.com/apple/swift-nio
+0b18836bd8b0162e7e17a995a3fbee20ed8f3b2b	not-for-merge	tag '2.101.3' of https://github.com/apple/swift-nio
 e208ab9555ffb5fefb58cb5cb17df0f9fe9ee47e	not-for-merge	tag '2.11.0' of https://github.com/apple/swift-nio
 3f04a5c056fa52e01b9ef43240988de792461e81	not-for-merge	tag '2.11.1' of https://github.com/apple/swift-nio
 f6487a11d80bfb9a0a0a752b7442847c7e3a8253	not-for-merge	tag '2.12.0' of https://github.com/apple/swift-nio
@@ -3039,3 +3132,5 @@ e932d3c4d8f77433c8f7093b5ebcbf91463948a0	not-for-merge	tag '2.95.0' of https://g
 b31565862a8f39866af50bc6676160d8dda7de35	not-for-merge	tag '2.96.0' of https://github.com/apple/swift-nio
 bdf004b44f77c56fca752cd1cf243c802f8469c9	not-for-merge	tag '2.97.0' of https://github.com/apple/swift-nio
 558f24a4647193b5a0e2104031b71c55d31ff83a	not-for-merge	tag '2.97.1' of https://github.com/apple/swift-nio
+cd6710454f25733900e133c6caf5188952763c36	not-for-merge	tag '2.98.0' of https://github.com/apple/swift-nio
+f71c8d2a5e74a2c6d11a0fbe324774b5d6084237	not-for-merge	tag '2.99.0' of https://github.com/apple/swift-nio

@@ -1,12 +1,10 @@
 22f93480ddd8009d55ff3d0a383383420a7e1c27	not-for-merge	branch 'bj/use-an-aspect-hint-instead-of-the-swift_module-tag' of https://github.com/jpsim/Yams
 5f525b9286de8e29c8ab3f6089cbb629ad9cc649	not-for-merge	branch 'depend_on_foundation_essentials' of https://github.com/jpsim/Yams
-19cb6c7c9373550cea869835e13be98b47fb4834	not-for-merge	branch 'dependabot/bundler/activesupport-7.2.3.1' of https://github.com/jpsim/Yams
-100ba6f069a1a4ce4d5f54db4a11d41185bb9bd1	not-for-merge	branch 'dependabot/bundler/addressable-2.9.0' of https://github.com/jpsim/Yams
-f5be915c5e7527addd7fd06221512bbfb351ea0f	not-for-merge	branch 'dependabot/bundler/json-2.19.2' of https://github.com/jpsim/Yams
-5ec2b206675887ed5783385e7e34493a5ce1ce84	not-for-merge	branch 'gh-pages' of https://github.com/jpsim/Yams
+b2c117db2a989aea5b49bc4a131dfa24e21578d2	not-for-merge	branch 'dependabot/bundler/concurrent-ruby-1.3.7' of https://github.com/jpsim/Yams
+8f4f6510795114761ff3e767b92fc0f75e06c30f	not-for-merge	branch 'gh-pages' of https://github.com/jpsim/Yams
 1f5cc7ac33a8f134b007e1d91b9502a68a4693fc	not-for-merge	branch 'jp-no-foundation' of https://github.com/jpsim/Yams
 a99c294290caffd7d5acf52fdc9bd5746b613b69	not-for-merge	branch 'jp-swiftlint-deadcode' of https://github.com/jpsim/Yams
-1c0fd023ac88240220147360e9ccd671974d5b9a	not-for-merge	branch 'main' of https://github.com/jpsim/Yams
+df801bc4f158f107035d2e14f6d0d8d31eb31ddb	not-for-merge	branch 'main' of https://github.com/jpsim/Yams
 b6ef8cc0d6a0a11f76b2120189f80ace182acf13	not-for-merge	branch 'nn-key-coding-strategy-2' of https://github.com/jpsim/Yams
 e6795b346147a64f492eddd771fc185dbcf79480	not-for-merge	branch 'rules_xcodeproj' of https://github.com/jpsim/Yams
 79b7985649309f3643df0fb78e697e73fe83cc87	not-for-merge	branch 'use-swift-dtoa' of https://github.com/jpsim/Yams
@@ -304,7 +302,7 @@ af1695910a9bd97a90f1371ffd82c73ef7aa1fea	not-for-merge	'refs/pull/431/head' of h
 e5b27bf62cb6b13e413076a55a4c5c7b609130bf	not-for-merge	'refs/pull/432/head' of https://github.com/jpsim/Yams
 19092535b4fa35b64fad556a7537a1a5633971a1	not-for-merge	'refs/pull/433/head' of https://github.com/jpsim/Yams
 aa95fb6806b6d0be2fd6fe4b4c2bda0a3ebe407d	not-for-merge	'refs/pull/434/head' of https://github.com/jpsim/Yams
-47cc328b96b6c0403d35211852fa49314d3967ad	not-for-merge	'refs/pull/434/merge' of https://github.com/jpsim/Yams
+aaf309fe1eede0cc39de9da54d2bbe417292a37d	not-for-merge	'refs/pull/434/merge' of https://github.com/jpsim/Yams
 269be3c94b32a15613a9b643f97bef5c517d0d85	not-for-merge	'refs/pull/435/head' of https://github.com/jpsim/Yams
 4ab833c9b1e3fdaabf9b71b84e801dcf38436f79	not-for-merge	'refs/pull/436/head' of https://github.com/jpsim/Yams
 c8b1aabcfb18486345bbd3803103acff321f6013	not-for-merge	'refs/pull/437/head' of https://github.com/jpsim/Yams
@@ -322,7 +320,7 @@ c5af347c0cf2fa33e56dc0fe9b274a4239401d4d	not-for-merge	'refs/pull/449/head' of h
 936eb2f899897c04e6689c88ded3d9f49afbeddb	not-for-merge	'refs/pull/45/head' of https://github.com/jpsim/Yams
 8da2672fdc7886dadc943b778a0c65672d8d9f84	not-for-merge	'refs/pull/450/head' of https://github.com/jpsim/Yams
 fb676da5b91f677ab8e8d06b7fcde45b25181531	not-for-merge	'refs/pull/452/head' of https://github.com/jpsim/Yams
-e915898e5d4eec6522047eef7ddbfd850daf81bb	not-for-merge	'refs/pull/452/merge' of https://github.com/jpsim/Yams
+ed915827325d94f3b0b816be7cf56f7da74e3c09	not-for-merge	'refs/pull/452/merge' of https://github.com/jpsim/Yams
 5f525b9286de8e29c8ab3f6089cbb629ad9cc649	not-for-merge	'refs/pull/453/head' of https://github.com/jpsim/Yams
 eb4c543d76b38d5faa893798cead3429e28409f5	not-for-merge	'refs/pull/454/head' of https://github.com/jpsim/Yams
 ea41c9d6282305368cb375cfa12505f702acce9e	not-for-merge	'refs/pull/455/head' of https://github.com/jpsim/Yams
@@ -338,25 +336,25 @@ a0a73b8496733f0d8011687310bc0ba45438478c	not-for-merge	'refs/pull/463/head' of h
 c63a510b1fc4f10d74afd44f22cf0379c6664d69	not-for-merge	'refs/pull/464/head' of https://github.com/jpsim/Yams
 618379e1332387415d2f735ddd0db5bbb23a828d	not-for-merge	'refs/pull/465/head' of https://github.com/jpsim/Yams
 87f0ced9f9682d2b5bb1ae1544a311b663abdd33	not-for-merge	'refs/pull/467/head' of https://github.com/jpsim/Yams
-cb187f9470f3a4b943de3b3ff10ef6968bde8a2b	not-for-merge	'refs/pull/467/merge' of https://github.com/jpsim/Yams
 64af0276c5629dcbe89a960c47545cc4317da290	not-for-merge	'refs/pull/468/head' of https://github.com/jpsim/Yams
 4e568a19e7554b6e7b622822884e86a12865cecf	not-for-merge	'refs/pull/469/head' of https://github.com/jpsim/Yams
 6714123433fda582c5920ba4aa5e2f99876edd8b	not-for-merge	'refs/pull/47/head' of https://github.com/jpsim/Yams
-5e596097c6820b12049085c5e17a3ad7f897d312	not-for-merge	'refs/pull/470/head' of https://github.com/jpsim/Yams
-d3d3f6006e701f16d33e8d882a03af9051fb0e5d	not-for-merge	'refs/pull/470/merge' of https://github.com/jpsim/Yams
-cfaf41a4ed5a7e8930e72a70e1c0c627b292ab07	not-for-merge	'refs/pull/472/head' of https://github.com/jpsim/Yams
-ab41295c8bcb68c94cf1ccce572497cbc50351e8	not-for-merge	'refs/pull/472/merge' of https://github.com/jpsim/Yams
+6df8512a09e8a3f8f5c1e9d4805ae2176ffa7b65	not-for-merge	'refs/pull/470/head' of https://github.com/jpsim/Yams
+6c73daf27ee84759677859bd4ada991d75f74380	not-for-merge	'refs/pull/470/merge' of https://github.com/jpsim/Yams
+8b9ef45f38b9cf5e91f2eada5d3346152368c485	not-for-merge	'refs/pull/472/head' of https://github.com/jpsim/Yams
 f5be915c5e7527addd7fd06221512bbfb351ea0f	not-for-merge	'refs/pull/474/head' of https://github.com/jpsim/Yams
-12f8a6fdb7e102c1a2da4bf3583790430573e1aa	not-for-merge	'refs/pull/474/merge' of https://github.com/jpsim/Yams
 19cb6c7c9373550cea869835e13be98b47fb4834	not-for-merge	'refs/pull/475/head' of https://github.com/jpsim/Yams
-9621f2b3b3565dd5192b19943b2ad30f2c83cafa	not-for-merge	'refs/pull/475/merge' of https://github.com/jpsim/Yams
-72c68ab3c3c398997a418cb5e8650caf7035b94a	not-for-merge	'refs/pull/476/head' of https://github.com/jpsim/Yams
-3d8da245af6f3e0287fa65de3df8fe067ef11160	not-for-merge	'refs/pull/476/merge' of https://github.com/jpsim/Yams
+19d9874c3b4c93d9520ac22fe4274c5164aff920	not-for-merge	'refs/pull/476/head' of https://github.com/jpsim/Yams
+6c2abd97943314054c963d78e5ffab09f836823c	not-for-merge	'refs/pull/476/merge' of https://github.com/jpsim/Yams
 88b2d18b44e5ca171e5d3b0dd2bdd3afa8386a23	not-for-merge	'refs/pull/477/head' of https://github.com/jpsim/Yams
-89c2f8a5eb9d1f42b63b5bcbf6387221e8fefd79	not-for-merge	'refs/pull/477/merge' of https://github.com/jpsim/Yams
 100ba6f069a1a4ce4d5f54db4a11d41185bb9bd1	not-for-merge	'refs/pull/478/head' of https://github.com/jpsim/Yams
-92e9dfc838f9f8799cf0168372fdccf2709e66d8	not-for-merge	'refs/pull/478/merge' of https://github.com/jpsim/Yams
 b6d12c47d5d33100c08e042fd9883f740ee5de26	not-for-merge	'refs/pull/48/head' of https://github.com/jpsim/Yams
+680085a11e1cb7c9ae7ae5554e67bfd4f56a1445	not-for-merge	'refs/pull/480/head' of https://github.com/jpsim/Yams
+a5a5093b1ad857e954ff2b1a334dbc95929704f2	not-for-merge	'refs/pull/481/head' of https://github.com/jpsim/Yams
+0020d4dd546280b9ba6e475312feb21f117e19a0	not-for-merge	'refs/pull/482/head' of https://github.com/jpsim/Yams
+533eae8ac7a8959b51ad6ad1186a3c8de5f24113	not-for-merge	'refs/pull/483/head' of https://github.com/jpsim/Yams
+b2c117db2a989aea5b49bc4a131dfa24e21578d2	not-for-merge	'refs/pull/484/head' of https://github.com/jpsim/Yams
+8a5ec8f0f39aeec131ec2c57aa303064fdb98457	not-for-merge	'refs/pull/484/merge' of https://github.com/jpsim/Yams
 ceec9f44ee14e2adbdb332a3d00eb9774aa35316	not-for-merge	'refs/pull/49/head' of https://github.com/jpsim/Yams
 ba1ebe23f664e5dda124298f5f7d1178ddea6625	not-for-merge	'refs/pull/5/head' of https://github.com/jpsim/Yams
 30460c1d77cd97901ffa46e3fbbf00d4c43bbb42	not-for-merge	'refs/pull/50/head' of https://github.com/jpsim/Yams
@@ -453,3 +451,4 @@ f4d4d6827d36092d151ad7f6fef1991c1b7192f6	not-for-merge	tag '6.0.2' of https://gi
 d41ba4e7164c0838c6d48351f7575f7f762151fe	not-for-merge	tag '6.1.0' of https://github.com/jpsim/Yams
 51b5127c7fb6ffac106ad6d199aaa33c5024895f	not-for-merge	tag '6.2.0' of https://github.com/jpsim/Yams
 deaf82e867fa2cbd3cd865978b079bfcf384ac28	not-for-merge	tag '6.2.1' of https://github.com/jpsim/Yams
+a27b21e0c81c5bf42049b897a62aaf387e80f279	not-for-merge	tag '6.2.2' of https://github.com/jpsim/Yams

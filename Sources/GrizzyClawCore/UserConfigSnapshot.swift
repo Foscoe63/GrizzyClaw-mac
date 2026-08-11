@@ -22,6 +22,9 @@ public struct UserConfigSnapshot: Sendable, Equatable {
     public var ollamaUrl: String
     public var ollamaModel: String
     public var lmstudioUrl: String
+    /// User-configurable fallback base URL for LM Studio OpenAI-compat (`lmstudio_url_default` in `config.yaml`).
+    /// Used when `lmstudio_url` is unset; empty falls back to the built-in `http://localhost:1234/v1`.
+    public var lmstudioUrlDefault: String
     /// Native LM Studio v1 REST base (no `/api` or `/v1` suffix); from `lmstudio_v1_url` in `config.yaml`.
     public var lmstudioV1Url: String
     public var lmstudioModel: String
@@ -41,6 +44,12 @@ public struct UserConfigSnapshot: Sendable, Equatable {
     public var mlxModelsDirectory: String
     public var openaiModel: String
     public var anthropicModel: String
+    /// Display / picker id for the OpenAI-compatible custom provider (`custom_provider_name`).
+    public var customProviderName: String
+    /// Base URL for the custom OpenAI-compatible provider (`custom_provider_url`). Empty = not configured.
+    public var customProviderUrl: String
+    /// Default model id for the custom provider (`custom_provider_model`).
+    public var customProviderModel: String
     public var mcpServersFile: String
     /// Optional path to `skill_marketplace.json`; empty = use `~/.grizzyclaw/skill_marketplace.json` or built-in defaults (Python `skill_marketplace_path`).
     public var skillMarketplacePath: String
@@ -88,6 +97,7 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         ollamaUrl: "http://localhost:11434",
         ollamaModel: "llama3.2",
         lmstudioUrl: "http://localhost:1234/v1",
+        lmstudioUrlDefault: "http://localhost:1234/v1",
         lmstudioV1Url: "http://localhost:1234",
         lmstudioModel: "local-model",
         omlxUrl: "http://localhost:8000/v1",
@@ -99,6 +109,9 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         mlxModelsDirectory: "",
         openaiModel: "gpt-4o",
         anthropicModel: "claude-sonnet-4-5-20250929",
+        customProviderName: "custom",
+        customProviderUrl: "",
+        customProviderModel: "",
         mcpServersFile: "~/.grizzyclaw/grizzyclaw.json",
         skillMarketplacePath: "",
         enabledSkills: [],
@@ -134,6 +147,7 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             ollamaUrl: e.ollamaUrl,
             ollamaModel: e.ollamaModel,
             lmstudioUrl: e.lmstudioUrl,
+            lmstudioUrlDefault: e.lmstudioUrlDefault,
             lmstudioV1Url: e.lmstudioV1Url,
             lmstudioModel: e.lmstudioModel,
             omlxUrl: e.omlxUrl,
@@ -145,6 +159,9 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             mlxModelsDirectory: e.mlxModelsDirectory,
             openaiModel: e.openaiModel,
             anthropicModel: e.anthropicModel,
+            customProviderName: e.customProviderName,
+            customProviderUrl: e.customProviderUrl,
+            customProviderModel: e.customProviderModel,
             mcpServersFile: e.mcpServersFile,
             skillMarketplacePath: e.skillMarketplacePath,
             enabledSkills: e.enabledSkills,
@@ -178,6 +195,7 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         ollamaUrl: String,
         ollamaModel: String,
         lmstudioUrl: String,
+        lmstudioUrlDefault: String,
         lmstudioV1Url: String,
         lmstudioModel: String,
         omlxUrl: String,
@@ -189,6 +207,9 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         mlxModelsDirectory: String,
         openaiModel: String,
         anthropicModel: String,
+        customProviderName: String,
+        customProviderUrl: String,
+        customProviderModel: String,
         mcpServersFile: String,
         skillMarketplacePath: String,
         enabledSkills: [String],
@@ -219,6 +240,7 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         self.ollamaUrl = ollamaUrl
         self.ollamaModel = ollamaModel
         self.lmstudioUrl = lmstudioUrl
+        self.lmstudioUrlDefault = lmstudioUrlDefault
         self.lmstudioV1Url = lmstudioV1Url
         self.lmstudioModel = lmstudioModel
         self.omlxUrl = omlxUrl
@@ -230,6 +252,9 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         self.mlxModelsDirectory = mlxModelsDirectory
         self.openaiModel = openaiModel
         self.anthropicModel = anthropicModel
+        self.customProviderName = customProviderName
+        self.customProviderUrl = customProviderUrl
+        self.customProviderModel = customProviderModel
         self.mcpServersFile = mcpServersFile
         self.skillMarketplacePath = skillMarketplacePath
         self.enabledSkills = enabledSkills
@@ -290,6 +315,7 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             ollamaUrl: str("ollama_url", "http://localhost:11434"),
             ollamaModel: str("ollama_model", "llama3.2"),
             lmstudioUrl: str("lmstudio_url", "http://localhost:1234/v1"),
+            lmstudioUrlDefault: str("lmstudio_url_default", "http://localhost:1234/v1"),
             lmstudioV1Url: str("lmstudio_v1_url", "http://localhost:1234"),
             lmstudioModel: str("lmstudio_model", "local-model"),
             omlxUrl: str("omlx_url", "http://localhost:8000/v1"),
@@ -301,6 +327,12 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             mlxModelsDirectory: str("mlx_models_directory", ""),
             openaiModel: str("openai_model", "gpt-4o"),
             anthropicModel: str("anthropic_model", "claude-sonnet-4-5-20250929"),
+            customProviderName: {
+                let n = str("custom_provider_name", "custom").trimmingCharacters(in: .whitespacesAndNewlines)
+                return n.isEmpty ? "custom" : n
+            }(),
+            customProviderUrl: str("custom_provider_url", ""),
+            customProviderModel: str("custom_provider_model", ""),
             mcpServersFile: str("mcp_servers_file", "~/.grizzyclaw/grizzyclaw.json"),
             skillMarketplacePath: str("skill_marketplace_path", ""),
             enabledSkills: Self.coerceStringArray(dict["enabled_skills"]),
@@ -315,6 +347,17 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             privacyFilterRedactBeforeCloudSend: bool("privacy_filter_redact_before_cloud_send", true),
             privacyFilterFailClosed: bool("privacy_filter_fail_closed", true)
         )
+    }
+
+    /// Picker / routing id for the custom OpenAI-compatible provider (`custom` when the name is blank).
+    public var effectiveCustomProviderId: String {
+        let n = customProviderName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return n.isEmpty ? "custom" : n
+    }
+
+    /// Whether Preferences has a non-empty custom provider base URL.
+    public var hasCustomProviderConfigured: Bool {
+        !customProviderUrl.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     internal static func coerceString(_ v: Any?, default d: String) -> String {

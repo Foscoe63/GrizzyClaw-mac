@@ -1,5 +1,7 @@
+64ca433fd35f3feded830efa8b027ede1d8f5d16	not-for-merge	branch 'buckets-download' of https://github.com/huggingface/swift-huggingface
+5eb3a139b40d907bac4d7c533b988494cd16d960	not-for-merge	branch 'chore/add-dependabot-github-actions' of https://github.com/huggingface/swift-huggingface
 c21205d880a075fab8cf82d1853afb7ee8730558	not-for-merge	branch 'ci' of https://github.com/huggingface/swift-huggingface
-b721959445b617d0bf03910b2b4aced345fd93bf	not-for-merge	branch 'main' of https://github.com/huggingface/swift-huggingface
+8ce22b4c138d75395934485be9b198850acaace8	not-for-merge	branch 'main' of https://github.com/huggingface/swift-huggingface
 18b82e2ed1fb9adc54402adb7b14257137ffe9bb	not-for-merge	branch 'mattt/async-get-token' of https://github.com/huggingface/swift-huggingface
 429be03402b02b1d24fd706c8db0747e5b1c07bb	not-for-merge	branch 'mattt/cache-directory' of https://github.com/huggingface/swift-huggingface
 5feb9e0eaf6c2d8be77c66e4b552f27d0faa893c	not-for-merge	branch 'mattt/expand-test-coverage' of https://github.com/huggingface/swift-huggingface
@@ -52,7 +54,17 @@ a0eb4871a6fabeda3489b2f5753e1a559e4682e4	not-for-merge	'refs/pull/46/head' of ht
 496fe67a9033089e579d393fa3577b8097a0be95	not-for-merge	'refs/pull/49/head' of https://github.com/huggingface/swift-huggingface
 74afa71a4b755eadcbd4acbbf8aefc6bb38f0ac5	not-for-merge	'refs/pull/5/head' of https://github.com/huggingface/swift-huggingface
 4abcf1485f3e06456140a1e0d33e72fa0bff273a	not-for-merge	'refs/pull/50/head' of https://github.com/huggingface/swift-huggingface
-ff125bf7357a5a5b8e407bfba030d89455a4090f	not-for-merge	'refs/pull/50/merge' of https://github.com/huggingface/swift-huggingface
+bf3f0738d90b6a7a292347c516d8a00c6b45d236	not-for-merge	'refs/pull/50/merge' of https://github.com/huggingface/swift-huggingface
+ad5bd632ed01eb66a04cc7ccf209be082d9476f1	not-for-merge	'refs/pull/54/head' of https://github.com/huggingface/swift-huggingface
+7d1f54ed6398d526b442563f5b50762cdeb3fcb6	not-for-merge	'refs/pull/54/merge' of https://github.com/huggingface/swift-huggingface
+242ac49aef459a2b0cd57077bfe8796f33f181ad	not-for-merge	'refs/pull/55/head' of https://github.com/huggingface/swift-huggingface
+64ca433fd35f3feded830efa8b027ede1d8f5d16	not-for-merge	'refs/pull/56/head' of https://github.com/huggingface/swift-huggingface
+0f50dce0d2db42c6f283fb159479b1b84ba48e3d	not-for-merge	'refs/pull/56/merge' of https://github.com/huggingface/swift-huggingface
+5eb3a139b40d907bac4d7c533b988494cd16d960	not-for-merge	'refs/pull/57/head' of https://github.com/huggingface/swift-huggingface
+d46c673edcc7c0ea74f7dc54792ba0116385e482	not-for-merge	'refs/pull/57/merge' of https://github.com/huggingface/swift-huggingface
+5c608861f9712cbf71a0c420f2909f6e31bae5e1	not-for-merge	'refs/pull/58/head' of https://github.com/huggingface/swift-huggingface
+d63565dd8ab87117c4043066e2ac3678c4f59d58	not-for-merge	'refs/pull/58/merge' of https://github.com/huggingface/swift-huggingface
+cc656f4c66646a97288e43a182ae64e0aa5e326f	not-for-merge	'refs/pull/59/head' of https://github.com/huggingface/swift-huggingface
 b5c218df9de4b9a6a6c162db2f3b79dfef20927a	not-for-merge	'refs/pull/6/head' of https://github.com/huggingface/swift-huggingface
 e4912b10c9747a16f1978fef634e10d583687f52	not-for-merge	'refs/pull/7/head' of https://github.com/huggingface/swift-huggingface
 18b82e2ed1fb9adc54402adb7b14257137ffe9bb	not-for-merge	'refs/pull/8/head' of https://github.com/huggingface/swift-huggingface

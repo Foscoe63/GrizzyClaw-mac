@@ -94,6 +94,77 @@ final class ScheduledTaskToolTests: XCTestCase {
         XCTAssertFalse(out.contains("old message"))
     }
 
+    func testDeleteScheduledTaskRemovesFromJson() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("scheduled_tasks.json")
+
+        let created = try ScheduledTasksRepository.create(
+            name: "Temp task",
+            cron: "0 9 * * *",
+            message: "Do something",
+            to: url
+        )
+
+        let out = GrizzyClawInternalToolStubs.result(
+            tool: "delete_scheduled_task",
+            arguments: ["task_id": created.taskId],
+            workspaceId: nil,
+            config: UserConfigSnapshot.empty,
+            scheduledTasksURL: url
+        )
+
+        XCTAssertTrue(out.contains(created.taskId))
+        XCTAssertTrue(out.contains("\"deleted\":true") || out.contains("\"deleted\": true"))
+        let tasks = try ScheduledTasksRepository.load(from: url)
+        XCTAssertTrue(tasks.isEmpty)
+    }
+
+    func testDeleteScheduledTaskNotFound() {
+        let out = GrizzyClawInternalToolStubs.result(
+            tool: "delete_scheduled_task",
+            arguments: ["task_id": "task_missing"],
+            workspaceId: nil,
+            config: UserConfigSnapshot.empty,
+            scheduledTasksURL: FileManager.default.temporaryDirectory
+                .appendingPathComponent("missing-\(UUID().uuidString).json")
+        )
+        XCTAssertTrue(out.contains("not found") || out.contains("not_found"))
+    }
+
+    func testDeleteAllScheduledTasksClearsJson() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("scheduled_tasks.json")
+
+        _ = try ScheduledTasksRepository.create(
+            name: "A",
+            cron: "0 9 * * *",
+            message: "one",
+            to: url
+        )
+        _ = try ScheduledTasksRepository.create(
+            name: "B",
+            cron: "0 10 * * *",
+            message: "two",
+            to: url
+        )
+
+        let out = GrizzyClawInternalToolStubs.result(
+            tool: "delete_all_scheduled_tasks",
+            arguments: [:],
+            workspaceId: nil,
+            config: UserConfigSnapshot.empty,
+            scheduledTasksURL: url
+        )
+
+        XCTAssertTrue(out.contains("\"deleted_count\":2") || out.contains("\"deleted_count\": 2"))
+        let tasks = try ScheduledTasksRepository.load(from: url)
+        XCTAssertTrue(tasks.isEmpty)
+    }
+
     func testRunScheduledTaskDefaultsToWaitModeOnMainThreadAvoidsDeadlock() {
         let out = GrizzyClawInternalToolStubs.result(
             tool: "run_scheduled_task",
@@ -185,6 +256,21 @@ final class ScheduledTaskToolTests: XCTestCase {
             ])
 
         XCTAssertNotNil(filtered.servers["grizzyclaw"]?.first(where: { $0.name == "create_scheduled_task" }))
+        XCTAssertNotNil(filtered.servers["grizzyclaw"]?.first(where: { $0.name == "delete_scheduled_task" }))
         XCTAssertEqual(filtered.servers["demo"]?.map(\.name), ["ping"])
+    }
+
+    func testAllowlistIncludesAllSchedulerToolsWhenAnySchedulerToolAssigned() {
+        let discovery = MCPToolsDiscoveryResult(
+            servers: ["demo": [MCPToolDescriptor(name: "ping", description: "Ping")]],
+            errorMessage: nil
+        )
+        let filtered = discovery
+            .mergingPythonInternalTools()
+            .filteredByWorkspaceAllowlist([
+                ("grizzyclaw", "list_scheduled_tasks"),
+            ])
+
+        XCTAssertNotNil(filtered.servers["grizzyclaw"]?.first(where: { $0.name == "delete_all_scheduled_tasks" }))
     }
 }

@@ -500,6 +500,7 @@ public struct GrizzyClawMainShell: View {
             case .scheduler:
                 scheduledTasksStore.reload()
             case .watchers:
+                workspaceStore.reload()
                 watcherStore.reload()
             case .workspaces, .memory, .browser, .sessions, .conversationHistory, .usage, .swarm, .subagents, .settings, .chat:
                 break

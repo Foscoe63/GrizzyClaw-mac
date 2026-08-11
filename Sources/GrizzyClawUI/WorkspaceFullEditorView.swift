@@ -193,7 +193,8 @@ struct WorkspaceFullEditorView: View {
         _lmstudioUrl = State(
             initialValue: OpenAICompatBaseURLResolution.resolveLmStudioOpenAICompat(
                 workspace: cfg?.string(forKey: "lmstudio_url"),
-                global: userSnap.lmstudioUrl
+                global: userSnap.lmstudioUrl,
+                defaultBase: OpenAICompatBaseURLResolution.effectiveLmStudioOpenAICompatDefault(userSnap.lmstudioUrlDefault)
             )
         )
         _lmstudioV1Url = State(
@@ -692,11 +693,18 @@ struct WorkspaceFullEditorView: View {
         "ollama", "lmstudio", "lmstudio_v1", "mlx", "omlx", "vmlx", "openai", "anthropic", "openrouter", "cursor", "opencode_zen",
     ]
 
-    /// Includes current `llm_provider` if it is a custom id not in the default list (Python combo is editable).
+    /// Includes current `llm_provider` if it is a custom id not in the default list, plus the global custom provider from Preferences.
     private var llmProviderPickerOptions: [String] {
         var o = Self.llmProviderOptions
+        let snap = configStore.snapshot
+        if snap.hasCustomProviderConfigured {
+            let customId = snap.effectiveCustomProviderId
+            if !o.contains(where: { $0.caseInsensitiveCompare(customId) == .orderedSame }) {
+                o.append(customId)
+            }
+        }
         let cur = llmProvider.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !cur.isEmpty, !o.contains(cur) {
+        if !cur.isEmpty, !o.contains(where: { $0.caseInsensitiveCompare(cur) == .orderedSame }) {
             o.insert(cur, at: 0)
         }
         return o
@@ -872,7 +880,8 @@ struct WorkspaceFullEditorView: View {
         let user = configStore.snapshot
         lmstudioUrl = OpenAICompatBaseURLResolution.resolveLmStudioOpenAICompat(
             workspace: cfg?.string(forKey: "lmstudio_url"),
-            global: user.lmstudioUrl
+            global: user.lmstudioUrl,
+            defaultBase: OpenAICompatBaseURLResolution.effectiveLmStudioOpenAICompatDefault(user.lmstudioUrlDefault)
         )
         lmstudioV1Url = OpenAICompatBaseURLResolution.resolveLmStudioV1Base(
             workspace: cfg?.string(forKey: "lmstudio_v1_url"),
@@ -1227,12 +1236,39 @@ struct WorkspaceFullEditorView: View {
 
         let providerKey = normalizedProviderKey(llmProvider)
         let count = normalized[providerKey]?.count ?? 0
+        let probedURL: String = {
+            switch providerKey {
+            case "lmstudio":
+                return user.lmstudioUrl
+            case "lmstudio_v1":
+                return OpenAICompatBaseURLResolution.resolveLmStudioV1Base(
+                    workspace: nil,
+                    global: user.lmstudioV1Url,
+                    globalOpenAICompat: user.lmstudioUrl
+                )
+            case "omlx":
+                return user.omlxUrl
+            case "vmlx":
+                return user.vmlxUrl
+            case "ollama":
+                return user.ollamaUrl
+            case "custom":
+                return user.customProviderUrl
+            default:
+                if ChatParameterResolver.isCustomProviderId(providerKey, user: user) {
+                    return user.customProviderUrl
+                }
+                return ""
+            }
+        }()
         if count > 0 {
-            llmModelsMessage = "Loaded \(count) model suggestion\(count == 1 ? "" : "s") for \(providerKey)."
+            let hostNote = probedURL.isEmpty ? "" : " from \(probedURL)"
+            llmModelsMessage = "Loaded \(count) model suggestion\(count == 1 ? "" : "s") for \(providerKey)\(hostNote)."
             llmModelsMessageIsError = false
         } else {
+            let hostNote = probedURL.isEmpty ? "" : " (\(probedURL))"
             llmModelsMessage =
-                "No provider-backed suggestions were returned for \(providerKey); manual model entry still works."
+                "No provider-backed suggestions for \(providerKey)\(hostNote); manual model entry still works."
             llmModelsMessageIsError = false
         }
     }

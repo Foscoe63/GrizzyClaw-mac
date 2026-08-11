@@ -13,6 +13,10 @@ struct WatchersMainView: View {
     @State private var deleteTarget: FolderWatcherRecord?
     @State private var includeGlobsDraft = ""
     @State private var excludeGlobsDraft = ""
+    @State private var runOnceBusy = false
+    @State private var showRunAlert = false
+    @State private var runAlertTitle = ""
+    @State private var runAlertMessage = ""
 
     var body: some View {
         NavigationSplitView {
@@ -113,19 +117,19 @@ struct WatchersMainView: View {
         } message: {
             Text(deleteTarget?.name ?? "")
         }
+        .alert(runAlertTitle, isPresented: $showRunAlert) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(runAlertMessage)
+        }
         .onAppear {
             workspaceStore.reload()
             store.reload()
             store.saveError = nil
+            if selectedId == nil {
+                selectedId = store.watchers.first?.id
+            }
         }
-    }
-
-    private func workspaceLabel(for id: String?) -> String {
-        guard let id, !id.isEmpty,
-              let w = workspaceStore.index?.workspaces.first(where: { $0.id == id }) else {
-            return "Default (active workspace)"
-        }
-        return w.name
     }
 
     private var emptyDetail: some View {
@@ -161,7 +165,7 @@ struct WatchersMainView: View {
             }
             Section("Summary") {
                 LabeledContent("Watch path", value: w.watchPath.isEmpty ? "—" : w.watchPath)
-                LabeledContent("Agent", value: workspaceLabel(for: w.workspaceId))
+                agentPicker(for: w)
                 LabeledContent("Enabled", value: w.enabled ? "Yes" : "No")
                 LabeledContent("Responsiveness", value: w.responsiveness)
                 if let triggered = w.lastTriggeredAt, !triggered.isEmpty {
@@ -172,22 +176,100 @@ struct WatchersMainView: View {
                 }
             }
             Section {
-                Button("Run once") {
-                    Task {
-                        do {
-                            _ = try await GrizzyClawFolderWatcherService.shared.runWatcherNow(id: w.id)
-                            store.reload()
-                        } catch {
-                            store.saveError = error.localizedDescription
+                Button {
+                    runWatcherOnce(w)
+                } label: {
+                    HStack {
+                        Text(runOnceBusy ? "Running…" : "Run once")
+                        if runOnceBusy {
+                            Spacer()
+                            ProgressView()
+                                .controlSize(.small)
                         }
                     }
                 }
+                .disabled(runOnceBusy)
                 Button("Edit…") { openEditorExisting(w) }
+                    .disabled(runOnceBusy)
                 Button("Delete…", role: .destructive) { deleteTarget = w }
+                    .disabled(runOnceBusy)
             }
         }
         .formStyle(.grouped)
         .navigationTitle(w.name.isEmpty ? "Watcher" : w.name)
+    }
+
+    private func agentPicker(for w: FolderWatcherRecord) -> some View {
+        LabeledContent("Agent") {
+            Picker("Agent", selection: agentSelectionBinding(for: w)) {
+                Text("Default (active workspace)").tag("")
+                ForEach(workspaceStore.index?.workspaces ?? []) { ws in
+                    Text("\(ws.icon ?? "🤖") \(ws.name)").tag(ws.id)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .frame(maxWidth: 280, alignment: .trailing)
+            .disabled(runOnceBusy)
+        }
+    }
+
+    private func agentSelectionBinding(for w: FolderWatcherRecord) -> Binding<String> {
+        Binding(
+            get: { w.workspaceId ?? "" },
+            set: { newValue in
+                var updated = w
+                let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
+                updated.workspaceId = trimmed.isEmpty ? nil : trimmed
+                do {
+                    try store.save(updated)
+                } catch {
+                    store.saveError = error.localizedDescription
+                }
+            }
+        )
+    }
+
+    private func runWatcherOnce(_ w: FolderWatcherRecord) {
+        guard !runOnceBusy else { return }
+        runOnceBusy = true
+        store.saveError = nil
+        Task {
+            do {
+                let result = try await GrizzyClawFolderWatcherService.shared.runWatcherNow(id: w.id)
+                await MainActor.run {
+                    runOnceBusy = false
+                    store.reload()
+                    presentRunAlert(
+                        title: "Run complete",
+                        message: Self.runCompleteSummary(result: result, watcher: w)
+                    )
+                }
+            } catch {
+                await MainActor.run {
+                    runOnceBusy = false
+                    store.reload()
+                    presentRunAlert(title: "Run failed", message: error.localizedDescription)
+                }
+            }
+        }
+    }
+
+    private func presentRunAlert(title: String, message: String) {
+        runAlertTitle = title
+        runAlertMessage = message
+        showRunAlert = true
+    }
+
+    private static func runCompleteSummary(result: String, watcher: FolderWatcherRecord) -> String {
+        let trimmed = result.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty {
+            return "Watcher “\(watcher.name)” finished with no assistant text."
+        }
+        if trimmed.count > 600 {
+            return String(trimmed.prefix(600)) + "…"
+        }
+        return trimmed
     }
 
     private func openEditor(_ w: FolderWatcherRecord) {
@@ -292,6 +374,7 @@ private struct WatcherEditForm: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(nsColor: .windowBackgroundColor))
         .onAppear {
+            workspaceStore.reload()
             name = watcher.name
             instructions = watcher.instructions
             selectedWatchPath = watcher.watchPath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -583,12 +666,13 @@ private struct WatcherEditForm: View {
                     Text("Agent")
                         .font(.system(size: 13, weight: .medium))
                     Spacer()
-                    Picker("Agent", selection: $agentWorkspaceId) {
+                    Picker("", selection: $agentWorkspaceId) {
                         Text("Default (active workspace)").tag("")
                         ForEach(workspaceStore.index?.workspaces ?? []) { w in
-                            Text(w.name).tag(w.id)
+                            Text("\(w.icon ?? "🤖") \(w.name)").tag(w.id)
                         }
                     }
+                    .labelsHidden()
                     .pickerStyle(.menu)
                     .frame(minWidth: 220, alignment: .trailing)
                 }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Allow access to the local network (required for LM Studio, oMLX, vMLX on other machines) -->
+    <key>com.apple.developer.networking.local-network-access</key>
+    <true/>
+    
+    <!-- Optional: Allow Intune management if needed for enterprise deployment -->
+    <key>com.apple.developer.kernel.increased-memory-limit</key>
+    <true/>
+    
+    <!-- Optional: EnableBonjour access (for mDNS service discovery) -->
+    <key>com.apple.developer.multicast</key>
+    <true/>
+</dict>
+</plist>

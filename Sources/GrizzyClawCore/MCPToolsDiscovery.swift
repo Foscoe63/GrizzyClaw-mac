@@ -411,6 +411,36 @@ extension MCPToolsDiscoveryResult {
         ),
         .init(
             server: "grizzyclaw",
+            name: "delete_scheduled_task",
+            description:
+                "Delete a scheduled task from GrizzyClaw Scheduler (~/.grizzyclaw/scheduled_tasks.json). "
+                + "Use when the user wants to remove a recurring task entirely.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "additionalProperties": .bool(false),
+                "properties": .object([
+                    "task_id": .object([
+                        "type": .string("string"),
+                        "description": .string("Task id from create_scheduled_task or list_scheduled_tasks."),
+                    ]),
+                ]),
+                "required": .array([.string("task_id")]),
+            ])
+        ),
+        .init(
+            server: "grizzyclaw",
+            name: "delete_all_scheduled_tasks",
+            description:
+                "Delete every scheduled task from GrizzyClaw Scheduler (~/.grizzyclaw/scheduled_tasks.json). "
+                + "Use when the user wants to clear or remove all scheduled tasks at once.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "additionalProperties": .bool(false),
+                "properties": .object([:]),
+            ])
+        ),
+        .init(
+            server: "grizzyclaw",
             name: "list_scheduled_tasks",
             description: "List scheduled tasks saved in GrizzyClaw Scheduler.",
             inputSchema: .object([
@@ -578,6 +608,19 @@ extension MCPToolsDiscoveryResult {
             let canonTool = MCPIdentityResolution.canonicalToolName(
                 modelOutput: atool, knownTools: names)
             ok.insert(canonSrv + "\u{1E}" + canonTool)
+        }
+        let schedulerTools = [
+            "create_scheduled_task",
+            "update_scheduled_task",
+            "delete_scheduled_task",
+            "delete_all_scheduled_tasks",
+            "list_scheduled_tasks",
+            "run_scheduled_task",
+        ]
+        if expanded.contains(where: { $0.0 == "grizzyclaw" && schedulerTools.contains($0.1) }) {
+            for tool in schedulerTools {
+                ok.insert("grizzyclaw" + "\u{1E}" + tool)
+            }
         }
         var by: [String: [MCPToolDescriptor]] = [:]
         for (srv, tools) in servers {

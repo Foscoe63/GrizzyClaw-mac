@@ -516,6 +516,9 @@ struct ChatComposerToolbar: View {
     private func refreshModelsList() {
         isRefreshingModels = true
         modelListLoading = true
+        // Prefer freshly saved Preferences URLs over a stale in-memory snapshot.
+        configStore.reload()
+        workspaceStore.reload()
         let cfg = currentWorkspace()?.config
         let user = configStore.snapshot
         let routing = configStore.routingExtras
@@ -541,8 +544,29 @@ struct ChatComposerToolbar: View {
                 modelsByProvider = normalized
                 modelListLoading = false
                 isRefreshingModels = false
+                revalidateSelectedModel(against: normalized)
             }
         }
+    }
+
+    /// After switching LM Studio hosts, the toolbar can still point at a model that only existed on the old server.
+    private func revalidateSelectedModel(against modelsByProvider: [String: [ModelPickerModels.Row]]) {
+        let pair = selectionPair
+        guard let provider = pair.provider?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+              !provider.isEmpty
+        else { return }
+        let rows = modelsByProvider[provider] ?? []
+        guard !rows.isEmpty else { return }
+        let current = pair.model?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !current.isEmpty, rows.contains(where: { $0.modelId == current }) {
+            return
+        }
+        // Prefer a non-embedding chat-looking id when possible.
+        let preferred = rows.first(where: { id in
+            let lower = id.modelId.lowercased()
+            return !lower.contains("embed") && !lower.contains("rerank")
+        }) ?? rows[0]
+        guiPrefs.setLlm(provider: provider, model: preferred.modelId)
     }
 
     private func refreshTools() {

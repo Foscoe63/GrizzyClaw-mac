@@ -10,7 +10,11 @@ public struct FolderWatcherRunner: FolderWatcherRunning {
     }
 
     @MainActor
-    public func runWatcher(_ watcher: FolderWatcherRecord, workspaceId: String) async throws -> String {
+    public func runWatcher(
+        _ watcher: FolderWatcherRecord,
+        workspaceId: String,
+        changedPaths: [String]
+    ) async throws -> String {
         let user = try UserConfigLoader.loadUserConfigIfPresent()
         let secrets = (try? UserConfigLoader.loadSecretsWithKeychain()) ?? .empty
         let routing = (try? UserConfigLoader.loadRoutingExtras()) ?? .default
@@ -18,17 +22,36 @@ public struct FolderWatcherRunner: FolderWatcherRunning {
         guard let ws = index.workspaces.first(where: { $0.id == workspaceId }) else {
             throw GrizzyClawScheduledTaskError.noWorkspaceConfigured
         }
-        let message = watcher.instructions.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !message.isEmpty else { return "(no instructions)" }
+
+        let message = FolderWatcherPromptBuilder.userMessage(
+            watcher: watcher,
+            changedPaths: changedPaths,
+            manual: changedPaths.isEmpty
+        )
+        guard !watcher.instructions.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return "(no instructions)"
+        }
+
+        let gating = GrizzyClawAgentRuntime.sharedToolGating
+        if gating?.lastDiscovery == nil {
+            GrizzyClawLog.info("watcher run \(watcher.id): warming MCP tool discovery")
+            if let discovery = try? await MCPToolsDiscovery.discover(mcpServersFile: user.mcpServersFile) {
+                gating?.applyDiscovery(discovery)
+            }
+        }
+
+        // Isolated session per watcher — do not reuse the GUI chat transcript.
+        let sessionUserId = "watcher_\(watcher.id)"
+
         return try await AgentTurnExecutor.runTurn(
             sessionId: workspaceId,
-            userId: "gui_user",
+            userId: sessionUserId,
             userMessage: message,
             userSnap: user,
             routing: routing,
             secrets: secrets,
             workspace: ws,
-            options: AgentTurnOptions(maxToolRounds: 12, toolGating: GrizzyClawAgentRuntime.sharedToolGating)
+            options: AgentTurnOptions(maxToolRounds: 12, toolGating: gating)
         )
     }
 }

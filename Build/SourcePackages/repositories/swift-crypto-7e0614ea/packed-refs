@@ -1,10 +1,7 @@
 # pack-refs with: peeled fully-peeled sorted 
 bcd92084287484bdbe402680179bc51f7dd96d11 refs/heads/1.1.x
 d79c573e1b400d670ed12c0cb29d33f2c0f5ab70 refs/heads/3.12.x
-93b3098f7b2f47dd2fa2e2170cded5b19a367772 refs/heads/andreas-bauer/sha-512-256
-e493da35791909a2a6caf27741eb14a9601dc415 refs/heads/gh-pages
 5ef6059b2b51dce29b5563449311af34b9a2510e refs/heads/main
-086b4f622315f6c59c520e45ad665c7b9e23d3ab refs/heads/rnro-test-ci-matrix-changes
 19f1fb21420cc260f05129327f31d3af90c7bfbf refs/heads/swift-crypto-2.6.X
 e3981f70933d1d800dc1dcac61f2bb9ccec48075 refs/heads/test_reusable_cmake_checks
 e0883b430c67ade136243fcbf7a97cb730f0524e refs/heads/wwdc-25
@@ -209,9 +206,7 @@ f27cb256032ed349590aa845aa93ffaaa3191575 refs/pull/313/head
 728cff74fd663aa1e1b49ecd48da16be241298fe refs/pull/315/head
 f42bd4289feabea2205a8a2c7eff41fada123a29 refs/pull/316/head
 286c002ad8f54fec510045f3d13c042f213e72fb refs/pull/317/head
-3d9683ac2be0aaccc0e25fad490fc798aa51dbb5 refs/pull/317/merge
 978c10d87fbd9bfd1ecb37c775cb0b3ca37cc7e3 refs/pull/318/head
-9ba096b8eb57e9d6f00a3d1ee06a54ab891348f7 refs/pull/318/merge
 69aa6051e0c9281f1c6e46386f617d54001c503a refs/pull/32/head
 9a91b201e8539e10b244556eae594f87f5859a66 refs/pull/321/head
 d920f3eddfef02eab1bab743910a49b9e565a6c8 refs/pull/322/head
@@ -305,7 +300,6 @@ b3d2c6f19304ba17f39187709dd8d3f7f0238e86 refs/pull/410/head
 83d53ba73f07af87b74b768c4170397e2afb9d95 refs/pull/411/head
 f32e767b2e8eee125d93240ec60eb7ebaba82b61 refs/pull/412/head
 086b4f622315f6c59c520e45ad665c7b9e23d3ab refs/pull/413/head
-4c49eb78d5250d3b25c20f12141d5a3b3490a847 refs/pull/413/merge
 fc1d215c2c400aa107c78ec3ec6085521b6cef05 refs/pull/414/head
 f52fa594225aa6dbfaf7cd5f91774435dc046cda refs/pull/415/head
 e0883b430c67ade136243fcbf7a97cb730f0524e refs/pull/416/head
@@ -326,7 +320,6 @@ b472f322a7f790199bc84fb72dced6f67ec9d99c refs/pull/427/head
 9a9b0f8affddc03d62ef72a6d8059de41a4efc54 refs/pull/430/head
 ecd83c6bd5cdb611bda51a34bf0f1697fa8fac21 refs/pull/431/head
 93b3098f7b2f47dd2fa2e2170cded5b19a367772 refs/pull/432/head
-847a67699b28a519f60bf64828d37549a295b00a refs/pull/432/merge
 3c3edf044a5c05149c224f22c39f7c8cbd751173 refs/pull/433/head
 3c52dab68017fd33177086d008bbdfc08c71b494 refs/pull/434/head
 bca04964e3f3c05a31940edf0073f5d1ce94b753 refs/pull/44/head

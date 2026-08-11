@@ -161,7 +161,22 @@ public enum AgentTurnExecutor {
         )
 
         var didDirectSchedulerRun = false
-        if SchedulerChatDirectActions.shouldHandleRun(userMessage: lastUserMessage),
+        var didDirectSchedulerDelete = false
+        if SchedulerChatDirectActions.shouldHandleDelete(userMessage: lastUserMessage),
+           let direct = await SchedulerChatDirectActions.executeIfNeeded(
+               userMessage: lastUserMessage,
+               sessionId: sessionId,
+               config: userSnap
+           )
+        {
+            didDirectSchedulerDelete = true
+            messages.append(ChatMessage(role: .assistant, content: "Deleting scheduled task(s) now."))
+            onAssistantMessageUpdated?()
+            onMessagesUpdate?(messages)
+            messages.append(ChatMessage(role: .tool, content: direct))
+            onAssistantMessageUpdated?()
+            onMessagesUpdate?(messages)
+        } else if SchedulerChatDirectActions.shouldHandleRun(userMessage: lastUserMessage),
            let direct = await SchedulerChatDirectActions.executeIfNeeded(
                userMessage: lastUserMessage,
                sessionId: sessionId,
@@ -209,7 +224,7 @@ public enum AgentTurnExecutor {
             onMessagesUpdate?(messages)
 
             if jsonBodies.isEmpty {
-                if !didDirectSchedulerRun,
+                if !didDirectSchedulerRun, !didDirectSchedulerDelete,
                    let direct = await SchedulerChatDirectActions.executeIfNeeded(
                        userMessage: lastUserMessage,
                        assistantText: assistantSnapshot,
@@ -217,7 +232,16 @@ public enum AgentTurnExecutor {
                        config: userSnap
                    )
                 {
-                    didDirectSchedulerRun = true
+                    if SchedulerChatDirectActions.shouldHandleDelete(userMessage: lastUserMessage)
+                        || SchedulerChatDirectActions.shouldInferDeleteFromAssistant(
+                            assistantSnapshot,
+                            userMessage: lastUserMessage
+                        )
+                    {
+                        didDirectSchedulerDelete = true
+                    } else {
+                        didDirectSchedulerRun = true
+                    }
                     messages.append(ChatMessage(role: .tool, content: direct))
                     onAssistantMessageUpdated?()
                     onMessagesUpdate?(messages)

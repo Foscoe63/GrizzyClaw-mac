@@ -10,6 +10,8 @@ public actor GrizzyClawFolderWatcherService {
     private var streams: [String: FSEventStreamRef] = [:]
     private var pendingTimers: [String: Task<Void, Never>] = [:]
     private var convergenceCounts: [String: Int] = [:]
+    /// Accumulated FSEvent paths between debounce/convergence cycles (cleared when a run starts).
+    private var pendingChangedPaths: [String: [String]] = [:]
 
     private init() {}
 
@@ -69,6 +71,7 @@ public actor GrizzyClawFolderWatcherService {
         for (_, t) in pendingTimers { t.cancel() }
         pendingTimers.removeAll()
         convergenceCounts.removeAll()
+        pendingChangedPaths.removeAll()
     }
 
     private func startStream(for watcher: FolderWatcherRecord, path: String) {
@@ -115,6 +118,10 @@ public actor GrizzyClawFolderWatcherService {
             return
         }
 
+        var accumulated = pendingChangedPaths[watcherId] ?? []
+        accumulated.append(contentsOf: changedPaths)
+        pendingChangedPaths[watcherId] = Self.dedupePreservingOrder(accumulated)
+
         pendingTimers[watcherId]?.cancel()
         pendingTimers[watcherId] = Task {
             let delay = FolderWatcherGlobMatching.debounceSeconds(for: watcher.responsiveness)
@@ -136,14 +143,19 @@ public actor GrizzyClawFolderWatcherService {
             return
         }
         convergenceCounts[id] = 0
+        let paths = pendingChangedPaths.removeValue(forKey: id) ?? []
         do {
-            _ = try await executeWatcher(watcher, manual: false)
+            _ = try await executeWatcher(watcher, manual: false, changedPaths: paths)
         } catch {
             GrizzyClawLog.error("folder watcher \(id) failed: \(error.localizedDescription)")
         }
     }
 
-    private func executeWatcher(_ watcher: FolderWatcherRecord, manual: Bool) async throws -> String {
+    private func executeWatcher(
+        _ watcher: FolderWatcherRecord,
+        manual: Bool,
+        changedPaths: [String] = []
+    ) async throws -> String {
         guard let runner else {
             throw NSError(domain: "GrizzyClawFolderWatcher", code: 1, userInfo: [NSLocalizedDescriptionKey: "Watcher runner not registered"])
         }
@@ -153,7 +165,7 @@ public actor GrizzyClawFolderWatcherService {
         let label = manual ? "MANUAL" : "FS"
         GrizzyClawSwarmActivityStore.appendLine("[watcher:\(label)] \(watcher.name) (\(watcher.id)) @ \(workspaceId)")
         do {
-            let result = try await runner.runWatcher(watcher, workspaceId: workspaceId)
+            let result = try await runner.runWatcher(watcher, workspaceId: workspaceId, changedPaths: changedPaths)
             var updated = watcher
             updated.lastTriggeredAt = isoNow()
             updated.lastError = nil
@@ -166,6 +178,15 @@ public actor GrizzyClawFolderWatcherService {
             try? WatchersPersistence.save(updated)
             throw error
         }
+    }
+
+    private static func dedupePreservingOrder(_ items: [String]) -> [String] {
+        var seen = Set<String>()
+        var out: [String] = []
+        for item in items where seen.insert(item).inserted {
+            out.append(item)
+        }
+        return out
     }
 
     private func resolveWorkspaceId(for watcher: FolderWatcherRecord) -> String? {
