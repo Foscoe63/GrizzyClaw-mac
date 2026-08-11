@@ -1,7 +1,4 @@
 # pack-refs with: peeled fully-peeled sorted 
-8064be8c233d95043d4ff3a6c04d2e1490bdafd9 refs/heads/bkhouri/t/swt_helpers/migrate_HelpGeneration_unittests_to_SWT
-b19c0acacde1d47efd8e1d432f5452a3e807f7e2 refs/heads/bkhouri/t/swt_helpers/migrate_String__unittests_to_SWT
-b62fa02d98c9c0a4731a8c0d2a6bd926edebca94 refs/heads/bkhouri/t/swt_helpers/update_CustomParsingEndToEndTest_to_swift
 734de91d08efa43ed231ec40e977ec4bf7e9b580 refs/heads/changelog-1.8.0
 1a1a8539706ada08f8b8033f8ee5c25dbf19b604 refs/heads/completions-test-harness
 5eba85261b65dbf59e22ef7e18443c98c5666587 refs/heads/deggert/parse-from-environment
@@ -644,14 +641,11 @@ f1ca79dd0a80a92753d2358f78354b5854674c21 refs/pull/919/head
 7f95d1c0e1ed0c598485a519d23aa43dccfeaa2d refs/pull/921/head
 f4ecc54221db2ce83bec784f24ec5224bde59075 refs/pull/922/head
 b62fa02d98c9c0a4731a8c0d2a6bd926edebca94 refs/pull/923/head
-f37fbab5fa8787a502174365a3e479137aa98372 refs/pull/923/merge
 a2676bac14263a69d4ebf8977f4084c53ebd0385 refs/pull/924/head
 d38be110ad551b4a1e368afa2d6a0b1ad3d7f108 refs/pull/925/head
 9feff2fb711d1ddacd9683b0fb4c959dc71b1ed8 refs/pull/926/head
 8064be8c233d95043d4ff3a6c04d2e1490bdafd9 refs/pull/927/head
-8440198a39165d994da43faa6f4cb980d94958d8 refs/pull/927/merge
 b19c0acacde1d47efd8e1d432f5452a3e807f7e2 refs/pull/928/head
-d7b0c090505c00b7b1bc1c1fbcde9b7b3738239a refs/pull/928/merge
 2f1e4a72e6e534bd20c30e65fdd8d1045edf44d7 refs/pull/929/head
 1d8789889b936adfb5e330d6bdf4540833a97872 refs/pull/930/head
 e5e9ffe79619da84a047a524668afa920a55a897 refs/pull/931/head

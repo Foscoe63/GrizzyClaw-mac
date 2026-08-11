@@ -6,7 +6,7 @@
 	<integer>13</integer>
 	<key>logs</key>
 	<dict>
-		<key>05212BAC-63DC-4B8B-957B-7B244AE7B3A2</key>
+		<key>2053FB25-D4A0-4A8A-84FE-052935426793</key>
 		<dict>
 			<key>className</key>
 			<string>IDECommandLineBuildLog</string>
@@ -15,7 +15,7 @@
 			<key>domainType</key>
 			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
 			<key>fileName</key>
-			<string>05212BAC-63DC-4B8B-957B-7B244AE7B3A2.xcactivitylog</string>
+			<string>2053FB25-D4A0-4A8A-84FE-052935426793.xcactivitylog</string>
 			<key>hasPrimaryLog</key>
 			<true/>
 			<key>primaryObservable</key>
@@ -25,7 +25,7 @@
 				<key>totalNumberOfAnalyzerIssues</key>
 				<integer>0</integer>
 				<key>totalNumberOfErrors</key>
-				<integer>5</integer>
+				<integer>4</integer>
 				<key>totalNumberOfTestFailures</key>
 				<integer>0</integer>
 				<key>totalNumberOfWarnings</key>
@@ -34,15 +34,15 @@
 			<key>signature</key>
 			<string>Resolve Packages</string>
 			<key>timeStartedRecording</key>
-			<real>808073972.13772905</real>
+			<real>808154515.85670495</real>
 			<key>timeStoppedRecording</key>
-			<real>808074079.47145498</real>
+			<real>808154515.89044595</real>
 			<key>title</key>
 			<string>Resolve Packages</string>
 			<key>uniqueIdentifier</key>
-			<string>05212BAC-63DC-4B8B-957B-7B244AE7B3A2</string>
+			<string>2053FB25-D4A0-4A8A-84FE-052935426793</string>
 		</dict>
-		<key>A94B61B3-5B4C-4255-BF62-6F81FDF120CE</key>
+		<key>DB45F326-A9A0-427A-8815-CC405403A7E1</key>
 		<dict>
 			<key>className</key>
 			<string>IDECommandLineBuildLog</string>
@@ -51,7 +51,7 @@
 			<key>domainType</key>
 			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
 			<key>fileName</key>
-			<string>A94B61B3-5B4C-4255-BF62-6F81FDF120CE.xcactivitylog</string>
+			<string>DB45F326-A9A0-427A-8815-CC405403A7E1.xcactivitylog</string>
 			<key>hasPrimaryLog</key>
 			<true/>
 			<key>primaryObservable</key>
@@ -61,7 +61,7 @@
 				<key>totalNumberOfAnalyzerIssues</key>
 				<integer>0</integer>
 				<key>totalNumberOfErrors</key>
-				<integer>5</integer>
+				<integer>4</integer>
 				<key>totalNumberOfTestFailures</key>
 				<integer>0</integer>
 				<key>totalNumberOfWarnings</key>
@@ -70,13 +70,13 @@
 			<key>signature</key>
 			<string>Resolve Packages</string>
 			<key>timeStartedRecording</key>
-			<real>808074380.93281305</real>
+			<real>808154497.25872397</real>
 			<key>timeStoppedRecording</key>
-			<real>808074381.67332006</real>
+			<real>808154504.437644</real>
 			<key>title</key>
 			<string>Resolve Packages</string>
 			<key>uniqueIdentifier</key>
-			<string>A94B61B3-5B4C-4255-BF62-6F81FDF120CE</string>
+			<string>DB45F326-A9A0-427A-8815-CC405403A7E1</string>
 		</dict>
 	</dict>
 </dict>

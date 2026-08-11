@@ -1,7 +1,7 @@
 ef466fb36bc0701deda5106d9a4571d572605aab	not-for-merge	branch 'SLG-0006-task-local-logger-proposal' of https://github.com/apple/swift-log
 b20468db884f9c65fc0399860531fbf8ee1a349b	not-for-merge	branch 'fb-gha-action' of https://github.com/apple/swift-log
 82818e74862476e2abe1b7d3d153f0ec992c9265	not-for-merge	branch 'gh-pages' of https://github.com/apple/swift-log
-8056dbfb08ab96bf959efbdb7a6fa8be4dd8f04c	not-for-merge	branch 'main' of https://github.com/apple/swift-log
+f054da4c19fb6b8bd12cf250d47a1ae0db1468ea	not-for-merge	branch 'main' of https://github.com/apple/swift-log
 eba9b323b5ba542c119ff17382a4ce737bcdc0b8	not-for-merge	branch 'swift-log-0.0' of https://github.com/apple/swift-log
 9788e74ef235a50419ba661b3d3b970a0f5c6280	not-for-merge	branch 'tomerd-patch-1' of https://github.com/apple/swift-log
 f1a88bda3e81e0d19f98dc63fe340df0dcb433f9	not-for-merge	branch 'tomerd-patch-2' of https://github.com/apple/swift-log
@@ -28,7 +28,7 @@ f97e6881301a733ce2a35e91bf6c70a32e637597	not-for-merge	'refs/pull/117/head' of h
 dc76d99c28a3256ba05adc03c99dc331d5c417bb	not-for-merge	'refs/pull/119/head' of https://github.com/apple/swift-log
 c319385f599a2ff1363cf982114ec1e4af640fe5	not-for-merge	'refs/pull/12/head' of https://github.com/apple/swift-log
 c0824743d91f110e4584dd827dddd8bc2bfe0fbc	not-for-merge	'refs/pull/120/head' of https://github.com/apple/swift-log
-e8ed7b617511dd14c3922b55d4913e3307504971	not-for-merge	'refs/pull/120/merge' of https://github.com/apple/swift-log
+9956d1556ab6e65b212c3001ceb04098d1733aa6	not-for-merge	'refs/pull/120/merge' of https://github.com/apple/swift-log
 1796dd2b4d2b534463a4a77ddf111013f89fd33e	not-for-merge	'refs/pull/121/head' of https://github.com/apple/swift-log
 df4fe0e6748033d4abd4840b5084b128e8370d76	not-for-merge	'refs/pull/122/head' of https://github.com/apple/swift-log
 eed8d6ec08e272ca65bf32b028203adcaa485cfb	not-for-merge	'refs/pull/123/head' of https://github.com/apple/swift-log
@@ -306,7 +306,7 @@ b8f01516d633087bc181363c12a2f1efca0b6476	not-for-merge	'refs/pull/451/head' of h
 cfbf6329de23b660c83a8f245186bf2a76c4eebc	not-for-merge	'refs/pull/453/head' of https://github.com/apple/swift-log
 b8a069e08e9e0b51b913d1f1bb0579c591bd2fed	not-for-merge	'refs/pull/454/head' of https://github.com/apple/swift-log
 6e1b06c78ca26f7657c9728b152472849da21c63	not-for-merge	'refs/pull/455/head' of https://github.com/apple/swift-log
-103a96aef53e34f9380c2f6be8c2e22339b95ea0	not-for-merge	'refs/pull/455/merge' of https://github.com/apple/swift-log
+cc1708f53b408e71b51229edba2dc5599c9cb920	not-for-merge	'refs/pull/455/merge' of https://github.com/apple/swift-log
 635dab1701f715eccc2c9c890c234ecdc26e0ac4	not-for-merge	'refs/pull/457/head' of https://github.com/apple/swift-log
 948b39a5611a0ce82057966367997e93534f39d3	not-for-merge	'refs/pull/458/head' of https://github.com/apple/swift-log
 4eaf12e86c7f78caed4effa7f4c96050a887cded	not-for-merge	'refs/pull/459/head' of https://github.com/apple/swift-log
@@ -328,12 +328,22 @@ ed0b9addd08d6863dc5b7174df1165816bc15cc8	not-for-merge	'refs/pull/476/head' of h
 00302dc976410f0a373b11d70ec774124af269dd	not-for-merge	'refs/pull/478/head' of https://github.com/apple/swift-log
 4e4015d45e14be87cc83f53bf079a22e5717d930	not-for-merge	'refs/pull/48/head' of https://github.com/apple/swift-log
 9d23598afe7e680a025d84590fc7db1ffee53909	not-for-merge	'refs/pull/480/head' of https://github.com/apple/swift-log
-aa7ff8f94a9cbd6fe6928a1ad93524ba1079aade	not-for-merge	'refs/pull/483/head' of https://github.com/apple/swift-log
-3c5af5f661e13aa4d5743b4074aa09f1a3d19687	not-for-merge	'refs/pull/483/merge' of https://github.com/apple/swift-log
-1074ac8725dea90db1bb67f055929ba5ead80497	not-for-merge	'refs/pull/485/head' of https://github.com/apple/swift-log
-0083171113717512bd86ebf4731a8f359734dd5a	not-for-merge	'refs/pull/485/merge' of https://github.com/apple/swift-log
+32093154796ca8f47fcfd3446da81bd4c6b28e64	not-for-merge	'refs/pull/483/head' of https://github.com/apple/swift-log
+5517c4ead9fc992be94cf10e0a8ed76ac9735528	not-for-merge	'refs/pull/483/merge' of https://github.com/apple/swift-log
+d64433bad87cd61db5a157e2e7cb0d132889e3e1	not-for-merge	'refs/pull/485/head' of https://github.com/apple/swift-log
 97640c12c4521ab75a13fe7e51d40cf3b1e3c825	not-for-merge	'refs/pull/486/head' of https://github.com/apple/swift-log
+c70f7531fee128bcc779115c93bd92833ca64ce1	not-for-merge	'refs/pull/487/head' of https://github.com/apple/swift-log
+323cd36b0e0912957970ebe0d03d91c14ce109f4	not-for-merge	'refs/pull/488/head' of https://github.com/apple/swift-log
+b1df8744e82736e9c886099bd32943b7b0237f3a	not-for-merge	'refs/pull/488/merge' of https://github.com/apple/swift-log
+fa817dbedfbd729547315ba7bd3b82b4ed2feffc	not-for-merge	'refs/pull/489/head' of https://github.com/apple/swift-log
+6c2722f90b5d1d0d9191561cfeaafaa4030d0e5f	not-for-merge	'refs/pull/489/merge' of https://github.com/apple/swift-log
 0759d40d8bb5e6dc69c09b6facacc605adfadf9e	not-for-merge	'refs/pull/49/head' of https://github.com/apple/swift-log
+11b1cb4d59c08a6cfa037ee618dd7e869811900e	not-for-merge	'refs/pull/490/head' of https://github.com/apple/swift-log
+1f9c61d2e0e3651491adb2c6f6d9313bc72cbb19	not-for-merge	'refs/pull/493/head' of https://github.com/apple/swift-log
+74827adc83b8b19df393b557d8f3aaed326364d6	not-for-merge	'refs/pull/493/merge' of https://github.com/apple/swift-log
+fee5b528618c2a454308d2d953f2ad3c3a5849af	not-for-merge	'refs/pull/495/head' of https://github.com/apple/swift-log
+134756c0830ae41436cf5903e255c01445b8ecec	not-for-merge	'refs/pull/496/head' of https://github.com/apple/swift-log
+315935200eb34a2c97ca9e0eefa903b1541b4177	not-for-merge	'refs/pull/497/head' of https://github.com/apple/swift-log
 c9e1566586f1ea06526d15fc90275db7db942388	not-for-merge	'refs/pull/5/head' of https://github.com/apple/swift-log
 3b44e767e925bbfd7d44606dfce854aff04f12cc	not-for-merge	'refs/pull/50/head' of https://github.com/apple/swift-log
 2838ba9255d085658e11caecdb15a6f636e816c5	not-for-merge	'refs/pull/53/head' of https://github.com/apple/swift-log
@@ -386,6 +396,7 @@ a012e0ad8a8a72de92b0e008c81a9b793f70e73a	not-for-merge	tag '1.12.1' of https://g
 2aed77ae5ec9a86d8fe42c12275e4c2653a286ee	not-for-merge	tag '1.13.1' of https://github.com/apple/swift-log
 92448c359f00ebe36ae97d3bd9086f13c7692b5a	not-for-merge	tag '1.13.2' of https://github.com/apple/swift-log
 a878e7f8f46cfc0e1125e565b5c08e7d5272dc9a	not-for-merge	tag '1.14.0' of https://github.com/apple/swift-log
+3ffafb9722d5d918c614feb496c8789a3b59d222	not-for-merge	tag '1.15.0' of https://github.com/apple/swift-log
 74d7b91ceebc85daf387ebb206003f78813f71aa	not-for-merge	tag '1.2.0' of https://github.com/apple/swift-log
 bd4e972dc0c1716352f42614a9cf13b5bf2e7c2a	not-for-merge	tag '1.3.0' of https://github.com/apple/swift-log
 3f88aa2fc5ad7a66d01fae951e9dda7e9be50dc0	not-for-merge	tag '1.4.0' of https://github.com/apple/swift-log

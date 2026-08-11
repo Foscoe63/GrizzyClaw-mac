@@ -1,5 +1,5 @@
 9ea086d68314ebcf5ae8e48acbf306f6fdd6347d	not-for-merge	branch 'enable-swift-format' of https://github.com/apple/swift-atomics
-0442cb5a3f98ab802acb777929fdb446bda11a34	not-for-merge	branch 'main' of https://github.com/apple/swift-atomics
+bc30c67cf0c4479633621ad7950d71494a07390f	not-for-merge	branch 'main' of https://github.com/apple/swift-atomics
 b6c32c13cd7a6cc161c4818e44c60d812e58a016	not-for-merge	'refs/pull/100/head' of https://github.com/apple/swift-atomics
 9db6c56d8d7ddd561b03fa2f872d94993308aa13	not-for-merge	'refs/pull/101/head' of https://github.com/apple/swift-atomics
 f10f0313d26c3eafdc0f3de15b044645bc6d8200	not-for-merge	'refs/pull/102/head' of https://github.com/apple/swift-atomics
@@ -23,15 +23,15 @@ ee599def1ad500416a32349fa342e6a249236748	not-for-merge	'refs/pull/120/head' of h
 455ab397c3ad3df900c07d60e21a462abf9a1017	not-for-merge	'refs/pull/125/head' of https://github.com/apple/swift-atomics
 85633139bfb9920c036c4ad1173975681573854a	not-for-merge	'refs/pull/126/head' of https://github.com/apple/swift-atomics
 38e61359f7d3a4fa40fbf86e60bfd19501150bff	not-for-merge	'refs/pull/127/head' of https://github.com/apple/swift-atomics
-b447f9e8095f8f8531ef652cc4ebbcad72fa52e6	not-for-merge	'refs/pull/127/merge' of https://github.com/apple/swift-atomics
+1990d648021c2955fc6929d2008cebf46f7b6075	not-for-merge	'refs/pull/127/merge' of https://github.com/apple/swift-atomics
 d5892177eb4cc880dd2167353274d66295fc3e4e	not-for-merge	'refs/pull/128/head' of https://github.com/apple/swift-atomics
-579bdf1b2b1d1f858d5f19e877658c6b51bd2e59	not-for-merge	'refs/pull/128/merge' of https://github.com/apple/swift-atomics
+1977d80ad1b724c7bc1fb1ee96e86368de02e593	not-for-merge	'refs/pull/128/merge' of https://github.com/apple/swift-atomics
 48e7bdb20b44346fc853bfdfd1687eb69fac7fad	not-for-merge	'refs/pull/129/head' of https://github.com/apple/swift-atomics
-ab7cc4f93db9f9aea7bdc1ff6041caa68d648b85	not-for-merge	'refs/pull/129/merge' of https://github.com/apple/swift-atomics
+7e1f6b0b51eaeb10a4be984de7ff81907e95af9a	not-for-merge	'refs/pull/129/merge' of https://github.com/apple/swift-atomics
 13d6a711f4b98e1031ca54835d66408d9cd6f6f7	not-for-merge	'refs/pull/130/head' of https://github.com/apple/swift-atomics
-d8e1bd60f851b74ee98e264b2a47c16515f3a5ee	not-for-merge	'refs/pull/130/merge' of https://github.com/apple/swift-atomics
+340240fe598730d56b79dca8ecbb09da0c5db19f	not-for-merge	'refs/pull/130/merge' of https://github.com/apple/swift-atomics
 4285a49f37a0c1753a994a8d1829f1d9a7df9ff5	not-for-merge	'refs/pull/131/head' of https://github.com/apple/swift-atomics
-b265db164471e180bbe025d73a729d9c91af5ba3	not-for-merge	'refs/pull/131/merge' of https://github.com/apple/swift-atomics
+a8243e45e056be07e6641f51c88f0b6cd6c332b5	not-for-merge	'refs/pull/131/merge' of https://github.com/apple/swift-atomics
 55a062c4a86102455fc32e1d1fec7672a165e7ca	not-for-merge	'refs/pull/14/head' of https://github.com/apple/swift-atomics
 47c88d732f0769bd7d4534781e172733c1cb621f	not-for-merge	'refs/pull/17/head' of https://github.com/apple/swift-atomics
 09ddcdd88da7a0dc6ac8a4a454b546253464d41b	not-for-merge	'refs/pull/20/head' of https://github.com/apple/swift-atomics

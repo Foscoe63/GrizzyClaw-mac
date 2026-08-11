@@ -5,7 +5,6 @@
 09051ed1986b6f2c69b6fda4e32ca42dd7dcdec3 refs/heads/main
 e96f7ab339bcfaa40c4be833022f7b941e4f10ea refs/heads/materialized-array
 dfdcbd52674cc1e1905d09b393ec989f92499445 refs/heads/stray_print
-87db1d062adfa96c968ad5c469f3f451c2e57a83 refs/heads/xcode26.4
 8f57f7818490a8e92b755e1aedf4ac72b5fcb73e refs/pull/1/head
 04bfd5271d65df95f9fa154d0b995eed746fbe88 refs/pull/101/head
 d8ca7d537e60af12a38f7f216fb4b5c2bf7488ec refs/pull/102/head
@@ -232,7 +231,6 @@ c6031dd9843c062639ca9c86244a8a6806ac7ad5 refs/pull/419/merge
 418e48d7d5b7dcbe9f5e93ada6a620ed2d14f2fe refs/pull/42/head
 282b533be25e59e1bee2d1f05cd9c0a692f88fac refs/pull/422/head
 a438d49c253fb78658e1bb3173e3b8797fa7cbbd refs/pull/425/head
-7ab5834c5b7d183d1954efb69b5575f271a14ef8 refs/pull/425/merge
 184631742aff5553200736b23ed714ff7192c093 refs/pull/426/head
 9939e79ba7354a89d1d4377f5bd4960460185e50 refs/pull/427/head
 47a35383544dc065a1a8700d18614ee91793051c refs/pull/427/merge

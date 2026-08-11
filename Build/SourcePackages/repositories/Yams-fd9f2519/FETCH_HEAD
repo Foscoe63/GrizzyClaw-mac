@@ -1,6 +1,7 @@
 22f93480ddd8009d55ff3d0a383383420a7e1c27	not-for-merge	branch 'bj/use-an-aspect-hint-instead-of-the-swift_module-tag' of https://github.com/jpsim/Yams
 5f525b9286de8e29c8ab3f6089cbb629ad9cc649	not-for-merge	branch 'depend_on_foundation_essentials' of https://github.com/jpsim/Yams
 b2c117db2a989aea5b49bc4a131dfa24e21578d2	not-for-merge	branch 'dependabot/bundler/concurrent-ruby-1.3.7' of https://github.com/jpsim/Yams
+fa67b683038b7e880d7b15f45663c11f686c2bfb	not-for-merge	branch 'dependabot/bundler/json-2.19.9' of https://github.com/jpsim/Yams
 8f4f6510795114761ff3e767b92fc0f75e06c30f	not-for-merge	branch 'gh-pages' of https://github.com/jpsim/Yams
 1f5cc7ac33a8f134b007e1d91b9502a68a4693fc	not-for-merge	branch 'jp-no-foundation' of https://github.com/jpsim/Yams
 a99c294290caffd7d5acf52fdc9bd5746b613b69	not-for-merge	branch 'jp-swiftlint-deadcode' of https://github.com/jpsim/Yams
@@ -355,6 +356,8 @@ a5a5093b1ad857e954ff2b1a334dbc95929704f2	not-for-merge	'refs/pull/481/head' of h
 533eae8ac7a8959b51ad6ad1186a3c8de5f24113	not-for-merge	'refs/pull/483/head' of https://github.com/jpsim/Yams
 b2c117db2a989aea5b49bc4a131dfa24e21578d2	not-for-merge	'refs/pull/484/head' of https://github.com/jpsim/Yams
 8a5ec8f0f39aeec131ec2c57aa303064fdb98457	not-for-merge	'refs/pull/484/merge' of https://github.com/jpsim/Yams
+fa67b683038b7e880d7b15f45663c11f686c2bfb	not-for-merge	'refs/pull/486/head' of https://github.com/jpsim/Yams
+786d0618b8148196fd2ef2f67a1bdc0ba3b1dd42	not-for-merge	'refs/pull/486/merge' of https://github.com/jpsim/Yams
 ceec9f44ee14e2adbdb332a3d00eb9774aa35316	not-for-merge	'refs/pull/49/head' of https://github.com/jpsim/Yams
 ba1ebe23f664e5dda124298f5f7d1178ddea6625	not-for-merge	'refs/pull/5/head' of https://github.com/jpsim/Yams
 30460c1d77cd97901ffa46e3fbbf00d4c43bbb42	not-for-merge	'refs/pull/50/head' of https://github.com/jpsim/Yams

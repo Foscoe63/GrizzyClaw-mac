@@ -1,6 +1,3 @@
-8064be8c233d95043d4ff3a6c04d2e1490bdafd9	not-for-merge	branch 'bkhouri/t/swt_helpers/migrate_HelpGeneration_unittests_to_SWT' of https://github.com/apple/swift-argument-parser
-b19c0acacde1d47efd8e1d432f5452a3e807f7e2	not-for-merge	branch 'bkhouri/t/swt_helpers/migrate_String__unittests_to_SWT' of https://github.com/apple/swift-argument-parser
-b62fa02d98c9c0a4731a8c0d2a6bd926edebca94	not-for-merge	branch 'bkhouri/t/swt_helpers/update_CustomParsingEndToEndTest_to_swift' of https://github.com/apple/swift-argument-parser
 734de91d08efa43ed231ec40e977ec4bf7e9b580	not-for-merge	branch 'changelog-1.8.0' of https://github.com/apple/swift-argument-parser
 1a1a8539706ada08f8b8033f8ee5c25dbf19b604	not-for-merge	branch 'completions-test-harness' of https://github.com/apple/swift-argument-parser
 5eba85261b65dbf59e22ef7e18443c98c5666587	not-for-merge	branch 'deggert/parse-from-environment' of https://github.com/apple/swift-argument-parser
@@ -12,7 +9,7 @@ b64f05012ef5bfb1d742e9bdc951534f0c4da2b5	not-for-merge	branch 'feature/tokenize'
 10b123ce4ab01ff11a6f1d8379638bb2ba39ed01	not-for-merge	branch 'flag-set' of https://github.com/apple/swift-argument-parser
 e1b5801b4a8e220707fc6ba55bda8170542ccc07	not-for-merge	branch 'formatting-keep-output-together' of https://github.com/apple/swift-argument-parser
 9640a7e091565f0de810768203f769bb44c2cd4f	not-for-merge	branch 'gh-pages' of https://github.com/apple/swift-argument-parser
-2f77f2fccb6e84fecff338c37b199e33e7dfd119	not-for-merge	branch 'main' of https://github.com/apple/swift-argument-parser
+25fa69e8eab18c6034e7a050edf96dbf9a0490f4	not-for-merge	branch 'main' of https://github.com/apple/swift-argument-parser
 cc4a03d7bcce0f8876f8f160c0769ef7caf6e56b	not-for-merge	branch 'maxd/ci-test' of https://github.com/apple/swift-argument-parser
 1ebe98e5e9195ff19cd9c1fe6363e44d56066814	not-for-merge	branch 'nate/clamp_exitcode' of https://github.com/apple/swift-argument-parser
 a840ce9e80eef5a63ca17379cc6b0ec6936e7a62	not-for-merge	branch 'nate/projected_value' of https://github.com/apple/swift-argument-parser
@@ -31,9 +28,9 @@ cdd0ef3755280949551dc26dee5de9ddeda89f54	not-for-merge	branch 'release/1.6.2' of
 957954da20c49873cde3ea56352448a2ec63fdaa	not-for-merge	branch 'release/1.7.2' of https://github.com/apple/swift-argument-parser
 17690a82c04a34265dfcb9cf85424d85c1423cfd	not-for-merge	branch 'revert-897-disable-windows-main' of https://github.com/apple/swift-argument-parser
 af1be50a9365f849e5cf289ff82afcd97af5fe2a	not-for-merge	branch 'standardized-docs' of https://github.com/apple/swift-argument-parser
-e5e9ffe79619da84a047a524668afa920a55a897	not-for-merge	branch 't/gh846/add_source_location' of https://github.com/apple/swift-argument-parser
+bb62275979d13ce0dc3675e79689da04055e6008	not-for-merge	branch 't/gh846/add_source_location' of https://github.com/apple/swift-argument-parser
 acbb2f98dcf1216f2325449cbd6c9fb0bcd81178	not-for-merge	branch 't/main/gh710_migrate_more_unit_tests_SWT' of https://github.com/apple/swift-argument-parser
-9ffef7c5cc195b5124ad1f1b02df3825e67284fb	not-for-merge	branch 't/main/gh846_native_response_file_support' of https://github.com/apple/swift-argument-parser
+2065f86b1d99e969f66ee3692b3d4a7601dafe2c	not-for-merge	branch 't/main/gh846_native_response_file_support' of https://github.com/apple/swift-argument-parser
 ca548d6c209e23d6b7562630cb85f62a2aa3bdc0	not-for-merge	branch 'update-pr-tool' of https://github.com/apple/swift-argument-parser
 1e231b0c5f7cc3b79dd29d9923ff85b6d5230195	not-for-merge	branch 'user/dickoff/help-search-functionality' of https://github.com/apple/swift-argument-parser
 5177e0bce7659700fd15c0b933e347a231ad6b5d	not-for-merge	'refs/pull/10/head' of https://github.com/apple/swift-argument-parser
@@ -540,7 +537,7 @@ a7956a4a263a4d64f8cd28423ae446f15a377677	not-for-merge	'refs/pull/813/head' of h
 c8641e53ab25bb687efd4a4bcbe766c30aab8c6c	not-for-merge	'refs/pull/814/head' of https://github.com/apple/swift-argument-parser
 9347ba009efabb8ac91a62a4356689c69a3b787f	not-for-merge	'refs/pull/814/merge' of https://github.com/apple/swift-argument-parser
 c36d222d06f4da7d2ffe514391648da7164870da	not-for-merge	'refs/pull/815/head' of https://github.com/apple/swift-argument-parser
-b98a01d253ab22651928d2a36824b1d60c08878a	not-for-merge	'refs/pull/815/merge' of https://github.com/apple/swift-argument-parser
+6e90a7b7bb2527ffbb990d2734cf4b7ea17e3b5a	not-for-merge	'refs/pull/815/merge' of https://github.com/apple/swift-argument-parser
 1c184803b39156b4e04bbb0af2146a7b05125db9	not-for-merge	'refs/pull/817/head' of https://github.com/apple/swift-argument-parser
 68fba70258dd93a0a3a997701733e9521ceb3464	not-for-merge	'refs/pull/817/merge' of https://github.com/apple/swift-argument-parser
 94f5a577a9ba22b16921cf30ce97e5e16e184d96	not-for-merge	'refs/pull/821/head' of https://github.com/apple/swift-argument-parser
@@ -564,7 +561,7 @@ fe1db895fe8baf443ff106c9383751ef03d4e4aa	not-for-merge	'refs/pull/837/head' of h
 7fa2c65b920cb8b26c6c4325eeff7a376f4a5242	not-for-merge	'refs/pull/843/head' of https://github.com/apple/swift-argument-parser
 d6e6ab80ff335a7218a5f0c289bc47dcb7aac42d	not-for-merge	'refs/pull/844/head' of https://github.com/apple/swift-argument-parser
 4600ac47e7fce7ca850f1405ea1c2dca8e2ce4e9	not-for-merge	'refs/pull/848/head' of https://github.com/apple/swift-argument-parser
-3666abd72dca0ff311e1c0236c3ae6e68939ed8e	not-for-merge	'refs/pull/848/merge' of https://github.com/apple/swift-argument-parser
+289a3cd7e0640bb2c308cb3fd8f85765cb42794e	not-for-merge	'refs/pull/848/merge' of https://github.com/apple/swift-argument-parser
 0c3700ddfee6d47f00daea04c0da961818d140b1	not-for-merge	'refs/pull/853/head' of https://github.com/apple/swift-argument-parser
 cdaa5336b16b7d4633205ce3f754fc91b105c114	not-for-merge	'refs/pull/854/head' of https://github.com/apple/swift-argument-parser
 8c0d24027a89ff8a6405af987340bdf5cffa4f22	not-for-merge	'refs/pull/855/head' of https://github.com/apple/swift-argument-parser
@@ -575,7 +572,7 @@ a48940a7f05d17da8cc96d884f9a3b89f9e47cc1	not-for-merge	'refs/pull/857/head' of h
 523216fef6be409f53bef65ab9bddacd4164389c	not-for-merge	'refs/pull/860/head' of https://github.com/apple/swift-argument-parser
 d9b299ea56f425ffd062ead63b1ec2728eaf9a53	not-for-merge	'refs/pull/861/head' of https://github.com/apple/swift-argument-parser
 96345b9ab46ffc90f25873d5306d5212f99aecac	not-for-merge	'refs/pull/863/head' of https://github.com/apple/swift-argument-parser
-0e210fb170b513bed7840613416a78b39aa34167	not-for-merge	'refs/pull/863/merge' of https://github.com/apple/swift-argument-parser
+9d47bdd8c4d76aa01b568aea63cf90075cc9525f	not-for-merge	'refs/pull/863/merge' of https://github.com/apple/swift-argument-parser
 77427e4f9cf10f9d78d096e79167a9ff4df4fe31	not-for-merge	'refs/pull/864/head' of https://github.com/apple/swift-argument-parser
 db7196e70116fccd131f5e94e51c838171264b93	not-for-merge	'refs/pull/866/head' of https://github.com/apple/swift-argument-parser
 17e6ca90e5eaa0e2a32f7ac3ef2a5b8594773f2f	not-for-merge	'refs/pull/868/head' of https://github.com/apple/swift-argument-parser
@@ -595,9 +592,9 @@ b973db8fc9da907c26bb5e854a447e80d7a273dc	not-for-merge	'refs/pull/880/head' of h
 67b69e2e2b84a0c216dd98a4b49849940d1b3f8a	not-for-merge	'refs/pull/882/head' of https://github.com/apple/swift-argument-parser
 cbf3fca561099ab1b280a707e55418bd2b4f858b	not-for-merge	'refs/pull/883/head' of https://github.com/apple/swift-argument-parser
 7c18ece05a56e67efbd6ebb9d463f55aa7453e8c	not-for-merge	'refs/pull/884/head' of https://github.com/apple/swift-argument-parser
-5779df3914dad2188cb117f61fd1dc15246264dc	not-for-merge	'refs/pull/884/merge' of https://github.com/apple/swift-argument-parser
+ba8a18908dc2f574bb20922b254e5c985a749336	not-for-merge	'refs/pull/884/merge' of https://github.com/apple/swift-argument-parser
 fbdd291822866496f40b98fbbf6cb276309b0cef	not-for-merge	'refs/pull/885/head' of https://github.com/apple/swift-argument-parser
-41d2d503c345282c9102d549c707f167b4fb046c	not-for-merge	'refs/pull/885/merge' of https://github.com/apple/swift-argument-parser
+bb56002c208dc3bcdfed4a566ce5e8de30b7b309	not-for-merge	'refs/pull/885/merge' of https://github.com/apple/swift-argument-parser
 ba4d2188975f026551c5b605269b6f6001aa8d6f	not-for-merge	'refs/pull/886/head' of https://github.com/apple/swift-argument-parser
 5100903913d0350f0049b36157874525085d3906	not-for-merge	'refs/pull/887/head' of https://github.com/apple/swift-argument-parser
 f89097aa341bd609a6ac34946a716572e1969ece	not-for-merge	'refs/pull/888/head' of https://github.com/apple/swift-argument-parser
@@ -609,9 +606,9 @@ c82827ce6411da54fb4bed06ee40b91ad60cda07	not-for-merge	'refs/pull/892/head' of h
 c58dd5a5e9da408212fe74035036d2e09aea961b	not-for-merge	'refs/pull/893/head' of https://github.com/apple/swift-argument-parser
 01c093bca422afdaaa02eca7797fd2ef5b999f6f	not-for-merge	'refs/pull/893/merge' of https://github.com/apple/swift-argument-parser
 d92cdff4abe7bd785eb6842def025da28656408c	not-for-merge	'refs/pull/894/head' of https://github.com/apple/swift-argument-parser
-706606ba63a86330417788cd04c8593830e859dd	not-for-merge	'refs/pull/894/merge' of https://github.com/apple/swift-argument-parser
+41873b231c0a652f1025ca19c22725efad8bfb4a	not-for-merge	'refs/pull/894/merge' of https://github.com/apple/swift-argument-parser
 69e594fae95dba163b7a6d10dbebea95f57d6232	not-for-merge	'refs/pull/895/head' of https://github.com/apple/swift-argument-parser
-278574d1f9d552b1ddb4f855a5c90bd39d2f8a8c	not-for-merge	'refs/pull/895/merge' of https://github.com/apple/swift-argument-parser
+966eb0b7a621f60e3dd7cc274ccc4eda09a9127d	not-for-merge	'refs/pull/895/merge' of https://github.com/apple/swift-argument-parser
 4eb72a32ce58845c9cc710e5146cbb257f6218c0	not-for-merge	'refs/pull/897/head' of https://github.com/apple/swift-argument-parser
 01be2285798076076b5b58a3dc9b34fdfc0d7022	not-for-merge	'refs/pull/898/head' of https://github.com/apple/swift-argument-parser
 76d269430e880c24a3ee8bb6c5214c1f009781f8	not-for-merge	'refs/pull/898/merge' of https://github.com/apple/swift-argument-parser
@@ -620,13 +617,13 @@ f83b3d374f845da80a0ace9c8acc59a51c0e9cf3	not-for-merge	'refs/pull/9/head' of htt
 1da7f71a4975110eee4d5c7b14a84a85a29e05d9	not-for-merge	'refs/pull/900/head' of https://github.com/apple/swift-argument-parser
 80a9d5d1b150d62f79b26a23dc051d2b31569186	not-for-merge	'refs/pull/900/merge' of https://github.com/apple/swift-argument-parser
 2e423a77ea946a0356a7ccd5e5af4178682b931c	not-for-merge	'refs/pull/902/head' of https://github.com/apple/swift-argument-parser
-fa8ff40bc711a3f13d2d4b323b496396cf6b3119	not-for-merge	'refs/pull/902/merge' of https://github.com/apple/swift-argument-parser
+cb9ca64d551f70ff075d831608aebeaca9315545	not-for-merge	'refs/pull/902/merge' of https://github.com/apple/swift-argument-parser
 1b536117165aa513b6c6310ef5b7b6d149020376	not-for-merge	'refs/pull/903/head' of https://github.com/apple/swift-argument-parser
 c9572935fe3912aed63edc0557101ce7f1a34587	not-for-merge	'refs/pull/904/head' of https://github.com/apple/swift-argument-parser
 10e3cf7bc54ccb71e5a4948c134a8a8b5b2d45f6	not-for-merge	'refs/pull/906/head' of https://github.com/apple/swift-argument-parser
 4157f4816b1736210581a02886d9f85d5fe6c589	not-for-merge	'refs/pull/908/head' of https://github.com/apple/swift-argument-parser
-9ffef7c5cc195b5124ad1f1b02df3825e67284fb	not-for-merge	'refs/pull/909/head' of https://github.com/apple/swift-argument-parser
-08a077fa1f03eca6c725598dfab8bc0e92b539eb	not-for-merge	'refs/pull/909/merge' of https://github.com/apple/swift-argument-parser
+2065f86b1d99e969f66ee3692b3d4a7601dafe2c	not-for-merge	'refs/pull/909/head' of https://github.com/apple/swift-argument-parser
+d0e84ac36a63b1832eb2ce6f388f4572cd12998e	not-for-merge	'refs/pull/909/merge' of https://github.com/apple/swift-argument-parser
 2316411523dd900d293069eb5bc621f45d1271af	not-for-merge	'refs/pull/91/head' of https://github.com/apple/swift-argument-parser
 5d3fd840156b82931b12105bbdb2eadd0ab17a79	not-for-merge	'refs/pull/910/head' of https://github.com/apple/swift-argument-parser
 5114da98e56726eda9d10460bab4d679962e79e7	not-for-merge	'refs/pull/911/head' of https://github.com/apple/swift-argument-parser
@@ -634,7 +631,7 @@ c9572935fe3912aed63edc0557101ce7f1a34587	not-for-merge	'refs/pull/904/head' of h
 a94303d163716558a358055ae0ad31f7c72f7c47	not-for-merge	'refs/pull/913/head' of https://github.com/apple/swift-argument-parser
 bd749b073dbecda7ca0e410dce5d81a8d2a885c3	not-for-merge	'refs/pull/914/head' of https://github.com/apple/swift-argument-parser
 94ebd6c4187c3284dc0a29e8ec6f74072889a81c	not-for-merge	'refs/pull/915/head' of https://github.com/apple/swift-argument-parser
-6ed433317cc8112bfdecdd439854875461673a09	not-for-merge	'refs/pull/915/merge' of https://github.com/apple/swift-argument-parser
+e9bffe57e2e27874ad34bb48dc73655fbff98849	not-for-merge	'refs/pull/915/merge' of https://github.com/apple/swift-argument-parser
 b882c99fbe78283fe96dbd5751464e44bced0cf7	not-for-merge	'refs/pull/916/head' of https://github.com/apple/swift-argument-parser
 982a8d4c438a962c25dd477a1054214188e48368	not-for-merge	'refs/pull/917/head' of https://github.com/apple/swift-argument-parser
 36df9c7b24aa9db57f345c59ae9edc0577291c87	not-for-merge	'refs/pull/918/head' of https://github.com/apple/swift-argument-parser
@@ -642,20 +639,33 @@ f1ca79dd0a80a92753d2358f78354b5854674c21	not-for-merge	'refs/pull/919/head' of h
 4232a83341a69997e3eb9a181c110c4104fa1b85	not-for-merge	'refs/pull/920/head' of https://github.com/apple/swift-argument-parser
 7f95d1c0e1ed0c598485a519d23aa43dccfeaa2d	not-for-merge	'refs/pull/921/head' of https://github.com/apple/swift-argument-parser
 f4ecc54221db2ce83bec784f24ec5224bde59075	not-for-merge	'refs/pull/922/head' of https://github.com/apple/swift-argument-parser
-b62fa02d98c9c0a4731a8c0d2a6bd926edebca94	not-for-merge	'refs/pull/923/head' of https://github.com/apple/swift-argument-parser
-f37fbab5fa8787a502174365a3e479137aa98372	not-for-merge	'refs/pull/923/merge' of https://github.com/apple/swift-argument-parser
+1e6475e501323dd69f7ffbd66df270df59bf5f53	not-for-merge	'refs/pull/923/head' of https://github.com/apple/swift-argument-parser
 a2676bac14263a69d4ebf8977f4084c53ebd0385	not-for-merge	'refs/pull/924/head' of https://github.com/apple/swift-argument-parser
 d38be110ad551b4a1e368afa2d6a0b1ad3d7f108	not-for-merge	'refs/pull/925/head' of https://github.com/apple/swift-argument-parser
 9feff2fb711d1ddacd9683b0fb4c959dc71b1ed8	not-for-merge	'refs/pull/926/head' of https://github.com/apple/swift-argument-parser
 8064be8c233d95043d4ff3a6c04d2e1490bdafd9	not-for-merge	'refs/pull/927/head' of https://github.com/apple/swift-argument-parser
-8440198a39165d994da43faa6f4cb980d94958d8	not-for-merge	'refs/pull/927/merge' of https://github.com/apple/swift-argument-parser
 b19c0acacde1d47efd8e1d432f5452a3e807f7e2	not-for-merge	'refs/pull/928/head' of https://github.com/apple/swift-argument-parser
-d7b0c090505c00b7b1bc1c1fbcde9b7b3738239a	not-for-merge	'refs/pull/928/merge' of https://github.com/apple/swift-argument-parser
 2f1e4a72e6e534bd20c30e65fdd8d1045edf44d7	not-for-merge	'refs/pull/929/head' of https://github.com/apple/swift-argument-parser
 1d8789889b936adfb5e330d6bdf4540833a97872	not-for-merge	'refs/pull/930/head' of https://github.com/apple/swift-argument-parser
-e5e9ffe79619da84a047a524668afa920a55a897	not-for-merge	'refs/pull/931/head' of https://github.com/apple/swift-argument-parser
-a2e14637ee911dd9123c717f666eaeb552ff9257	not-for-merge	'refs/pull/931/merge' of https://github.com/apple/swift-argument-parser
+bb62275979d13ce0dc3675e79689da04055e6008	not-for-merge	'refs/pull/931/head' of https://github.com/apple/swift-argument-parser
+28ef1f9ed14a2c56257f32f9aa03a8a2982f3374	not-for-merge	'refs/pull/931/merge' of https://github.com/apple/swift-argument-parser
+2f230ddd9a354543e528abe378cb6985c03f84ab	not-for-merge	'refs/pull/932/head' of https://github.com/apple/swift-argument-parser
+b51722114c2362c5c541d7ef70200f6201766652	not-for-merge	'refs/pull/932/merge' of https://github.com/apple/swift-argument-parser
+463e4a63290d55c80a46d697ad451d327a3460be	not-for-merge	'refs/pull/933/head' of https://github.com/apple/swift-argument-parser
+314052653338527ce07a016538f6a8182e80e92a	not-for-merge	'refs/pull/933/merge' of https://github.com/apple/swift-argument-parser
+bfb4287c11156b44947655774cd041f73b84513d	not-for-merge	'refs/pull/934/head' of https://github.com/apple/swift-argument-parser
+65f7d1e1c44f650fe39600c2e39ddd51153dd40c	not-for-merge	'refs/pull/934/merge' of https://github.com/apple/swift-argument-parser
+544817d989bce7ef299aedbbb4ad92641e78691b	not-for-merge	'refs/pull/935/head' of https://github.com/apple/swift-argument-parser
+4b1e0faacd2aaf1de04dc930a7b8e24040f5343e	not-for-merge	'refs/pull/935/merge' of https://github.com/apple/swift-argument-parser
+be377abef12d5191c07054260489721c0e47e59b	not-for-merge	'refs/pull/937/head' of https://github.com/apple/swift-argument-parser
+c1b3090ae4fa92cf131466c49a0cc9fa05d2834f	not-for-merge	'refs/pull/937/merge' of https://github.com/apple/swift-argument-parser
+6febcba8318faad12184ec10d9f16082a172d229	not-for-merge	'refs/pull/939/head' of https://github.com/apple/swift-argument-parser
+c654ff20459be2c962a59aa2d42750dca8175f1d	not-for-merge	'refs/pull/939/merge' of https://github.com/apple/swift-argument-parser
 f7a6b4c2f86f832e697ce9c00175550f4477753d	not-for-merge	'refs/pull/94/head' of https://github.com/apple/swift-argument-parser
+b44aae7ddf5d2d4429888a6d2c147390d30619c9	not-for-merge	'refs/pull/940/head' of https://github.com/apple/swift-argument-parser
+8a7488a34ecf61ef579240ad93f59a03769ba405	not-for-merge	'refs/pull/940/merge' of https://github.com/apple/swift-argument-parser
+79a851c20bb5653cef53618839a34e8d42fc05c1	not-for-merge	'refs/pull/941/head' of https://github.com/apple/swift-argument-parser
+99dc55b77d48b78ca24066a737768ca110a53b58	not-for-merge	'refs/pull/941/merge' of https://github.com/apple/swift-argument-parser
 44b6707bdb325ceba1f03f8d2b34df765e7dcd4b	not-for-merge	'refs/pull/95/head' of https://github.com/apple/swift-argument-parser
 b66f637363a6b5577c8a3e3da5ba0d4187d6b824	not-for-merge	'refs/pull/96/head' of https://github.com/apple/swift-argument-parser
 34d764971eb449d1c1c0cffc779f4cb8d6ab56ff	not-for-merge	'refs/pull/98/head' of https://github.com/apple/swift-argument-parser
