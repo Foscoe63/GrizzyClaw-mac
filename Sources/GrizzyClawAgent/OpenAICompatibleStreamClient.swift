@@ -7,12 +7,14 @@ public enum OpenAICompatibleStreamClient {
         conversation: [ChatMessage],
         usageInfoContainer: LLMStreamSessionBox.UsageInfoContainer,
         toolsContainer: LLMStreamSessionBox.ProviderToolsContainer? = nil,
-        nativeToolCallsContainer: LLMStreamSessionBox.NativeToolCallsContainer? = nil
+        nativeToolCallsContainer: LLMStreamSessionBox.NativeToolCallsContainer? = nil,
+        reasoningContainer: LLMStreamSessionBox.ReasoningContainer? = nil
     ) -> AsyncThrowingStream<String, Error> {
         AsyncThrowingStream { continuation in
             let box = LLMStreamSessionBox()
             let toolsBox = toolsContainer
             let nativeBox = nativeToolCallsContainer
+            let reasoningBox = reasoningContainer
             let task = Task {
                 await run(
                     parameters: parameters,
@@ -21,6 +23,7 @@ public enum OpenAICompatibleStreamClient {
                     usageInfoContainer: usageInfoContainer,
                     toolsContainer: toolsBox,
                     nativeToolCallsContainer: nativeBox,
+                    reasoningContainer: reasoningBox,
                     continuation: continuation
                 )
             }
@@ -37,6 +40,7 @@ public enum OpenAICompatibleStreamClient {
         usageInfoContainer: LLMStreamSessionBox.UsageInfoContainer,
         toolsContainer: LLMStreamSessionBox.ProviderToolsContainer?,
         nativeToolCallsContainer: LLMStreamSessionBox.NativeToolCallsContainer?,
+        reasoningContainer: LLMStreamSessionBox.ReasoningContainer?,
         continuation: AsyncThrowingStream<String, Error>.Continuation
     ) async {
         defer { sessionBox.invalidate() }
@@ -131,6 +135,7 @@ public enum OpenAICompatibleStreamClient {
                 sessionBox: sessionBox,
                 usageInfoContainer: usageInfoContainer,
                 nativeToolCallsContainer: nativeToolCallsContainer,
+                reasoningContainer: reasoningContainer,
                 continuation: continuation
             )
             continuation.yield("\n")
@@ -156,6 +161,7 @@ public enum OpenAICompatibleStreamClient {
         sessionBox: LLMStreamSessionBox,
         usageInfoContainer: LLMStreamSessionBox.UsageInfoContainer,
         nativeToolCallsContainer: LLMStreamSessionBox.NativeToolCallsContainer?,
+        reasoningContainer: LLMStreamSessionBox.ReasoningContainer?,
         continuation: AsyncThrowingStream<String, Error>.Continuation
     ) async throws {
         var buffer = Data()
@@ -192,6 +198,7 @@ public enum OpenAICompatibleStreamClient {
                         usageInfoContainer.info = usage
                     }
                     accumulateOpenAIToolCalls(from: obj, partial: &partialToolCalls)
+                    accumulateOpenAIReasoning(from: obj, into: reasoningContainer)
                 }
                 guard let data = rest.data(using: .utf8),
                       let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -204,6 +211,28 @@ public enum OpenAICompatibleStreamClient {
             }
         }
         flushNativeToolCalls(partialToolCalls, into: nativeToolCallsContainer)
+    }
+
+    private static func accumulateOpenAIReasoning(
+        from data: [String: Any],
+        into container: LLMStreamSessionBox.ReasoningContainer?
+    ) {
+        guard let container else { return }
+        guard let choices = data["choices"] as? [[String: Any]], let first = choices.first else { return }
+        if let delta = first["delta"] as? [String: Any] {
+            if let s = delta["reasoning_content"] as? String, !s.isEmpty {
+                container.append(s)
+            } else if let s = delta["reasoning"] as? String, !s.isEmpty {
+                container.append(s)
+            }
+        }
+        if let msg = first["message"] as? [String: Any] {
+            if let s = msg["reasoning_content"] as? String, !s.isEmpty {
+                container.append(s)
+            } else if let s = msg["reasoning"] as? String, !s.isEmpty {
+                container.append(s)
+            }
+        }
     }
 
     private static func accumulateOpenAIToolCalls(

@@ -46,6 +46,22 @@ struct MemoryMainView: View {
     @State private var hybridSummary: MemorySummary = .init()
     @State private var showHybridPanel = false
     @State private var layerFilter: MemoryLayer? = nil
+    @State private var memoryPane: MemoryPane = .workspace
+
+    private enum MemoryPane: String, CaseIterable, Identifiable {
+        case workspace
+        case allWorkspaces
+        case dedupe
+
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .workspace: return "This workspace"
+            case .allWorkspaces: return "All workspaces"
+            case .dedupe: return "Dedupe"
+            }
+        }
+    }
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -80,6 +96,29 @@ struct MemoryMainView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 15) {
+            Picker("Memory view", selection: $memoryPane) {
+                ForEach(MemoryPane.allCases) { pane in
+                    Text(pane.title).tag(pane)
+                }
+            }
+            .pickerStyle(.segmented)
+
+            if memoryPane == .allWorkspaces {
+                CrossWorkspaceMemoryView(
+                    workspaceStore: workspaceStore,
+                    userId: userId,
+                    palette: palette
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            } else if memoryPane == .dedupe {
+                MemoryDedupeView(
+                    dbURL: dbURL,
+                    userId: userId,
+                    palette: palette,
+                    onChanged: { refresh() }
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            } else {
             HStack {
                 Text(summaryText)
                     .font(.system(size: 14, weight: .bold))
@@ -167,11 +206,14 @@ struct MemoryMainView: View {
                     .disabled(selectedMemoryId == nil)
                 Button("🏷️ Recategorize") { recategorizeSelectedTapped() }
                     .disabled(selectedMemoryId == nil)
+                Button("📌 Pin Selected") { pinSelectedTapped() }
+                    .disabled(selectedMemoryId == nil || dbURL == nil)
                 Button("🔄 Refresh") { refresh() }
                 Button("🗑️ Delete Selected") { deleteSelectedTapped() }
                 Button("🚫 Clear All") { showClearConfirm = true }
                 Button("Export (JSON)") { exportJSON() }
                 Spacer()
+            }
             }
         }
         .padding(20)
@@ -256,6 +298,10 @@ struct MemoryMainView: View {
                     .font(.caption2)
                     .foregroundStyle(palette.fg.opacity(0.8))
                 Spacer()
+                Button(result.fact.layer == .pinned ? "Unpin" : "Pin") {
+                    pinHybrid(result.fact)
+                }
+                .controlSize(.mini)
                 Text("\(Int(result.score * 100))%")
                     .font(.caption2)
                     .foregroundStyle(palette.fg.opacity(0.6))
@@ -363,6 +409,18 @@ struct MemoryMainView: View {
             )
         } catch {
             infoAlertTitle = "Search Error"
+            infoAlertMessage = error.localizedDescription
+            showInfoAlert = true
+        }
+    }
+
+    private func pinHybrid(_ fact: MemoryFact) {
+        guard let url = dbURL else { return }
+        do {
+            _ = try HybridMemoryStore.pinFact(id: fact.id, dbURL: url, pinned: fact.layer != .pinned)
+            refreshHybrid()
+        } catch {
+            infoAlertTitle = "Error"
             infoAlertMessage = error.localizedDescription
             showInfoAlert = true
         }
@@ -489,6 +547,45 @@ struct MemoryMainView: View {
         guard selectedMemoryId != nil else { return }
         recatMemoryId = selectedMemoryId
         showRecategorizeSheet = true
+    }
+
+    private func pinSelectedTapped() {
+        guard let id = selectedMemoryId, let url = dbURL else { return }
+        do {
+            if (try HybridMemoryStore.pinFact(id: id, dbURL: url, pinned: true)) {
+                refreshHybrid()
+                infoAlertTitle = "Pinned"
+                infoAlertMessage = "Memory pinned in hybrid store."
+                showInfoAlert = true
+                return
+            }
+            guard let row = memories.first(where: { $0.id == id }) else {
+                infoAlertTitle = "Pin failed"
+                infoAlertMessage = "Select a memory first."
+                showInfoAlert = true
+                return
+            }
+            try HybridMemoryStore.storeFact(
+                MemoryFact(
+                    id: row.id,
+                    userId: row.userId,
+                    content: row.content,
+                    layer: .pinned,
+                    category: row.category,
+                    workspaceId: selectedWorkspaceId,
+                    pinnedAt: Date()
+                ),
+                dbURL: url
+            )
+            refreshHybrid()
+            infoAlertTitle = "Pinned"
+            infoAlertMessage = "Copied into hybrid pinned layer."
+            showInfoAlert = true
+        } catch {
+            infoAlertTitle = "Error"
+            infoAlertMessage = error.localizedDescription
+            showInfoAlert = true
+        }
     }
 
     private func performRecategorize() {

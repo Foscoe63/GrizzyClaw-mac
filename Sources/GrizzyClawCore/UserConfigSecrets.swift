@@ -13,6 +13,11 @@ public struct UserConfigSecrets: Sendable {
     public var omlxApiKey: String?
     public var vmlxApiKey: String?
     public var customProviderApiKey: String?
+    public var geminiApiKey: String?
+    public var azureOpenaiApiKey: String?
+    public var bedrockApiKey: String?
+    public var xaiApiKey: String?
+    public var deepseekApiKey: String?
 
     public static let empty = UserConfigSecrets(
         openaiApiKey: nil,
@@ -24,7 +29,12 @@ public struct UserConfigSecrets: Sendable {
         lmstudioV1ApiKey: nil,
         omlxApiKey: nil,
         vmlxApiKey: nil,
-        customProviderApiKey: nil
+        customProviderApiKey: nil,
+        geminiApiKey: nil,
+        azureOpenaiApiKey: nil,
+        bedrockApiKey: nil,
+        xaiApiKey: nil,
+        deepseekApiKey: nil
     )
 
     public init(
@@ -37,7 +47,12 @@ public struct UserConfigSecrets: Sendable {
         lmstudioV1ApiKey: String?,
         omlxApiKey: String?,
         vmlxApiKey: String?,
-        customProviderApiKey: String?
+        customProviderApiKey: String?,
+        geminiApiKey: String? = nil,
+        azureOpenaiApiKey: String? = nil,
+        bedrockApiKey: String? = nil,
+        xaiApiKey: String? = nil,
+        deepseekApiKey: String? = nil
     ) {
         self.openaiApiKey = openaiApiKey
         self.anthropicApiKey = anthropicApiKey
@@ -49,6 +64,11 @@ public struct UserConfigSecrets: Sendable {
         self.omlxApiKey = omlxApiKey
         self.vmlxApiKey = vmlxApiKey
         self.customProviderApiKey = customProviderApiKey
+        self.geminiApiKey = geminiApiKey
+        self.azureOpenaiApiKey = azureOpenaiApiKey
+        self.bedrockApiKey = bedrockApiKey
+        self.xaiApiKey = xaiApiKey
+        self.deepseekApiKey = deepseekApiKey
     }
 
     init(parsing dict: [String: Any]) {
@@ -71,7 +91,12 @@ public struct UserConfigSecrets: Sendable {
             lmstudioV1ApiKey: s("lmstudio_v1_api_key"),
             omlxApiKey: s("omlx_api_key"),
             vmlxApiKey: s("vmlx_api_key"),
-            customProviderApiKey: s("custom_provider_api_key")
+            customProviderApiKey: s("custom_provider_api_key"),
+            geminiApiKey: s("gemini_api_key"),
+            azureOpenaiApiKey: s("azure_openai_api_key"),
+            bedrockApiKey: s("bedrock_api_key"),
+            xaiApiKey: s("xai_api_key"),
+            deepseekApiKey: s("deepseek_api_key")
         )
     }
 
@@ -92,7 +117,12 @@ public struct UserConfigSecrets: Sendable {
             lmstudioV1ApiKey: pick(lmstudioV1ApiKey, .lmstudioV1ApiKey),
             omlxApiKey: pick(omlxApiKey, .omlxApiKey),
             vmlxApiKey: pick(vmlxApiKey, .vmlxApiKey),
-            customProviderApiKey: pick(customProviderApiKey, .customProviderApiKey)
+            customProviderApiKey: pick(customProviderApiKey, .customProviderApiKey),
+            geminiApiKey: pick(geminiApiKey, .geminiApiKey),
+            azureOpenaiApiKey: pick(azureOpenaiApiKey, .azureOpenaiApiKey),
+            bedrockApiKey: pick(bedrockApiKey, .bedrockApiKey),
+            xaiApiKey: pick(xaiApiKey, .xaiApiKey),
+            deepseekApiKey: pick(deepseekApiKey, .deepseekApiKey)
         )
     }
 }

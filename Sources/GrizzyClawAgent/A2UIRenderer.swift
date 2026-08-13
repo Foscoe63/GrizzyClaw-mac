@@ -24,6 +24,14 @@ public enum A2UIRenderer: Sendable {
             .a2ui-title { font-weight: 600; font-size: 14px; margin-bottom: 8px; }
             .a2ui-body { font-size: 13px; opacity: 0.92; white-space: pre-wrap; word-break: break-word; }
             .a2ui-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+            .a2ui-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+            .a2ui-table th, .a2ui-table td { border-bottom: 1px solid rgba(120,120,120,0.28); padding: 4px 6px; text-align: left; }
+            .a2ui-list { margin: 0; padding-left: 18px; font-size: 13px; }
+            .a2ui-metric { display: flex; gap: 12px; flex-wrap: wrap; }
+            .a2ui-metric-item { min-width: 80px; }
+            .a2ui-metric-value { font-size: 18px; font-weight: 600; }
+            .a2ui-chart { display: flex; align-items: flex-end; gap: 4px; height: 80px; }
+            .a2ui-bar { background: #0a7aff; min-width: 10px; border-radius: 3px 3px 0 0; }
             .fallback { font-family: monospace; font-size: 11px; white-space: pre-wrap; opacity: 0.75; }
           </style>
         </head>
@@ -47,11 +55,55 @@ public enum A2UIRenderer: Sendable {
             function render(item) {
               const card = document.createElement("div");
               card.className = "a2ui-card";
-              const title = ["title", "name", "header"].map((k) => item[k]).find(Boolean);
+              if (!item || typeof item !== "object") { card.textContent = String(item); return card; }
+              const type = String(item.type || item.kind || "card").toLowerCase();
+              const title = ["title", "name", "header", "label"].map((k) => item[k]).find(Boolean);
               const body = ["body", "content", "description", "text"].map((k) => item[k]).find(Boolean);
               if (title) { const el = document.createElement("div"); el.className = "a2ui-title"; el.textContent = title; card.appendChild(el); }
               if (body) { const el = document.createElement("div"); el.className = "a2ui-body"; el.textContent = body; card.appendChild(el); }
-              if (!title && !body) { card.textContent = JSON.stringify(item); }
+              if (type === "table" || item.rows || item.columns) {
+                const table = document.createElement("table"); table.className = "a2ui-table";
+                const cols = Array.isArray(item.columns) ? item.columns : [];
+                if (cols.length) {
+                  const thead = document.createElement("thead"); const tr = document.createElement("tr");
+                  cols.forEach((c) => { const th = document.createElement("th"); th.textContent = c; tr.appendChild(th); });
+                  thead.appendChild(tr); table.appendChild(thead);
+                }
+                const tbody = document.createElement("tbody");
+                (item.rows || []).forEach((row) => {
+                  const tr = document.createElement("tr");
+                  const cells = Array.isArray(row) ? row : Object.values(row || {});
+                  cells.forEach((c) => { const td = document.createElement("td"); td.textContent = c; tr.appendChild(td); });
+                  tbody.appendChild(tr);
+                });
+                table.appendChild(tbody); card.appendChild(table);
+              } else if (type === "list" || Array.isArray(item.items)) {
+                const ul = document.createElement("ul"); ul.className = "a2ui-list";
+                (item.items || []).forEach((it) => { const li = document.createElement("li"); li.textContent = typeof it === "string" ? it : JSON.stringify(it); ul.appendChild(li); });
+                card.appendChild(ul);
+              } else if (type === "chart" || item.values || item.series) {
+                const vals = (item.values || item.series || []).map((v) => Number(v && v.value != null ? v.value : v) || 0);
+                const max = Math.max(1, ...vals);
+                const chart = document.createElement("div"); chart.className = "a2ui-chart";
+                vals.forEach((v) => { const bar = document.createElement("div"); bar.className = "a2ui-bar"; bar.style.height = Math.max(4, (v / max) * 80) + "px"; chart.appendChild(bar); });
+                card.appendChild(chart);
+              } else if (type === "metric" || item.metrics || item.value) {
+                const wrap = document.createElement("div"); wrap.className = "a2ui-metric";
+                const metrics = Array.isArray(item.metrics) ? item.metrics : [{ label: title || "Value", value: item.value }];
+                metrics.forEach((m) => {
+                  const el = document.createElement("div"); el.className = "a2ui-metric-item";
+                  const lab = document.createElement("div"); lab.className = "a2ui-body"; lab.textContent = m.label || m.name || "";
+                  const val = document.createElement("div"); val.className = "a2ui-metric-value"; val.textContent = m.value != null ? m.value : "";
+                  el.appendChild(lab); el.appendChild(val); wrap.appendChild(el);
+                });
+                card.appendChild(wrap);
+              } else if (type === "grid" || item.children || item.cards) {
+                const grid = document.createElement("div"); grid.className = "a2ui-grid";
+                (item.children || item.cards || []).forEach((child) => grid.appendChild(render(child)));
+                card.appendChild(grid);
+              } else if (!title && !body) {
+                card.textContent = JSON.stringify(item);
+              }
               return card;
             }
           </script>

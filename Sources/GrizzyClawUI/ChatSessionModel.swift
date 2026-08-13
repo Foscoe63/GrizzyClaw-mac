@@ -199,6 +199,37 @@ public final class ChatSessionModel: ObservableObject {
         bumpAssistantCanvasObservationImmediate()
     }
 
+    /// Archives the full transcript and continues from ``messageId`` (inclusive) as a new thread.
+    public func branchFrom(messageId: UUID, selectedWorkspaceId: String?, config: UserConfigSnapshot) {
+        guard config.sessionPersistence else {
+            statusLine = "Turn on session_persistence to branch conversations."
+            return
+        }
+        guard let wid = selectedWorkspaceId else {
+            statusLine = "Select a workspace first."
+            return
+        }
+        guard let idx = messages.firstIndex(where: { $0.id == messageId }) else { return }
+        streamTask?.cancel()
+        let prefix = Array(messages.prefix(idx + 1))
+        do {
+            let archived = try SessionPersistence.branchFromPrefix(
+                prefix.map { $0.toPersistedTurn() },
+                workspaceId: wid
+            )
+            messages = prefix
+            bumpAssistantCanvasObservationImmediate()
+            statusLine = nil
+            if let archived {
+                infoLine = "Branched here. Previous chat archived to \(archived.lastPathComponent)."
+            } else {
+                infoLine = "Branched conversation from this message."
+            }
+        } catch {
+            statusLine = error.localizedDescription
+        }
+    }
+
     /// Regenerates the assistant response starting from a given message index.
     public func regenerate(fromIndex idx: Int, workspaceStore: WorkspaceStore?, configStore: ConfigStore?, guiChatPrefs: GuiChatPrefsStore?, selectedWorkspaceId: String?) {
         guard idx < messages.count, messages[idx].role == .user else { return }
@@ -478,6 +509,11 @@ public final class ChatSessionModel: ObservableObject {
                     approvalSessionState: toolApprovalSessionState,
                     toolApprovalHandler: { [weak self] request in
                         await self?.requestToolApproval(request) ?? .deny(reason: "Chat session ended.")
+                    },
+                    onProviderStatus: { @Sendable [weak self] text in
+                        Task { @MainActor in
+                            self?.statusLine = text
+                        }
                     }
                 ),
                 onAssistantToken: { [weak self] _ in

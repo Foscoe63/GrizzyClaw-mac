@@ -175,6 +175,7 @@ public struct SubagentsMainView: View {
         refreshTask?.cancel()
         refreshTask = Task {
             let result = await GatewaySessionsClient.fetchSubagentsState()
+            let native = await GrizzyClawSubagentRegistry.shared.gatewayState()
             await MainActor.run {
                 switch result {
                 case .success(let s):
@@ -183,9 +184,21 @@ public struct SubagentsMainView: View {
                     if let sel = selectedActiveIndex, sel >= s.activeLines.count {
                         selectedActiveIndex = nil
                     }
-                case .failure(let err):
-                    loadError = "Daemon not reachable: \(err.message)"
-                    state = nil
+                case .failure:
+                    loadError = native.registryAvailable
+                        ? "In-app registry (gateway offline)"
+                        : "Daemon not reachable; in-app executor not registered yet"
+                    state = GatewaySessionsClient.SubagentsGatewayState(
+                        registryAvailable: native.registryAvailable,
+                        specialistAvailability: native.specialistAvailability,
+                        activeLines: native.activeLines,
+                        completedLines: native.completedLines,
+                        activeRunIds: native.activeRunIds,
+                        debugLine: native.debugLine
+                    )
+                    if let sel = selectedActiveIndex, sel >= native.activeLines.count {
+                        selectedActiveIndex = nil
+                    }
                 }
             }
         }
@@ -205,6 +218,7 @@ public struct SubagentsMainView: View {
         refreshTask?.cancel()
         refreshTask = Task {
             let result = await GatewaySessionsClient.killSubagentRun(runId: runId, authToken: authToken)
+            let nativeKilled = await GrizzyClawSubagentRegistry.shared.kill(runId: runId)
             await MainActor.run {
                 switch result {
                 case .success:
@@ -213,9 +227,16 @@ public struct SubagentsMainView: View {
                     alertMessage = "Cancel requested for run \(runId). It will stop when it next checks."
                     showAlert = true
                 case .failure(let err):
-                    alertTitle = "Sub-agents"
-                    alertMessage = err.message
-                    showAlert = true
+                    if nativeKilled {
+                        refresh()
+                        alertTitle = "Sub-agents"
+                        alertMessage = "Cancelled in-app run \(runId)."
+                        showAlert = true
+                    } else {
+                        alertTitle = "Sub-agents"
+                        alertMessage = err.message
+                        showAlert = true
+                    }
                 }
             }
         }

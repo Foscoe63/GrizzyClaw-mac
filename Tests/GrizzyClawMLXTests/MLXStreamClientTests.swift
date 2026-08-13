@@ -67,4 +67,20 @@ final class MLXStreamClientTests: XCTestCase {
     func testMergeEmptyConversation() {
         XCTAssertEqual(MLXStreamClient.mergeToolMessagesIntoFollowingUser([]), [])
     }
+
+    func testMLXToolSpecsFromOpenAIShape() {
+        let tools: [[String: Any]] = [
+            [
+                "type": "function",
+                "function": [
+                    "name": "grizzyclaw__get_status",
+                    "description": "Status",
+                    "parameters": ["type": "object", "properties": [:] as [String: Any]],
+                ] as [String: Any],
+            ],
+        ]
+        let specs = MLXStreamClient.mlxToolSpecs(from: tools)
+        XCTAssertEqual(specs?.count, 1)
+        XCTAssertEqual(specs?.first?["type"] as? String, "function")
+    }
 }

@@ -19,12 +19,29 @@ public final class LLMStreamSessionBox: @unchecked Sendable {
         public init() {}
     }
 
+    /// Accumulates extended thinking / reasoning text (not mixed into assistant content).
+    public final class ReasoningContainer: @unchecked Sendable {
+        public var text: String = ""
+        public init() {}
+
+        public func append(_ chunk: String) {
+            guard !chunk.isEmpty else { return }
+            text += chunk
+        }
+    }
+
     /// Holds OpenAI / Anthropic tool definitions for one streaming request.
     public final class ProviderToolsContainer: @unchecked Sendable {
         public let tools: [[String: Any]]?
         public init(tools: [[String: Any]]?) {
             self.tools = tools
         }
+    }
+
+    /// Stateful LM Studio v1 `previous_response_id` across tool rounds.
+    public final class LMStudioSessionState: @unchecked Sendable {
+        public var previousResponseId: String?
+        public init() {}
     }
 
     public init() {

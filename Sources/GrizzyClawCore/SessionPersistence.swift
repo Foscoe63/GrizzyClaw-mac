@@ -1,16 +1,80 @@
 import Foundation
 
 /// One message in `~/.grizzyclaw/sessions/{workspace}_{user}.json` (Python `AgentCore._save_session`).
+public struct PersistedChatArtifact: Codable, Sendable, Equatable {
+    public var id: String?
+    public var kind: String
+    public var title: String
+    public var language: String?
+    public var content: String
+    public var filePath: String?
+
+    public init(
+        id: String? = nil,
+        kind: String,
+        title: String,
+        language: String? = nil,
+        content: String,
+        filePath: String? = nil
+    ) {
+        self.id = id
+        self.kind = kind
+        self.title = title
+        self.language = language
+        self.content = content
+        self.filePath = filePath
+    }
+
+    public func asJSONObject() -> [String: Any] {
+        var out: [String: Any] = [
+            "kind": kind,
+            "title": title,
+            "content": content,
+        ]
+        if let id { out["id"] = id }
+        if let language, !language.isEmpty { out["language"] = language }
+        if let filePath, !filePath.isEmpty { out["file_path"] = filePath }
+        return out
+    }
+
+    public static func fromJSONObject(_ dict: [String: Any]) -> PersistedChatArtifact? {
+        let kind = (dict["kind"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let title = (dict["title"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let content = dict["content"] as? String ?? ""
+        guard !kind.isEmpty || !content.isEmpty || !(dict["file_path"] as? String ?? "").isEmpty else {
+            return nil
+        }
+        return PersistedChatArtifact(
+            id: dict["id"] as? String,
+            kind: kind.isEmpty ? "text" : kind,
+            title: title.isEmpty ? "Artifact" : title,
+            language: dict["language"] as? String,
+            content: content,
+            filePath: dict["file_path"] as? String
+        )
+    }
+}
+
 public struct PersistedChatTurn: Codable, Sendable, Equatable {
     public var role: String
     public var content: String
     /// Local image paths for user turns with multimodal attachments (`image_paths` in JSON).
     public var imagePaths: [String]?
+    public var reasoning: String?
+    public var artifacts: [PersistedChatArtifact]?
 
-    public init(role: String, content: String, imagePaths: [String]? = nil) {
+    public init(
+        role: String,
+        content: String,
+        imagePaths: [String]? = nil,
+        reasoning: String? = nil,
+        artifacts: [PersistedChatArtifact]? = nil
+    ) {
         self.role = role
         self.content = content
         self.imagePaths = imagePaths
+        self.reasoning = reasoning
+        self.artifacts = artifacts
     }
 
     /// Parses one turn from a session JSON object (`role`, `content`, optional `image_paths`).
@@ -19,10 +83,15 @@ public struct PersistedChatTurn: Codable, Sendable, Equatable {
         let c = dict["content"] as? String ?? ""
         let paths = dict["image_paths"] as? [String]
         let normalized = paths?.filter { !$0.isEmpty }
+        let reasoning = (dict["reasoning"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let artifactObjs = dict["artifacts"] as? [[String: Any]]
+        let artifacts = artifactObjs?.compactMap { PersistedChatArtifact.fromJSONObject($0) }
         return PersistedChatTurn(
             role: r,
             content: c,
-            imagePaths: (normalized?.isEmpty == false) ? normalized : nil
+            imagePaths: (normalized?.isEmpty == false) ? normalized : nil,
+            reasoning: (reasoning?.isEmpty == false) ? reasoning : nil,
+            artifacts: (artifacts?.isEmpty == false) ? artifacts : nil
         )
     }
 }
@@ -79,6 +148,12 @@ public enum SessionPersistence {
             if let paths = turn.imagePaths, !paths.isEmpty {
                 out["image_paths"] = paths
             }
+            if let reasoning = turn.reasoning, !reasoning.isEmpty {
+                out["reasoning"] = reasoning
+            }
+            if let artifacts = turn.artifacts, !artifacts.isEmpty {
+                out["artifacts"] = artifacts.map { $0.asJSONObject() }
+            }
             return out
         }
         let data = try JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted])
@@ -129,6 +204,19 @@ public enum SessionPersistence {
     /// Clears the remembered mtime (e.g. after deleting the session file).
     public static func clearRecordedModificationDate(workspaceId: String) {
         UserDefaults.standard.removeObject(forKey: mtimeStorageKey(workspaceId: workspaceId))
+    }
+
+    /// Archives the current full transcript, then writes ``prefix`` as the new active session (conversation branch).
+    @discardableResult
+    public static func branchFromPrefix(
+        _ prefix: [PersistedChatTurn],
+        workspaceId: String,
+        userId: String = defaultUserId
+    ) throws -> URL? {
+        let archived = try archiveCurrentSessionIfNonEmpty(workspaceId: workspaceId, userId: userId)
+        try saveTurns(prefix, workspaceId: workspaceId, userId: userId)
+        recordSessionFileModificationDate(workspaceId: workspaceId, userId: userId)
+        return archived
     }
 
     /// Moves the active session file to a timestamped name in `sessions/` if it exists and is non-empty. Returns the archive URL, or `nil` if there was nothing to archive.

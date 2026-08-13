@@ -8,11 +8,23 @@ import GrizzyClawCore
 public enum MLXStreamClient {
     public static func stream(
         parameters: MLXStreamParameters,
-        conversation: [ChatMessage]
+        conversation: [ChatMessage],
+        tools: [[String: Any]]? = nil,
+        nativeToolCallsContainer: LLMStreamSessionBox.NativeToolCallsContainer? = nil,
+        onLoadStatus: (@Sendable (String) -> Void)? = nil
     ) -> AsyncThrowingStream<String, Error> {
-        AsyncThrowingStream { continuation in
+        let mlxTools = mlxToolSpecs(from: tools)
+        return AsyncThrowingStream { continuation in
+            let toolBox = nativeToolCallsContainer
             let task = Task {
-                await run(parameters: parameters, conversation: conversation, continuation: continuation)
+                await run(
+                    parameters: parameters,
+                    conversation: conversation,
+                    mlxTools: mlxTools,
+                    nativeToolCallsContainer: toolBox,
+                    onLoadStatus: onLoadStatus,
+                    continuation: continuation
+                )
             }
             continuation.onTermination = { @Sendable _ in
                 task.cancel()
@@ -23,19 +35,39 @@ public enum MLXStreamClient {
     private static func run(
         parameters: MLXStreamParameters,
         conversation: [ChatMessage],
+        mlxTools: [ToolSpec]?,
+        nativeToolCallsContainer: LLMStreamSessionBox.NativeToolCallsContainer?,
+        onLoadStatus: (@Sendable (String) -> Void)?,
         continuation: AsyncThrowingStream<String, Error>.Continuation
     ) async {
         do {
+            onLoadStatus?("Loading MLX model…")
             let container = try await MLXModelCache.shared.container(
                 downloadBase: parameters.downloadBaseDirectory,
                 modelId: parameters.modelId,
                 revision: parameters.revision,
-                progressHandler: { _ in }
+                progressHandler: { progress in
+                    let pct = Int((progress.fractionCompleted * 100).rounded())
+                    if progress.fractionCompleted > 0, progress.fractionCompleted < 1 {
+                        onLoadStatus?("Downloading MLX model… \(pct)%")
+                    } else {
+                        onLoadStatus?("Loading MLX weights…")
+                    }
+                }
             )
+            onLoadStatus?("Generating…")
 
-            // Tokenizer chat templates (Jinja) usually only define user/assistant/system — not `tool`, which throws TemplateException.
-            let folded = Self.mergeToolMessagesIntoFollowingUser(conversation)
-            let mlxMessages = folded.map { Self.toMLXMessage($0) }
+            let useNativeTools = !(mlxTools?.isEmpty ?? true)
+
+            // Tokenizer chat templates (Jinja) usually only define user/assistant/system — not `tool`.
+            // Native tool-capable models can take `.tool` turns; otherwise fold tool output into user.
+            let prepared: [ChatMessage]
+            if useNativeTools {
+                prepared = conversation
+            } else {
+                prepared = Self.mergeToolMessagesIntoFollowingUser(conversation)
+            }
+            let mlxMessages = prepared.map { Self.toMLXMessage($0, nativeTools: useNativeTools) }
             guard let last = mlxMessages.last else {
                 continuation.finish(throwing: MLXStreamError.emptyConversation)
                 return
@@ -50,20 +82,41 @@ public enum MLXStreamClient {
                 generateParameters: GenerateParameters(
                     maxTokens: parameters.maxOutputTokens,
                     temperature: Float(parameters.temperature)
+                ),
+                tools: mlxTools
+            )
+
+            if useNativeTools {
+                let stream = session.streamDetails(
+                    to: last.content,
+                    role: last.role,
+                    images: last.images,
+                    videos: [],
+                    audios: []
                 )
-            )
-
-            let stream = session.streamResponse(
-                to: last.content,
-                role: last.role,
-                images: last.images,
-                videos: [],
-                audios: []
-            )
-
-            for try await piece in stream {
-                if Task.isCancelled { break }
-                if case .terminated = continuation.yield(piece) { break }
+                for try await generation in stream {
+                    if Task.isCancelled { break }
+                    switch generation {
+                    case .chunk(let piece):
+                        if !piece.isEmpty, case .terminated = continuation.yield(piece) { break }
+                    case .toolCall(let call):
+                        nativeToolCallsContainer?.calls.append(nativeCall(from: call))
+                    case .info:
+                        break
+                    }
+                }
+            } else {
+                let stream = session.streamResponse(
+                    to: last.content,
+                    role: last.role,
+                    images: last.images,
+                    videos: [],
+                    audios: []
+                )
+                for try await piece in stream {
+                    if Task.isCancelled { break }
+                    if case .terminated = continuation.yield(piece) { break }
+                }
             }
             continuation.finish()
         } catch {
@@ -112,25 +165,105 @@ public enum MLXStreamClient {
         return out
     }
 
-    private static func toMLXMessage(_ m: ChatMessage) -> Chat.Message {
+    static func mlxToolSpecs(from openAITools: [[String: Any]]?) -> [ToolSpec]? {
+        guard let openAITools, !openAITools.isEmpty else { return nil }
+        let specs = openAITools.compactMap { sendableDictionary($0) }
+        return specs.isEmpty ? nil : specs
+    }
+
+    private static func toMLXMessage(_ m: ChatMessage, nativeTools: Bool) -> Chat.Message {
         let images = m.imageAttachments.compactMap { attachment -> UserInput.Image? in
             let expanded = (attachment.filePath as NSString).expandingTildeInPath
             guard FileManager.default.fileExists(atPath: expanded) else { return nil }
             return .url(URL(fileURLWithPath: expanded))
         }
+        let text = sanitizeForHFChatTemplate(m.content)
         switch m.role {
         case .user:
-            return Chat.Message(
-                role: .user,
-                content: sanitizeForHFChatTemplate(m.content),
-                images: images
-            )
+            return Chat.Message(role: .user, content: text, images: images)
         case .assistant:
-            return Chat.Message(role: .assistant, content: sanitizeForHFChatTemplate(m.content))
+            if nativeTools, let records = m.nativeToolCalls, !records.isEmpty {
+                let calls = records.map { record -> ToolCall in
+                    var sendableArgs: [String: any Sendable] = [:]
+                    for (k, v) in record.parsedArguments() {
+                        if let s = sendableJSON(v) { sendableArgs[k] = s }
+                    }
+                    return ToolCall(
+                        function: .init(name: record.name, arguments: sendableArgs),
+                        id: record.id
+                    )
+                }
+                return Chat.Message.assistant(text, images: images, toolCalls: calls)
+            }
+            return Chat.Message(role: .assistant, content: text)
         case .system:
-            return Chat.Message(role: .system, content: sanitizeForHFChatTemplate(m.content))
+            return Chat.Message(role: .system, content: text)
         case .tool:
+            if nativeTools {
+                return Chat.Message.tool(text, id: m.toolCallId)
+            }
             return Chat.Message(role: .user, content: sanitizeForHFChatTemplate("[Tool output]\n" + m.content))
+        }
+    }
+
+    private static func nativeCall(from call: ToolCall) -> NativeToolCall {
+        let jsonObject = call.function.arguments.mapValues { $0.anyValue }
+        let argsJSON: String
+        if JSONSerialization.isValidJSONObject(jsonObject),
+           let data = try? JSONSerialization.data(withJSONObject: jsonObject),
+           let s = String(data: data, encoding: .utf8)
+        {
+            argsJSON = s
+        } else {
+            argsJSON = "{}"
+        }
+        return NativeToolCall(
+            id: call.id ?? UUID().uuidString,
+            name: call.function.name,
+            argumentsJSON: argsJSON
+        )
+    }
+
+    private static func sendableDictionary(_ dict: [String: Any]) -> ToolSpec? {
+        var out: ToolSpec = [:]
+        for (key, value) in dict {
+            if let sendable = sendableJSON(value) {
+                out[key] = sendable
+            }
+        }
+        return out.isEmpty ? nil : out
+    }
+
+    private static func sendableJSON(_ value: Any) -> (any Sendable)? {
+        switch value {
+        case is NSNull:
+            return nil
+        case let s as String:
+            return s
+        case let b as Bool:
+            return b
+        case let i as Int:
+            return i
+        case let d as Double:
+            return d
+        case let n as NSNumber:
+            if CFGetTypeID(n) == CFBooleanGetTypeID() {
+                return n.boolValue
+            }
+            if CFNumberIsFloatType(n) {
+                return n.doubleValue
+            }
+            return n.intValue
+        case let arr as [Any]:
+            return arr.compactMap { sendableJSON($0) }
+        case let dict as [String: Any]:
+            var out: [String: any Sendable] = [:]
+            for (k, v) in dict {
+                if let s = sendableJSON(v) { out[k] = s }
+            }
+            return out
+        default:
+            return String(describing: value)
         }
     }
 }

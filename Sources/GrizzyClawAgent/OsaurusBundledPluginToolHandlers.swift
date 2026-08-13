@@ -10,7 +10,9 @@ public enum OsaurusBundledPluginToolHandlers {
         tool: String,
         arguments: [String: Any]
     ) async -> String? {
-        guard OsaurusBundledPluginToolRegistry.isBundledPluginServer(server) else { return nil }
+        guard OsaurusBundledPluginToolRegistry.isBundledPluginServer(server) else {
+            return sandboxedPluginResultIfPresent(server: server, tool: tool, arguments: arguments)
+        }
         return await resultAsync(server: server, tool: tool, arguments: arguments)
     }
 
@@ -153,6 +155,61 @@ public enum OsaurusBundledPluginToolHandlers {
                 kind: "not_available_builtin",
                 message:
                     "Grizzy does not ship a built-in Swift implementation for this bundled plugin tool yet.",
+                retryable: false
+            )
+        }
+    }
+
+    /// Runs a user-installed CLI under `~/.grizzyclaw/plugins/` in a temp sandbox. `.dylib` is never loaded.
+    public static func sandboxedPluginResultIfPresent(
+        server: String,
+        tool: String,
+        arguments: [String: Any]
+    ) -> String? {
+        let composite = "\(server).\(tool)"
+        let executable: URL
+        do {
+            executable = try PluginSandbox.resolveExecutable(pluginId: server)
+        } catch PluginSandbox.SandboxError.dylibNotSupported(let path) {
+            return ToolEnvelope.failure(
+                tool: composite,
+                kind: "dylib_not_supported",
+                message: "In-process dylib plugins are not loaded (\(path)). Install a CLI wrapper in ~/.grizzyclaw/plugins/.",
+                retryable: false
+            )
+        } catch {
+            return nil
+        }
+        let argsJSON: String = {
+            if JSONSerialization.isValidJSONObject(arguments),
+               let data = try? JSONSerialization.data(withJSONObject: arguments),
+               let text = String(data: data, encoding: .utf8)
+            {
+                return text
+            }
+            return "{}"
+        }()
+        do {
+            let result = try PluginSandbox.runCLI(
+                executable: executable,
+                arguments: [tool, argsJSON],
+                timeoutSeconds: 20
+            )
+            if result.exitCode == 0 {
+                let out = result.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
+                return out.isEmpty ? ToolEnvelope.success(tool: composite, text: result.stdout) : out
+            }
+            return ToolEnvelope.failure(
+                tool: composite,
+                kind: "plugin_exit",
+                message: result.stderr.isEmpty ? "Plugin exited \(result.exitCode)." : result.stderr,
+                retryable: false
+            )
+        } catch {
+            return ToolEnvelope.failure(
+                tool: composite,
+                kind: "plugin_sandbox",
+                message: error.localizedDescription,
                 retryable: false
             )
         }

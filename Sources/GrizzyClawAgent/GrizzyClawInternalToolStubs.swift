@@ -30,6 +30,29 @@ public enum GrizzyClawInternalToolStubs {
         if tool == "run_scheduled_task" {
             return await runScheduledTaskAsync(arguments: arguments)
         }
+        if tool == "spawn_subagent" {
+            let prompt = (arguments["prompt"] as? String)?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let title = (arguments["title"] as? String)?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            let mode = (arguments["mode"] as? String)?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            let depth: Int = {
+                if let i = arguments["depth"] as? Int { return i }
+                if let n = arguments["depth"] as? NSNumber { return n.intValue }
+                return 1
+            }()
+            let parent = (arguments["parent_run_id"] as? String)?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            return await OsaurusParityToolHandlers.spawnSubagentAsync(
+                prompt: prompt,
+                workspaceId: workspaceId,
+                title: (title?.isEmpty == false) ? title : nil,
+                mode: (mode?.isEmpty == false) ? mode : nil,
+                depth: depth,
+                parentRunId: (parent?.isEmpty == false) ? parent : nil
+            )
+        }
         return result(
             tool: tool,
             arguments: arguments,

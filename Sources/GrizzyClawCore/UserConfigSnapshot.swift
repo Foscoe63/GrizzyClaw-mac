@@ -18,6 +18,14 @@ public struct UserConfigSnapshot: Sendable, Equatable {
     public var maxTokens: Int
     public var maxSessionMessages: Int
     public var maxContextLength: Int
+    /// Max memory facts injected into chat prompts (`memory_retrieval_limit`).
+    public var memoryRetrievalLimit: Int
+    /// Embedding provider id (`embedding_provider`: ollama, openai, lmstudio, custom). Empty = infer from default LLM.
+    public var embeddingProvider: String
+    /// Embedding model id (`embedding_model`). Empty = semantic memory search off.
+    public var embeddingModel: String
+    /// Optional embeddings base URL (`embedding_url`). Empty = provider default.
+    public var embeddingUrl: String
 
     public var ollamaUrl: String
     public var ollamaModel: String
@@ -83,6 +91,9 @@ public struct UserConfigSnapshot: Sendable, Equatable {
     /// When true, `mac-shell.execute_command` skips approval for read-only commands (`exec_safe_commands_skip_approval`).
     public var execSafeCommandsSkipApproval: Bool
 
+    /// Anthropic prompt caching (`anthropic_prompt_caching`) — system text sent as ephemeral cache_control.
+    public var anthropicPromptCaching: Bool
+
     public static let empty = UserConfigSnapshot(
         configPathDisplay: "",
         fileMissing: false,
@@ -97,6 +108,10 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         maxTokens: 2000,
         maxSessionMessages: 20,
         maxContextLength: 4000,
+        memoryRetrievalLimit: 10,
+        embeddingProvider: "",
+        embeddingModel: "",
+        embeddingUrl: "",
         ollamaUrl: "http://localhost:11434",
         ollamaModel: "llama3.2",
         lmstudioUrl: "http://localhost:1234/v1",
@@ -128,7 +143,8 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         privacyFilterEnabled: true,
         privacyFilterRedactBeforeCloudSend: true,
         privacyFilterFailClosed: true,
-        execSafeCommandsSkipApproval: true
+        execSafeCommandsSkipApproval: true,
+        anthropicPromptCaching: false
     )
 
     /// Defaults with `fileMissing == true` (no `config.yaml` on disk yet).
@@ -148,6 +164,10 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             maxTokens: e.maxTokens,
             maxSessionMessages: e.maxSessionMessages,
             maxContextLength: e.maxContextLength,
+            memoryRetrievalLimit: e.memoryRetrievalLimit,
+            embeddingProvider: e.embeddingProvider,
+            embeddingModel: e.embeddingModel,
+            embeddingUrl: e.embeddingUrl,
             ollamaUrl: e.ollamaUrl,
             ollamaModel: e.ollamaModel,
             lmstudioUrl: e.lmstudioUrl,
@@ -179,7 +199,8 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             privacyFilterEnabled: true,
             privacyFilterRedactBeforeCloudSend: true,
             privacyFilterFailClosed: true,
-            execSafeCommandsSkipApproval: e.execSafeCommandsSkipApproval
+            execSafeCommandsSkipApproval: e.execSafeCommandsSkipApproval,
+            anthropicPromptCaching: e.anthropicPromptCaching
         )
     }
 
@@ -197,6 +218,10 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         maxTokens: Int,
         maxSessionMessages: Int,
         maxContextLength: Int,
+        memoryRetrievalLimit: Int,
+        embeddingProvider: String = "",
+        embeddingModel: String = "",
+        embeddingUrl: String = "",
         ollamaUrl: String,
         ollamaModel: String,
         lmstudioUrl: String,
@@ -228,7 +253,8 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         privacyFilterEnabled: Bool,
         privacyFilterRedactBeforeCloudSend: Bool,
         privacyFilterFailClosed: Bool,
-        execSafeCommandsSkipApproval: Bool
+        execSafeCommandsSkipApproval: Bool,
+        anthropicPromptCaching: Bool = false
     ) {
         self.configPathDisplay = configPathDisplay
         self.fileMissing = fileMissing
@@ -243,6 +269,10 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         self.maxTokens = maxTokens
         self.maxSessionMessages = maxSessionMessages
         self.maxContextLength = maxContextLength
+        self.memoryRetrievalLimit = memoryRetrievalLimit
+        self.embeddingProvider = embeddingProvider
+        self.embeddingModel = embeddingModel
+        self.embeddingUrl = embeddingUrl
         self.ollamaUrl = ollamaUrl
         self.ollamaModel = ollamaModel
         self.lmstudioUrl = lmstudioUrl
@@ -275,6 +305,7 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         self.privacyFilterRedactBeforeCloudSend = privacyFilterRedactBeforeCloudSend
         self.privacyFilterFailClosed = privacyFilterFailClosed
         self.execSafeCommandsSkipApproval = execSafeCommandsSkipApproval
+        self.anthropicPromptCaching = anthropicPromptCaching
     }
 
     /// Parse YAML-loaded dictionary (same keys as Python `Settings` / `yaml.safe_load`).
@@ -319,6 +350,10 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             maxTokens: int("max_tokens", 2000),
             maxSessionMessages: int("max_session_messages", 20),
             maxContextLength: int("max_context_length", 4000),
+            memoryRetrievalLimit: max(1, int("memory_retrieval_limit", 10)),
+            embeddingProvider: str("embedding_provider", ""),
+            embeddingModel: str("embedding_model", ""),
+            embeddingUrl: str("embedding_url", ""),
             ollamaUrl: str("ollama_url", "http://localhost:11434"),
             ollamaModel: str("ollama_model", "llama3.2"),
             lmstudioUrl: str("lmstudio_url", "http://localhost:1234/v1"),
@@ -353,7 +388,8 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             privacyFilterEnabled: bool("privacy_filter_enabled", true),
             privacyFilterRedactBeforeCloudSend: bool("privacy_filter_redact_before_cloud_send", true),
             privacyFilterFailClosed: bool("privacy_filter_fail_closed", true),
-            execSafeCommandsSkipApproval: bool("exec_safe_commands_skip_approval", true)
+            execSafeCommandsSkipApproval: bool("exec_safe_commands_skip_approval", true),
+            anthropicPromptCaching: bool("anthropic_prompt_caching", false)
         )
     }
 

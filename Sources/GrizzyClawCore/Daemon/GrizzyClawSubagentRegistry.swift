@@ -19,6 +19,9 @@ public actor GrizzyClawSubagentRegistry {
         public var line: String
         public let startedAt: Date
         public var completedAt: Date?
+        public var depth: Int
+        public var parentRunId: String?
+        public var replyText: String?
     }
 
     private var runs: [String: Run] = [:]
@@ -45,7 +48,9 @@ public actor GrizzyClawSubagentRegistry {
                 workspaceId: workspaceId,
                 prompt: prompt,
                 title: title,
-                mode: mode
+                mode: mode,
+                depth: 1,
+                parentRunId: nil
             )
         }
         return id
@@ -60,8 +65,66 @@ public actor GrizzyClawSubagentRegistry {
         mode: String? = nil
     ) async -> String {
         let id = String(UUID().uuidString.prefix(8)).lowercased()
-        await registerAndExecute(id: id, workspaceId: workspaceId, prompt: prompt, title: title, mode: mode)
+        await registerAndExecute(
+            id: id,
+            workspaceId: workspaceId,
+            prompt: prompt,
+            title: title,
+            mode: mode,
+            depth: 1,
+            parentRunId: nil
+        )
         return id
+    }
+
+    /// Validates workspace limits, then starts a background run.
+    public func trySpawn(
+        workspaceId: String,
+        prompt: String,
+        title: String? = nil,
+        mode: String? = nil,
+        depth: Int = 1,
+        parentRunId: String? = nil,
+        requireSubagentsEnabled: Bool = true
+    ) async -> Result<String, SwarmSpawnFailure> {
+        let wsId = workspaceId.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !wsId.isEmpty else { return .failure(.emptyWorkspace) }
+        guard !trimmedPrompt.isEmpty else { return .failure(.emptyPrompt) }
+
+        guard let index = try? WorkspaceIndexLoader.load(from: GrizzyClawPaths.workspacesJSON),
+              let ws = index.workspaces.first(where: { $0.id == wsId })
+        else {
+            return .failure(.workspaceNotFound)
+        }
+        if requireSubagentsEnabled, ws.config?.bool(forKey: "subagents_enabled") != true {
+            return .failure(.disabled)
+        }
+        let maxDepth = max(1, ws.config?.int(forKey: "subagents_max_depth") ?? 2)
+        var resolvedDepth = max(1, depth)
+        if let parentRunId, let parent = runs[parentRunId] {
+            resolvedDepth = parent.depth + 1
+        }
+        if resolvedDepth > maxDepth {
+            return .failure(.maxDepth(limit: maxDepth))
+        }
+        let maxChildren = max(1, ws.config?.int(forKey: "subagents_max_children") ?? 5)
+        let activeForWorkspace = runs.values.filter { $0.workspaceId == wsId && $0.status == .active }.count
+        if activeForWorkspace >= maxChildren {
+            return .failure(.maxChildren(limit: maxChildren))
+        }
+
+        let id = String(UUID().uuidString.prefix(8)).lowercased()
+        await registerAndExecute(
+            id: id,
+            workspaceId: wsId,
+            prompt: trimmedPrompt,
+            title: title,
+            mode: mode,
+            depth: resolvedDepth,
+            parentRunId: parentRunId
+        )
+        return .success(id)
     }
 
     private func registerAndExecute(
@@ -69,7 +132,9 @@ public actor GrizzyClawSubagentRegistry {
         workspaceId: String,
         prompt: String,
         title: String?,
-        mode: String?
+        mode: String?,
+        depth: Int,
+        parentRunId: String?
     ) async {
         let label = (title?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 }
             ?? String(prompt.prefix(48))
@@ -82,22 +147,58 @@ public actor GrizzyClawSubagentRegistry {
             status: .active,
             line: line,
             startedAt: Date(),
-            completedAt: nil
+            completedAt: nil,
+            depth: depth,
+            parentRunId: parentRunId,
+            replyText: nil
         )
         runs[id] = run
         GrizzyClawSwarmActivityStore.appendLine("SPAWN_SUBAGENT \(id) @ \(workspaceId): \(label)")
 
         let exec = executor
+        let timeoutSeconds = workspaceTimeoutSeconds(workspaceId: workspaceId)
         let task = Task {
-            await self.executeRun(id: id, workspaceId: workspaceId, prompt: prompt, executor: exec)
+            await self.executeRun(
+                id: id,
+                workspaceId: workspaceId,
+                prompt: prompt,
+                executor: exec,
+                timeoutSeconds: timeoutSeconds
+            )
         }
         tasks[id] = task
+    }
+
+    private func workspaceTimeoutSeconds(workspaceId: String) -> Int {
+        guard let index = try? WorkspaceIndexLoader.load(from: GrizzyClawPaths.workspacesJSON),
+              let ws = index.workspaces.first(where: { $0.id == workspaceId })
+        else { return 0 }
+        return max(0, ws.config?.int(forKey: "subagents_run_timeout_seconds") ?? 0)
     }
 
     public func cancelAllActive() {
         for id in Array(tasks.keys) {
             _ = kill(runId: id)
         }
+    }
+
+    public func run(id: String) -> Run? {
+        runs[id]
+    }
+
+    /// Waits until every run is no longer active, or `timeoutSeconds` elapses.
+    public func waitForRuns(ids: [String], timeoutSeconds: TimeInterval) async -> [Run] {
+        let unique = Array(Set(ids.filter { !$0.isEmpty }))
+        guard !unique.isEmpty else { return [] }
+        let deadline = Date().addingTimeInterval(max(0.1, timeoutSeconds))
+        while Date() < deadline {
+            let snapshot = unique.compactMap { runs[$0] }
+            if snapshot.count == unique.count, snapshot.allSatisfy({ $0.status != .active }) {
+                return snapshot.sorted { $0.startedAt < $1.startedAt }
+            }
+            try? await Task.sleep(nanoseconds: 200_000_000)
+        }
+        return unique.compactMap { runs[$0] }.sorted { $0.startedAt < $1.startedAt }
     }
 
     public func kill(runId: String) -> Bool {
@@ -156,7 +257,8 @@ public actor GrizzyClawSubagentRegistry {
         id: String,
         workspaceId: String,
         prompt: String,
-        executor: (any GatewaySessionSendExecuting)?
+        executor: (any GatewaySessionSendExecuting)?,
+        timeoutSeconds: Int
     ) async {
         defer {
             tasks[id] = nil
@@ -169,17 +271,33 @@ public actor GrizzyClawSubagentRegistry {
             return
         }
         do {
-            let reply = try await executor.handleSessionsSend(
-                sessionId: workspaceId,
-                userId: "subagent_\(id)",
-                message: prompt
-            )
+            let reply: String
+            if timeoutSeconds > 0 {
+                reply = try await GrizzyAsyncTimeout.run(
+                    seconds: TimeInterval(timeoutSeconds),
+                    timeoutError: GrizzyAsyncTimeout.GrizzyAsyncTimeoutError.timedOut(seconds: timeoutSeconds)
+                ) {
+                    try await executor.handleSessionsSend(
+                        sessionId: workspaceId,
+                        userId: "subagent_\(id)",
+                        message: prompt
+                    )
+                }
+            } else {
+                reply = try await executor.handleSessionsSend(
+                    sessionId: workspaceId,
+                    userId: "subagent_\(id)",
+                    message: prompt
+                )
+            }
             if Task.isCancelled {
                 return
             }
             markCompleted(id: id, replyPreview: reply)
         } catch is CancellationError {
             return
+        } catch let err as GrizzyAsyncTimeout.GrizzyAsyncTimeoutError {
+            markFailed(id: id, message: err.localizedDescription)
         } catch {
             markFailed(id: id, message: error.localizedDescription)
         }
@@ -190,6 +308,7 @@ public actor GrizzyClawSubagentRegistry {
         run.status = .completed
         run.completedAt = Date()
         let preview = replyPreview.trimmingCharacters(in: .whitespacesAndNewlines)
+        run.replyText = preview
         let suffix = preview.isEmpty ? "done" : String(preview.prefix(80))
         run.line = run.line.replacingOccurrences(of: "— running", with: "— done: \(suffix)")
         runs[id] = run

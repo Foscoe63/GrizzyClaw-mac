@@ -6,5 +6,5 @@ JSON files in this directory are copied from the upstream
 
 GrizzyClaw-Air registers each manifest’s `capabilities.tools` as synthetic MCP servers named
 `plugin_id` (for example `osaurus.time`) so models see the same surface area as the registry.
-Native `.dylib` plugins are **not** executed from these zips; `osaurus.time` is implemented in Swift,
-and other families return guidance to use MCP / Osaurus on a Mac where appropriate.
+Native `.dylib` plugins are **not** `dlopen`'d. Bundled tools run as Swift implementations; additional
+CLI plugins can be dropped in `~/.grizzyclaw/plugins/` and are executed in a temp-directory sandbox.

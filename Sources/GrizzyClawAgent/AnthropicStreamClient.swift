@@ -9,6 +9,8 @@ public struct AnthropicStreamParameters: Sendable {
     public let temperature: Double
     public let maxTokens: Int
     public let systemPrompt: String
+    /// When true, system text is sent as a cacheable Anthropic block (`cache_control: ephemeral`).
+    public let promptCaching: Bool
 
     public init(
         providerId: String,
@@ -17,7 +19,8 @@ public struct AnthropicStreamParameters: Sendable {
         model: String,
         temperature: Double,
         maxTokens: Int,
-        systemPrompt: String
+        systemPrompt: String,
+        promptCaching: Bool = false
     ) {
         self.providerId = providerId
         self.messagesURL = messagesURL
@@ -26,6 +29,7 @@ public struct AnthropicStreamParameters: Sendable {
         self.temperature = temperature
         self.maxTokens = maxTokens
         self.systemPrompt = systemPrompt
+        self.promptCaching = promptCaching
     }
 }
 
@@ -35,12 +39,14 @@ public enum AnthropicStreamClient {
         conversation: [ChatMessage],
         usageInfoContainer: LLMStreamSessionBox.UsageInfoContainer,
         toolsContainer: LLMStreamSessionBox.ProviderToolsContainer? = nil,
-        nativeToolCallsContainer: LLMStreamSessionBox.NativeToolCallsContainer? = nil
+        nativeToolCallsContainer: LLMStreamSessionBox.NativeToolCallsContainer? = nil,
+        reasoningContainer: LLMStreamSessionBox.ReasoningContainer? = nil
     ) -> AsyncThrowingStream<String, Error> {
         AsyncThrowingStream { continuation in
             let box = LLMStreamSessionBox()
             let toolsBox = toolsContainer
             let nativeBox = nativeToolCallsContainer
+            let reasoningBox = reasoningContainer
             let task = Task {
                 await run(
                     parameters: parameters,
@@ -49,6 +55,7 @@ public enum AnthropicStreamClient {
                     usageInfoContainer: usageInfoContainer,
                     toolsContainer: toolsBox,
                     nativeToolCallsContainer: nativeBox,
+                    reasoningContainer: reasoningBox,
                     continuation: continuation
                 )
             }
@@ -65,6 +72,7 @@ public enum AnthropicStreamClient {
         usageInfoContainer: LLMStreamSessionBox.UsageInfoContainer,
         toolsContainer: LLMStreamSessionBox.ProviderToolsContainer?,
         nativeToolCallsContainer: LLMStreamSessionBox.NativeToolCallsContainer?,
+        reasoningContainer: LLMStreamSessionBox.ReasoningContainer?,
         continuation: AsyncThrowingStream<String, Error>.Continuation
     ) async {
         defer { sessionBox.invalidate() }
@@ -86,10 +94,22 @@ public enum AnthropicStreamClient {
                 "stream": true,
             ]
             if let s = systemStr, !s.isEmpty {
-                payload["system"] = s
+                if parameters.promptCaching {
+                    payload["system"] = [[
+                        "type": "text",
+                        "text": s,
+                        "cache_control": ["type": "ephemeral"],
+                    ]]
+                } else {
+                    payload["system"] = s
+                }
             }
             if let providerTools = toolsContainer?.tools, !providerTools.isEmpty {
                 payload["tools"] = providerTools
+            }
+            if let thinking = anthropicThinkingPayload(model: parameters.model, maxTokens: parameters.maxTokens) {
+                payload["thinking"] = thinking
+                payload["temperature"] = 1
             }
 
             let body = try JSONSerialization.data(withJSONObject: payload, options: [])
@@ -100,6 +120,9 @@ public enum AnthropicStreamClient {
             req.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")
             req.setValue(parameters.apiKey, forHTTPHeaderField: "x-api-key")
             req.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
+            if parameters.promptCaching {
+                req.setValue("prompt-caching-2024-07-31", forHTTPHeaderField: "anthropic-beta")
+            }
 
             guard let session = sessionBox.urlSession() else {
                 continuation.finish()
@@ -120,6 +143,7 @@ public enum AnthropicStreamClient {
                 bytes: bytes,
                 usageInfoContainer: usageInfoContainer,
                 nativeToolCallsContainer: nativeToolCallsContainer,
+                reasoningContainer: reasoningContainer,
                 continuation: continuation
             )
             continuation.finish()
@@ -208,10 +232,25 @@ public enum AnthropicStreamClient {
         return String(data: d, encoding: .utf8) ?? ""
     }
 
+    private static func anthropicThinkingPayload(model: String, maxTokens: Int) -> [String: Any]? {
+        guard maxTokens >= 2048, modelSupportsExtendedThinking(model) else { return nil }
+        let budget = min(max(1024, maxTokens / 4), maxTokens - 512)
+        guard budget >= 1024 else { return nil }
+        return ["type": "enabled", "budget_tokens": budget]
+    }
+
+    private static func modelSupportsExtendedThinking(_ model: String) -> Bool {
+        let m = model.lowercased()
+        return m.contains("3-7") || m.contains("3.7")
+            || m.contains("sonnet-4") || m.contains("opus-4") || m.contains("haiku-4")
+            || m.contains("claude-4")
+    }
+
     private static func parseAnthropicSSE(
         bytes: URLSession.AsyncBytes,
         usageInfoContainer: LLMStreamSessionBox.UsageInfoContainer,
         nativeToolCallsContainer: LLMStreamSessionBox.NativeToolCallsContainer?,
+        reasoningContainer: LLMStreamSessionBox.ReasoningContainer?,
         continuation: AsyncThrowingStream<String, Error>.Continuation
     ) async throws {
         var buffer = Data()
@@ -286,11 +325,17 @@ public enum AnthropicStreamClient {
                 }
                 if type == "content_block_delta" {
                     if let delta = obj["delta"] as? [String: Any],
-                       let dType = delta["type"] as? String,
-                       dType == "text_delta",
-                       let text = delta["text"] as? String,
-                       !text.isEmpty {
-                        continuation.yield(text)
+                       let dType = delta["type"] as? String
+                    {
+                        if dType == "thinking_delta" {
+                            let chunk = (delta["thinking"] as? String) ?? (delta["text"] as? String) ?? ""
+                            if !chunk.isEmpty { reasoningContainer?.append(chunk) }
+                        } else if dType == "text_delta",
+                                  let text = delta["text"] as? String,
+                                  !text.isEmpty
+                        {
+                            continuation.yield(text)
+                        }
                     }
                 }
             }

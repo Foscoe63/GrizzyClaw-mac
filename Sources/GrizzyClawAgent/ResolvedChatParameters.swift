@@ -14,7 +14,7 @@ public enum ChatResolutionError: LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .unsupportedProvider(let p):
-            return "Provider \"\(p)\" is not supported by the macOS client yet. Supported: ollama, lmstudio, lmstudio_v1, omlx, vmlx, mlx, openai, openrouter, opencode_zen, cursor, custom, anthropic."
+            return "Provider \"\(p)\" is not supported by the macOS client yet. Supported: ollama, lmstudio, lmstudio_v1, omlx, vmlx, mlx, openai, openrouter, opencode_zen, cursor, custom, anthropic, gemini, azure, bedrock, xai, deepseek."
         case .missingAPIKey(let provider):
             return "No API key configured for provider \"\(provider)\" in workspace config or ~/.grizzyclaw/config.yaml."
         case .invalidURL(let s):
@@ -66,6 +66,11 @@ public enum ChatResolutionError: LocalizedError, Sendable {
         case "cursor": key = "cursor_api_key"
         case "lmstudio": key = "lmstudio_api_key (optional for local)"
         case "anthropic": key = "anthropic_api_key"
+        case "gemini", "google": key = "gemini_api_key"
+        case "azure", "azure_openai": key = "azure_openai_api_key"
+        case "bedrock", "amazon_bedrock": key = "bedrock_api_key"
+        case "xai", "grok": key = "xai_api_key"
+        case "deepseek": key = "deepseek_api_key"
         case "lmstudio_v1": key = "lmstudio_v1_api_key (optional for local)"
         case "omlx": key = "omlx_api_key (optional for local)"
         case "vmlx": key = "vmlx_api_key (optional for local)"
@@ -144,6 +149,24 @@ public enum ResolvedLLMStreamRequest: Sendable {
     case anthropic(AnthropicStreamParameters)
     case lmStudioV1(LMStudioV1StreamParameters)
     case mlx(MLXStreamParameters)
+
+    public var providerId: String {
+        switch self {
+        case .openAICompatible(let p): return p.providerId
+        case .anthropic(let p): return p.providerId
+        case .lmStudioV1(let p): return p.providerId
+        case .mlx(let p): return p.providerId
+        }
+    }
+
+    public var modelId: String {
+        switch self {
+        case .openAICompatible(let p): return p.model
+        case .anthropic(let p): return p.model
+        case .lmStudioV1(let p): return p.model
+        case .mlx(let p): return p.modelId
+        }
+    }
 }
 
 public enum ChatParameterResolver {
@@ -395,6 +418,7 @@ public enum ChatParameterResolver {
             }
             let model = pickModel(cfg?.string(forKey: "llm_model"), user.anthropicModel)
             let maxA = max(1, maxTok)
+            let caching = cfg?.bool(forKey: "anthropic_prompt_caching") ?? user.anthropicPromptCaching
             return .anthropic(
                 AnthropicStreamParameters(
                     providerId: provider,
@@ -403,9 +427,59 @@ public enum ChatParameterResolver {
                     model: model,
                     temperature: temperature,
                     maxTokens: maxA,
-                    systemPrompt: systemPrompt
+                    systemPrompt: systemPrompt,
+                    promptCaching: caching
                 )
             )
+
+        case "gemini", "google":
+            let key = pickKey("gemini_api_key", secrets.geminiApiKey)
+            guard let key else { throw ChatResolutionError.missingAPIKey(provider: "gemini") }
+            let base = cfg?.string(forKey: "gemini_url")?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let host = (base?.isEmpty == false ? base! : "https://generativelanguage.googleapis.com/v1beta/openai")
+            let url = try openAICompatURL(hostBase: host)
+            let model = pickModel(cfg?.string(forKey: "llm_model"), "gemini-2.0-flash")
+            return openAIParams(providerId: "gemini", chatCompletionsURL: url, apiKey: key, model: model)
+
+        case "azure", "azure_openai":
+            let key = pickKey("azure_openai_api_key", secrets.azureOpenaiApiKey)
+            guard let key else { throw ChatResolutionError.missingAPIKey(provider: "azure") }
+            let base = cfg?.string(forKey: "azure_openai_url")?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard !base.isEmpty else {
+                throw ChatResolutionError.invalidURL("azure_openai_url")
+            }
+            let url = try openAICompatURL(hostBase: base)
+            let model = pickModel(cfg?.string(forKey: "llm_model"), "gpt-4o")
+            return openAIParams(providerId: "azure", chatCompletionsURL: url, apiKey: key, model: model)
+
+        case "bedrock", "amazon_bedrock":
+            let key = pickKey("bedrock_api_key", secrets.bedrockApiKey)
+            guard let key else { throw ChatResolutionError.missingAPIKey(provider: "bedrock") }
+            let base = cfg?.string(forKey: "bedrock_url")?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard !base.isEmpty else {
+                throw ChatResolutionError.invalidURL("bedrock_url")
+            }
+            let url = try openAICompatURL(hostBase: base)
+            let model = pickModel(cfg?.string(forKey: "llm_model"), "anthropic.claude-sonnet-4-20250514-v1:0")
+            return openAIParams(providerId: "bedrock", chatCompletionsURL: url, apiKey: key, model: model)
+
+        case "xai", "grok":
+            let key = pickKey("xai_api_key", secrets.xaiApiKey)
+            guard let key else { throw ChatResolutionError.missingAPIKey(provider: "xai") }
+            let base = cfg?.string(forKey: "xai_url")?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let host = (base?.isEmpty == false ? base! : "https://api.x.ai/v1")
+            let url = try openAICompatURL(hostBase: host)
+            let model = pickModel(cfg?.string(forKey: "llm_model"), "grok-3")
+            return openAIParams(providerId: "xai", chatCompletionsURL: url, apiKey: key, model: model)
+
+        case "deepseek":
+            let key = pickKey("deepseek_api_key", secrets.deepseekApiKey)
+            guard let key else { throw ChatResolutionError.missingAPIKey(provider: "deepseek") }
+            let base = cfg?.string(forKey: "deepseek_url")?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let host = (base?.isEmpty == false ? base! : "https://api.deepseek.com/v1")
+            let url = try openAICompatURL(hostBase: host)
+            let model = pickModel(cfg?.string(forKey: "llm_model"), "deepseek-chat")
+            return openAIParams(providerId: "deepseek", chatCompletionsURL: url, apiKey: key, model: model)
 
         default:
             // Custom provider may be named something other than "custom" (Preferences → Name).
@@ -496,6 +570,9 @@ public enum VisionModelSupport {
         let p = providerId.lowercased()
         let m = modelId.lowercased()
 
+        if p == "lmstudio" || p == "lmstudio_v1" {
+            return true
+        }
         if p == "anthropic" || m.contains("claude-3") || m.contains("claude-opus-4")
             || m.contains("claude-sonnet-4") || m.contains("claude-haiku-4")
         {

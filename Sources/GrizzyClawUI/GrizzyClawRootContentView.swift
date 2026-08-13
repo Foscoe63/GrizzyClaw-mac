@@ -8,6 +8,7 @@ public struct GrizzyClawRootContentView: View {
     /// Observed separately so `preferredColorScheme` and chrome update when Preferences saves YAML (`snapshot` publishes).
     @ObservedObject private var configStore: ConfigStore
     @Environment(\.openWindow) private var openWindow
+    @State private var showSetupWizard = false
 
     public init(session: GrizzyClawSession) {
         self.session = session
@@ -28,6 +29,14 @@ public struct GrizzyClawRootContentView: View {
                 }
             }
             .onAppear(perform: performRootOnAppear)
+            .sheet(isPresented: $showSetupWizard) {
+                LocalSetupWizardView(
+                    configStore: configStore,
+                    workspaceStore: session.workspaceStore,
+                    selectedWorkspaceId: session.selectedWorkspaceId,
+                    onFinished: { showSetupWizard = false }
+                )
+            }
             .onChange(of: session.selectedWorkspaceId) { _, newId in
                 if let newId, let active = session.workspaceStore.index?.activeWorkspaceId, newId != active {
                     session.workspaceStore.persistActiveWorkspace(id: newId)
@@ -169,6 +178,9 @@ public struct GrizzyClawRootContentView: View {
         MCPAutoStart.startEnabledLocalServersIfNeeded(mcpServersFile: session.configStore.snapshot.mcpServersFile)
         syncWorkspaceSelectionAfterLoad()
         syncChatSessionWorkspace()
+        if LocalSetupWizardGate.shouldShow() {
+            showSetupWizard = true
+        }
     }
 
     private func syncChatSessionWorkspace() {

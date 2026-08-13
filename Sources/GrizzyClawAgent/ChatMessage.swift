@@ -28,6 +28,10 @@ public struct ChatMessage: Identifiable, Sendable, Equatable {
     public var toolCallId: String?
     /// Token usage and cost telemetry for this message (populated by stream clients).
     public var telemetry: MessageTelemetry?
+    /// Extended thinking / reasoning trace (LM Studio `reasoning.delta`, Anthropic thinking, OpenAI `reasoning_content`).
+    public var reasoningContent: String?
+    /// Downloadable / previewable artifacts extracted from this turn (code, html, A2UI, files).
+    public var artifacts: [ChatArtifact]
 
     public init(
         id: UUID = UUID(),
@@ -35,7 +39,9 @@ public struct ChatMessage: Identifiable, Sendable, Equatable {
         content: String,
         imageAttachments: [ChatImageAttachment] = [],
         nativeToolCalls: [NativeToolCallRecord]? = nil,
-        toolCallId: String? = nil
+        toolCallId: String? = nil,
+        reasoningContent: String? = nil,
+        artifacts: [ChatArtifact] = []
     ) {
         self.id = id
         self.role = role
@@ -43,6 +49,8 @@ public struct ChatMessage: Identifiable, Sendable, Equatable {
         self.imageAttachments = imageAttachments
         self.nativeToolCalls = nativeToolCalls
         self.toolCallId = toolCallId
+        self.reasoningContent = reasoningContent
+        self.artifacts = artifacts
     }
 
     public static func == (lhs: ChatMessage, rhs: ChatMessage) -> Bool {
@@ -53,6 +61,77 @@ public struct ChatMessage: Identifiable, Sendable, Equatable {
             && lhs.nativeToolCalls == rhs.nativeToolCalls
             && lhs.toolCallId == rhs.toolCallId
             && lhs.telemetry == rhs.telemetry
+            && lhs.reasoningContent == rhs.reasoningContent
+            && lhs.artifacts == rhs.artifacts
+    }
+}
+
+/// A previewable / downloadable blob tied to a chat message.
+public struct ChatArtifact: Sendable, Codable, Equatable, Identifiable {
+    public enum Kind: String, Sendable, Codable {
+        case code
+        case markdown
+        case html
+        case a2ui
+        case file
+        case text
+    }
+
+    public var id: UUID
+    public var kind: Kind
+    public var title: String
+    public var language: String?
+    public var content: String
+    public var filePath: String?
+
+    public init(
+        id: UUID = UUID(),
+        kind: Kind,
+        title: String,
+        language: String? = nil,
+        content: String,
+        filePath: String? = nil
+    ) {
+        self.id = id
+        self.kind = kind
+        self.title = title
+        self.language = language
+        self.content = content
+        self.filePath = filePath
+    }
+
+    public var suggestedFileName: String {
+        if let filePath, !filePath.isEmpty {
+            return URL(fileURLWithPath: filePath).lastPathComponent
+        }
+        let base = title.isEmpty ? "artifact" : title
+            .replacingOccurrences(of: " ", with: "-")
+            .replacingOccurrences(of: "/", with: "-")
+        switch kind {
+        case .html: return base.hasSuffix(".html") ? base : "\(base).html"
+        case .markdown: return base.hasSuffix(".md") ? base : "\(base).md"
+        case .a2ui: return base.hasSuffix(".json") ? base : "\(base).a2ui.json"
+        case .code:
+            let ext = Self.extension(forLanguage: language)
+            return base.contains(".") ? base : "\(base).\(ext)"
+        case .file, .text:
+            return base.contains(".") ? base : "\(base).txt"
+        }
+    }
+
+    private static func `extension`(forLanguage language: String?) -> String {
+        switch (language ?? "").lowercased() {
+        case "swift": return "swift"
+        case "python", "py": return "py"
+        case "javascript", "js": return "js"
+        case "typescript", "ts": return "ts"
+        case "json": return "json"
+        case "html": return "html"
+        case "css": return "css"
+        case "sql": return "sql"
+        case "shell", "bash", "zsh", "sh": return "sh"
+        default: return "txt"
+        }
     }
 }
 
@@ -118,6 +197,13 @@ public struct NativeToolCallRecord: Sendable, Codable, Equatable {
     public init(from call: NativeToolCall) {
         self.init(id: call.id, name: call.name, argumentsJSON: call.argumentsJSON)
     }
+
+    public func parsedArguments() -> [String: Any] {
+        guard let data = argumentsJSON.data(using: .utf8),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { return [:] }
+        return obj
+    }
 }
 
 // MARK: - Multimodal payloads
@@ -161,6 +247,23 @@ public enum ChatMultimodalPayload {
             blocks.append(payload)
         }
         return blocks
+    }
+
+    /// LM Studio native `/api/v1/chat` `input`: string or `[message|image]` parts.
+    public static func lmStudioV1Input(text: String, imagePaths: [String]) -> Any {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let images = imagePaths.compactMap { dataURL(for: $0) }
+        if images.isEmpty {
+            return trimmed
+        }
+        var parts: [[String: Any]] = []
+        if !trimmed.isEmpty {
+            parts.append(["type": "message", "content": trimmed])
+        }
+        for url in images {
+            parts.append(["type": "image", "data_url": url])
+        }
+        return parts.isEmpty ? trimmed : parts
     }
 
     public static func anthropicImageBlock(for path: String) -> [String: Any]? {

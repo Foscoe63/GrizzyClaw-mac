@@ -101,6 +101,27 @@ public enum GrizzyClawPaths {
         userDataDirectory.appendingPathComponent("triggers.json")
     }
 
+    /// `~/.grizzyclaw/plugins/` — sandboxed CLI plugin executables (not in-process dylibs).
+    public static var pluginsDirectory: URL {
+        userDataDirectory.appendingPathComponent("plugins", isDirectory: true)
+    }
+
+    /// `~/.grizzyclaw/skill_marketplace_stats.json` — local ratings / install counts.
+    public static var skillMarketplaceStatsJSON: URL {
+        userDataDirectory.appendingPathComponent("skill_marketplace_stats.json")
+    }
+
+    /// `~/.grizzyclaw/usage.jsonl` — per-turn provider/model token telemetry.
+    public static var usageJSONL: URL {
+        userDataDirectory.appendingPathComponent("usage.jsonl")
+    }
+
+    /// `~/.grizzyclaw/logs/grizzyclaw.log` — structured log export sink.
+    public static var logFile: URL {
+        userDataDirectory.appendingPathComponent("logs", isDirectory: true)
+            .appendingPathComponent("grizzyclaw.log")
+    }
+
     /// Creates `~/.grizzyclaw` (and parents) if needed.
     @discardableResult
     public static func ensureUserDataDirectoryExists() throws -> URL {
@@ -109,10 +130,23 @@ public enum GrizzyClawPaths {
         return url
     }
 
+    /// `~/.grizzyclaw/artifacts/` — downloaded / shared chat artifacts.
+    public static var artifactsDirectory: URL {
+        userDataDirectory.appendingPathComponent("artifacts", isDirectory: true)
+    }
+
     /// Ensures `sessions/` exists (Python `_sessions_dir()`).
     @discardableResult
     public static func ensureSessionsDirectoryExists() throws -> URL {
         let url = sessionsDirectory
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
+    /// Ensures `artifacts/` exists for message-linked downloadables.
+    @discardableResult
+    public static func ensureArtifactsDirectoryExists() throws -> URL {
+        let url = artifactsDirectory
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }

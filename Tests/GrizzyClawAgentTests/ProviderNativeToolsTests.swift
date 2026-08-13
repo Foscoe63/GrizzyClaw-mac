@@ -24,6 +24,32 @@ final class ProviderToolSchemaBuilderTests: XCTestCase {
         XCTAssertEqual(split.server, "mac-shell")
         XCTAssertEqual(split.tool, "execute_command")
     }
+
+    func testMLXSupportsNativeTools() {
+        let params = MLXStreamParameters(
+            providerId: "mlx",
+            modelId: "mlx-community/Llama-3.2-3B-Instruct-4bit",
+            revision: "main",
+            temperature: 0.7,
+            maxOutputTokens: 256,
+            systemPrompt: "test",
+            downloadBaseDirectory: URL(fileURLWithPath: "/tmp")
+        )
+        XCTAssertTrue(ProviderNativeTools.supports(.mlx(params)))
+        XCTAssertTrue(ProviderNativeTools.supports(.lmStudioV1(
+            LMStudioV1StreamParameters(
+                providerId: "lmstudio_v1",
+                chatURL: URL(string: "http://localhost:1234/api/v1/chat")!,
+                modelsURL: URL(string: "http://localhost:1234/api/v1/models")!,
+                apiKey: nil,
+                model: "local",
+                temperature: 0.7,
+                maxOutputTokens: 256,
+                repeatPenalty: nil,
+                systemPrompt: "test"
+            )
+        )))
+    }
 }
 
 final class ToolApprovalPolicyTests: XCTestCase {
@@ -61,5 +87,10 @@ final class VisionModelSupportTests: XCTestCase {
 
     func testRejectsPlainLlama() {
         XCTAssertFalse(VisionModelSupport.supportsVision(providerId: "ollama", modelId: "llama3.2"))
+    }
+
+    func testLMStudioV1IsVisionCapable() {
+        XCTAssertTrue(VisionModelSupport.supportsVision(providerId: "lmstudio_v1", modelId: "local-model"))
+        XCTAssertTrue(VisionModelSupport.supportsVision(providerId: "lmstudio", modelId: "qwen2-vl"))
     }
 }

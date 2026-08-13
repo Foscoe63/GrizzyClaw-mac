@@ -69,7 +69,7 @@ public enum OsaurusParityToolDescriptors {
             server: "grizzyclaw",
             name: "share_artifact",
             description:
-                "Surface a deliverable to the user. In GrizzyClaw-Air, inline content is echoed back; file paths are not rendered as cards yet.",
+                "Save a deliverable and attach it to the chat as a previewable / downloadable artifact card.",
             inputSchema: .object([
                 "type": .string("object"),
                 "additionalProperties": .bool(false),
@@ -224,7 +224,7 @@ public enum OsaurusParityToolDescriptors {
             server: "grizzyclaw",
             name: "spawn_subagent",
             description:
-                "Spawn a background sub-agent for the current workspace (native daemon registry). Returns run_id immediately.",
+                "Spawn a background sub-agent for the current workspace (native Swift registry). Returns run_id immediately. Respects subagents_enabled, max depth, and max children.",
             inputSchema: .object([
                 "type": .string("object"),
                 "properties": .object([

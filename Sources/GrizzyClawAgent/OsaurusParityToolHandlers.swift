@@ -186,19 +186,66 @@ public enum OsaurusParityToolHandlers {
                 field: "path"
             )
         }
+        let expandedPath = (path as NSString).expandingTildeInPath
+        var writtenPath = ""
+        var warnings: [String] = []
+        do {
+            try GrizzyClawPaths.ensureArtifactsDirectoryExists()
+            if !content.isEmpty {
+                let destName: String
+                if !filename.isEmpty {
+                    destName = sanitizedArtifactFileName(filename)
+                } else if !path.isEmpty {
+                    destName = sanitizedArtifactFileName(URL(fileURLWithPath: expandedPath).lastPathComponent)
+                } else {
+                    destName = "artifact-\(UUID().uuidString.prefix(8)).txt"
+                }
+                let dest = GrizzyClawPaths.artifactsDirectory.appendingPathComponent(destName)
+                try content.write(to: dest, atomically: true, encoding: .utf8)
+                writtenPath = dest.path
+            } else if !path.isEmpty, FileManager.default.fileExists(atPath: expandedPath) {
+                let destName = sanitizedArtifactFileName(
+                    filename.isEmpty ? URL(fileURLWithPath: expandedPath).lastPathComponent : filename
+                )
+                let dest = GrizzyClawPaths.artifactsDirectory.appendingPathComponent(destName)
+                if dest.path != expandedPath {
+                    if FileManager.default.fileExists(atPath: dest.path) {
+                        try FileManager.default.removeItem(at: dest)
+                    }
+                    try FileManager.default.copyItem(atPath: expandedPath, toPath: dest.path)
+                }
+                writtenPath = dest.path
+            } else if !path.isEmpty {
+                warnings.append("Source path does not exist: \(path)")
+            }
+        } catch {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.share_artifact",
+                kind: "io_error",
+                message: error.localizedDescription
+            )
+        }
+        var result: [String: Any] = [
+            "filename": filename,
+            "description": description,
+            "content": String(content.prefix(8_000)),
+        ]
+        if !writtenPath.isEmpty {
+            result["path"] = writtenPath
+        }
         return ToolEnvelope.success(
             tool: "grizzyclaw.share_artifact",
-            result: [
-                "echo": [
-                    "path": path,
-                    "filename": filename,
-                    "description": description,
-                    "content_preview": String(content.prefix(800)),
-                ],
-                "note":
-                    "GrizzyClaw-Air does not yet render artifact cards in chat; content is returned for the transcript only.",
-            ]
+            result: result,
+            warnings: warnings.isEmpty ? nil : warnings
         )
+    }
+
+    private static func sanitizedArtifactFileName(_ name: String) -> String {
+        let base = URL(fileURLWithPath: name).lastPathComponent
+            .replacingOccurrences(of: "/", with: "-")
+            .replacingOccurrences(of: ":", with: "-")
+        let trimmed = base.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "artifact.txt" : trimmed
     }
 
     private static func renderChart(arguments: [String: Any]) -> String {
@@ -224,6 +271,17 @@ public enum OsaurusParityToolHandlers {
                 retryable: false
             )
         }
+        if let index = try? WorkspaceIndexLoader.load(from: GrizzyClawPaths.workspacesJSON),
+           let record = index.workspaces.first(where: { $0.id == ws }),
+           record.config?.bool(forKey: "subagents_enabled") != true
+        {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.spawn_subagent",
+                kind: "disabled",
+                message: SwarmSpawnFailure.disabled.message,
+                retryable: false
+            )
+        }
         let title = stringArg("title", in: arguments)
         let mode = stringArg("mode", in: arguments)
         let runId = GrizzyClawSubagentRegistry.shared.scheduleSpawn(
@@ -237,9 +295,47 @@ public enum OsaurusParityToolHandlers {
             result: [
                 "run_id": runId,
                 "status": "started",
-                "note": "Sub-agent is running in the background. Check Sub-agents in Preferences or swarm_history.",
+                "note": "Sub-agent is running in the background. Check Multi-Agent or Sub-agents.",
             ]
         )
+    }
+
+    public static func spawnSubagentAsync(
+        prompt: String,
+        workspaceId: String?,
+        title: String?,
+        mode: String?,
+        depth: Int,
+        parentRunId: String? = nil
+    ) async -> String {
+        let ws = (workspaceId ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let outcome = await GrizzyClawSubagentRegistry.shared.trySpawn(
+            workspaceId: ws,
+            prompt: prompt,
+            title: title.flatMap { $0.isEmpty ? nil : $0 },
+            mode: mode.flatMap { $0.isEmpty ? nil : $0 },
+            depth: max(1, depth),
+            parentRunId: parentRunId,
+            requireSubagentsEnabled: true
+        )
+        switch outcome {
+        case .success(let runId):
+            return ToolEnvelope.success(
+                tool: "grizzyclaw.spawn_subagent",
+                result: [
+                    "run_id": runId,
+                    "status": "started",
+                    "note": "Sub-agent is running in the background. Check Multi-Agent or Sub-agents.",
+                ]
+            )
+        case .failure(let err):
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.spawn_subagent",
+                kind: "spawn_rejected",
+                message: err.message,
+                retryable: false
+            )
+        }
     }
 
     // MARK: - Tier 2 methods

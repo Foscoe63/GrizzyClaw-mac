@@ -99,7 +99,7 @@ public struct ChatPane: View {
                 if subTab == .chat {
                     chatScroll
                 } else {
-                    multiAgentPlaceholder
+                    multiAgentPane
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -124,7 +124,7 @@ public struct ChatPane: View {
 
             Text(
                 "Visual Canvas shows screenshots, A2UI blocks, and inline images from replies. "
-                    + "MCP tools use the same JSON and Python helpers as the desktop app (TOOL_CALL loop); skills, shell approval, and browser automation beyond that still use the Python agent."
+                    + "MCP tools run natively (including MLX ChatSession tools). Swarm @mentions and spawn_subagent run in-process."
             )
             .font(AppearanceTheme.swiftUIFont(snap, delta: -3))
             .foregroundStyle(.tertiary)
@@ -274,6 +274,7 @@ public struct ChatPane: View {
                             onFeedbackDown: msg.role == .assistant ? { recordChatFeedback(up: false) } : nil,
                             onEdit: msg.role == .user ? { startEditingMessage(msg) } : nil,
                             onRegenerate: msg.role == .assistant ? { regenerateAssistantMessage(msg) } : nil,
+                            onBranch: (msg.role == .user || msg.role == .assistant) ? { branchFromMessage(msg) } : nil,
                             onRunCodeBlock: msg.role == .assistant ? { lang, code in runCodeBlock(lang: lang, code: code) } : nil
                         )
                         .frame(maxWidth: .infinity, alignment: msg.role == .user ? .trailing : .leading)
@@ -312,20 +313,12 @@ public struct ChatPane: View {
         return displayText(for: msg) == "…"
     }
 
-    private var multiAgentPlaceholder: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "arrow.triangle.branch")
-                .font(AppearanceTheme.swiftUIFont(snap, delta: 23))
-                .foregroundStyle(.secondary)
-            Text("Multi-Agent")
-                .font(AppearanceTheme.swiftUIFont(snap, delta: 9, weight: .semibold))
-            Text("Delegate to specialists and swarm workflows run in the Python desktop app. Chat streaming here uses the workspace LLM only.")
-                .font(AppearanceTheme.swiftUIFont(snap, delta: 3))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 420)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    private var multiAgentPane: some View {
+        MultiAgentStatusView(
+            workspaceStore: workspaceStore,
+            selectedWorkspaceId: selectedWorkspaceId,
+            fontSnapshot: snap
+        )
     }
 
     private var inputArea: some View {
@@ -884,6 +877,14 @@ public struct ChatPane: View {
         guard msg.role == .user else { return }
         editingMessageId = msg.id
         editDraft = msg.content
+    }
+
+    private func branchFromMessage(_ msg: ChatMessage) {
+        session.branchFrom(
+            messageId: msg.id,
+            selectedWorkspaceId: selectedWorkspaceId,
+            config: configStore.snapshot
+        )
     }
 
     private func regenerateAssistantMessage(_ msg: ChatMessage) {

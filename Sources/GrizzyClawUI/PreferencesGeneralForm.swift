@@ -44,6 +44,22 @@ struct PreferencesGeneralForm: View {
                         range: 3...50,
                         step: 1
                     )
+                    labeledTextFieldRow(
+                        "Embedding model:",
+                        text: doc.bindingString("embedding_model", default: "")
+                    )
+                    Text("Optional. Enables semantic memory search (Ollama nomic-embed-text, OpenAI text-embedding-3-small, LM Studio embeddings). Leave empty for keyword search only.")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Color.secondary)
+                        .padding(.leading, PreferencesTheme.labelColumnWidth + 12)
+                    labeledTextFieldRow(
+                        "Embedding URL:",
+                        text: doc.bindingString("embedding_url", default: "")
+                    )
+                    labeledTextFieldRow(
+                        "Embedding provider:",
+                        text: doc.bindingString("embedding_provider", default: "")
+                    )
                     labeledToggleRow(
                         "Prompt to continue or answer after tool results",
                         isOn: doc.bindingBool("agent_reflection_enabled", default: true)
@@ -103,7 +119,7 @@ struct PreferencesGeneralForm: View {
     }
 
     private func defaultProviderPickerOptions() -> [String] {
-        var base = ["ollama", "lmstudio", "openai", "anthropic", "openrouter", "cursor", "opencode-zen"]
+        var base = ["ollama", "lmstudio", "openai", "anthropic", "gemini", "azure", "bedrock", "xai", "deepseek", "openrouter", "cursor", "opencode-zen"]
         #if arch(arm64)
         base.insert("mlx", at: 2)
         base.insert("omlx", at: 3)

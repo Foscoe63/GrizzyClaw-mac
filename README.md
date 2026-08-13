@@ -37,7 +37,9 @@ The chat composer includes controls to reduce context size for long-running sess
 - Watchers
 - Automation Triggers
 - Preferences
-- Visual Canvas (WebView-rendered A2UI cards/diagrams with WebSocket protocol)
+- Visual Canvas (native SwiftUI A2UI cards/tables/charts plus HTML preview)
+- Control REST API (`docs/rest-api.md`) and gateway WebSocket (ping/pong, continuation, binary)
+- Gemini, Azure OpenAI, Bedrock (compat URL), xAI/Grok, and DeepSeek providers
 
 ### Workspace and agent features
 
@@ -224,7 +226,7 @@ Fine-grained control for any agent:
 - **Inter-agent channel** — must match peers (empty = `default`).
 - **Shared memory** — share memory DB with other agents on the same channel.
 - **Leader: auto-delegate** — run `@mentions` from leader replies automatically.
-- **Leader: consensus** — synthesize specialist replies into one leader answer.
+- **Leader: consensus** — wait for specialist runs and synthesize one leader answer.
 - **Sub-agents** — enable `SPAWN_SUBAGENT`, max spawn depth (1–5), max children per parent (1–20), default run timeout (seconds or no timeout).
 
 New workspaces from the default template can start with inter-agent and leader-oriented prompts enabled; specialists are assigned roles such as `leader`, `specialist_planning`, `specialist_coding`, etc.
@@ -245,7 +247,9 @@ Manage the daemon from **Preferences → Daemon** (status, start/stop).
 The main chat pane has two sub-tabs:
 
 - **Chat** — streaming conversation with the active workspace’s LLM (tools, MCP, Summary Mode, etc.).
-- **Multi-Agent** — informational placeholder in the native Swift UI; full delegate/specialist/swarm orchestration is driven by the **daemon** and leader workspace behavior (same data model as the Python app), not a separate in-pane multi-agent stream.
+- **Multi-Agent** — native channel specialists, `@mention` auto-delegate, `spawn_subagent`, and leader consensus synthesis (no Python daemon required).
+- **Memory** — pin, recategorize, cross-workspace browser, dedupe/merge, optional embedding search.
+- **Usage** — provider/model token breakdown from `usage.jsonl` plus log export.
 
 Use **Swarm Setup** plus a Leader workspace on your channel for real multi-agent workflows; use **Swarm activity** and **Sub-agents** to observe runs.
 

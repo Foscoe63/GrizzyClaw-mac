@@ -91,11 +91,14 @@ struct MessageBubbleView: View {
     var onSpeak: ((String) -> Void)? = nil
     var onFeedbackUp: (() -> Void)? = nil
     var onFeedbackDown: (() -> Void)? = nil
-    /// Optional callbacks for edit and regenerate actions.
+    /// Optional callbacks for edit, regenerate, and branch actions.
     var onEdit: (() -> Void)? = nil
     var onRegenerate: (() -> Void)? = nil
+    var onBranch: (() -> Void)? = nil
     /// Run a fenced code block inline (assistant messages only).
     var onRunCodeBlock: ((String, String) -> Void)? = nil
+
+    @State private var previewArtifact: ChatArtifact?
 
     private var isUser: Bool { message.role == .user }
     private var isTool: Bool { message.role == .tool }
@@ -133,11 +136,32 @@ struct MessageBubbleView: View {
                     .multilineTextAlignment(isUser ? .trailing : .leading)
 
                 messageToolbarRow
+                if let reasoning = message.reasoningContent?
+                    .trimmingCharacters(in: .whitespacesAndNewlines),
+                   !reasoning.isEmpty, !isUser, !isTool
+                {
+                    DisclosureGroup("Thinking") {
+                        Text(reasoning)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .textSelection(.enabled)
+                            .frame(maxWidth: 600, alignment: .leading)
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: 600, alignment: .leading)
+                }
+                if !message.artifacts.isEmpty, !isUser {
+                    ArtifactChipRow(artifacts: message.artifacts, preview: $previewArtifact)
+                }
                 if let telemetry = message.telemetry, !isUser, !isTool {
                     telemetryCaption(telemetry)
                 }
             }
             .frame(maxWidth: 750, alignment: isUser ? .trailing : .leading)
+            .sheet(item: $previewArtifact) { artifact in
+                ArtifactPreviewSheet(artifact: artifact)
+            }
 
             if !isUser { Spacer(minLength: 0) }
         }
@@ -153,6 +177,11 @@ struct MessageBubbleView: View {
                 if let onEdit = onEdit {
                     BubbleIconButton(help: "Edit message", emoji: "✏️", fontSnapshot: fontSnapshot, isDark: isDark) {
                         onEdit()
+                    }
+                }
+                if let onBranch {
+                    BubbleIconButton(help: "Branch conversation from here", emoji: "🔀", fontSnapshot: fontSnapshot, isDark: isDark) {
+                        onBranch()
                     }
                 }
                 bubbleChrome
@@ -177,6 +206,11 @@ struct MessageBubbleView: View {
                 if let regen = onRegenerate {
                     BubbleIconButton(help: "Regenerate response", emoji: "🔄", fontSnapshot: fontSnapshot, isDark: isDark) {
                         regen()
+                    }
+                }
+                if let onBranch {
+                    BubbleIconButton(help: "Branch conversation from here", emoji: "🔀", fontSnapshot: fontSnapshot, isDark: isDark) {
+                        onBranch()
                     }
                 }
                 if let up = onFeedbackUp {

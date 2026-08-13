@@ -28,6 +28,8 @@ public struct AgentTurnOptions {
     public var approvalSessionState: ToolApprovalSessionState?
     /// Called on the main actor before executing a gated tool; nil = auto-deny gated tools.
     public var toolApprovalHandler: (@MainActor (ToolApprovalRequest) async -> ToolApprovalDecision)?
+    /// Provider load/download status (e.g. MLX weight progress).
+    public var onProviderStatus: (@Sendable (String) -> Void)?
 
     public init(
         maxToolRounds: Int = 12,
@@ -36,7 +38,8 @@ public struct AgentTurnOptions {
         useNativeFunctionCalling: Bool = true,
         execSafeCommandsSkipApproval: Bool = true,
         approvalSessionState: ToolApprovalSessionState? = nil,
-        toolApprovalHandler: (@MainActor (ToolApprovalRequest) async -> ToolApprovalDecision)? = nil
+        toolApprovalHandler: (@MainActor (ToolApprovalRequest) async -> ToolApprovalDecision)? = nil,
+        onProviderStatus: (@Sendable (String) -> Void)? = nil
     ) {
         self.maxToolRounds = maxToolRounds
         self.extraSystemPromptSuffix = extraSystemPromptSuffix
@@ -45,6 +48,7 @@ public struct AgentTurnOptions {
         self.execSafeCommandsSkipApproval = execSafeCommandsSkipApproval
         self.approvalSessionState = approvalSessionState
         self.toolApprovalHandler = toolApprovalHandler
+        self.onProviderStatus = onProviderStatus
     }
 }
 
@@ -72,8 +76,10 @@ public enum ProviderNativeTools {
             return p.providerId.lowercased() != "ollama"
         case .anthropic:
             return true
-        case .lmStudioV1, .mlx:
-            return false
+        case .mlx:
+            return true
+        case .lmStudioV1:
+            return true
         }
     }
 

@@ -16,6 +16,11 @@ public enum GrizzyClawKeychain {
         case omlxApiKey = "omlx_api_key"
         case vmlxApiKey = "vmlx_api_key"
         case customProviderApiKey = "custom_provider_api_key"
+        case geminiApiKey = "gemini_api_key"
+        case azureOpenaiApiKey = "azure_openai_api_key"
+        case bedrockApiKey = "bedrock_api_key"
+        case xaiApiKey = "xai_api_key"
+        case deepseekApiKey = "deepseek_api_key"
     }
 
     /// Returns a non-empty UTF-8 string, or `nil` if missing / unreadable.

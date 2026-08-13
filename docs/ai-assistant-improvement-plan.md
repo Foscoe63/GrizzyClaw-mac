@@ -6,7 +6,7 @@ Make GrizzyClaw-mac the best native macOS AI assistant: private by default, loca
 ## Current Strengths (protect these)
 - Native SwiftUI app with strong module boundaries
 - Local/on-device inference (MLX, Ollama, LM Studio)
-- Broad provider coverage (13 providers)
+- Broad provider coverage (OpenAI-compat locals + cloud: OpenAI, Anthropic, Gemini, Azure, Bedrock proxy, xAI, DeepSeek, OpenRouter, Cursor, Zen)
 - Rich automation: cron, folder watchers, triggers, webhooks
 - MCP client with Python fallback
 - Shared data layout with Python app for migration safety
@@ -19,82 +19,84 @@ Make GrizzyClaw-mac the best native macOS AI assistant: private by default, loca
 - **Done:** Multimodal images wired to OpenAI-compatible, Anthropic, and MLX providers; vision model gating; composer and bubble thumbnails
 - **Done:** Voice input via macOS Speech Recognition
 - **Done:** Session persistence for `image_paths` on user turns (backward compatible with legacy session JSON)
-- **Remaining:** Branch conversation; artifacts/downloadables tied to messages
+- **Done:** Branch conversation from any user/assistant message (archives full thread, continues from prefix)
+- **Done:** Searchable Preferences (⌘F / search field jumps to matching tabs)
+- **Done:** First-run local-model setup wizard (provider → model → test)
+- **Done:** MLX download/load progress in the chat status line
+- **Done:** Message-linked artifacts: fenced code/HTML/A2UI extraction, `share_artifact` disk write, preview/download chips, session persistence
 
 ### P1 — Native Agent Runtime
-- **Done:** Provider-native function calling for OpenAI-compatible APIs and Anthropic (`tools` / `tool_use`); text `TOOL_CALL` fallback for Ollama / LM Studio v1 / MLX
+- **Done:** Provider-native function calling for OpenAI-compatible APIs, Anthropic (`tools` / `tool_use`), MLX ChatSession, and LM Studio v1 (`/api/v1/chat` tools + `tool_call.*` SSE); text `TOOL_CALL` fallback for Ollama
 - **Done:** Runtime tool approval UX for gated tools (mac-shell); `exec_safe_commands_skip_approval` read from `config.yaml`
 - **Done:** Per-message token/cost telemetry on assistant bubbles
-- **Remaining:** MLX ChatSession tool templates; LM Studio v1 multimodal; swarm/sub-agent execution in Swift; reasoning/thinking display
+- **Done:** LM Studio v1 multimodal image payloads (`type: image` + `data_url`)
+- **Done:** Reasoning/thinking display (LM Studio `reasoning.delta`, Anthropic `thinking_delta`, OpenAI `reasoning_content`)
+- **Done:** MLX ChatSession native tool templates (`tools` + `streamDetails` tool calls)
+- **Done:** Native swarm/sub-agent execution (`@mention` auto-delegate + `spawn_subagent` registry, Multi-Agent tab, consensus synthesis)
+- **Done:** Semantic memory search via `memory_embeddings` when `embedding_model` is set (Ollama / OpenAI-compat / LM Studio)
 
 ## Gap Analysis vs Leading Assistants
 
 ### Chat UX
-- No branch conversation
-- No artifacts/downloadables tied to messages
+- Branch conversation, artifacts/downloadables, and Preferences search are shipped
 
 ### Agent Runtime
-- Swarm/sub-agents are config-only natively; execution is in Python daemon
-- MLX and LM Studio v1 still use text TOOL_CALL (no native tool API yet)
-- No reasoning/thinking display
+- Ollama still uses text TOOL_CALL (no native tool API)
 
 ### Memory
-- Read/delete/export only; no edit, recategorize, add, or search
-- vec_memory exists but is unused in Swift UI
-- No cross-workspace memory browser
+- Hybrid identity/pinned/LIKE search plus optional semantic embeddings (`embedding_model`)
+- Cross-workspace browser, pin, and dedupe/merge shipped
 
 ### Control Plane
-- Hand-rolled WS server (text opcode only, no continuation/ping)
-- Thin REST surface (/health, /doctor)
-- No documented API for chat/workspaces/memory/tools
+- Gateway WS: text, binary, continuation, ping/pong, close
+- REST: `/health`, `/doctor`, `/v1/workspaces`, `/v1/memory`, `/v1/tools`, `/v1/chat` (see `docs/rest-api.md`)
 
 ### Plugins & Skills
-- Osaurus .dylib plugins are guidance-only on Mac
-- CLIAnything skills assume external CLIs
-- No in-app skill editor or update flow
+- Sandboxed CLI plugins under `~/.grizzyclaw/plugins/` (`.dylib` still not loaded in-process)
+- In-app SKILL.md editor with version bump + local marketplace ratings/install counts
 
 ### Providers
-- No Gemini, Azure OpenAI, Bedrock, Cohere, xAI/Grok, DeepSeek first-class
-- Anthropic lacks extended thinking and prompt caching
-- LM Studio v1 lacks multimodal image payloads
+- First-class Gemini, Azure OpenAI, Bedrock (OpenAI-compat proxy URL), xAI/Grok, DeepSeek
+- Anthropic prompt caching via `anthropic_prompt_caching`
 
 ## Prioritized Roadmap
 
 ### P0 — Modern Chat UX (remaining)
-1. Branch conversation from any message
-2. Message-linked artifacts and downloadables
+1. ~~Branch conversation from any message~~ (shipped)
+2. ~~Message-linked artifacts and downloadables~~ (shipped)
 
 ### P1 — Native Agent Runtime (remaining)
-3. MLX ChatSession native tool templates
-4. LM Studio v1 multimodal image support
-5. Migrate swarm/sub-agent execution from Python daemon to Swift
-6. Reasoning/thinking display for extended-thinking providers
+3. ~~MLX ChatSession native tool templates~~ (shipped)
+4. ~~LM Studio v1 multimodal image support~~ (shipped)
+5. ~~Migrate swarm/sub-agent execution from Python daemon to Swift~~ (shipped; consensus shipped)
+6. ~~Reasoning/thinking display for extended-thinking providers~~ (shipped)
+7. ~~LM Studio v1 native tools~~ (shipped)
 
-### P2 — Memory & Personalization (2-4 weeks)
-7. Memory editor: edit, recategorize, add, search, pin
-8. Semantic memory search using vec_memory
-9. Cross-workspace memory browser
-10. Memory dedupe/merge UI
+### P2 — Memory & Personalization
+7. ~~Memory editor: edit, recategorize, add, search, pin~~ (shipped)
+8. ~~Semantic memory search using vec_memory~~ (shipped when `embedding_model` is set; LIKE remains fallback)
+9. ~~Cross-workspace memory browser~~ (shipped)
+10. ~~Memory dedupe/merge UI~~ (shipped)
 
-### P3 — Artifacts & Canvas (2-4 weeks)
-11. Render A2UI into interactive cards/diagrams (not raw JSON)
-12. Message-linked artifacts: per-response artifact panel with download/iterate
-13. HTML/markdown preview pane for generated content
+### P3 — Artifacts & Canvas
+11. ~~Render A2UI into interactive cards/diagrams~~ (native SwiftUI cards/tables/charts + HTML preview)
+12. ~~Message-linked artifacts: per-response artifact panel with download/iterate~~ (shipped)
+13. ~~HTML/markdown preview pane for generated content~~ (shipped)
 
-### P4 — Control Plane & Integrations (2-3 weeks)
-14. Harden WebSocket: continuation frames, ping/pong, binary
-15. Documented REST API: send message, list workspaces, query memory, manage tools
-16. Add more LLM providers: Gemini, Azure OpenAI, Bedrock, xAI/Grok, DeepSeek
+### P4 — Control Plane & Integrations
+14. ~~Harden WebSocket: continuation frames, ping/pong, binary~~ (shipped)
+15. ~~Documented REST API: send message, list workspaces, query memory, manage tools~~ (`docs/rest-api.md`)
+16. ~~Add more LLM providers: Gemini, Azure OpenAI, Bedrock, xAI/Grok, DeepSeek~~ (OpenAI-compat; Bedrock via proxy URL)
 
-### P5 — Plugin Execution & Skills (3-5 weeks)
-17. Sandboxed macOS plugin execution for Osaurus .dylib/CLI capabilities
-18. In-app skill editor with versioning/updates
-19. Skill marketplace with ratings/install counts
+### P5 — Plugin Execution & Skills
+17. ~~Sandboxed macOS plugin execution for Osaurus CLI capabilities~~ (`.dylib` still not dlopen'd; CLI under `~/.grizzyclaw/plugins/`)
+18. ~~In-app skill editor with versioning/updates~~ (shipped)
+19. ~~Skill marketplace with ratings/install counts~~ (local stats JSON)
 
-### P6 — Observability & Telemetry (mostly done)
+### P6 — Observability & Telemetry
 20. ~~Per-message token counts and cost estimates~~ (shipped)
-21. Usage dashboard with provider/model breakdown (partial)
-22. Structured logging to file (already uses os.Logger; add export)
+21. ~~Usage dashboard with provider/model breakdown~~ (`usage.jsonl` + Usage window)
+22. ~~Structured logging to file~~ (`~/.grizzyclaw/logs/grizzyclaw.log` + Export logs)
 
 ## Execution Principles
 - Keep SwiftUI shell thin; put agent runtime in GrizzyClawAgent

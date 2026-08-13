@@ -7,8 +7,9 @@ public enum MemoryPromptAugmentor {
         userId: String = SessionPersistence.defaultUserId,
         workspace: WorkspaceRecord,
         query: String,
-        maxFacts: Int = 8
-    ) -> String {
+        maxFacts: Int = 8,
+        embedding: EmbeddingClient.Config? = nil
+    ) async -> String {
         let dbURL = workspace.memoryDatabaseURL()
         guard FileManager.default.fileExists(atPath: dbURL.path) else { return "" }
 
@@ -43,6 +44,27 @@ public enum MemoryPromptAugmentor {
         }
 
         let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        if selected.count < maxFacts, !trimmedQuery.isEmpty, let embedding {
+            let recent = (try? HybridMemoryStore.listFacts(
+                userId: userId,
+                dbURL: dbURL,
+                layer: .episode,
+                limit: 48
+            )) ?? []
+            await MemoryEmbeddingIndexer.ensureIndexed(
+                facts: recent,
+                dbURL: dbURL,
+                config: embedding,
+                limit: 24
+            )
+            if let queryVec = try? await EmbeddingClient.embed(trimmedQuery, config: embedding),
+               !queryVec.isEmpty,
+               let hits = try? MemoryEmbeddingStore.search(query: queryVec, dbURL: dbURL, limit: maxFacts)
+            {
+                let facts = (try? HybridMemoryStore.facts(ids: hits.map(\.factId), dbURL: dbURL)) ?? []
+                append(facts)
+            }
+        }
         if selected.count < maxFacts, !trimmedQuery.isEmpty,
            let hits = try? HybridMemoryStore.search(
                userId: userId,
@@ -61,6 +83,19 @@ public enum MemoryPromptAugmentor {
                   )
         {
             append(recent)
+        }
+
+        if selected.count < maxFacts, !trimmedQuery.isEmpty,
+           let legacy = try? WorkspaceMemorySQLite.searchMemories(
+               userId: userId,
+               query: trimmedQuery,
+               limit: maxFacts,
+               dbURL: dbURL
+           )
+        {
+            append(legacy.map { row in
+                MemoryFact(id: row.id, userId: row.userId, content: row.content, category: row.category)
+            })
         }
 
         guard !selected.isEmpty else { return "" }

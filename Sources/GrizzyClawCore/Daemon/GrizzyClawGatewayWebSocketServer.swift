@@ -156,7 +156,8 @@ private final class GatewayWebSocketFrameHandler: ChannelInboundHandler, @unchec
     typealias OutboundOut = ByteBuffer
 
     private let routerBox: RouterBox
-    private var buffer = ByteBuffer()
+    private var pending = Data()
+    private var assembler = WebSocketMessageAssembler()
 
     init(routerBox: RouterBox) {
         self.routerBox = routerBox
@@ -164,16 +165,52 @@ private final class GatewayWebSocketFrameHandler: ChannelInboundHandler, @unchec
 
     func channelRead(context: ChannelHandlerContext, data: NIOAny) {
         var chunk = unwrapInboundIn(data)
-        buffer.writeBuffer(&chunk)
-        while let frame = Self.parseNextTextFrame(from: &buffer) {
-            let text = frame
-            let box = routerBox
+        if let bytes = chunk.readBytes(length: chunk.readableBytes) {
+            pending.append(contentsOf: bytes)
+        }
+        while let frame = WebSocketFrameCodec.decodeNext(from: &pending) {
+            handleFrame(frame, context: context)
+        }
+    }
+
+    private func handleFrame(_ frame: WebSocketDecodedFrame, context: ChannelHandlerContext) {
+        if frame.isPing {
+            writeRaw(WebSocketFrameCodec.encodePong(frame.payload), context: context)
+            return
+        }
+        if frame.isPong {
+            return
+        }
+        if frame.isClose {
+            writeRaw(WebSocketFrameCodec.encodeClose(), context: context)
+            context.close(promise: nil)
+            return
+        }
+        guard let complete = assembler.push(frame) else { return }
+        let text: String?
+        if complete.opcode == 0x1 || complete.opcode == 0x2 {
+            text = String(data: complete.payload, encoding: .utf8)
+        } else {
+            return
+        }
+        guard let text else {
             let loop = context.eventLoop
             let channel = context.channel
-            Task {
-                await Self.handleIncomingText(text, routerBox: box, loop: loop, channel: channel)
-            }
+            Self.sendJSON(["type": "error", "error": "Invalid UTF-8"], loop: loop, channel: channel)
+            return
         }
+        let box = routerBox
+        let loop = context.eventLoop
+        let channel = context.channel
+        Task {
+            await Self.handleIncomingText(text, routerBox: box, loop: loop, channel: channel)
+        }
+    }
+
+    private func writeRaw(_ data: Data, context: ChannelHandlerContext) {
+        var buf = context.channel.allocator.buffer(capacity: data.count)
+        buf.writeBytes(data)
+        context.writeAndFlush(wrapOutboundOut(buf), promise: nil)
     }
 
     private static func handleIncomingText(
@@ -208,73 +245,10 @@ private final class GatewayWebSocketFrameHandler: ChannelInboundHandler, @unchec
         }
     }
 
-    private static func parseNextTextFrame(from buffer: inout ByteBuffer) -> String? {
-        guard buffer.readableBytes >= 2 else { return nil }
-        let readerIndex = buffer.readerIndex
-        guard let b0 = buffer.getBytes(at: readerIndex, length: 1)?.first,
-              let b1 = buffer.getBytes(at: readerIndex + 1, length: 1)?.first
-        else { return nil }
-
-        let opcode = b0 & 0x0F
-        guard opcode == 0x1 else {
-            _ = buffer.readBytes(length: min(2, buffer.readableBytes))
-            return nil
-        }
-
-        let masked = (b1 & 0x80) != 0
-        var length = Int(b1 & 0x7F)
-        var headerSize = 2
-
-        if length == 126 {
-            guard buffer.readableBytes >= 4,
-                  let hi = buffer.getBytes(at: readerIndex + 2, length: 1)?.first,
-                  let lo = buffer.getBytes(at: readerIndex + 3, length: 1)?.first
-            else { return nil }
-            length = (Int(hi) << 8) | Int(lo)
-            headerSize = 4
-        } else if length == 127 {
-            guard buffer.readableBytes >= 10 else { return nil }
-            var value = 0
-            for i in 0 ..< 8 {
-                guard let b = buffer.getBytes(at: readerIndex + 2 + i, length: 1)?.first else { return nil }
-                value = (value << 8) | Int(b)
-            }
-            length = value
-            headerSize = 10
-        }
-
-        let maskSize = masked ? 4 : 0
-        let total = headerSize + maskSize + length
-        guard buffer.readableBytes >= total else { return nil }
-
-        _ = buffer.readBytes(length: headerSize)
-        var mask: [UInt8] = []
-        if masked {
-            mask = buffer.readBytes(length: 4) ?? []
-        }
-        var payload = buffer.readBytes(length: length) ?? []
-        if masked, mask.count == 4 {
-            for i in 0 ..< payload.count {
-                payload[i] ^= mask[i % 4]
-            }
-        }
-        return String(bytes: payload, encoding: .utf8)
-    }
-
     private static func encodeTextFrame(_ text: String) -> ByteBuffer {
-        var buffer = ByteBufferAllocator().buffer(capacity: text.utf8.count + 8)
-        let payload = Array(text.utf8)
-        buffer.writeInteger(UInt8(0x81))
-        if payload.count < 126 {
-            buffer.writeInteger(UInt8(payload.count))
-        } else if payload.count <= 0xFFFF {
-            buffer.writeInteger(UInt8(126))
-            buffer.writeInteger(UInt16(payload.count), endianness: .big)
-        } else {
-            buffer.writeInteger(UInt8(127))
-            buffer.writeInteger(UInt64(payload.count), endianness: .big)
-        }
-        buffer.writeBytes(payload)
+        let data = WebSocketFrameCodec.encodeText(text)
+        var buffer = ByteBufferAllocator().buffer(capacity: data.count)
+        buffer.writeBytes(data)
         return buffer
     }
 }

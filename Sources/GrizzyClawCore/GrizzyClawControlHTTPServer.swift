@@ -3,7 +3,7 @@ import NIOCore
 import NIOHTTP1
 import NIOPosix
 
-/// Osaurus-style localhost HTTP control plane: `GET /health`, `GET /doctor` (JSON). No remote tunnel; bind defaults to loopback only.
+/// Osaurus-style localhost HTTP control plane: `/health`, `/doctor`, `/v1/*`. No remote tunnel; bind defaults to loopback only.
 public final class GrizzyClawControlHTTPServer: @unchecked Sendable {
     public static var defaultPort: Int { GrizzyClawRuntimeConstants.controlHTTPPort }
 
@@ -89,29 +89,46 @@ private final class GrizzyClawHTTP1Router: ChannelInboundHandler, RemovableChann
             ? String(rawPath.dropLast())
             : rawPath
 
-        guard head.method == .GET else {
-            respond(context: context, status: .methodNotAllowed, body: "method not allowed")
-            return
-        }
+        let query = Self.parseQuery(head.uri)
+        let bodyData = bodyBuffer.readableBytes > 0 ? Data(bodyBuffer.readableBytesView) : nil
+        let response = GrizzyClawControlAPI.handle(
+            ControlHTTPRequest(
+                method: head.method.rawValue,
+                path: path,
+                query: query,
+                body: bodyData
+            )
+        )
+        respondAPI(response: response, context: context)
+    }
 
-        switch path {
-        case "/health":
-            let body = #"{"status":"ok","service":"grizzyclaw"}"#
-            respondJSON(context: context, status: .ok, string: body)
-        case "/doctor":
-            let report = GrizzyClawDoctorService.buildReport()
-            let enc = JSONEncoder()
-            enc.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-            do {
-                let data = try enc.encode(report)
-                let str = String(decoding: data, as: UTF8.self)
-                respondJSON(context: context, status: .ok, string: str)
-            } catch {
-                respond(context: context, status: .internalServerError, body: "encode failed")
-            }
-        default:
-            respond(context: context, status: .notFound, body: "not found")
+    private static func parseQuery(_ uri: String) -> [String: String] {
+        guard let qIndex = uri.firstIndex(of: "?") else { return [:] }
+        let q = uri[uri.index(after: qIndex)...]
+        var out: [String: String] = [:]
+        for part in q.split(separator: "&") {
+            let pair = part.split(separator: "=", maxSplits: 1)
+            guard let key = pair.first else { continue }
+            let rawValue = pair.count > 1 ? String(pair[1]) : ""
+            let decodedKey = key.removingPercentEncoding ?? String(key)
+            let decodedValue = rawValue.removingPercentEncoding ?? rawValue
+            out[decodedKey] = decodedValue
         }
+        return out
+    }
+
+    private func respondAPI(response: ControlHTTPResponse, context: ChannelHandlerContext) {
+        let status = HTTPResponseStatus(statusCode: response.status)
+        var headers = HTTPHeaders()
+        headers.add(name: "Content-Type", value: response.contentType)
+        let data = Data(response.body.utf8)
+        headers.add(name: "Content-Length", value: "\(data.count)")
+        let head = HTTPResponseHead(version: .http1_1, status: status, headers: headers)
+        context.write(wrapOutboundOut(.head(head)), promise: nil)
+        var buf = context.channel.allocator.buffer(capacity: data.count)
+        buf.writeBytes(data)
+        context.write(wrapOutboundOut(.body(.byteBuffer(buf))), promise: nil)
+        context.writeAndFlush(wrapOutboundOut(.end(nil)), promise: nil)
     }
 
     private func respondJSON(context: ChannelHandlerContext, status: HTTPResponseStatus, string: String) {

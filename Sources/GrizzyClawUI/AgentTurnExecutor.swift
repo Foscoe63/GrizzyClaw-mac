@@ -145,7 +145,7 @@ public enum AgentTurnExecutor {
                 ?? userSnap.defaultLlmProvider
         ).trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let nativePromptLikely = options.useNativeFunctionCalling
-            && providerHint != "ollama" && providerHint != "mlx" && providerHint != "lmstudio_v1"
+            && providerHint != "ollama"
 
         let mcpSuffix = MCPSystemPromptAugmentor.mcpSuffix(
             discovery: filtered,
@@ -158,10 +158,13 @@ public enum AgentTurnExecutor {
             enabledSkillIDs: ClawHubSkillResolver.resolvedSkillIDs(user: userSnap, workspace: workspace)
         )
         let canvasSuffix = CanvasPromptAugmentor.suffix()
-        let memorySuffix = MemoryPromptAugmentor.suffix(
+        let memLimit = workspace.config?.int(forKey: "memory_retrieval_limit") ?? userSnap.memoryRetrievalLimit
+        let memorySuffix = await MemoryPromptAugmentor.suffix(
             userId: userId,
             workspace: workspace,
-            query: lastUserMessage
+            query: lastUserMessage,
+            maxFacts: max(1, memLimit),
+            embedding: EmbeddingClient.resolve(user: userSnap, workspace: workspace, secrets: secrets)
         )
         let suffixParts = [mcpSuffix, skillSuffix, canvasSuffix, memorySuffix, options.extraSystemPromptSuffix ?? ""]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -211,6 +214,7 @@ public enum AgentTurnExecutor {
 
         var toolRound = 0
         let usageInfoContainer = LLMStreamSessionBox.UsageInfoContainer()
+        let lmStudioState = LLMStreamSessionBox.LMStudioSessionState()
         let nativeEnabled = options.useNativeFunctionCalling && ProviderNativeTools.supports(resolved)
         let providerTools: [[String: Any]]? = {
             guard nativeEnabled else { return nil }
@@ -218,12 +222,10 @@ public enum AgentTurnExecutor {
                 options.toolGating?.isToolOn(server: srv, tool: tool) ?? true
             }
             switch resolved {
-            case .openAICompatible:
+            case .openAICompatible, .mlx, .lmStudioV1:
                 return ProviderNativeTools.openAITools(from: filtered, toolEnabled: enabled)
             case .anthropic:
                 return ProviderNativeTools.anthropicTools(from: filtered, toolEnabled: enabled)
-            case .lmStudioV1, .mlx:
-                return nil
             }
         }()
         while toolRound < options.maxToolRounds {
@@ -235,24 +237,46 @@ public enum AgentTurnExecutor {
             guard let assistantIndex = messages.indices.last else { break }
 
             let nativeToolCallsContainer = LLMStreamSessionBox.NativeToolCallsContainer()
+            let reasoningContainer = LLMStreamSessionBox.ReasoningContainer()
             let stream = stream(
                 for: resolved,
                 conversation: trimmed,
                 usageInfoContainer: usageInfoContainer,
                 tools: providerTools,
-                nativeToolCallsContainer: nativeEnabled ? nativeToolCallsContainer : nil
+                nativeToolCallsContainer: nativeEnabled ? nativeToolCallsContainer : nil,
+                reasoningContainer: reasoningContainer,
+                lmStudioState: lmStudioState,
+                onProviderStatus: options.onProviderStatus
             )
             var assistantText = ""
             for try await piece in stream {
                 if Task.isCancelled { break }
                 assistantText += piece
                 messages[assistantIndex].content = assistantText
+                if !reasoningContainer.text.isEmpty {
+                    messages[assistantIndex].reasoningContent = reasoningContainer.text
+                }
                 onAssistantToken?(piece)
                 onMessagesUpdate?(messages)
             }
+            if !reasoningContainer.text.isEmpty {
+                messages[assistantIndex].reasoningContent = reasoningContainer.text
+            }
 
             if let usage = usageInfoContainer.info, !usage.isEmpty {
-                messages[assistantIndex].telemetry = Self.telemetry(from: usage)
+                let telemetry = Self.telemetry(from: usage)
+                messages[assistantIndex].telemetry = telemetry
+                UsageTelemetryStore.append(
+                    UsageTelemetryEvent(
+                        providerId: resolved.providerId,
+                        model: resolved.modelId,
+                        workspaceId: sessionId,
+                        promptTokens: telemetry.promptTokens,
+                        completionTokens: telemetry.completionTokens,
+                        totalTokens: telemetry.totalTokens,
+                        estimatedCostUSD: telemetry.estimatedCostUSD
+                    )
+                )
             }
 
             let nativeCalls = nativeToolCallsContainer.calls
@@ -265,6 +289,7 @@ public enum AgentTurnExecutor {
                     nativeCalls,
                     options: options,
                     sessionId: sessionId,
+                    userId: userId,
                     userSnap: userSnap,
                     discovery: options.toolGating?.lastDiscovery?.mergingPythonInternalTools() ?? filtered,
                     messages: messages
@@ -274,6 +299,7 @@ public enum AgentTurnExecutor {
                     messages.append(
                         ChatMessage(role: .tool, content: item.content, toolCallId: item.toolCallId)
                     )
+                    attachToolArtifacts(item.content, to: &messages, assistantIndex: assistantIndex)
                 }
                 onAssistantMessageUpdated?()
                 onMessagesUpdate?(messages)
@@ -289,10 +315,44 @@ public enum AgentTurnExecutor {
                     ToolCallCommandParsing.stripToolCallBlocks(assistantSnapshot)
                 )
             }.value
+            attachTextArtifacts(to: &messages, assistantIndex: assistantIndex)
             onAssistantMessageUpdated?()
             onMessagesUpdate?(messages)
 
             if jsonBodies.isEmpty {
+                if workspace.config?.bool(forKey: "swarm_auto_delegate") == true,
+                   let index = try? WorkspaceIndexLoader.load(from: GrizzyClawPaths.workspacesJSON)
+                {
+                    let delegated = await SwarmAutoDelegate.spawnFromAssistantReply(
+                        assistantText: messages[assistantIndex].content,
+                        leader: workspace,
+                        workspaces: index.workspaces
+                    )
+                    if !delegated.isEmpty {
+                        messages.append(
+                            ChatMessage(
+                                role: .tool,
+                                content: "[Swarm] Delegated to specialists: \(delegated.map(\.displayLine).joined(separator: ", ")). Check Multi-Agent or Sub-agents."
+                            )
+                        )
+                        onAssistantMessageUpdated?()
+                        onMessagesUpdate?(messages)
+                        if SwarmConsensus.isEnabled(for: workspace) {
+                            await synthesizeSwarmConsensus(
+                                delegations: delegated,
+                                leader: workspace,
+                                userQuery: lastUserMessage,
+                                resolved: resolved,
+                                messages: &messages,
+                                usageInfoContainer: usageInfoContainer,
+                                onAssistantToken: onAssistantToken,
+                                onAssistantMessageUpdated: onAssistantMessageUpdated,
+                                onMessagesUpdate: onMessagesUpdate,
+                                onProviderStatus: options.onProviderStatus
+                            )
+                        }
+                    }
+                }
                 if !didDirectSchedulerRun, !didDirectSchedulerDelete,
                    let direct = await SchedulerChatDirectActions.executeIfNeeded(
                        userMessage: lastUserMessage,
@@ -361,6 +421,7 @@ public enum AgentTurnExecutor {
                     arguments: args,
                     options: options,
                     sessionId: sessionId,
+                    userId: userId,
                     userSnap: userSnap,
                     discovery: options.toolGating?.lastDiscovery?.mergingPythonInternalTools()
                 ) {
@@ -372,9 +433,106 @@ public enum AgentTurnExecutor {
             var toolUserMsg = parts.joined(separator: "\n\n")
             toolUserMsg += McpToolTranscriptFormatting.llmFollowUpInstructionSuffix
             messages.append(ChatMessage(role: .tool, content: toolUserMsg))
+            attachToolArtifacts(toolUserMsg, to: &messages, assistantIndex: assistantIndex)
             onAssistantMessageUpdated?()
             onMessagesUpdate?(messages)
         }
+    }
+
+    private static func synthesizeSwarmConsensus(
+        delegations: [SwarmDelegation],
+        leader: WorkspaceRecord,
+        userQuery: String,
+        resolved: ResolvedLLMStreamRequest,
+        messages: inout [ChatMessage],
+        usageInfoContainer: LLMStreamSessionBox.UsageInfoContainer,
+        onAssistantToken: ((String) -> Void)?,
+        onAssistantMessageUpdated: (() -> Void)?,
+        onMessagesUpdate: (([ChatMessage]) -> Void)?,
+        onProviderStatus: (@Sendable (String) -> Void)?
+    ) async {
+        onProviderStatus?("Waiting for specialists…")
+        let timeout = SwarmConsensus.waitTimeoutSeconds(for: leader)
+        let runs = await GrizzyClawSubagentRegistry.shared.waitForRuns(
+            ids: delegations.map(\.runId),
+            timeoutSeconds: timeout
+        )
+        var replies: [(slug: String, reply: String)] = []
+        for d in delegations {
+            let run = runs.first(where: { $0.id == d.runId })
+            let text = run?.replyText?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if !text.isEmpty {
+                replies.append((d.slug, text))
+            } else if let run {
+                replies.append((d.slug, "(\(run.status.rawValue)) \(run.line)"))
+            }
+        }
+        guard !replies.isEmpty else { return }
+        GrizzyClawSwarmActivityStore.appendLine("CONSENSUS synthesizing \(replies.count) specialist replies")
+        messages.append(
+            ChatMessage(role: .tool, content: SwarmConsensus.transcriptNote(specialistReplies: replies))
+        )
+        onAssistantMessageUpdated?()
+        onMessagesUpdate?(messages)
+
+        messages.append(ChatMessage(role: .assistant, content: ""))
+        onAssistantMessageUpdated?()
+        onMessagesUpdate?(messages)
+        guard let synthIndex = messages.indices.last else { return }
+        let synthConversation = [
+            ChatMessage(role: .user, content: userQuery),
+            ChatMessage(role: .user, content: SwarmConsensus.synthesisPrompt(userQuery: userQuery, specialistReplies: replies)),
+        ]
+        let synthStream = stream(
+            for: resolved,
+            conversation: synthConversation,
+            usageInfoContainer: usageInfoContainer,
+            tools: nil,
+            nativeToolCallsContainer: nil,
+            reasoningContainer: nil,
+            lmStudioState: nil,
+            onProviderStatus: onProviderStatus
+        )
+        var synthText = ""
+        do {
+            for try await piece in synthStream {
+                if Task.isCancelled { break }
+                synthText += piece
+                messages[synthIndex].content = synthText
+                onAssistantToken?(piece)
+                onMessagesUpdate?(messages)
+            }
+        } catch {
+            if synthText.isEmpty {
+                messages[synthIndex].content = replies.map { "**@\($0.slug)**\n\($0.reply)" }.joined(separator: "\n\n")
+            }
+        }
+        attachTextArtifacts(to: &messages, assistantIndex: synthIndex)
+        onAssistantMessageUpdated?()
+        onMessagesUpdate?(messages)
+    }
+
+    private static func attachTextArtifacts(to messages: inout [ChatMessage], assistantIndex: Int) {
+        guard messages.indices.contains(assistantIndex) else { return }
+        let extracted = ChatArtifactExtractor.extract(from: messages[assistantIndex].content)
+        guard !extracted.isEmpty else { return }
+        var existing = messages[assistantIndex].artifacts
+        let existingKeys = Set(existing.map { "\($0.kind.rawValue):\($0.content)" })
+        for art in extracted where !existingKeys.contains("\(art.kind.rawValue):\(art.content)") {
+            existing.append(art)
+        }
+        messages[assistantIndex].artifacts = existing
+    }
+
+    private static func attachToolArtifacts(
+        _ transcript: String,
+        to messages: inout [ChatMessage],
+        assistantIndex: Int
+    ) {
+        guard messages.indices.contains(assistantIndex) else { return }
+        let extra = ChatArtifactExtractor.fromToolTranscript(transcript)
+        guard !extra.isEmpty else { return }
+        messages[assistantIndex].artifacts.append(contentsOf: extra)
     }
 
     private static func heuristicSearchQuery(from messages: [ChatMessage]) -> String? {
@@ -393,6 +551,7 @@ public enum AgentTurnExecutor {
         _ calls: [NativeToolCall],
         options: AgentTurnOptions,
         sessionId: String,
+        userId: String,
         userSnap: UserConfigSnapshot,
         discovery: MCPToolsDiscoveryResult,
         messages: [ChatMessage]
@@ -412,6 +571,7 @@ public enum AgentTurnExecutor {
                 arguments: args,
                 options: options,
                 sessionId: sessionId,
+                userId: userId,
                 userSnap: userSnap,
                 discovery: discovery
             ) else { continue }
@@ -427,6 +587,7 @@ public enum AgentTurnExecutor {
         arguments: [String: Any],
         options: AgentTurnOptions,
         sessionId: String,
+        userId: String,
         userSnap: UserConfigSnapshot,
         discovery: MCPToolsDiscoveryResult?
     ) async -> String? {
@@ -478,9 +639,16 @@ public enum AgentTurnExecutor {
         }
 
         if canonMcp == "grizzyclaw" {
+            var args = arguments
+            if canonTool == "spawn_subagent",
+               args["parent_run_id"] == nil,
+               userId.hasPrefix("subagent_")
+            {
+                args["parent_run_id"] = String(userId.dropFirst("subagent_".count))
+            }
             let r = await GrizzyClawInternalToolStubs.resultAsync(
                 tool: canonTool,
-                arguments: arguments,
+                arguments: args,
                 workspaceId: sessionId,
                 config: userSnap
             )
@@ -525,7 +693,10 @@ public enum AgentTurnExecutor {
         conversation: [ChatMessage],
         usageInfoContainer: LLMStreamSessionBox.UsageInfoContainer,
         tools: [[String: Any]]? = nil,
-        nativeToolCallsContainer: LLMStreamSessionBox.NativeToolCallsContainer? = nil
+        nativeToolCallsContainer: LLMStreamSessionBox.NativeToolCallsContainer? = nil,
+        reasoningContainer: LLMStreamSessionBox.ReasoningContainer? = nil,
+        lmStudioState: LLMStreamSessionBox.LMStudioSessionState? = nil,
+        onProviderStatus: (@Sendable (String) -> Void)? = nil
     ) -> AsyncThrowingStream<String, Error> {
         let toolsContainer = tools.map { LLMStreamSessionBox.ProviderToolsContainer(tools: $0) }
         switch resolved {
@@ -535,7 +706,8 @@ public enum AgentTurnExecutor {
                 conversation: conversation,
                 usageInfoContainer: usageInfoContainer,
                 toolsContainer: toolsContainer,
-                nativeToolCallsContainer: nativeToolCallsContainer
+                nativeToolCallsContainer: nativeToolCallsContainer,
+                reasoningContainer: reasoningContainer
             )
         case .anthropic(let p):
             return AnthropicStreamClient.stream(
@@ -543,12 +715,29 @@ public enum AgentTurnExecutor {
                 conversation: conversation,
                 usageInfoContainer: usageInfoContainer,
                 toolsContainer: toolsContainer,
-                nativeToolCallsContainer: nativeToolCallsContainer
+                nativeToolCallsContainer: nativeToolCallsContainer,
+                reasoningContainer: reasoningContainer
             )
         case .lmStudioV1(let p):
-            return LMStudioV1StreamClient.stream(parameters: p, conversation: conversation, usageInfoContainer: usageInfoContainer)
+            return LMStudioV1StreamClient.stream(
+                parameters: p,
+                conversation: conversation,
+                usageInfoContainer: usageInfoContainer,
+                reasoningContainer: reasoningContainer,
+                toolsContainer: toolsContainer,
+                nativeToolCallsContainer: nativeToolCallsContainer,
+                sessionState: lmStudioState
+            )
         case .mlx(let p):
-            return MLXStreamClient.stream(parameters: p, conversation: conversation)
+            return MLXStreamClient.stream(
+                parameters: p,
+                conversation: conversation,
+                tools: tools,
+                nativeToolCallsContainer: nativeToolCallsContainer,
+                onLoadStatus: { text in
+                    onProviderStatus?(text)
+                }
+            )
         }
     }
 

@@ -47,6 +47,8 @@ struct ClawHubPreferencesView: View {
 
                 huggingFaceCard
                 skillsCard
+                SkillMarketplaceRatingsView(fg: fg, secondary: secondary, card: card, border: border)
+                SkillEditorMainView(fg: fg, secondary: secondary, card: card, border: border)
             }
             .padding(EdgeInsets(top: 20, leading: 24, bottom: 24, trailing: 24))
             .frame(maxWidth: Self.maxContentWidth, alignment: .leading)

@@ -100,6 +100,35 @@ public struct MemoryFact: Identifiable, Codable, Sendable, Hashable {
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
+
+    public func updating(
+        content: String? = nil,
+        category: String? = nil,
+        layer: MemoryLayer? = nil,
+        pinnedAt: Date?? = nil,
+        updatedAt: Date = Date()
+    ) -> MemoryFact {
+        MemoryFact(
+            id: id,
+            userId: userId,
+            content: content ?? self.content,
+            context: context,
+            layer: layer ?? self.layer,
+            category: category ?? self.category,
+            workspaceId: workspaceId,
+            tags: tags,
+            salienceScore: salienceScore,
+            sourceSessionId: sourceSessionId,
+            sourceMessageId: sourceMessageId,
+            pinnedAt: pinnedAt ?? self.pinnedAt,
+            identityKey: identityKey,
+            expiresAt: expiresAt,
+            lastAccessedAt: lastAccessedAt,
+            accessCount: accessCount,
+            createdAt: createdAt,
+            updatedAt: updatedAt
+        )
+    }
 }
 
 public struct MemorySearchResult: Identifiable, Sendable, Hashable {
@@ -293,6 +322,67 @@ public enum HybridMemoryStore {
             let reason = Self.matchReason(for: fact, query: query)
             return MemorySearchResult(fact: fact, score: fact.salienceScore, matchReason: reason)
         }
+    }
+
+    public static func facts(ids: [String], dbURL: URL) throws -> [MemoryFact] {
+        guard !ids.isEmpty, FileManager.default.fileExists(atPath: dbURL.path) else { return [] }
+        var db: OpaquePointer?
+        guard sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK, let db else { return [] }
+        defer { sqlite3_close(db) }
+        _ = try ensureSchema(db: db)
+        var byID: [String: MemoryFact] = [:]
+        let chunkSize = 64
+        var start = ids.startIndex
+        while start < ids.endIndex {
+            let end = ids.index(start, offsetBy: chunkSize, limitedBy: ids.endIndex) ?? ids.endIndex
+            let slice = Array(ids[start..<end])
+            let placeholders = Array(repeating: "?", count: slice.count).joined(separator: ",")
+            let sql = """
+                SELECT id, user_id, content, context, layer, category, workspace_id,
+                       tags, salience_score, source_session_id, source_message_id, pinned_at,
+                       identity_key, expires_at, last_accessed_at, access_count, created_at, updated_at
+                FROM \(tableName)
+                WHERE id IN (\(placeholders))
+                """
+            for fact in try query(db: db, sql: sql, args: slice) {
+                byID[fact.id] = fact
+            }
+            start = end
+        }
+        return ids.compactMap { byID[$0] }
+    }
+
+    public static func deleteFact(id: String, dbURL: URL) throws -> Bool {
+        guard FileManager.default.fileExists(atPath: dbURL.path) else { return false }
+        var db: OpaquePointer?
+        guard sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK, let db else { return false }
+        defer { sqlite3_close(db) }
+        _ = try ensureSchema(db: db)
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, "DELETE FROM \(tableName) WHERE id = ?", -1, &stmt, nil) == SQLITE_OK, let stmt else {
+            return false
+        }
+        defer { sqlite3_finalize(stmt) }
+        bindText(stmt, 1, id)
+        guard sqlite3_step(stmt) == SQLITE_DONE else { return false }
+        return sqlite3_changes(db) > 0
+    }
+
+    public static func pinFact(id: String, dbURL: URL, pinned: Bool) throws -> Bool {
+        guard let existing = try facts(ids: [id], dbURL: dbURL).first else { return false }
+        let updated = existing.updating(
+            layer: pinned ? .pinned : .episode,
+            pinnedAt: pinned ? .some(Date()) : .some(nil)
+        )
+        try storeFact(updated, dbURL: dbURL)
+        return true
+    }
+
+    public static func updateFact(id: String, content: String?, category: String?, dbURL: URL) throws -> Bool {
+        guard let existing = try facts(ids: [id], dbURL: dbURL).first else { return false }
+        let updated = existing.updating(content: content, category: category)
+        try storeFact(updated, dbURL: dbURL)
+        return true
     }
 
     // MARK: - Private

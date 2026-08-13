@@ -16,6 +16,8 @@ public struct PreferencesMainView: View {
     @Environment(\.openWindow) private var openWindow
 
     @State private var selectedTab = 0
+    @State private var settingsSearch = ""
+    @FocusState private var settingsSearchFocused: Bool
     @State private var saveButtonTitle = "Save"
     @State private var saveError: String?
     @State private var llmRefreshBusy = false
@@ -46,11 +48,7 @@ public struct PreferencesMainView: View {
     @State private var daemonSocketPresent = false
     @State private var daemonTimer: Timer?
 
-    private let tabTitles = [
-        "General", "LLM Providers", "Telegram", "WhatsApp",
-        "Appearance", "Daemon", "Prompts_Rules", "ClawHub",
-        "MCP Servers", "Swarm Setup", "Security", "Integrations",
-    ]
+    private var tabTitles: [String] { PreferencesSearchCatalog.tabTitles }
 
     public init(configStore: ConfigStore, workspaceStore: WorkspaceStore, guiChatPrefs: GuiChatPrefsStore) {
         self.configStore = configStore
@@ -61,6 +59,9 @@ public struct PreferencesMainView: View {
     public var body: some View {
         VStack(spacing: 0) {
             headerBar
+            if !searchHits.isEmpty {
+                searchResultsList
+            }
             tabButtonGrid
             Divider()
             Group {
@@ -89,6 +90,15 @@ public struct PreferencesMainView: View {
         .preferredColorScheme(AppearanceTheme.resolvedColorScheme(for: preferencesThemeName))
         .tint(PreferencesTheme.controlTint(theme: preferencesThemeName))
         .frame(minWidth: 700, minHeight: 550)
+        .onChange(of: settingsSearch) { _, query in
+            jumpToFirstSearchHitIfNeeded(query)
+        }
+        .background {
+            Button("") { settingsSearchFocused = true }
+                .keyboardShortcut("f", modifiers: .command)
+                .opacity(0)
+                .accessibilityHidden(true)
+        }
         .onAppear {
             doc.reload()
             configStore.applyThemePreview(doc.string("theme", default: "Light"))
@@ -136,10 +146,34 @@ public struct PreferencesMainView: View {
     }
 
     private var headerBar: some View {
-        HStack {
+        HStack(spacing: 12) {
             Text("Preferences")
                 .font(.system(size: 18, weight: .bold))
             Spacer()
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                TextField("Search settings", text: $settingsSearch)
+                    .textFieldStyle(.plain)
+                    .focused($settingsSearchFocused)
+                    .frame(minWidth: 180, maxWidth: 280)
+                if !settingsSearch.isEmpty {
+                    Button {
+                        settingsSearch = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Clear search")
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .background(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(Color.secondary.opacity(0.12))
+            )
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 16)
@@ -148,10 +182,68 @@ public struct PreferencesMainView: View {
         }
     }
 
+    private var searchHits: [PreferencesSearchHit] {
+        PreferencesSearchCatalog.hits(query: settingsSearch)
+    }
+
+    private var visibleTabIndexes: [Int] {
+        let q = settingsSearch.trimmingCharacters(in: .whitespacesAndNewlines)
+        if q.isEmpty { return Array(tabTitles.indices) }
+        let hits = PreferencesSearchCatalog.matchingTabIndexes(query: q)
+        if hits.isEmpty { return Array(tabTitles.indices) }
+        return tabTitles.indices.filter { hits.contains($0) }
+    }
+
+    private var searchResultsList: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("\(searchHits.count) match\(searchHits.count == 1 ? "" : "es")")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 2) {
+                    ForEach(searchHits) { hit in
+                        Button {
+                            selectedTab = hit.tabIndex
+                        } label: {
+                            HStack {
+                                Text(hit.tabTitle)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .frame(width: 110, alignment: .leading)
+                                Text(hit.label)
+                                    .font(.system(size: 13))
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                            }
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 6)
+                            .background(
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .fill(selectedTab == hit.tabIndex ? Color.accentColor.opacity(0.15) : Color.clear)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .frame(maxHeight: 140)
+        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 8)
+    }
+
+    private func jumpToFirstSearchHitIfNeeded(_ query: String) {
+        let hits = PreferencesSearchCatalog.matchingTabIndexes(query: query)
+        guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        guard !hits.contains(selectedTab), let first = hits.sorted().first else { return }
+        selectedTab = first
+    }
+
     private var tabButtonGrid: some View {
         let cols = Array(repeating: GridItem(.flexible(minimum: 80), spacing: 6), count: 6)
         return LazyVGrid(columns: cols, spacing: 6) {
-            ForEach(Array(tabTitles.enumerated()), id: \.offset) { idx, title in
+            ForEach(visibleTabIndexes, id: \.self) { idx in
+                let title = tabTitles[idx]
                 Button {
                     selectedTab = idx
                 } label: {
@@ -569,6 +661,7 @@ public struct PreferencesMainView: View {
                         }
                         return r
                     }
+                    Toggle("Prompt caching (ephemeral system cache_control)", isOn: doc.bindingBool("anthropic_prompt_caching", default: false))
                     Toggle("Show in Workspace API Keys", isOn: Binding(
                         get: { doc.isWorkspaceProviderEnabled(id: "anthropic") },
                         set: { doc.setWorkspaceProviderEnabled(id: "anthropic", enabled: $0) }
@@ -790,6 +883,133 @@ public struct PreferencesMainView: View {
                         set: { doc.setCustomWorkspaceProviderEnabled($0) }
                     ))
                     .help("If checked, workspaces get a field to override the API key for this provider.")
+                }
+
+                Section("Google Gemini") {
+                    Text("OpenAI-compatible Gemini API (`generativelanguage.googleapis.com/v1beta/openai`).")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    SecureField("API Key:", text: doc.bindingOptionalStringNull("gemini_api_key"))
+                        .textContentType(.password)
+                    TextField("URL:", text: doc.bindingString("gemini_url", default: "https://generativelanguage.googleapis.com/v1beta/openai"))
+                    LLMModelField(
+                        doc: doc,
+                        modelKey: "gemini_model",
+                        defaultModel: "gemini-2.0-flash",
+                        seeds: ["gemini-2.0-flash", "gemini-2.5-flash", "gemini-1.5-pro"],
+                        fetched: $llmFetchOpenAI,
+                        isRefreshing: $llmRefreshBusy
+                    ) {
+                        let key = doc.optionalString("gemini_api_key")
+                        if key.isEmpty {
+                            await MainActor.run { llmModelFetchAlert = "Enter your Gemini API key first." }
+                            return []
+                        }
+                        let url = doc.optionalString("gemini_url")
+                        let base = url.isEmpty ? "https://generativelanguage.googleapis.com/v1beta/openai" : url
+                        return await ModelListFetch.openAIStyleModelIdsOptionalAuth(baseURL: base, apiKey: key)
+                    }
+                    Toggle("Show in Workspace API Keys", isOn: Binding(
+                        get: { doc.isWorkspaceProviderEnabled(id: "gemini") },
+                        set: { doc.setWorkspaceProviderEnabled(id: "gemini", enabled: $0) }
+                    ))
+                }
+
+                Section("Azure OpenAI") {
+                    Text("Use your Azure OpenAI resource base URL ending in `/openai/v1` (or a deployment `/chat/completions` host).")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    SecureField("API Key:", text: doc.bindingOptionalStringNull("azure_openai_api_key"))
+                        .textContentType(.password)
+                    TextField("URL:", text: doc.bindingOptionalStringNull("azure_openai_url"))
+                    LLMModelField(
+                        doc: doc,
+                        modelKey: "azure_openai_model",
+                        defaultModel: "gpt-4o",
+                        seeds: ["gpt-4o", "gpt-4o-mini", "gpt-4.1"],
+                        fetched: $llmFetchOpenAI,
+                        isRefreshing: $llmRefreshBusy
+                    ) {
+                        let url = doc.optionalString("azure_openai_url")
+                        let key = doc.optionalString("azure_openai_api_key")
+                        if url.isEmpty {
+                            await MainActor.run { llmModelFetchAlert = "Enter the Azure OpenAI URL first." }
+                            return []
+                        }
+                        return await ModelListFetch.openAIStyleModelIdsOptionalAuth(baseURL: url, apiKey: key.isEmpty ? nil : key)
+                    }
+                    Toggle("Show in Workspace API Keys", isOn: Binding(
+                        get: { doc.isWorkspaceProviderEnabled(id: "azure") },
+                        set: { doc.setWorkspaceProviderEnabled(id: "azure", enabled: $0) }
+                    ))
+                }
+
+                Section("Amazon Bedrock") {
+                    Text("OpenAI-compatible Bedrock proxy or runtime URL (`bedrock_url`). Direct SigV4 invoke is not used.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    SecureField("API Key / token:", text: doc.bindingOptionalStringNull("bedrock_api_key"))
+                        .textContentType(.password)
+                    TextField("URL:", text: doc.bindingOptionalStringNull("bedrock_url"))
+                    TextField("Model:", text: doc.bindingString("bedrock_model", default: "anthropic.claude-sonnet-4-20250514-v1:0"))
+                    Toggle("Show in Workspace API Keys", isOn: Binding(
+                        get: { doc.isWorkspaceProviderEnabled(id: "bedrock") },
+                        set: { doc.setWorkspaceProviderEnabled(id: "bedrock", enabled: $0) }
+                    ))
+                }
+
+                Section("xAI / Grok") {
+                    SecureField("API Key:", text: doc.bindingOptionalStringNull("xai_api_key"))
+                        .textContentType(.password)
+                    TextField("URL:", text: doc.bindingString("xai_url", default: "https://api.x.ai/v1"))
+                    LLMModelField(
+                        doc: doc,
+                        modelKey: "xai_model",
+                        defaultModel: "grok-3",
+                        seeds: ["grok-3", "grok-3-mini", "grok-2"],
+                        fetched: $llmFetchOpenAI,
+                        isRefreshing: $llmRefreshBusy
+                    ) {
+                        let key = doc.optionalString("xai_api_key")
+                        if key.isEmpty {
+                            await MainActor.run { llmModelFetchAlert = "Enter your xAI API key first." }
+                            return []
+                        }
+                        let url = doc.optionalString("xai_url")
+                        let base = url.isEmpty ? "https://api.x.ai/v1" : url
+                        return await ModelListFetch.openAIStyleModelIdsOptionalAuth(baseURL: base, apiKey: key)
+                    }
+                    Toggle("Show in Workspace API Keys", isOn: Binding(
+                        get: { doc.isWorkspaceProviderEnabled(id: "xai") },
+                        set: { doc.setWorkspaceProviderEnabled(id: "xai", enabled: $0) }
+                    ))
+                }
+
+                Section("DeepSeek") {
+                    SecureField("API Key:", text: doc.bindingOptionalStringNull("deepseek_api_key"))
+                        .textContentType(.password)
+                    TextField("URL:", text: doc.bindingString("deepseek_url", default: "https://api.deepseek.com/v1"))
+                    LLMModelField(
+                        doc: doc,
+                        modelKey: "deepseek_model",
+                        defaultModel: "deepseek-chat",
+                        seeds: ["deepseek-chat", "deepseek-reasoner"],
+                        fetched: $llmFetchOpenAI,
+                        isRefreshing: $llmRefreshBusy
+                    ) {
+                        let key = doc.optionalString("deepseek_api_key")
+                        if key.isEmpty {
+                            await MainActor.run { llmModelFetchAlert = "Enter your DeepSeek API key first." }
+                            return []
+                        }
+                        let url = doc.optionalString("deepseek_url")
+                        let base = url.isEmpty ? "https://api.deepseek.com/v1" : url
+                        return await ModelListFetch.openAIStyleModelIdsOptionalAuth(baseURL: base, apiKey: key)
+                    }
+                    Toggle("Show in Workspace API Keys", isOn: Binding(
+                        get: { doc.isWorkspaceProviderEnabled(id: "deepseek") },
+                        set: { doc.setWorkspaceProviderEnabled(id: "deepseek", enabled: $0) }
+                    ))
                 }
             }
             .formStyle(.grouped)

@@ -6,12 +6,26 @@ public struct SkillMarketplaceEntry: Identifiable, Sendable, Equatable {
     public let name: String
     public let description: String
     public let enabledSkillsAdd: [String]
+    public let averageRating: Double
+    public let ratingCount: Int
+    public let installCount: Int
 
-    public init(id: String, name: String, description: String, enabledSkillsAdd: [String]) {
+    public init(
+        id: String,
+        name: String,
+        description: String,
+        enabledSkillsAdd: [String],
+        averageRating: Double = 0,
+        ratingCount: Int = 0,
+        installCount: Int = 0
+    ) {
         self.id = id
         self.name = name
         self.description = description
         self.enabledSkillsAdd = enabledSkillsAdd
+        self.averageRating = averageRating
+        self.ratingCount = ratingCount
+        self.installCount = installCount
     }
 }
 
@@ -43,7 +57,7 @@ public enum SkillMarketplaceLoader {
         if FileManager.default.fileExists(atPath: u.path) {
             return try decodeAndDedupe(u)
         }
-        return dedupe(builtIn)
+        return applyStats(dedupe(builtIn))
     }
 
     private static func decodeAndDedupe(_ url: URL) throws -> [SkillMarketplaceEntry] {
@@ -64,7 +78,7 @@ public enum SkillMarketplaceLoader {
                 )
             )
         }
-        return dedupe(entries)
+        return applyStats(dedupe(entries))
     }
 
     private static func dedupe(_ items: [SkillMarketplaceEntry]) -> [SkillMarketplaceEntry] {
@@ -81,5 +95,10 @@ public enum SkillMarketplaceLoader {
             out.append(e)
         }
         return out
+    }
+
+    private static func applyStats(_ entries: [SkillMarketplaceEntry]) -> [SkillMarketplaceEntry] {
+        let stats = SkillMarketplaceStatsStore.load()
+        return entries.map { $0.withStats(stats[$0.id]) }
     }
 }
