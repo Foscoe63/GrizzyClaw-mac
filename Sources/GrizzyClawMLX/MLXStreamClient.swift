@@ -42,7 +42,6 @@ public enum MLXStreamClient {
             }
 
             let history = Array(mlxMessages.dropLast())
-            // Tool/JSON/Markdown bodies may contain `{{` or `{%`; Jinja treats those as syntax unless broken up.
             let instructions = Self.sanitizeForHFChatTemplate(parameters.systemPrompt)
             let session = ChatSession(
                 container,
@@ -57,8 +56,9 @@ public enum MLXStreamClient {
             let stream = session.streamResponse(
                 to: last.content,
                 role: last.role,
-                images: [],
-                videos: []
+                images: last.images,
+                videos: [],
+                audios: []
             )
 
             for try await piece in stream {
@@ -76,7 +76,7 @@ public enum MLXStreamClient {
     }
 
     /// HF chat templates are Jinja. Message bodies (especially MCP tool results) may contain `{{` / `{%`, which the template engine can parse as directives and throw ``TemplateException``.
-    private static func sanitizeForHFChatTemplate(_ text: String) -> String {
+    static func sanitizeForHFChatTemplate(_ text: String) -> String {
         var s = text
         s = s.replacingOccurrences(of: "{{", with: "{ {")
         s = s.replacingOccurrences(of: "{%", with: "{ %")
@@ -84,7 +84,7 @@ public enum MLXStreamClient {
     }
 
     /// Fold MCP tool transcripts into the next user message so Jinja chat templates never see `role: tool` (avoids ``TemplateException``).
-    private static func mergeToolMessagesIntoFollowingUser(_ messages: [ChatMessage]) -> [ChatMessage] {
+    static func mergeToolMessagesIntoFollowingUser(_ messages: [ChatMessage]) -> [ChatMessage] {
         guard !messages.isEmpty else { return messages }
         var out: [ChatMessage] = []
         var i = messages.startIndex
@@ -113,15 +113,23 @@ public enum MLXStreamClient {
     }
 
     private static func toMLXMessage(_ m: ChatMessage) -> Chat.Message {
+        let images = m.imageAttachments.compactMap { attachment -> UserInput.Image? in
+            let expanded = (attachment.filePath as NSString).expandingTildeInPath
+            guard FileManager.default.fileExists(atPath: expanded) else { return nil }
+            return .url(URL(fileURLWithPath: expanded))
+        }
         switch m.role {
         case .user:
-            return Chat.Message(role: .user, content: sanitizeForHFChatTemplate(m.content))
+            return Chat.Message(
+                role: .user,
+                content: sanitizeForHFChatTemplate(m.content),
+                images: images
+            )
         case .assistant:
             return Chat.Message(role: .assistant, content: sanitizeForHFChatTemplate(m.content))
         case .system:
             return Chat.Message(role: .system, content: sanitizeForHFChatTemplate(m.content))
         case .tool:
-            // Should not reach here after ``mergeToolMessagesIntoFollowingUser``; map defensively for Jinja.
             return Chat.Message(role: .user, content: sanitizeForHFChatTemplate("[Tool output]\n" + m.content))
         }
     }

@@ -37,6 +37,10 @@ public struct ChatPane: View {
     @State private var streamingA2UIEmitted = false
     @State private var streamingPixmapEmitted = false
     @State private var lastAssistantMessageId: UUID?
+    @State private var editingMessageId: UUID? = nil
+    @State private var editDraft: String = ""
+    @State private var pendingImagePaths: [String] = []
+    @StateObject private var voiceInput = VoiceInputTranscriber()
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -135,6 +139,24 @@ public struct ChatPane: View {
         .onChange(of: session.isStreaming) { _, streaming in
             if !streaming {
                 syncCanvasFromAssistantStream(forceFinal: true)
+            }
+        }
+        .sheet(isPresented: Binding(
+            get: { editingMessageId != nil },
+            set: { if !$0 { editingMessageId = nil } }
+        ), content: {
+            if let messageId = editingMessageId {
+                editSheet(for: messageId)
+            }
+        })
+        .sheet(isPresented: Binding(
+            get: { session.pendingToolApproval != nil },
+            set: { if !$0 { session.resolvePendingToolApproval(.deny(reason: "Approval dismissed.")) } }
+        )) {
+            if let request = session.pendingToolApproval {
+                ToolApprovalSheet(request: request) { decision in
+                    session.resolvePendingToolApproval(decision)
+                }
             }
         }
     }
@@ -249,7 +271,10 @@ public struct ChatPane: View {
                             assistantAvatarPath: msg.role == .assistant ? workspaceAvatarResolvedPath : nil,
                             onSpeak: msg.role == .assistant ? { speakAssistantReply($0) } : nil,
                             onFeedbackUp: msg.role == .assistant ? { recordChatFeedback(up: true) } : nil,
-                            onFeedbackDown: msg.role == .assistant ? { recordChatFeedback(up: false) } : nil
+                            onFeedbackDown: msg.role == .assistant ? { recordChatFeedback(up: false) } : nil,
+                            onEdit: msg.role == .user ? { startEditingMessage(msg) } : nil,
+                            onRegenerate: msg.role == .assistant ? { regenerateAssistantMessage(msg) } : nil,
+                            onRunCodeBlock: msg.role == .assistant ? { lang, code in runCodeBlock(lang: lang, code: code) } : nil
                         )
                         .frame(maxWidth: .infinity, alignment: msg.role == .user ? .trailing : .leading)
                     }
@@ -352,6 +377,10 @@ public struct ChatPane: View {
                         .buttonStyle(.plain)
                     }
                 }
+            }
+
+            if !pendingImagePaths.isEmpty {
+                pendingImageAttachmentRow
             }
 
             HStack(alignment: .bottom, spacing: 12) {
@@ -644,6 +673,25 @@ public struct ChatPane: View {
         return "```\(lang)\n\(code)\n```"
     }
 
+    private func runCodeBlock(lang: String, code: String) {
+        let fence: String
+        if lang.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            fence = "```\n\(code)\n```"
+        } else {
+            fence = "```\(lang)\n\(code)\n```"
+        }
+        session.setChatBannerInfo(nil)
+        let msg = "Please run this code and show the output:\n\n\(fence)"
+        session.send(
+            text: msg,
+            workspaceStore: workspaceStore,
+            configStore: configStore,
+            guiChatPrefs: guiChatPrefs,
+            selectedWorkspaceId: selectedWorkspaceId,
+            guiLlmOverride: guiChatPrefs.resolverLlmOverride()
+        )
+    }
+
     private func runLastCodeBlockFromAssistant() {
         guard let block = firstCodeFenceInLastAssistantMessage() else {
             session.setChatBannerInfo("No code block found in the last assistant message.")
@@ -678,15 +726,51 @@ public struct ChatPane: View {
         .help("Show or hide the Visual Canvas panel")
     }
 
+    private var pendingImageAttachmentRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(pendingImagePaths, id: \.self) { path in
+                    ZStack(alignment: .topTrailing) {
+                        if let img = NSImage(contentsOfFile: path) {
+                            Image(nsImage: img)
+                                .resizable()
+                                .aspectRatio(contentMode: .fill)
+                                .frame(width: 56, height: 56)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                        } else {
+                            RoundedRectangle(cornerRadius: 8)
+                                .fill(Color.secondary.opacity(0.2))
+                                .frame(width: 56, height: 56)
+                                .overlay(Text("🖼").font(.caption))
+                        }
+                        Button {
+                            pendingImagePaths.removeAll { $0 == path }
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .offset(x: 4, y: -4)
+                    }
+                }
+            }
+            .padding(.horizontal, 4)
+        }
+    }
+
     private var attachButton: some View {
         Button {
             let panel = NSOpenPanel()
             panel.allowedContentTypes = [.png, .jpeg, .gif, .webP]
-            panel.allowsMultipleSelection = false
+            panel.allowsMultipleSelection = true
             panel.begin { response in
-                guard response == .OK, let url = panel.url else { return }
-                if canvasModel.appendImageFile(at: url.path), !canvasPanelVisible {
-                    canvasPanelVisible = true
+                guard response == .OK else { return }
+                for url in panel.urls {
+                    pendingImagePaths.append(url.path)
+                    if canvasModel.appendImageFile(at: url.path), !canvasPanelVisible {
+                        canvasPanelVisible = true
+                    }
                 }
             }
         } label: {
@@ -696,21 +780,26 @@ public struct ChatPane: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(Color(red: 0.56, green: 0.56, blue: 0.58))
-        .help("Attach image (shown on Visual Canvas)")
+        .help("Attach image to message (also shown on Visual Canvas)")
     }
 
     private var micButton: some View {
         Button {
-            // Voice capture matches Python app; native build focuses on text + canvas.
+            voiceInput.toggleTranscription(
+                onPartial: { partial in draft = partial },
+                onFinal: { final in
+                    draft = final
+                    send()
+                }
+            )
         } label: {
-            Text("🎤")
+            Text(voiceInput.state == .listening ? "⏹" : "🎤")
                 .font(AppearanceTheme.swiftUIFont(snap, delta: 1))
                 .frame(width: 44, height: 44)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(Color(red: 0.56, green: 0.56, blue: 0.58))
-        .help("Record voice or attach audio (full pipeline in Python app)")
-        .disabled(true)
+        .foregroundStyle(voiceInput.state == .listening ? Color.red : Color(red: 0.56, green: 0.56, blue: 0.58))
+        .help(voiceInput.state == .listening ? "Stop voice input" : "Dictate a message")
     }
 
     private var workspaceReady: Bool {
@@ -791,6 +880,64 @@ public struct ChatPane: View {
         return t
     }
 
+    private func startEditingMessage(_ msg: ChatMessage) {
+        guard msg.role == .user else { return }
+        editingMessageId = msg.id
+        editDraft = msg.content
+    }
+
+    private func regenerateAssistantMessage(_ msg: ChatMessage) {
+        guard let idx = session.messages.firstIndex(where: { $0.id == msg.id }) else { return }
+        // Find the user message that preceded this assistant response
+        var userIdx = idx - 1
+        while userIdx >= 0 && session.messages[userIdx].role != .user {
+            userIdx -= 1
+        }
+        guard userIdx >= 0 else { return }
+        session.regenerate(
+            fromIndex: userIdx,
+            workspaceStore: workspaceStore,
+            configStore: configStore,
+            guiChatPrefs: guiChatPrefs,
+            selectedWorkspaceId: selectedWorkspaceId
+        )
+    }
+
+    private func editSheet(for messageId: UUID) -> some View {
+        VStack(spacing: 12) {
+            Text("Edit Message")
+                .font(.headline)
+            TextEditor(text: $editDraft)
+                .frame(minWidth: 400, minHeight: 200)
+            HStack {
+                Spacer()
+                Button("Cancel") { editingMessageId = nil }
+                    .keyboardShortcut(.escape)
+                Button("Save") {
+                    guard let msg = session.messages.first(where: { $0.id == messageId }),
+                          editDraft.trimmingCharacters(in: .whitespacesAndNewlines) != msg.content else {
+                        editingMessageId = nil
+                        return
+                    }
+                    session.editMessage(id: messageId, newContent: editDraft)
+                    // Re-send with updated content
+                    session.send(
+                        text: editDraft,
+                        workspaceStore: workspaceStore,
+                        configStore: configStore,
+                        guiChatPrefs: guiChatPrefs,
+                        selectedWorkspaceId: selectedWorkspaceId,
+                        guiLlmOverride: guiChatPrefs.resolverLlmOverride(),
+                        isRegeneration: true
+                    )
+                    editingMessageId = nil
+                }
+                .keyboardShortcut(.return, modifiers: [.command])
+            }
+        }
+        .padding()
+    }
+
     private func displayText(for msg: ChatMessage) -> String {
         let raw = msg.content
         if msg.role == .assistant {
@@ -805,8 +952,10 @@ public struct ChatPane: View {
 
     private func send() {
         let t = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !t.isEmpty else { return }
+        guard !t.isEmpty || !pendingImagePaths.isEmpty else { return }
         hideComposerPalettes()
+        let images = pendingImagePaths
+        pendingImagePaths = []
         draft = ""
         statusBarStore.showMessage("Sending to \(snap.defaultLlmProvider)...")
         session.send(
@@ -815,7 +964,8 @@ public struct ChatPane: View {
             configStore: configStore,
             guiChatPrefs: guiChatPrefs,
             selectedWorkspaceId: selectedWorkspaceId,
-            guiLlmOverride: guiChatPrefs.resolverLlmOverride()
+            guiLlmOverride: guiChatPrefs.resolverLlmOverride(),
+            imagePaths: images
         )
     }
 

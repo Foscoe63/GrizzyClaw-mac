@@ -244,9 +244,21 @@ public enum ModelListFetch: Sendable {
         ]
     }
 
+    /// Fixes `http:host` / `https:host` (missing `//`) — a common Preferences typo that breaks URL parsing.
+    public static func repairHTTPSchemeIfNeeded(_ raw: String) -> String {
+        var b = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let lower = b.lowercased()
+        if lower.hasPrefix("https:"), !lower.hasPrefix("https://") {
+            b = "https://" + b.dropFirst(6)
+        } else if lower.hasPrefix("http:"), !lower.hasPrefix("http://") {
+            b = "http://" + b.dropFirst(5)
+        }
+        return b
+    }
+
     /// Normalizes an OpenAI-compat base to `http(s)://host:port/v1` for `GET …/v1/models`.
     public static func normalizeLmStudioOpenAICompatBaseForModelsList(_ raw: String) -> String? {
-        var b = collapseDuplicateLmStudioAuthorityPort(raw.trimmingCharacters(in: .whitespacesAndNewlines))
+        var b = collapseDuplicateLmStudioAuthorityPort(repairHTTPSchemeIfNeeded(raw))
         if b.isEmpty { return nil }
         if !b.hasPrefix("http://"), !b.hasPrefix("https://") {
             b = "http://\(b)"

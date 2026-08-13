@@ -4,10 +4,26 @@ import Foundation
 public struct PersistedChatTurn: Codable, Sendable, Equatable {
     public var role: String
     public var content: String
+    /// Local image paths for user turns with multimodal attachments (`image_paths` in JSON).
+    public var imagePaths: [String]?
 
-    public init(role: String, content: String) {
+    public init(role: String, content: String, imagePaths: [String]? = nil) {
         self.role = role
         self.content = content
+        self.imagePaths = imagePaths
+    }
+
+    /// Parses one turn from a session JSON object (`role`, `content`, optional `image_paths`).
+    public static func fromSessionJSONObject(_ dict: [String: Any]) -> PersistedChatTurn? {
+        let r = dict["role"] as? String ?? "user"
+        let c = dict["content"] as? String ?? ""
+        let paths = dict["image_paths"] as? [String]
+        let normalized = paths?.filter { !$0.isEmpty }
+        return PersistedChatTurn(
+            role: r,
+            content: c,
+            imagePaths: (normalized?.isEmpty == false) ? normalized : nil
+        )
     }
 }
 
@@ -52,17 +68,19 @@ public enum SessionPersistence {
         guard let arr = decoded as? [[String: Any]] else {
             throw SessionError.invalidJSON(url)
         }
-        return arr.compactMap { dict in
-            let r = dict["role"] as? String ?? "user"
-            let c = dict["content"] as? String ?? ""
-            return PersistedChatTurn(role: r, content: c)
-        }
+        return arr.compactMap { PersistedChatTurn.fromSessionJSONObject($0) }
     }
 
     public static func saveTurns(_ turns: [PersistedChatTurn], workspaceId: String, userId: String = defaultUserId) throws {
         try GrizzyClawPaths.ensureSessionsDirectoryExists()
         let url = sessionFileURL(workspaceId: workspaceId, userId: userId)
-        let payload = turns.map { ["role": $0.role, "content": $0.content] }
+        let payload = turns.map { turn in
+            var out: [String: Any] = ["role": turn.role, "content": turn.content]
+            if let paths = turn.imagePaths, !paths.isEmpty {
+                out["image_paths"] = paths
+            }
+            return out
+        }
         let data = try JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted])
         try data.write(to: url, options: .atomic)
     }

@@ -91,6 +91,11 @@ struct MessageBubbleView: View {
     var onSpeak: ((String) -> Void)? = nil
     var onFeedbackUp: (() -> Void)? = nil
     var onFeedbackDown: (() -> Void)? = nil
+    /// Optional callbacks for edit and regenerate actions.
+    var onEdit: (() -> Void)? = nil
+    var onRegenerate: (() -> Void)? = nil
+    /// Run a fenced code block inline (assistant messages only).
+    var onRunCodeBlock: ((String, String) -> Void)? = nil
 
     private var isUser: Bool { message.role == .user }
     private var isTool: Bool { message.role == .tool }
@@ -128,6 +133,9 @@ struct MessageBubbleView: View {
                     .multilineTextAlignment(isUser ? .trailing : .leading)
 
                 messageToolbarRow
+                if let telemetry = message.telemetry, !isUser, !isTool {
+                    telemetryCaption(telemetry)
+                }
             }
             .frame(maxWidth: 750, alignment: isUser ? .trailing : .leading)
 
@@ -142,6 +150,11 @@ struct MessageBubbleView: View {
             if isUser {
                 Spacer(minLength: 0)
                 MessageBubbleCopyButton(text: displayText, fontSnapshot: fontSnapshot, isDark: isDark)
+                if let onEdit = onEdit {
+                    BubbleIconButton(help: "Edit message", emoji: "✏️", fontSnapshot: fontSnapshot, isDark: isDark) {
+                        onEdit()
+                    }
+                }
                 bubbleChrome
             } else {
                 if let path = assistantAvatarPath,
@@ -161,6 +174,11 @@ struct MessageBubbleView: View {
                         speak(displayText)
                     }
                 }
+                if let regen = onRegenerate {
+                    BubbleIconButton(help: "Regenerate response", emoji: "🔄", fontSnapshot: fontSnapshot, isDark: isDark) {
+                        regen()
+                    }
+                }
                 if let up = onFeedbackUp {
                     BubbleIconButton(help: "Good response", emoji: "👍", fontSnapshot: fontSnapshot, isDark: isDark, action: up)
                 }
@@ -175,37 +193,62 @@ struct MessageBubbleView: View {
     /// QLabel: `setMaximumWidth(600)` — wrap within 600pt; height hugs the wrapped text.
     /// (`fixedSize(horizontal: true)` was preventing wrap and left bubbles one line tall.)
     private var bubbleChrome: some View {
-        bubbleTextCore
-            .font(AppearanceTheme.swiftUIFont(fontSnapshot, delta: bubbleFontSizeDelta))
-            .fontDesign(bubbleFontDesign)
-            .foregroundColor(bubbleForeground)
-            .multilineTextAlignment(isUser ? .trailing : .leading)
-            .lineLimit(nil)
-            .fixedSize(horizontal: false, vertical: true)
-            .textSelection(.enabled)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background(
-                bubbleBackground,
-                in: UnevenRoundedRectangle(
+        VStack(alignment: isUser ? .trailing : .leading, spacing: 8) {
+            if isUser, !message.imageAttachments.isEmpty {
+                userAttachmentThumbnails
+            }
+            bubbleTextCore
+                .font(AppearanceTheme.swiftUIFont(fontSnapshot, delta: bubbleFontSizeDelta))
+                .fontDesign(bubbleFontDesign)
+                .foregroundColor(bubbleForeground)
+                .multilineTextAlignment(isUser ? .trailing : .leading)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(
+            bubbleBackground,
+            in: UnevenRoundedRectangle(
+                topLeadingRadius: 18,
+                bottomLeadingRadius: isUser ? 18 : 4,
+                bottomTrailingRadius: isUser ? 4 : 18,
+                topTrailingRadius: 18
+            )
+        )
+        .overlay {
+            if let stroke = AppearanceTheme.userMessageBubbleStroke(theme: fontSnapshot.theme), isUser {
+                UnevenRoundedRectangle(
                     topLeadingRadius: 18,
-                    bottomLeadingRadius: isUser ? 18 : 4,
-                    bottomTrailingRadius: isUser ? 4 : 18,
+                    bottomLeadingRadius: 18,
+                    bottomTrailingRadius: 4,
                     topTrailingRadius: 18
                 )
-            )
-            .overlay {
-                if let stroke = AppearanceTheme.userMessageBubbleStroke(theme: fontSnapshot.theme), isUser {
-                    UnevenRoundedRectangle(
-                        topLeadingRadius: 18,
-                        bottomLeadingRadius: 18,
-                        bottomTrailingRadius: 4,
-                        topTrailingRadius: 18
-                    )
-                    .strokeBorder(stroke, lineWidth: 1)
+                .strokeBorder(stroke, lineWidth: 1)
+            }
+        }
+        .frame(maxWidth: 600, alignment: isUser ? .trailing : .leading)
+    }
+
+    private var userAttachmentThumbnails: some View {
+        HStack(spacing: 6) {
+            ForEach(message.imageAttachments, id: \.filePath) { attachment in
+                let path = (attachment.filePath as NSString).expandingTildeInPath
+                if let img = NSImage(contentsOfFile: path) {
+                    Image(nsImage: img)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: 72, height: 72)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                } else {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(Color.secondary.opacity(0.15))
+                        .frame(width: 72, height: 72)
+                        .overlay(Text("🖼").font(.caption))
                 }
             }
-            .frame(maxWidth: 600, alignment: isUser ? .trailing : .leading)
+        }
     }
 
     private var bubbleFontSizeDelta: CGFloat {
@@ -224,8 +267,120 @@ struct MessageBubbleView: View {
     private var bubbleTextCore: some View {
         if isTool {
             Text(Self.toolMarkdownAttributed(displayText))
-        } else {
+        } else if isUser {
             Text(isStreamingPlaceholder && displayText == "…" ? "…" : displayText)
+        } else {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(renderedContentParts, id: \.id) { part in
+                    switch part {
+                    case .text(let text, _):
+                        Text(text)
+                    case .codeBlock(let lang, let code, _):
+                        CodeBlockRenderer(
+                            language: lang,
+                            code: code,
+                            onRun: onRunCodeBlock.map { run in { run(lang, code) } }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    /// Parses display text into paragraphs and code blocks for rendering.
+    private var renderedContentParts: [ContentPart] {
+        let regex = try? NSRegularExpression(
+            pattern: "```(\\w*)\\s*\\n([\\s\\S]*?)```",
+            options: []
+        )
+        guard let regex = regex else {
+            return [.text(displayText, id: textPartID(0))]
+        }
+
+        let ns = displayText as NSString
+        let fullRange = NSRange(location: 0, length: ns.length)
+        let matches = regex.matches(in: displayText, options: [], range: fullRange)
+
+        guard !matches.isEmpty else {
+            return [.text(displayText, id: textPartID(0))]
+        }
+
+        var parts: [ContentPart] = []
+        var lastEnd = 0
+
+        for match in matches {
+            let nsRange = match.range
+
+            // Add text before this code block
+            if nsRange.location > lastEnd {
+                let before = ns.substring(with: NSRange(location: lastEnd, length: nsRange.location - lastEnd))
+                if !before.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    parts.append(.text(before.trimmingCharacters(in: .whitespacesAndNewlines), id: textPartID(lastEnd)))
+                }
+            }
+
+            // Add code block
+            let langRange = match.range(at: 1)
+            let codeRange = match.range(at: 2)
+            let lang = langRange.location != NSNotFound ? ns.substring(with: langRange).trimmingCharacters(in: .whitespacesAndNewlines) : ""
+            let code = codeRange.location != NSNotFound ? ns.substring(with: codeRange).trimmingCharacters(in: .whitespacesAndNewlines) : ""
+            parts.append(.codeBlock(lang, code, UUID()))
+
+            lastEnd = nsRange.location + nsRange.length
+        }
+
+        // Add remaining text after last code block
+        if lastEnd < ns.length {
+            let remaining = ns.substring(from: lastEnd)
+            if !remaining.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                parts.append(.text(remaining.trimmingCharacters(in: .whitespacesAndNewlines), id: textPartID(lastEnd)))
+            }
+        }
+
+        return parts.isEmpty ? [.text(displayText, id: textPartID(0))] : parts
+    }
+
+    private func textPartID(_ offset: Int) -> UUID {
+        var bytes = [UInt8](repeating: 0, count: 16)
+        withUnsafeBytes(of: message.id.uuid) { src in
+            for i in 0..<16 { bytes[i] = src[i] }
+        }
+        withUnsafeBytes(of: UInt32(offset).bigEndian) { src in
+            for i in 0..<4 { bytes[12 + i] = src[i] }
+        }
+        return UUID(uuid: (
+            bytes[0], bytes[1], bytes[2], bytes[3],
+            bytes[4], bytes[5], bytes[6], bytes[7],
+            bytes[8], bytes[9], bytes[10], bytes[11],
+            bytes[12], bytes[13], bytes[14], bytes[15]
+        ))
+    }
+
+    private func telemetryCaption(_ telemetry: MessageTelemetry) -> some View {
+        HStack(spacing: 8) {
+            if telemetry.totalTokens > 0 {
+                Text("\(telemetry.totalTokens) tokens")
+            } else if telemetry.promptTokens > 0 || telemetry.completionTokens > 0 {
+                Text("\(telemetry.promptTokens) in · \(telemetry.completionTokens) out")
+            }
+            if let cost = telemetry.estimatedCostUSD, cost > 0 {
+                Text(String(format: "~$%.4f", cost))
+            }
+        }
+        .font(.caption2)
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: 600, alignment: isUser ? .trailing : .leading)
+    }
+
+    private enum ContentPart: Identifiable {
+        case text(String, id: UUID)
+        case codeBlock(String, String, UUID)
+
+        var id: UUID {
+            switch self {
+            case .text(_, let id): return id
+            case .codeBlock(_, _, let id): return id
+            }
         }
     }
 

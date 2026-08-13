@@ -11,19 +11,31 @@ Make GrizzyClaw-mac the best native macOS AI assistant: private by default, loca
 - MCP client with Python fallback
 - Shared data layout with Python app for migration safety
 
+## Recently shipped (native Mac chat)
+
+### P0 — Modern Chat UX
+- **Done:** Per-message edit and regenerate assistant responses
+- **Done:** Code block rendering with copy and inline Run
+- **Done:** Multimodal images wired to OpenAI-compatible, Anthropic, and MLX providers; vision model gating; composer and bubble thumbnails
+- **Done:** Voice input via macOS Speech Recognition
+- **Done:** Session persistence for `image_paths` on user turns (backward compatible with legacy session JSON)
+- **Remaining:** Branch conversation; artifacts/downloadables tied to messages
+
+### P1 — Native Agent Runtime
+- **Done:** Provider-native function calling for OpenAI-compatible APIs and Anthropic (`tools` / `tool_use`); text `TOOL_CALL` fallback for Ollama / LM Studio v1 / MLX
+- **Done:** Runtime tool approval UX for gated tools (mac-shell); `exec_safe_commands_skip_approval` read from `config.yaml`
+- **Done:** Per-message token/cost telemetry on assistant bubbles
+- **Remaining:** MLX ChatSession tool templates; LM Studio v1 multimodal; swarm/sub-agent execution in Swift; reasoning/thinking display
+
 ## Gap Analysis vs Leading Assistants
 
 ### Chat UX
-- No per-message edit/regenerate/branch
-- No code block affordances (syntax highlight, copy fence, run inline)
+- No branch conversation
 - No artifacts/downloadables tied to messages
-- Multimodal input exists in UI but is not wired to the model
-- Voice input disabled; only TTS output
 
 ### Agent Runtime
 - Swarm/sub-agents are config-only natively; execution is in Python daemon
-- Text-based TOOL_CALL instead of native function calling
-- No runtime tool approval UX
+- MLX and LM Studio v1 still use text TOOL_CALL (no native tool API yet)
 - No reasoning/thinking display
 
 ### Memory
@@ -43,52 +55,50 @@ Make GrizzyClaw-mac the best native macOS AI assistant: private by default, loca
 
 ### Providers
 - No Gemini, Azure OpenAI, Bedrock, Cohere, xAI/Grok, DeepSeek first-class
-- Anthropic lacks extended thinking, prompt caching, native tool use
-- No token/cost telemetry per message
+- Anthropic lacks extended thinking and prompt caching
+- LM Studio v1 lacks multimodal image payloads
 
 ## Prioritized Roadmap
 
-### P0 — Modern Chat UX (2-4 weeks)
-1. Per-message actions: edit user turn, regenerate assistant, branch conversation
-2. Code block rendering: syntax highlight, per-fence copy, run-in-chat
-3. Wire multimodal input: send images/files to model context (OpenAI, Anthropic, MLX)
-4. Enable voice input via macOS Speech Recognition
+### P0 — Modern Chat UX (remaining)
+1. Branch conversation from any message
+2. Message-linked artifacts and downloadables
 
-### P1 — Native Agent Runtime (4-8 weeks)
-5. Replace text TOOL_CALL with provider-native function calling (OpenAI tools, Anthropic tool_use, MLX tool templates)
-6. Add runtime tool approval prompts (approve/deny per call)
-7. Migrate swarm/sub-agent execution from Python daemon to Swift (Leader/consensus/sub-agent runtime)
-8. Add reasoning/thinking display for extended-thinking providers
+### P1 — Native Agent Runtime (remaining)
+3. MLX ChatSession native tool templates
+4. LM Studio v1 multimodal image support
+5. Migrate swarm/sub-agent execution from Python daemon to Swift
+6. Reasoning/thinking display for extended-thinking providers
 
 ### P2 — Memory & Personalization (2-4 weeks)
-9. Memory editor: edit, recategorize, add, search, pin
-10. Semantic memory search using vec_memory
-11. Cross-workspace memory browser
-12. Memory dedupe/merge UI
+7. Memory editor: edit, recategorize, add, search, pin
+8. Semantic memory search using vec_memory
+9. Cross-workspace memory browser
+10. Memory dedupe/merge UI
 
 ### P3 — Artifacts & Canvas (2-4 weeks)
-13. Render A2UI into interactive cards/diagrams (not raw JSON)
-14. Message-linked artifacts: per-response artifact panel with download/iterate
-15. HTML/markdown preview pane for generated content
+11. Render A2UI into interactive cards/diagrams (not raw JSON)
+12. Message-linked artifacts: per-response artifact panel with download/iterate
+13. HTML/markdown preview pane for generated content
 
 ### P4 — Control Plane & Integrations (2-3 weeks)
-16. Harden WebSocket: continuation frames, ping/pong, binary
-17. Documented REST API: send message, list workspaces, query memory, manage tools
-18. Add more LLM providers: Gemini, Azure OpenAI, Bedrock, xAI/Grok, DeepSeek
+14. Harden WebSocket: continuation frames, ping/pong, binary
+15. Documented REST API: send message, list workspaces, query memory, manage tools
+16. Add more LLM providers: Gemini, Azure OpenAI, Bedrock, xAI/Grok, DeepSeek
 
 ### P5 — Plugin Execution & Skills (3-5 weeks)
-19. Sandboxed macOS plugin execution for Osaurus .dylib/CLI capabilities
-20. In-app skill editor with versioning/updates
-21. Skill marketplace with ratings/install counts
+17. Sandboxed macOS plugin execution for Osaurus .dylib/CLI capabilities
+18. In-app skill editor with versioning/updates
+19. Skill marketplace with ratings/install counts
 
-### P6 — Observability & Telemetry (1-2 weeks)
-22. Per-message token counts and cost estimates
-23. Usage dashboard with provider/model breakdown
-24. Structured logging to file (already uses os.Logger; add export)
+### P6 — Observability & Telemetry (mostly done)
+20. ~~Per-message token counts and cost estimates~~ (shipped)
+21. Usage dashboard with provider/model breakdown (partial)
+22. Structured logging to file (already uses os.Logger; add export)
 
 ## Execution Principles
 - Keep SwiftUI shell thin; put agent runtime in GrizzyClawAgent
 - Maintain Python interoperability during migration (shared ~/.grizzyclaw/ formats)
-- Add one feature at a time with tests in GrizzyClawUITests
+- Add one feature at a time with tests in GrizzyClawCoreTests / GrizzyClawAgentTests
 - Use feature flags in config.yaml for gradual rollout
 - Prioritize privacy: local-first, on-device when possible, redact secrets from logs

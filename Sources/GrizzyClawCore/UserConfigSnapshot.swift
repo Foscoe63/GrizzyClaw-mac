@@ -80,6 +80,9 @@ public struct UserConfigSnapshot: Sendable, Equatable {
     /// Fail closed when high-confidence critical PII is detected.
     public var privacyFilterFailClosed: Bool
 
+    /// When true, `mac-shell.execute_command` skips approval for read-only commands (`exec_safe_commands_skip_approval`).
+    public var execSafeCommandsSkipApproval: Bool
+
     public static let empty = UserConfigSnapshot(
         configPathDisplay: "",
         fileMissing: false,
@@ -124,7 +127,8 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         gatewayAuthToken: nil,
         privacyFilterEnabled: true,
         privacyFilterRedactBeforeCloudSend: true,
-        privacyFilterFailClosed: true
+        privacyFilterFailClosed: true,
+        execSafeCommandsSkipApproval: true
     )
 
     /// Defaults with `fileMissing == true` (no `config.yaml` on disk yet).
@@ -174,7 +178,8 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             gatewayAuthToken: nil,
             privacyFilterEnabled: true,
             privacyFilterRedactBeforeCloudSend: true,
-            privacyFilterFailClosed: true
+            privacyFilterFailClosed: true,
+            execSafeCommandsSkipApproval: e.execSafeCommandsSkipApproval
         )
     }
 
@@ -222,7 +227,8 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         gatewayAuthToken: String?,
         privacyFilterEnabled: Bool,
         privacyFilterRedactBeforeCloudSend: Bool,
-        privacyFilterFailClosed: Bool
+        privacyFilterFailClosed: Bool,
+        execSafeCommandsSkipApproval: Bool
     ) {
         self.configPathDisplay = configPathDisplay
         self.fileMissing = fileMissing
@@ -268,6 +274,7 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         self.privacyFilterEnabled = privacyFilterEnabled
         self.privacyFilterRedactBeforeCloudSend = privacyFilterRedactBeforeCloudSend
         self.privacyFilterFailClosed = privacyFilterFailClosed
+        self.execSafeCommandsSkipApproval = execSafeCommandsSkipApproval
     }
 
     /// Parse YAML-loaded dictionary (same keys as Python `Settings` / `yaml.safe_load`).
@@ -345,7 +352,8 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             gatewayAuthToken: optionalSecret("gateway_auth_token"),
             privacyFilterEnabled: bool("privacy_filter_enabled", true),
             privacyFilterRedactBeforeCloudSend: bool("privacy_filter_redact_before_cloud_send", true),
-            privacyFilterFailClosed: bool("privacy_filter_fail_closed", true)
+            privacyFilterFailClosed: bool("privacy_filter_fail_closed", true),
+            execSafeCommandsSkipApproval: bool("exec_safe_commands_skip_approval", true)
         )
     }
 

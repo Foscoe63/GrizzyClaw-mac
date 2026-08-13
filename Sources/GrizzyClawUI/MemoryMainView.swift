@@ -23,6 +23,23 @@ struct MemoryMainView: View {
     @State private var infoAlertMessage = ""
     @State private var showInfoAlert = false
 
+    @State private var showAddSheet = false
+    @State private var newMemoryContent = ""
+    @State private var newMemoryCategory = "general"
+
+    @State private var showEditSheet = false
+    @State private var editingMemoryId: String?
+    @State private var editContent = ""
+    @State private var editCategory = "general"
+
+    @State private var showRecategorizeSheet = false
+    @State private var recatMemoryId: String?
+    @State private var newCategory = "general"
+
+    @State private var searchQuery = ""
+    @State private var searchResults: [MemoryItemRow] = []
+    @State private var showSearchResults = false
+
     @State private var hybridSearchQuery = ""
     @State private var selectedHybridLayer: MemoryLayer? = nil
     @State private var hybridResults: [MemorySearchResult] = []
@@ -68,6 +85,14 @@ struct MemoryMainView: View {
                     .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(palette.fg)
                 Spacer()
+                TextField("Search memories...", text: $searchQuery)
+                    .textFieldStyle(.roundedBorder)
+                    .controlSize(.small)
+                    .frame(maxWidth: 200)
+                if !searchQuery.isEmpty {
+                    Button("Search") { performSearch() }
+                        .controlSize(.small)
+                }
                 Button("Hybrid Memory") { refreshHybrid() }
                     .controlSize(.small)
             }
@@ -87,6 +112,29 @@ struct MemoryMainView: View {
 
             if showHybridPanel, let url = dbURL {
                 hybridSearchPanel(dbURL: url)
+            }
+
+            if showSearchResults && !searchResults.isEmpty {
+                Text("Search Results (\(searchResults.count))")
+                    .font(.headline)
+                    .foregroundStyle(palette.fg)
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(searchResults.enumerated()), id: \.element.id) { idx, row in
+                            memoryRow(row)
+                                .padding(.vertical, 8)
+                                .padding(.horizontal, 10)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(rowBackground(idx: idx, selected: selectedMemoryId == row.id))
+                                .contentShape(Rectangle())
+                                .onTapGesture { selectedMemoryId = row.id }
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: 200)
+                .background(palette.bg)
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(palette.border, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
             }
 
             ScrollView {
@@ -113,6 +161,12 @@ struct MemoryMainView: View {
             .clipShape(RoundedRectangle(cornerRadius: 8))
 
             HStack {
+                Button("➕ Add Memory") { showAddSheet = true }
+                    .disabled(dbURL == nil)
+                Button("✏️ Edit Selected") { editSelectedTapped() }
+                    .disabled(selectedMemoryId == nil)
+                Button("🏷️ Recategorize") { recategorizeSelectedTapped() }
+                    .disabled(selectedMemoryId == nil)
                 Button("🔄 Refresh") { refresh() }
                 Button("🗑️ Delete Selected") { deleteSelectedTapped() }
                 Button("🚫 Clear All") { showClearConfirm = true }
@@ -124,6 +178,7 @@ struct MemoryMainView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(palette.bg)
         .onChange(of: selectedCategoryTag) { _, _ in refreshListOnly() }
+        .onChange(of: searchQuery) { _, new in if new.isEmpty { showSearchResults = false; searchResults = [] } }
         .onAppear { refresh() }
         .onChange(of: selectedWorkspaceId) { _, _ in refresh() }
         .alert("Confirm Delete", isPresented: $showDeleteConfirm) {
@@ -143,6 +198,9 @@ struct MemoryMainView: View {
         } message: {
             Text(infoAlertMessage)
         }
+        .sheet(isPresented: $showAddSheet) { addMemorySheet() }
+        .sheet(isPresented: $showEditSheet) { editMemorySheet() }
+        .sheet(isPresented: $showRecategorizeSheet) { recategorizeMemorySheet() }
     }
 
     @ViewBuilder
@@ -373,6 +431,87 @@ struct MemoryMainView: View {
         }
     }
 
+    private func performSearch() {
+        guard let url = dbURL, !searchQuery.isEmpty else { return }
+        do {
+            searchResults = try WorkspaceMemorySQLite.searchMemories(
+                userId: userId,
+                query: searchQuery,
+                limit: 50,
+                dbURL: url
+            )
+            showSearchResults = true
+        } catch {
+            infoAlertTitle = "Search Error"
+            infoAlertMessage = error.localizedDescription
+            showInfoAlert = true
+        }
+    }
+
+    private func editSelectedTapped() {
+        guard let id = selectedMemoryId, let url = dbURL else { return }
+        do {
+            let memories = try WorkspaceMemorySQLite.listMemories(userId: userId, limit: 1, category: nil, dbURL: url)
+            guard let memory = memories.first else { return }
+            editingMemoryId = id
+            editContent = memory.content
+            editCategory = memory.category
+            showEditSheet = true
+        } catch {
+            infoAlertTitle = "Error"
+            infoAlertMessage = error.localizedDescription
+            showInfoAlert = true
+        }
+    }
+
+    private func performEdit() {
+        guard let id = editingMemoryId, let url = dbURL else { return }
+        do {
+            let ok = try WorkspaceMemorySQLite.updateMemory(id: id, content: editContent, category: editCategory.isEmpty ? nil : editCategory, dbURL: url)
+            if ok {
+                refresh()
+                infoAlertTitle = "Updated"
+                infoAlertMessage = "Memory updated."
+                showInfoAlert = true
+            } else {
+                infoAlertTitle = "Error"
+                infoAlertMessage = "Update failed."
+                showInfoAlert = true
+            }
+        } catch {
+            infoAlertTitle = "Error"
+            infoAlertMessage = error.localizedDescription
+            showInfoAlert = true
+        }
+    }
+
+    private func recategorizeSelectedTapped() {
+        guard selectedMemoryId != nil else { return }
+        recatMemoryId = selectedMemoryId
+        showRecategorizeSheet = true
+    }
+
+    private func performRecategorize() {
+        guard let id = recatMemoryId, let url = dbURL else { return }
+        do {
+            let ok = try WorkspaceMemorySQLite.recategorizeMemory(id: id, newCategory: newCategory, dbURL: url)
+            if ok {
+                refresh()
+                infoAlertTitle = "Recategorized"
+                infoAlertMessage = "Memory moved to '\(newCategory)'."
+                showInfoAlert = true
+            } else {
+                infoAlertTitle = "Error"
+                infoAlertMessage = "Recategorize failed."
+                showInfoAlert = true
+            }
+        } catch {
+            infoAlertTitle = "Error"
+            infoAlertMessage = error.localizedDescription
+            showInfoAlert = true
+        }
+    }
+
     private func exportJSON() {
         guard dbURL != nil else { return }
         let panel = NSSavePanel()
@@ -410,4 +549,84 @@ struct MemoryMainView: View {
             }
         }
     }
+
+    private func addMemorySheet() -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Add Memory")
+                .font(.headline)
+            TextField("Memory content", text: $newMemoryContent)
+                .textFieldStyle(.roundedBorder)
+                .frame(maxHeight: 100)
+            TextField("Category", text: $newMemoryCategory)
+                .textFieldStyle(.roundedBorder)
+            HStack {
+                Spacer()
+                Button("Cancel") { showAddSheet = false }
+                Button("Save") {
+                    guard !newMemoryContent.isEmpty else { return }
+                    do {
+                        try WorkspaceMemorySQLite.addMemory(
+                            id: UUID().uuidString,
+                            userId: userId,
+                            content: newMemoryContent,
+                            category: newMemoryCategory.isEmpty ? nil : newMemoryCategory,
+                            dbURL: dbURL ?? URL(fileURLWithPath: "/dev/null")
+                        )
+                        newMemoryContent = ""
+                        newMemoryCategory = "general"
+                        showAddSheet = false
+                        refresh()
+                    } catch {
+                        infoAlertTitle = "Error"
+                        infoAlertMessage = error.localizedDescription
+                        showInfoAlert = true
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(20)
+    }
+
+    private func editMemorySheet() -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Edit Memory")
+                .font(.headline)
+            TextField("Memory content", text: $editContent)
+                .textFieldStyle(.roundedBorder)
+                .frame(maxHeight: 100)
+            TextField("Category", text: $editCategory)
+                .textFieldStyle(.roundedBorder)
+            HStack {
+                Spacer()
+                Button("Cancel") { showEditSheet = false }
+                Button("Save") {
+                    performEdit()
+                    showEditSheet = false
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(20)
+    }
+
+    private func recategorizeMemorySheet() -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Recategorize Memory")
+                .font(.headline)
+            TextField("New category", text: $newCategory)
+                .textFieldStyle(.roundedBorder)
+            HStack {
+                Spacer()
+                Button("Cancel") { showRecategorizeSheet = false }
+                Button("Save") {
+                    performRecategorize()
+                    showRecategorizeSheet = false
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(20)
+    }
+
 }

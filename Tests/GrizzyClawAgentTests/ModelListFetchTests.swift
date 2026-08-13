@@ -67,7 +67,26 @@ final class ModelListFetchTests: XCTestCase {
         XCTAssertEqual(c, ["http://192.168.1.10:1234"])
     }
 
+    func testRepairHTTPSchemeFixesMissingSlashes() {
+        XCTAssertEqual(
+            ModelListFetch.repairHTTPSchemeIfNeeded("http:192.168.1.176:1234/v1"),
+            "http://192.168.1.176:1234/v1"
+        )
+        XCTAssertEqual(
+            ModelListFetch.repairHTTPSchemeIfNeeded("https:example.com:8000/v1"),
+            "https://example.com:8000/v1"
+        )
+        XCTAssertEqual(
+            ModelListFetch.repairHTTPSchemeIfNeeded("http://localhost:1234/v1"),
+            "http://localhost:1234/v1"
+        )
+    }
+
     func testNormalizeLmStudioOpenAICompatBaseForModelsList() {
+        XCTAssertEqual(
+            ModelListFetch.normalizeLmStudioOpenAICompatBaseForModelsList("http:192.168.1.176:1234/v1"),
+            "http://192.168.1.176:1234/v1"
+        )
         XCTAssertEqual(
             ModelListFetch.normalizeLmStudioOpenAICompatBaseForModelsList("http://localhost:1234"),
             "http://localhost:1234/v1"

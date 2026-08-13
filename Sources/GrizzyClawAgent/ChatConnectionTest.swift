@@ -42,9 +42,23 @@ public enum ChatConnectionTest {
             repoId: modelId,
             revision: parameters.revision
         ) {
+            let validation = CachedMLXHubRepoIds.validateModelFolder(directory: local)
+            if validation.isLoadable {
+                return PingResult(
+                    ok: true,
+                    message: "MLX: local weights OK at \(local.path) (\(modelId)@\(parameters.revision))."
+                )
+            }
+            if let hubId = CachedMLXHubRepoIds.hubRepoIdForDownload(repoId: modelId, localDirectory: local) {
+                return PingResult(
+                    ok: true,
+                    message:
+                        "MLX: \(local.path) is incomplete (\(validation.userMessage)). First chat will try Hub download for \(hubId)."
+                )
+            }
             return PingResult(
-                ok: true,
-                message: "MLX: local weights OK at \(local.path) (\(modelId)@\(parameters.revision))."
+                ok: false,
+                message: "MLX: \(local.path) — \(validation.userMessage)"
             )
         }
         let listed = CachedMLXHubRepoIds.listRepoIds(downloadRoot: parameters.downloadBaseDirectory)

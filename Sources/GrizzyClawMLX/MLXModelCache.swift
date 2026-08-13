@@ -47,16 +47,46 @@ actor MLXModelCache {
 
         let tokenizerLoader = MLXHubBridge.tokenizerLoader()
         let loaded: ModelContainer
-        // Prefer an already-materialised local snapshot so chat does not block on Hub network I/O.
         if let localDir = CachedMLXHubRepoIds.localModelDirectory(
             downloadRoot: downloadBase,
             repoId: modelId,
             revision: revision
         ) {
-            loaded = try await LLMModelFactory.shared.loadContainer(
-                from: localDir,
-                using: tokenizerLoader
-            )
+            let validation = CachedMLXHubRepoIds.validateModelFolder(directory: localDir)
+            if validation.isLoadable {
+                do {
+                    loaded = try await LLMModelFactory.shared.loadContainer(
+                        from: localDir,
+                        using: tokenizerLoader
+                    )
+                } catch {
+                    loaded = try await loadViaHubAfterLocalFailure(
+                        error: error,
+                        downloadBase: downloadBase,
+                        modelId: modelId,
+                        revision: revision,
+                        localDirectory: localDir,
+                        tokenizerLoader: tokenizerLoader,
+                        progressHandler: progressHandler
+                    )
+                }
+            } else if let hubId = CachedMLXHubRepoIds.hubRepoIdForDownload(
+                repoId: modelId,
+                localDirectory: localDir
+            ) {
+                let downloader = MLXHubBridge.downloader(downloadBase: downloadBase)
+                loaded = try await LLMModelFactory.shared.loadContainer(
+                    from: downloader,
+                    using: tokenizerLoader,
+                    configuration: ModelConfiguration(id: hubId, revision: revision),
+                    progressHandler: progressHandler
+                )
+            } else {
+                throw MLXLoadError.invalidLocalModelFolder(
+                    path: localDir.path,
+                    validation: validation
+                )
+            }
         } else {
             let downloader = MLXHubBridge.downloader(downloadBase: downloadBase)
             loaded = try await LLMModelFactory.shared.loadContainer(
@@ -68,6 +98,42 @@ actor MLXModelCache {
         }
         containers[key] = loaded
         return loaded
+    }
+
+    private func loadViaHubAfterLocalFailure(
+        error: Error,
+        downloadBase: URL,
+        modelId: String,
+        revision: String,
+        localDirectory: URL,
+        tokenizerLoader: any TokenizerLoader,
+        progressHandler: @Sendable @escaping (Progress) -> Void
+    ) async throws -> ModelContainer {
+        guard let hubId = CachedMLXHubRepoIds.hubRepoIdForDownload(
+            repoId: modelId,
+            localDirectory: localDirectory
+        ) else {
+            throw MLXLoadError.localLoadFailed(
+                path: localDirectory.path,
+                underlying: error
+            )
+        }
+        let downloader = MLXHubBridge.downloader(downloadBase: downloadBase)
+        do {
+            return try await LLMModelFactory.shared.loadContainer(
+                from: downloader,
+                using: tokenizerLoader,
+                configuration: ModelConfiguration(id: hubId, revision: revision),
+                progressHandler: progressHandler
+            )
+        } catch let hubError {
+            throw MLXLoadError.localAndHubLoadFailed(
+                path: localDirectory.path,
+                hubId: hubId,
+                localError: error,
+                hubError: hubError
+            )
+        }
     }
 
     /// Drops cached containers (e.g. after a failed generation). Next request reloads from disk / hub.

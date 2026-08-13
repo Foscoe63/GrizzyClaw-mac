@@ -298,6 +298,8 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GrizzyClaw connects to LLM and tool servers on your network (for example LM Studio, Ollama, or MCP on another computer).";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "GrizzyClaw uses the microphone for voice input in chat.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "GrizzyClaw transcribes your speech into chat messages.";
 				INFOPLIST_KEY_NSSupportsAutomaticTermination = NO;
 				INFOPLIST_KEY_NSSupportsSuddenTermination = NO;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -328,6 +330,8 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GrizzyClaw connects to LLM and tool servers on your network (for example LM Studio, Ollama, or MCP on another computer).";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "GrizzyClaw uses the microphone for voice input in chat.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "GrizzyClaw transcribes your speech into chat messages.";
 				INFOPLIST_KEY_NSSupportsAutomaticTermination = NO;
 				INFOPLIST_KEY_NSSupportsSuddenTermination = NO;
 				LD_RUNPATH_SEARCH_PATHS = (

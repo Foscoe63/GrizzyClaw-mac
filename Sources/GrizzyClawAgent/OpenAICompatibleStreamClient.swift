@@ -4,15 +4,23 @@ import Foundation
 public enum OpenAICompatibleStreamClient {
     public static func stream(
         parameters: ResolvedChatParameters,
-        conversation: [ChatMessage]
+        conversation: [ChatMessage],
+        usageInfoContainer: LLMStreamSessionBox.UsageInfoContainer,
+        toolsContainer: LLMStreamSessionBox.ProviderToolsContainer? = nil,
+        nativeToolCallsContainer: LLMStreamSessionBox.NativeToolCallsContainer? = nil
     ) -> AsyncThrowingStream<String, Error> {
         AsyncThrowingStream { continuation in
             let box = LLMStreamSessionBox()
+            let toolsBox = toolsContainer
+            let nativeBox = nativeToolCallsContainer
             let task = Task {
                 await run(
                     parameters: parameters,
                     conversation: conversation,
                     sessionBox: box,
+                    usageInfoContainer: usageInfoContainer,
+                    toolsContainer: toolsBox,
+                    nativeToolCallsContainer: nativeBox,
                     continuation: continuation
                 )
             }
@@ -26,17 +34,54 @@ public enum OpenAICompatibleStreamClient {
         parameters: ResolvedChatParameters,
         conversation: [ChatMessage],
         sessionBox: LLMStreamSessionBox,
+        usageInfoContainer: LLMStreamSessionBox.UsageInfoContainer,
+        toolsContainer: LLMStreamSessionBox.ProviderToolsContainer?,
+        nativeToolCallsContainer: LLMStreamSessionBox.NativeToolCallsContainer?,
         continuation: AsyncThrowingStream<String, Error>.Continuation
     ) async {
         defer { sessionBox.invalidate() }
         do {
-            var apiMessages: [[String: String]] = [
+            var apiMessages: [[String: Any]] = [
                 ["role": "system", "content": parameters.systemPrompt],
             ]
             for m in conversation where m.role != .system {
-                // APIs expect tool-round results as a normal user message.
+                if m.role == .assistant, let calls = m.nativeToolCalls, !calls.isEmpty {
+                    let msg: [String: Any] = [
+                        "role": "assistant",
+                        "content": m.content.isEmpty ? NSNull() : m.content,
+                        "tool_calls": calls.map { record in
+                            [
+                                "id": record.id,
+                                "type": "function",
+                                "function": [
+                                    "name": record.name,
+                                    "arguments": record.argumentsJSON,
+                                ],
+                            ] as [String: Any]
+                        },
+                    ]
+                    apiMessages.append(msg)
+                    continue
+                }
+                if m.role == .tool, let callId = m.toolCallId {
+                    apiMessages.append([
+                        "role": "tool",
+                        "tool_call_id": callId,
+                        "content": m.content,
+                    ])
+                    continue
+                }
+                // Legacy: fold tool-round results as user when no native id.
                 let apiRole = m.role == .tool ? "user" : m.role.rawValue
-                apiMessages.append(["role": apiRole, "content": m.content])
+                if m.role == .user, !m.imageAttachments.isEmpty {
+                    let paths = m.imageAttachments.map(\.filePath)
+                    apiMessages.append([
+                        "role": apiRole,
+                        "content": ChatMultimodalPayload.openAIContent(text: m.content, imagePaths: paths),
+                    ])
+                } else {
+                    apiMessages.append(["role": apiRole, "content": m.content])
+                }
             }
 
             var payload: [String: Any] = [
@@ -45,6 +90,10 @@ public enum OpenAICompatibleStreamClient {
                 "temperature": parameters.temperature,
                 "stream": true,
             ]
+            if let providerTools = toolsContainer?.tools, !providerTools.isEmpty {
+                payload["tools"] = providerTools
+                payload["tool_choice"] = "auto"
+            }
             if let m = parameters.maxTokens {
                 payload["max_tokens"] = m
             }
@@ -77,7 +126,13 @@ public enum OpenAICompatibleStreamClient {
                 return
             }
 
-            try await parseSSE(bytes: bytes, continuation: continuation)
+            try await parseSSE(
+                bytes: bytes,
+                sessionBox: sessionBox,
+                usageInfoContainer: usageInfoContainer,
+                nativeToolCallsContainer: nativeToolCallsContainer,
+                continuation: continuation
+            )
             continuation.yield("\n")
             continuation.finish()
         } catch is CancellationError {
@@ -98,9 +153,13 @@ public enum OpenAICompatibleStreamClient {
 
     private static func parseSSE(
         bytes: URLSession.AsyncBytes,
+        sessionBox: LLMStreamSessionBox,
+        usageInfoContainer: LLMStreamSessionBox.UsageInfoContainer,
+        nativeToolCallsContainer: LLMStreamSessionBox.NativeToolCallsContainer?,
         continuation: AsyncThrowingStream<String, Error>.Continuation
     ) async throws {
         var buffer = Data()
+        var partialToolCalls: [Int: (id: String?, name: String?, args: String)] = [:]
         let nl = Data("\n".utf8)
         for try await byte in bytes {
             try Task.checkCancellation()
@@ -122,7 +181,17 @@ public enum OpenAICompatibleStreamClient {
                     continue
                 }
                 if rest == "[DONE]" {
+                    flushNativeToolCalls(partialToolCalls, into: nativeToolCallsContainer)
                     return
+                }
+                if let data = rest.data(using: .utf8),
+                   let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+                {
+                    if let usage = obj["usage"] as? [String: Any] {
+                        sessionBox.usageInfo = usage
+                        usageInfoContainer.info = usage
+                    }
+                    accumulateOpenAIToolCalls(from: obj, partial: &partialToolCalls)
                 }
                 guard let data = rest.data(using: .utf8),
                       let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -133,6 +202,40 @@ public enum OpenAICompatibleStreamClient {
                 }
                 continuation.yield(piece)
             }
+        }
+        flushNativeToolCalls(partialToolCalls, into: nativeToolCallsContainer)
+    }
+
+    private static func accumulateOpenAIToolCalls(
+        from data: [String: Any],
+        partial: inout [Int: (id: String?, name: String?, args: String)]
+    ) {
+        guard let choices = data["choices"] as? [[String: Any]], let first = choices.first,
+              let delta = first["delta"] as? [String: Any],
+              let toolCalls = delta["tool_calls"] as? [[String: Any]]
+        else { return }
+
+        for tc in toolCalls {
+            let index = tc["index"] as? Int ?? 0
+            var entry = partial[index] ?? (id: nil, name: nil, args: "")
+            if let id = tc["id"] as? String { entry.id = id }
+            if let fn = tc["function"] as? [String: Any] {
+                if let name = fn["name"] as? String { entry.name = name }
+                if let args = fn["arguments"] as? String { entry.args += args }
+            }
+            partial[index] = entry
+        }
+    }
+
+    private static func flushNativeToolCalls(
+        _ partial: [Int: (id: String?, name: String?, args: String)],
+        into container: LLMStreamSessionBox.NativeToolCallsContainer?
+    ) {
+        guard let container else { return }
+        let ordered = partial.keys.sorted().compactMap { partial[$0] }
+        for entry in ordered {
+            guard let id = entry.id, let name = entry.name else { continue }
+            container.calls.append(NativeToolCall(id: id, name: name, argumentsJSON: entry.args))
         }
     }
 

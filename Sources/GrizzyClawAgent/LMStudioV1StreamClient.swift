@@ -38,12 +38,13 @@ public struct LMStudioV1StreamParameters: Sendable {
 public enum LMStudioV1StreamClient {
     public static func stream(
         parameters: LMStudioV1StreamParameters,
-        conversation: [ChatMessage]
+        conversation: [ChatMessage],
+        usageInfoContainer: LLMStreamSessionBox.UsageInfoContainer
     ) -> AsyncThrowingStream<String, Error> {
         AsyncThrowingStream { continuation in
             let box = LLMStreamSessionBox()
             let task = Task {
-                await run(parameters: parameters, conversation: conversation, sessionBox: box, continuation: continuation)
+                await run(parameters: parameters, conversation: conversation, sessionBox: box, usageInfoContainer: usageInfoContainer, continuation: continuation)
             }
             continuation.onTermination = { @Sendable _ in
                 task.cancel()
@@ -55,6 +56,7 @@ public enum LMStudioV1StreamClient {
         parameters: LMStudioV1StreamParameters,
         conversation: [ChatMessage],
         sessionBox: LLMStreamSessionBox,
+        usageInfoContainer: LLMStreamSessionBox.UsageInfoContainer,
         continuation: AsyncThrowingStream<String, Error>.Continuation
     ) async {
         defer { sessionBox.invalidate() }

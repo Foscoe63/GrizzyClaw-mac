@@ -38,11 +38,7 @@ public enum ChatImportParser {
         guard let arr = obj as? [[String: Any]] else {
             throw ChatImportError.invalidJSON
         }
-        let turns: [PersistedChatTurn] = arr.compactMap { dict in
-            let r = dict["role"] as? String ?? "user"
-            let c = dict["content"] as? String ?? ""
-            return PersistedChatTurn(role: r, content: c)
-        }
+        let turns: [PersistedChatTurn] = arr.compactMap { PersistedChatTurn.fromSessionJSONObject($0) }
         guard !turns.isEmpty else { throw ChatImportError.empty }
         return turns
     }

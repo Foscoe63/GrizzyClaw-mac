@@ -4,6 +4,28 @@ import Foundation
 public final class LLMStreamSessionBox: @unchecked Sendable {
     private let lock = NSLock()
     private var session: URLSession?
+    /// Captured usage info from the last SSE chunk (OpenAI-style `usage` field).
+    public var usageInfo: [String: Any]? = nil
+
+    /// Mutable container for passing usage info through escaping closures (avoids `inout` capture issues).
+    public final class UsageInfoContainer: @unchecked Sendable {
+        public var info: [String: Any]? = nil
+        public init() {}
+    }
+
+    /// Accumulates provider-native tool calls from streaming deltas.
+    public final class NativeToolCallsContainer: @unchecked Sendable {
+        public var calls: [NativeToolCall] = []
+        public init() {}
+    }
+
+    /// Holds OpenAI / Anthropic tool definitions for one streaming request.
+    public final class ProviderToolsContainer: @unchecked Sendable {
+        public let tools: [[String: Any]]?
+        public init(tools: [[String: Any]]?) {
+            self.tools = tools
+        }
+    }
 
     public init() {
         let c = URLSessionConfiguration.ephemeral

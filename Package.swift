@@ -1,4 +1,4 @@
-// swift-tools-version: 6.1
+// swift-tools-version: 6.3
 import PackageDescription
 
 let package = Package(
@@ -48,7 +48,7 @@ let package = Package(
                 .copy("Resources/mcp_call_tool.py"),
             ],
             swiftSettings: [
-                .unsafeFlags(["-strict-concurrency=minimal"]),
+                .unsafeFlags(["-strict-concurrency=complete"]),
             ],
             linkerSettings: [
                 .linkedLibrary("sqlite3"),
@@ -129,6 +129,22 @@ let package = Package(
             name: "GrizzyClawUITests",
             dependencies: ["GrizzyClawUI", "GrizzyClawAgent"],
             path: "Tests/GrizzyClawUITests"
+        ),
+        .testTarget(
+            name: "GrizzyClawMLXTests",
+            dependencies: ["GrizzyClawMLX", "GrizzyClawAgent"],
+            path: "Tests/GrizzyClawMLXTests",
+            swiftSettings: [
+                .unsafeFlags(["-strict-concurrency=minimal"]),
+            ]
+        ),
+        .testTarget(
+            name: "GrizzyClawWorkspaceUITests",
+            dependencies: ["GrizzyClawWorkspaceUI", "GrizzyClawCore"],
+            path: "Tests/GrizzyClawWorkspaceUITests",
+            swiftSettings: [
+                .unsafeFlags(["-strict-concurrency=minimal"]),
+            ]
         ),
     ]
 )

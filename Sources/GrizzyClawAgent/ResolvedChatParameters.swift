@@ -457,7 +457,7 @@ public enum ChatParameterResolver {
 
     /// Aligns with `_normalize_v1_base_url` in `grizzyclaw/llm/lmstudio_v1.py`.
     public static func normalizeLmStudioV1Base(_ raw: String) -> String {
-        var url = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        var url = ModelListFetch.repairHTTPSchemeIfNeeded(raw)
         if url.isEmpty {
             return "http://localhost:1234"
         }
@@ -487,5 +487,35 @@ public enum ChatParameterResolver {
             throw ChatResolutionError.invalidURL(hostBase)
         }
         return LocalHTTPSession.preferIPv4Loopback(url)
+    }
+}
+
+/// Heuristic vision-model detection for multimodal gating in chat.
+public enum VisionModelSupport {
+    public static func supportsVision(providerId: String, modelId: String) -> Bool {
+        let p = providerId.lowercased()
+        let m = modelId.lowercased()
+
+        if p == "anthropic" || m.contains("claude-3") || m.contains("claude-opus-4")
+            || m.contains("claude-sonnet-4") || m.contains("claude-haiku-4")
+        {
+            return true
+        }
+
+        let visionTokens = [
+            "gpt-4o", "gpt-4-turbo", "gpt-4.1", "gpt-4.5", "gpt-5", "vision",
+            "llava", "qwen-vl", "qwen2-vl", "qwen3-vl", "pixtral", "gemini",
+            "ministral", "vl-", "-vl", "moondream", "idefics", "phi-3.5-vision",
+        ]
+        if visionTokens.contains(where: { m.contains($0) }) { return true }
+        if p == "mlx" {
+            return visionTokens.contains(where: { m.contains($0) })
+        }
+        return false
+    }
+
+    public static func unsupportedVisionMessage(providerId: String, modelId: String) -> String {
+        "Images were not sent: model \"\(modelId)\" (\(providerId)) does not appear to support vision. "
+            + "Pick a vision-capable model (e.g. gpt-4o, Claude 3+, or an MLX *-VL* model)."
     }
 }

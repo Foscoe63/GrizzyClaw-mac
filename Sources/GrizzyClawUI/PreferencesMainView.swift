@@ -687,7 +687,7 @@ public struct PreferencesMainView: View {
 
                 #if arch(arm64)
                 Section("MLX (on-device, Apple silicon)") {
-                    Text("Provider id: mlx — Hugging Face Hub downloads via mlx-swift-lm 3.x; weights live under the directory below (legacy models/… or hub/… Python-compatible cache).")
+                    Text("Provider id: mlx — Hugging Face Hub downloads via mlx-swift-lm 3.x; weights live under the directory below (models/…, hub/…, org/repo/, or a single model folder with config.json).")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     HStack(alignment: .firstTextBaseline) {
@@ -720,7 +720,7 @@ public struct PreferencesMainView: View {
                         let ids = MLXHubInstalledModels.listRepoIds(downloadRoot: root)
                         if ids.isEmpty {
                             await MainActor.run {
-                                llmModelFetchAlert = "No cached models under models/ or hub/ yet. Use Download or send a chat to fetch weights."
+                                llmModelFetchAlert = "No models found under that folder. Each model needs its own directory with config.json (Hugging Face MLX layout). A folder of raw .mlx weight files is not enough — pick the parent folder that contains org/repo subfolders, or pick one model folder directly."
                             }
                         }
                         return ids
@@ -805,7 +805,31 @@ public struct PreferencesMainView: View {
         p.allowsMultipleSelection = false
         p.prompt = "Choose Folder"
         if p.runModal() == .OK, let url = p.url {
-            doc.set("mlx_models_directory", value: url.path)
+            if CachedMLXHubRepoIds.looksLikeInstalledModel(directory: url) {
+                doc.set("mlx_models_directory", value: url.path)
+                doc.set("mlx_model", value: CachedMLXHubRepoIds.localRepoId(folderName: url.lastPathComponent))
+            } else {
+                doc.set("mlx_models_directory", value: url.path)
+            }
+            Task { await refreshMLXModelsList() }
+        }
+    }
+
+    private func refreshMLXModelsList() async {
+        let path = await MainActor.run { doc.optionalString("mlx_models_directory") }
+        let root: URL
+        do {
+            root = try GrizzyClawPaths.mlxDownloadRoot(userConfiguredPath: path.isEmpty ? nil : path)
+        } catch {
+            await MainActor.run { llmModelFetchAlert = error.localizedDescription }
+            return
+        }
+        let ids = MLXHubInstalledModels.listRepoIds(downloadRoot: root)
+        await MainActor.run {
+            llmFetchMLX = ids
+            if ids.isEmpty {
+                llmModelFetchAlert = "No models found under that folder. Each model needs its own directory with config.json (Hugging Face MLX layout). A folder of raw .mlx weight files is not enough — pick the parent folder that contains org/repo subfolders, or pick one model folder directly."
+            }
         }
     }
 

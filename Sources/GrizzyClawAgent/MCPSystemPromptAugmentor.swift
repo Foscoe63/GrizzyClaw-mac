@@ -6,27 +6,35 @@ public enum MCPSystemPromptAugmentor {
     /// When non-empty, append to system prompt so the model emits `TOOL_CALL = { "mcp", "tool", "arguments" }` like the Python app.
     public static func mcpSuffix(
         discovery: MCPToolsDiscoveryResult,
-        toolEnabled: (String, String) -> Bool
+        toolEnabled: (String, String) -> Bool,
+        nativeToolsEnabled: Bool = false
     ) -> String {
         if discovery.servers.isEmpty { return "" }
 
         var lines: [String] = []
         lines.append("## MCP tools (native Mac chat)")
-        lines.append(
-            "Each line below is `server_id.tool_id`. In JSON, put **server_id** in \"mcp\" and **tool_id** in \"tool\" — they are different strings. "
-                + "Do not put the server_id (left of the dot) in \"tool\"; do not invent tool names from memory."
-        )
-        lines.append(
-            "When you need external data or actions, output exactly: TOOL_CALL = { \"mcp\": \"server_name\", \"tool\": \"tool_name\", \"arguments\": { ... } } "
-                + "(plain text, no markdown fences around the JSON). "
-                + "Do not prepend commentary, routing, or `to=` lines — only that TOOL_CALL line (or the same JSON object alone). "
-                + "Use only server and tool names listed below that are enabled for this session (exact names, no extra brackets or ids). "
-                + "Fill \"arguments\" with what the tool needs (e.g. search query). "
-                + "After tool results appear in the next user message, continue the answer; do not repeat the same TOOL_CALL."
-        )
-        lines.append(
-            "Before telling the user a tool is unavailable, scan the enabled tools listed below and issue a TOOL_CALL when a match exists."
-        )
+        if nativeToolsEnabled {
+            lines.append(
+                "Call tools using the provider tool API (function names are `server__tool`). "
+                    + "Use only enabled tools listed below. After tool results return, continue the answer; do not repeat the same call."
+            )
+        } else {
+            lines.append(
+                "Each line below is `server_id.tool_id`. In JSON, put **server_id** in \"mcp\" and **tool_id** in \"tool\" — they are different strings. "
+                    + "Do not put the server_id (left of the dot) in \"tool\"; do not invent tool names from memory."
+            )
+            lines.append(
+                "When you need external data or actions, output exactly: TOOL_CALL = { \"mcp\": \"server_name\", \"tool\": \"tool_name\", \"arguments\": { ... } } "
+                    + "(plain text, no markdown fences around the JSON). "
+                    + "Do not prepend commentary, routing, or `to=` lines — only that TOOL_CALL line (or the same JSON object alone). "
+                    + "Use only server and tool names listed below that are enabled for this session (exact names, no extra brackets or ids). "
+                    + "Fill \"arguments\" with what the tool needs (e.g. search query). "
+                    + "After tool results appear in the next user message, continue the answer; do not repeat the same TOOL_CALL."
+            )
+            lines.append(
+                "Before telling the user a tool is unavailable, scan the enabled tools listed below and issue a TOOL_CALL when a match exists."
+            )
+        }
         let schedulerEnabled = discovery.servers["grizzyclaw"]?
             .contains(where: { $0.name == "create_scheduled_task" }) == true
             && toolEnabled("grizzyclaw", "create_scheduled_task")

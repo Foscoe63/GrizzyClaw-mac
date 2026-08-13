@@ -118,6 +118,116 @@ public enum WorkspaceMemorySQLite {
         return Int(sqlite3_changes(db))
     }
 
+    public static func addMemory(id: String, userId: String, content: String, category: String?, dbURL: URL) throws {
+        guard FileManager.default.fileExists(atPath: dbURL.path) else { return }
+        var db: OpaquePointer?
+        guard sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK, let db else {
+            throw MemorySQLiteError.openFailed
+        }
+        defer { sqlite3_close(db) }
+
+        var stmt: OpaquePointer?
+        let sql = """
+            INSERT INTO memory_items (id, user_id, content, category, created_at)
+            VALUES (?, ?, ?, ?, datetime('now'))
+            """
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else {
+            throw MemorySQLiteError.prepareFailed
+        }
+        defer { sqlite3_finalize(stmt) }
+        bindText(stmt, 1, id)
+        bindText(stmt, 2, userId)
+        bindText(stmt, 3, content)
+        let cat = category?.isEmpty == false ? category! : "general"
+        bindText(stmt, 4, cat)
+        _ = sqlite3_step(stmt)
+    }
+
+    public static func updateMemory(id: String, content: String?, category: String?, dbURL: URL) throws -> Bool {
+        guard FileManager.default.fileExists(atPath: dbURL.path) else { return false }
+        var db: OpaquePointer?
+        guard sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK, let db else {
+            throw MemorySQLiteError.openFailed
+        }
+        defer { sqlite3_close(db) }
+
+        var stmt: OpaquePointer?
+        let sql = """
+            UPDATE memory_items SET content = COALESCE(?, content), category = COALESCE(?, category)
+            WHERE id = ?
+            """
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else {
+            throw MemorySQLiteError.prepareFailed
+        }
+        defer { sqlite3_finalize(stmt) }
+        bindText(stmt, 1, content ?? "")
+        let cat = category?.isEmpty == false ? category! : "general"
+        bindText(stmt, 2, cat)
+        bindText(stmt, 3, id)
+        let rc = sqlite3_step(stmt)
+        return rc == SQLITE_DONE && sqlite3_changes(db) > 0
+    }
+
+    public static func recategorizeMemory(id: String, newCategory: String, dbURL: URL) throws -> Bool {
+        guard FileManager.default.fileExists(atPath: dbURL.path) else { return false }
+        var db: OpaquePointer?
+        guard sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK, let db else {
+            throw MemorySQLiteError.openFailed
+        }
+        defer { sqlite3_close(db) }
+
+        var stmt: OpaquePointer?
+        let sql = "UPDATE memory_items SET category = ? WHERE id = ?"
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else {
+            throw MemorySQLiteError.prepareFailed
+        }
+        defer { sqlite3_finalize(stmt) }
+        bindText(stmt, 1, newCategory)
+        bindText(stmt, 2, id)
+        let rc = sqlite3_step(stmt)
+        return rc == SQLITE_DONE && sqlite3_changes(db) > 0
+    }
+
+    public static func searchMemories(userId: String, query: String, limit: Int = 20, dbURL: URL) throws -> [MemoryItemRow] {
+        guard FileManager.default.fileExists(atPath: dbURL.path) else { return [] }
+        var db: OpaquePointer?
+        guard sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK, let db else {
+            throw MemorySQLiteError.openFailed
+        }
+        defer { sqlite3_close(db) }
+
+        var stmt: OpaquePointer?
+        let sql = """
+            SELECT id, user_id, content, category, created_at
+            FROM memory_items
+            WHERE user_id = ? AND (content LIKE ? OR category LIKE ?)
+            ORDER BY created_at DESC
+            LIMIT ?
+            """
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else {
+            throw MemorySQLiteError.prepareFailed
+        }
+        defer { sqlite3_finalize(stmt) }
+        bindText(stmt, 1, userId)
+        let pattern = "%" + query.replacingOccurrences(of: "\"", with: "\\\"") + "%"
+        bindText(stmt, 2, pattern)
+        bindText(stmt, 3, pattern)
+        sqlite3_bind_int64(stmt, 4, Int64(limit))
+
+        var out: [MemoryItemRow] = []
+        while sqlite3_step(stmt) == SQLITE_ROW {
+            let id = sqlite3_column_text(stmt, 0).map { String(cString: $0) } ?? ""
+            let uid = sqlite3_column_text(stmt, 1).map { String(cString: $0) } ?? ""
+            let content = sqlite3_column_text(stmt, 2).map { String(cString: $0) } ?? ""
+            let catCol = sqlite3_column_type(stmt, 3) == SQLITE_NULL ? nil : sqlite3_column_text(stmt, 3).map { String(cString: $0) }
+            let category = catCol?.isEmpty == false ? catCol! : "general"
+            let createdStr = sqlite3_column_text(stmt, 4).map { String(cString: $0) }
+            let created = createdStr.flatMap { parseSQLiteDate($0) }
+            out.append(MemoryItemRow(id: id, userId: uid, content: content, category: category, createdAt: created))
+        }
+        return out
+    }
+
     private static func listAllIds(db: OpaquePointer, userId: String) throws -> [String] {
         var stmt: OpaquePointer?
         let sql = "SELECT id FROM memory_items WHERE user_id = ?"

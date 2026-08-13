@@ -24,6 +24,9 @@ public final class ChatSessionModel: ObservableObject {
 
     private var streamTask: Task<Void, Never>?
     private var coalesceAssistantCanvasEpochTask: Task<Void, Never>?
+    private let toolApprovalSessionState = ToolApprovalSessionState()
+    @Published public private(set) var pendingToolApproval: ToolApprovalRequest?
+    private var toolApprovalContinuation: CheckedContinuation<ToolApprovalDecision, Never>?
 
     public init() {}
 
@@ -56,6 +59,19 @@ public final class ChatSessionModel: ObservableObject {
     /// Composer actions (e.g. Run) can surface short feedback in the info banner.
     public func setChatBannerInfo(_ text: String?) {
         infoLine = text
+    }
+
+    public func resolvePendingToolApproval(_ decision: ToolApprovalDecision) {
+        pendingToolApproval = nil
+        toolApprovalContinuation?.resume(returning: decision)
+        toolApprovalContinuation = nil
+    }
+
+    private func requestToolApproval(_ request: ToolApprovalRequest) async -> ToolApprovalDecision {
+        await withCheckedContinuation { continuation in
+            pendingToolApproval = request
+            toolApprovalContinuation = continuation
+        }
     }
 
     public func cancel() {
@@ -171,6 +187,40 @@ public final class ChatSessionModel: ObservableObject {
         return messages.count
     }
 
+    /// Edits a user message and re-sends the conversation from that point.
+    public func editMessage(id: UUID, newContent: String) {
+        guard let idx = messages.firstIndex(where: { $0.id == id && $0.role == .user }) else { return }
+        messages[idx].content = newContent
+        // Remove all assistant/tool messages after this user message
+        let count = messages.count
+        for _ in (idx + 1)..<count {
+            messages.remove(at: idx + 1)
+        }
+        bumpAssistantCanvasObservationImmediate()
+    }
+
+    /// Regenerates the assistant response starting from a given message index.
+    public func regenerate(fromIndex idx: Int, workspaceStore: WorkspaceStore?, configStore: ConfigStore?, guiChatPrefs: GuiChatPrefsStore?, selectedWorkspaceId: String?) {
+        guard idx < messages.count, messages[idx].role == .user else { return }
+        // Remove all assistant/tool messages after this user message
+        let count = messages.count
+        for _ in (idx + 1)..<count {
+            messages.remove(at: idx + 1)
+        }
+        bumpAssistantCanvasObservationImmediate()
+        // Re-send from this user message
+        let userMsg = messages[idx]
+        send(
+            text: userMsg.content,
+            workspaceStore: workspaceStore,
+            configStore: configStore,
+            guiChatPrefs: guiChatPrefs,
+            selectedWorkspaceId: selectedWorkspaceId,
+            guiLlmOverride: nil,
+            isRegeneration: true
+        )
+    }
+
     /// Imports JSON or Markdown (export format) into the current workspace and saves (A6).
     public func importConversationViaPanel(selectedWorkspaceId: String?, config: UserConfigSnapshot) {
         guard config.sessionPersistence else {
@@ -274,14 +324,16 @@ public final class ChatSessionModel: ObservableObject {
 
     public func send(
         text: String,
-        workspaceStore: WorkspaceStore,
-        configStore: ConfigStore,
-        guiChatPrefs: GuiChatPrefsStore,
+        workspaceStore: WorkspaceStore?,
+        configStore: ConfigStore?,
+        guiChatPrefs: GuiChatPrefsStore?,
         selectedWorkspaceId: String?,
-        guiLlmOverride: GuiChatPreferences.LLM? = nil
+        guiLlmOverride: GuiChatPreferences.LLM? = nil,
+        isRegeneration: Bool = false,
+        imagePaths: [String] = []
     ) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        guard !trimmed.isEmpty || !imagePaths.isEmpty else { return }
         streamTask?.cancel()
         streamTask = Task { [weak self] in
             guard let self else { return }
@@ -291,27 +343,43 @@ public final class ChatSessionModel: ObservableObject {
                 configStore: configStore,
                 guiChatPrefs: guiChatPrefs,
                 selectedWorkspaceId: selectedWorkspaceId,
-                guiLlmOverride: guiLlmOverride
+                guiLlmOverride: guiLlmOverride,
+                isRegeneration: isRegeneration,
+                imagePaths: imagePaths
             )
         }
     }
 
     private func performSend(
         text: String,
-        workspaceStore: WorkspaceStore,
-        configStore: ConfigStore,
-        guiChatPrefs: GuiChatPrefsStore,
+        workspaceStore: WorkspaceStore?,
+        configStore: ConfigStore?,
+        guiChatPrefs: GuiChatPrefsStore?,
         selectedWorkspaceId: String?,
-        guiLlmOverride: GuiChatPreferences.LLM? = nil
+        guiLlmOverride: GuiChatPreferences.LLM? = nil,
+        isRegeneration: Bool = false,
+        imagePaths: [String] = []
     ) async {
         statusLine = nil
         infoLine = nil
         isStreaming = true
-        statusLine = "Discovering MCP tools…"
+        if !isRegeneration {
+            statusLine = "Discovering MCP tools…"
+        }
+
+        guard let cs = configStore else {
+            statusLine = "Config store unavailable."
+            return
+        }
+        guard let wsStore = workspaceStore else {
+            statusLine = "Workspace store unavailable."
+            return
+        }
+
         defer {
             isStreaming = false
-            statusLine = nil
-            persistSession(workspaceId: selectedWorkspaceId ?? workspaceStore.index?.activeWorkspaceId, config: configStore.snapshot)
+            let wid = selectedWorkspaceId ?? wsStore.index?.activeWorkspaceId
+            persistSession(workspaceId: wid, config: cs.snapshot)
         }
 
         let secrets: UserConfigSecrets
@@ -322,13 +390,11 @@ public final class ChatSessionModel: ObservableObject {
             secrets = .empty
         }
 
-        let userSnap = {
-            configStore.reload()
-            return configStore.snapshot
-        }()
-        let routing = configStore.routingExtras
+        cs.reload()
+        let userSnap = cs.snapshot
+        let routing = cs.routingExtras
 
-        guard let idx = workspaceStore.index else {
+        guard let idx = wsStore.index else {
             statusLine = "No workspaces file found."
             return
         }
@@ -359,11 +425,45 @@ public final class ChatSessionModel: ObservableObject {
             return
         }
 
-        messages.append(ChatMessage(role: .user, content: outboundText))
+        if !isRegeneration {
+            var effectiveImagePaths = imagePaths
+            if !imagePaths.isEmpty {
+                let resolved = try? ChatParameterResolver.resolve(
+                    user: userSnap,
+                    routing: routing,
+                    secrets: secrets,
+                    workspace: ws,
+                    guiLlmOverride: guiLlmOverride
+                )
+                if let resolved {
+                    let (providerId, modelId) = Self.providerModel(from: resolved)
+                    if !VisionModelSupport.supportsVision(providerId: providerId, modelId: modelId) {
+                        effectiveImagePaths = []
+                        infoLine = VisionModelSupport.unsupportedVisionMessage(
+                            providerId: providerId,
+                            modelId: modelId
+                        )
+                    }
+                }
+            }
+            let attachments = effectiveImagePaths.map { ChatImageAttachment(filePath: $0) }
+            let userText = outboundText.isEmpty ? "Describe this image." : outboundText
+            messages.append(ChatMessage(role: .user, content: userText, imageAttachments: attachments))
+        }
 
         var transcript = messages
         do {
-            statusLine = nil
+            if let resolved = try? ChatParameterResolver.resolve(
+                user: userSnap,
+                routing: routing,
+                secrets: secrets,
+                workspace: ws,
+                guiLlmOverride: guiLlmOverride
+            ), case .mlx = resolved {
+                statusLine = "Loading MLX model (first run may take several minutes)…"
+            } else {
+                statusLine = nil
+            }
             try await AgentTurnExecutor.runTurnOnMessages(
                 messages: &transcript,
                 sessionId: wid,
@@ -372,7 +472,14 @@ public final class ChatSessionModel: ObservableObject {
                 secrets: secrets,
                 workspace: ws,
                 guiLlmOverride: guiLlmOverride,
-                options: AgentTurnOptions(maxToolRounds: 12, toolGating: guiChatPrefs),
+                options: AgentTurnOptions(
+                    maxToolRounds: 12,
+                    toolGating: guiChatPrefs,
+                    approvalSessionState: toolApprovalSessionState,
+                    toolApprovalHandler: { [weak self] request in
+                        await self?.requestToolApproval(request) ?? .deny(reason: "Chat session ended.")
+                    }
+                ),
                 onAssistantToken: { [weak self] _ in
                     self?.scheduleCoalescedAssistantCanvasObservation()
                 },
@@ -385,6 +492,8 @@ public final class ChatSessionModel: ObservableObject {
             )
             if Task.isCancelled {
                 infoLine = "Cancelled."
+                statusLine = nil
+            } else {
                 statusLine = nil
             }
         } catch is CancellationError {
@@ -410,31 +519,42 @@ public final class ChatSessionModel: ObservableObject {
 
     private func persistSession(workspaceId: String?, config: UserConfigSnapshot) {
         guard config.sessionPersistence, let wid = workspaceId else { return }
-        let turns = messages.map { PersistedChatTurn(role: $0.role.rawValue, content: $0.content) }
+        let turns = messages.map { $0.toPersistedTurn() }
         try? SessionPersistence.saveTurns(turns, workspaceId: wid)
         SessionPersistence.recordSessionFileModificationDate(workspaceId: wid)
     }
 
     private static func mapTurns(_ turns: [PersistedChatTurn]) -> [ChatMessage] {
-        turns.compactMap { t in
-            let role = ChatMessage.Role(rawValue: t.role) ?? .user
-            return ChatMessage(role: role, content: t.content)
-        }
+        turns.map { ChatMessage(persistedTurn: $0) }
     }
 
     private static func stream(
         for resolved: ResolvedLLMStreamRequest,
-        conversation: [ChatMessage]
+        conversation: [ChatMessage],
+        usageInfoContainer: LLMStreamSessionBox.UsageInfoContainer
     ) -> AsyncThrowingStream<String, Error> {
         switch resolved {
         case .openAICompatible(let p):
-            return OpenAICompatibleStreamClient.stream(parameters: p, conversation: conversation)
+            return OpenAICompatibleStreamClient.stream(parameters: p, conversation: conversation, usageInfoContainer: usageInfoContainer)
         case .anthropic(let p):
-            return AnthropicStreamClient.stream(parameters: p, conversation: conversation)
+            return AnthropicStreamClient.stream(parameters: p, conversation: conversation, usageInfoContainer: usageInfoContainer)
         case .lmStudioV1(let p):
-            return LMStudioV1StreamClient.stream(parameters: p, conversation: conversation)
+            return LMStudioV1StreamClient.stream(parameters: p, conversation: conversation, usageInfoContainer: usageInfoContainer)
         case .mlx(let p):
             return MLXStreamClient.stream(parameters: p, conversation: conversation)
+        }
+    }
+
+    private static func providerModel(from resolved: ResolvedLLMStreamRequest) -> (String, String) {
+        switch resolved {
+        case .openAICompatible(let p):
+            return (p.providerId, p.model)
+        case .anthropic(let p):
+            return (p.providerId, p.model)
+        case .lmStudioV1(let p):
+            return (p.providerId, p.model)
+        case .mlx(let p):
+            return ("mlx", p.modelId)
         }
     }
 
@@ -483,8 +603,9 @@ public final class ChatSessionModel: ObservableObject {
         let trimmed = SessionTrim.trim(convo, maxMessages: maxMsgs)
         let t0 = CFAbsoluteTimeGetCurrent()
         var out = ""
+        let _usageContainer = LLMStreamSessionBox.UsageInfoContainer()
         do {
-            for try await piece in Self.stream(for: resolved, conversation: trimmed) {
+            for try await piece in Self.stream(for: resolved, conversation: trimmed, usageInfoContainer: _usageContainer) {
                 out += piece
             }
         } catch {

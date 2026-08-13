@@ -28,7 +28,10 @@ public enum AgentTurnExecutor {
         turns.append(PersistedChatTurn(role: "user", content: outboundMessage))
 
         let maxMsgs = workspace.config?.int(forKey: "max_session_messages") ?? userSnap.maxSessionMessages
-        var messages = turns.map { ChatMessage(role: ChatMessage.Role(rawValue: $0.role) ?? .user, content: $0.content) }
+        var messages = turns.map { ChatMessage(persistedTurn: $0) }
+
+        var effectiveOptions = options
+        effectiveOptions.execSafeCommandsSkipApproval = userSnap.execSafeCommandsSkipApproval
 
         try await runToolLoop(
             messages: &messages,
@@ -40,14 +43,14 @@ public enum AgentTurnExecutor {
             secrets: secrets,
             workspace: workspace,
             guiLlmOverride: guiLlmOverride,
-            options: options,
+            options: effectiveOptions,
             onAssistantToken: onAssistantToken,
             onAssistantMessageUpdated: nil,
             onMessagesUpdate: nil
         )
 
         if userSnap.sessionPersistence {
-            let outTurns = messages.map { PersistedChatTurn(role: $0.role.rawValue, content: $0.content) }
+            let outTurns = messages.map { $0.toPersistedTurn() }
             try SessionPersistence.saveTurns(outTurns, workspaceId: sessionId, userId: userId)
             SessionPersistence.recordSessionFileModificationDate(workspaceId: sessionId, userId: userId)
         }
@@ -85,6 +88,8 @@ public enum AgentTurnExecutor {
         }
 
         let maxMsgs = workspace.config?.int(forKey: "max_session_messages") ?? userSnap.maxSessionMessages
+        var effectiveOptions = options
+        effectiveOptions.execSafeCommandsSkipApproval = userSnap.execSafeCommandsSkipApproval
         try await runToolLoop(
             messages: &messages,
             sessionId: sessionId,
@@ -95,7 +100,7 @@ public enum AgentTurnExecutor {
             secrets: secrets,
             workspace: workspace,
             guiLlmOverride: guiLlmOverride,
-            options: options,
+            options: effectiveOptions,
             onAssistantToken: onAssistantToken,
             onAssistantMessageUpdated: onAssistantMessageUpdated,
             onMessagesUpdate: onMessagesUpdate
@@ -134,9 +139,21 @@ public enum AgentTurnExecutor {
             .content
             .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
 
-        let mcpSuffix = MCPSystemPromptAugmentor.mcpSuffix(discovery: filtered) { srv, tool in
-            options.toolGating?.isToolOn(server: srv, tool: tool) ?? true
-        }
+        let providerHint = (
+            guiLlmOverride?.provider
+                ?? workspace.config?.string(forKey: "llm_provider")
+                ?? userSnap.defaultLlmProvider
+        ).trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let nativePromptLikely = options.useNativeFunctionCalling
+            && providerHint != "ollama" && providerHint != "mlx" && providerHint != "lmstudio_v1"
+
+        let mcpSuffix = MCPSystemPromptAugmentor.mcpSuffix(
+            discovery: filtered,
+            toolEnabled: { srv, tool in
+                options.toolGating?.isToolOn(server: srv, tool: tool) ?? true
+            },
+            nativeToolsEnabled: nativePromptLikely
+        )
         let skillSuffix = SkillPromptAugmentor.skillsSuffix(
             enabledSkillIDs: ClawHubSkillResolver.resolvedSkillIDs(user: userSnap, workspace: workspace)
         )
@@ -193,6 +210,22 @@ public enum AgentTurnExecutor {
         }
 
         var toolRound = 0
+        let usageInfoContainer = LLMStreamSessionBox.UsageInfoContainer()
+        let nativeEnabled = options.useNativeFunctionCalling && ProviderNativeTools.supports(resolved)
+        let providerTools: [[String: Any]]? = {
+            guard nativeEnabled else { return nil }
+            let enabled: (String, String) -> Bool = { srv, tool in
+                options.toolGating?.isToolOn(server: srv, tool: tool) ?? true
+            }
+            switch resolved {
+            case .openAICompatible:
+                return ProviderNativeTools.openAITools(from: filtered, toolEnabled: enabled)
+            case .anthropic:
+                return ProviderNativeTools.anthropicTools(from: filtered, toolEnabled: enabled)
+            case .lmStudioV1, .mlx:
+                return nil
+            }
+        }()
         while toolRound < options.maxToolRounds {
             toolRound += 1
             let trimmed = SessionTrim.trim(messages, maxMessages: maxMessages)
@@ -201,7 +234,14 @@ public enum AgentTurnExecutor {
             onMessagesUpdate?(messages)
             guard let assistantIndex = messages.indices.last else { break }
 
-            let stream = stream(for: resolved, conversation: trimmed)
+            let nativeToolCallsContainer = LLMStreamSessionBox.NativeToolCallsContainer()
+            let stream = stream(
+                for: resolved,
+                conversation: trimmed,
+                usageInfoContainer: usageInfoContainer,
+                tools: providerTools,
+                nativeToolCallsContainer: nativeEnabled ? nativeToolCallsContainer : nil
+            )
             var assistantText = ""
             for try await piece in stream {
                 if Task.isCancelled { break }
@@ -209,6 +249,35 @@ public enum AgentTurnExecutor {
                 messages[assistantIndex].content = assistantText
                 onAssistantToken?(piece)
                 onMessagesUpdate?(messages)
+            }
+
+            if let usage = usageInfoContainer.info, !usage.isEmpty {
+                messages[assistantIndex].telemetry = Self.telemetry(from: usage)
+            }
+
+            let nativeCalls = nativeToolCallsContainer.calls
+            if !nativeCalls.isEmpty {
+                messages[assistantIndex].nativeToolCalls = nativeCalls.map(NativeToolCallRecord.init(from:))
+                onAssistantMessageUpdated?()
+                onMessagesUpdate?(messages)
+
+                let executed = await executeNativeToolCalls(
+                    nativeCalls,
+                    options: options,
+                    sessionId: sessionId,
+                    userSnap: userSnap,
+                    discovery: options.toolGating?.lastDiscovery?.mergingPythonInternalTools() ?? filtered,
+                    messages: messages
+                )
+                if executed.isEmpty { break }
+                for item in executed {
+                    messages.append(
+                        ChatMessage(role: .tool, content: item.content, toolCallId: item.toolCallId)
+                    )
+                }
+                onAssistantMessageUpdated?()
+                onMessagesUpdate?(messages)
+                continue
             }
 
             let assistantSnapshot = assistantText
@@ -286,69 +355,16 @@ public enum AgentTurnExecutor {
                 }
                 if mcpName.isEmpty || toolName.isEmpty { continue }
 
-                let (canonMcp, canonTool) = options.toolGating?.resolvedMcpToolPair(modelMcp: mcpName, modelTool: toolName)
-                    ?? (mcpName, toolName)
-                let merged = options.toolGating?.lastDiscovery?.mergingPythonInternalTools()
-
-                if !ToolCallValidation.isKnownTool(server: canonMcp, tool: canonTool, discovery: merged) {
-                    parts.append(
-                        "[Tool result \(canonMcp).\(canonTool)]\n"
-                            + ToolCallValidation.invalidToolMessage(
-                                requestedServer: canonMcp,
-                                requestedTool: canonTool,
-                                discovery: merged
-                            )
-                    )
-                    continue
-                }
-
-                if let gating = options.toolGating, !gating.isToolOn(server: mcpName, tool: toolName) {
-                    parts.append(AgentToolGatingMessages.disabledToolResult(canonMcp: canonMcp, canonTool: canonTool))
-                    continue
-                }
-
-                if canonMcp == "grizzyclaw" {
-                    let r = await GrizzyClawInternalToolStubs.resultAsync(
-                        tool: canonTool,
-                        arguments: args,
-                        workspaceId: sessionId,
-                        config: userSnap
-                    )
-                    parts.append("[Tool result \(canonMcp).\(canonTool)]\n\(r)")
-                    continue
-                }
-
-                let bundledServer: String
-                let bundledTool: String
-                if canonMcp == GrizzyClawAirFirstPartyToolCatalog.airServerName,
-                    let delegated = GrizzyClawAirFirstPartyToolCatalog.osaurusDelegation(server: canonMcp, tool: canonTool)
-                {
-                    bundledServer = delegated.0
-                    bundledTool = delegated.1
-                } else {
-                    bundledServer = canonMcp
-                    bundledTool = canonTool
-                }
-
-                if let bundled = await OsaurusBundledPluginToolHandlers.bundledResultIfApplicableFromMainActor(
-                    server: bundledServer,
-                    tool: bundledTool,
-                    arguments: args
+                if let result = await executeToolCall(
+                    mcpName: mcpName,
+                    toolName: toolName,
+                    arguments: args,
+                    options: options,
+                    sessionId: sessionId,
+                    userSnap: userSnap,
+                    discovery: options.toolGating?.lastDiscovery?.mergingPythonInternalTools()
                 ) {
-                    parts.append("[Tool result \(canonMcp).\(canonTool)]\n\(bundled)")
-                    continue
-                }
-
-                do {
-                    let r = try await MCPToolCaller.call(
-                        mcpServersFile: userSnap.mcpServersFile,
-                        mcpServer: canonMcp,
-                        tool: canonTool,
-                        arguments: args
-                    )
-                    parts.append("[Tool result \(canonMcp).\(canonTool)]\n\(r)")
-                } catch {
-                    parts.append("[Tool error \(canonMcp).\(canonTool)]\n\(error.localizedDescription)")
+                    parts.append(result)
                 }
             }
 
@@ -368,20 +384,191 @@ public enum AgentTurnExecutor {
         return t.isEmpty ? nil : t
     }
 
+    private struct ExecutedNativeTool {
+        let toolCallId: String
+        let content: String
+    }
+
+    private static func executeNativeToolCalls(
+        _ calls: [NativeToolCall],
+        options: AgentTurnOptions,
+        sessionId: String,
+        userSnap: UserConfigSnapshot,
+        discovery: MCPToolsDiscoveryResult,
+        messages: [ChatMessage]
+    ) async -> [ExecutedNativeTool] {
+        var out: [ExecutedNativeTool] = []
+        for call in calls {
+            let (server, tool) = call.splitServerTool()
+            var args = call.parsedArguments()
+            if args.isEmpty, tool.lowercased().contains("search"),
+               let q = heuristicSearchQuery(from: messages)
+            {
+                args = ["query": q]
+            }
+            guard let body = await executeToolCall(
+                mcpName: server,
+                toolName: tool,
+                arguments: args,
+                options: options,
+                sessionId: sessionId,
+                userSnap: userSnap,
+                discovery: discovery
+            ) else { continue }
+            out.append(ExecutedNativeTool(toolCallId: call.id, content: body + McpToolTranscriptFormatting.llmFollowUpInstructionSuffix))
+        }
+        return out
+    }
+
+    @MainActor
+    private static func executeToolCall(
+        mcpName: String,
+        toolName: String,
+        arguments: [String: Any],
+        options: AgentTurnOptions,
+        sessionId: String,
+        userSnap: UserConfigSnapshot,
+        discovery: MCPToolsDiscoveryResult?
+    ) async -> String? {
+        let (canonMcp, canonTool) = options.toolGating?.resolvedMcpToolPair(modelMcp: mcpName, modelTool: toolName)
+            ?? (mcpName, toolName)
+        let merged = discovery ?? options.toolGating?.lastDiscovery?.mergingPythonInternalTools()
+
+        if !ToolCallValidation.isKnownTool(server: canonMcp, tool: canonTool, discovery: merged) {
+            return "[Tool result \(canonMcp).\(canonTool)]\n"
+                + ToolCallValidation.invalidToolMessage(
+                    requestedServer: canonMcp,
+                    requestedTool: canonTool,
+                    discovery: merged
+                )
+        }
+
+        if let gating = options.toolGating, !gating.isToolOn(server: mcpName, tool: toolName) {
+            return AgentToolGatingMessages.disabledToolResult(canonMcp: canonMcp, canonTool: canonTool)
+        }
+
+        if ToolApprovalPolicy.requiresApproval(
+            server: canonMcp,
+            tool: canonTool,
+            arguments: arguments,
+            skipSafeCommands: options.execSafeCommandsSkipApproval,
+            alwaysAllowedPairs: options.approvalSessionState?.alwaysAllowedPairs ?? []
+        ) {
+            guard let handler = options.toolApprovalHandler else {
+                return "[Tool result \(canonMcp).\(canonTool)]\n**⏸ Tool execution blocked.** Approve shell commands in chat when prompted."
+            }
+            let request = ToolApprovalRequest(
+                server: canonMcp,
+                tool: canonTool,
+                arguments: arguments,
+                summary: ToolApprovalPolicy.summary(server: canonMcp, tool: canonTool, arguments: arguments),
+                risk: ToolApprovalPolicy.risk(server: canonMcp, tool: canonTool)
+            )
+            let decision = await handler(request)
+            switch decision {
+            case .deny(let reason):
+                let why = reason?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "User denied this tool call."
+                return "[Tool result \(canonMcp).\(canonTool)]\n**⏸ Tool execution denied.** \(why)"
+            case .alwaysAllow:
+                options.approvalSessionState?.alwaysAllowedPairs.insert(request.pairKey)
+                fallthrough
+            case .approve:
+                break
+            }
+        }
+
+        if canonMcp == "grizzyclaw" {
+            let r = await GrizzyClawInternalToolStubs.resultAsync(
+                tool: canonTool,
+                arguments: arguments,
+                workspaceId: sessionId,
+                config: userSnap
+            )
+            return "[Tool result \(canonMcp).\(canonTool)]\n\(r)"
+        }
+
+        let bundledServer: String
+        let bundledTool: String
+        if canonMcp == GrizzyClawAirFirstPartyToolCatalog.airServerName,
+            let delegated = GrizzyClawAirFirstPartyToolCatalog.osaurusDelegation(server: canonMcp, tool: canonTool)
+        {
+            bundledServer = delegated.0
+            bundledTool = delegated.1
+        } else {
+            bundledServer = canonMcp
+            bundledTool = canonTool
+        }
+
+        if let bundled = await OsaurusBundledPluginToolHandlers.bundledResultIfApplicableFromMainActor(
+            server: bundledServer,
+            tool: bundledTool,
+            arguments: arguments
+        ) {
+            return "[Tool result \(canonMcp).\(canonTool)]\n\(bundled)"
+        }
+
+        do {
+            let r = try await MCPToolCaller.call(
+                mcpServersFile: userSnap.mcpServersFile,
+                mcpServer: canonMcp,
+                tool: canonTool,
+                arguments: arguments
+            )
+            return "[Tool result \(canonMcp).\(canonTool)]\n\(r)"
+        } catch {
+            return "[Tool error \(canonMcp).\(canonTool)]\n\(error.localizedDescription)"
+        }
+    }
+
     private static func stream(
         for resolved: ResolvedLLMStreamRequest,
-        conversation: [ChatMessage]
+        conversation: [ChatMessage],
+        usageInfoContainer: LLMStreamSessionBox.UsageInfoContainer,
+        tools: [[String: Any]]? = nil,
+        nativeToolCallsContainer: LLMStreamSessionBox.NativeToolCallsContainer? = nil
     ) -> AsyncThrowingStream<String, Error> {
+        let toolsContainer = tools.map { LLMStreamSessionBox.ProviderToolsContainer(tools: $0) }
         switch resolved {
         case .openAICompatible(let p):
-            return OpenAICompatibleStreamClient.stream(parameters: p, conversation: conversation)
+            return OpenAICompatibleStreamClient.stream(
+                parameters: p,
+                conversation: conversation,
+                usageInfoContainer: usageInfoContainer,
+                toolsContainer: toolsContainer,
+                nativeToolCallsContainer: nativeToolCallsContainer
+            )
         case .anthropic(let p):
-            return AnthropicStreamClient.stream(parameters: p, conversation: conversation)
+            return AnthropicStreamClient.stream(
+                parameters: p,
+                conversation: conversation,
+                usageInfoContainer: usageInfoContainer,
+                toolsContainer: toolsContainer,
+                nativeToolCallsContainer: nativeToolCallsContainer
+            )
         case .lmStudioV1(let p):
-            return LMStudioV1StreamClient.stream(parameters: p, conversation: conversation)
+            return LMStudioV1StreamClient.stream(parameters: p, conversation: conversation, usageInfoContainer: usageInfoContainer)
         case .mlx(let p):
             return MLXStreamClient.stream(parameters: p, conversation: conversation)
         }
+    }
+
+    private static func telemetry(from usage: [String: Any]) -> MessageTelemetry {
+        let prompt = Int((usage["prompt_tokens"] as? NSNumber)?.intValue ?? 0)
+        let completion = Int((usage["completion_tokens"] as? NSNumber)?.intValue ?? 0)
+        let total = Int((usage["total_tokens"] as? NSNumber)?.intValue ?? prompt + completion)
+        // Estimate cost: rough $0.01/M input tokens, $0.03/M output tokens (varies by model)
+        let costUSD: Double? = {
+            guard let pricePerMillionInput = usage["input_cost_per_1m_tokens"] as? Double,
+                  let pricePerMillionOutput = usage["output_cost_per_1m_tokens"] as? Double else {
+                // Fallback: rough estimate based on total tokens
+                guard total > 0 else { return nil }
+                let inputRatio = Double(prompt) / Double(total)
+                let outputRatio = 1.0 - inputRatio
+                return (inputRatio * 0.01 + outputRatio * 0.03) * Double(total) / 1_000_000
+            }
+            return (Double(prompt) * pricePerMillionInput + Double(completion) * pricePerMillionOutput) / 1_000_000
+        }()
+        return MessageTelemetry(promptTokens: prompt, completionTokens: completion, totalTokens: total, estimatedCostUSD: costUSD)
     }
 
     private static func privacySettings(from snap: UserConfigSnapshot) -> PrivacyFilterSettings {
