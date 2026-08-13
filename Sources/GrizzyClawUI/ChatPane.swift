@@ -275,7 +275,8 @@ public struct ChatPane: View {
                             onEdit: msg.role == .user ? { startEditingMessage(msg) } : nil,
                             onRegenerate: msg.role == .assistant ? { regenerateAssistantMessage(msg) } : nil,
                             onBranch: (msg.role == .user || msg.role == .assistant) ? { branchFromMessage(msg) } : nil,
-                            onRunCodeBlock: msg.role == .assistant ? { lang, code in runCodeBlock(lang: lang, code: code) } : nil
+                            onRunCodeBlock: msg.role == .assistant ? { lang, code in runCodeBlock(lang: lang, code: code) } : nil,
+                            onA2UIAction: { prompt in sendComposerText(prompt) }
                         )
                         .frame(maxWidth: .infinity, alignment: msg.role == .user ? .trailing : .leading)
                     }
@@ -484,12 +485,8 @@ public struct ChatPane: View {
             showMentionPalette = false
             mentionReplaceRange = nil
             let afterSlash = String(trimmed.dropFirst()).trimmingCharacters(in: .whitespaces).lowercased()
-            let filtered = Self.allSlashCommands.filter { row in
-                let tail = String(row.cmd.dropFirst()).lowercased()
-                return afterSlash.isEmpty || tail.hasPrefix(afterSlash)
-            }
-            slashPaletteRows = filtered
-            showSlashPalette = !filtered.isEmpty
+            slashPaletteRows = ChatSlashCommands.filterCatalog(prefix: "/" + afterSlash)
+            showSlashPalette = !slashPaletteRows.isEmpty
             return
         }
 
@@ -556,76 +553,105 @@ public struct ChatPane: View {
     }
 
     private func executeSlashCommand(_ cmd: String) {
-        let key = cmd.lowercased()
         draft = ""
         hideComposerPalettes()
+        applySlashAction(ChatSlashCommands.resolve(cmd))
+    }
 
-        switch key {
-        case "/new":
+    private func sendComposerText(_ text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        session.send(
+            text: trimmed,
+            workspaceStore: workspaceStore,
+            configStore: configStore,
+            guiChatPrefs: guiChatPrefs,
+            selectedWorkspaceId: selectedWorkspaceId,
+            guiLlmOverride: guiChatPrefs.resolverLlmOverride()
+        )
+    }
+
+    private func applySlashAction(_ action: ChatSlashAction) {
+        switch action {
+        case .newChat, .clear:
             session.newChatArchivingPrevious(
                 selectedWorkspaceId: selectedWorkspaceId,
                 config: configStore.snapshot
             )
-        case "/export":
+        case .export:
             session.exportConversationViaPanel()
-        case "/clear":
-            session.newChatArchivingPrevious(
-                selectedWorkspaceId: selectedWorkspaceId,
-                config: configStore.snapshot
-            )
-        case "/simple":
-            session.setChatBannerInfo(
-                "Compact mode is stored as `compact_mode` in ~/.grizzyclaw/config.yaml. Reload config after editing (or restart the app)."
-            )
-        case "/strict":
-            session.setChatBannerInfo(
-                "Strict execution mode (`exec_strict_mode`) is applied when using the Python agent runtime; edit config.yaml for parity."
-            )
-        default:
-            if let msg = Self.slashMessagePayload[key] {
-                session.send(
-                    text: msg,
-                    workspaceStore: workspaceStore,
-                    configStore: configStore,
-                    guiChatPrefs: guiChatPrefs,
-                    selectedWorkspaceId: selectedWorkspaceId,
-                    guiLlmOverride: guiChatPrefs.resolverLlmOverride()
-                )
-            }
+        case .localHelp(let text):
+            session.setChatBannerInfo(text)
+        case .toggleCompact:
+            toggleYamlBool("compact_mode", banner: "Compact UI")
+        case .toggleStrict:
+            toggleYamlBool("exec_strict_mode", banner: "Strict command approval")
+        case .showModel:
+            session.setChatBannerInfo("Model: \(currentWorkspaceModel())")
+        case .setModel(let id):
+            patchWorkspaceConfig(["llm_model": .string(id)], banner: "Model set to \(id)")
+        case .showProvider:
+            session.setChatBannerInfo("Provider: \(currentWorkspaceProvider())")
+        case .setProvider(let id):
+            patchWorkspaceConfig(["llm_provider": .string(id)], banner: "Provider set to \(id)")
+        case .sendMessage(let text):
+            sendComposerText(text)
+        case .unknown(let cmd):
+            session.setChatBannerInfo("Unknown slash command \(cmd). Type /help.")
         }
     }
 
-    /// Python `ChatWidget._slash_commands` (cmd, label).
-    private static let allSlashCommands: [(cmd: String, label: String)] = [
-        ("/new", "New chat"),
-        ("/export", "Export conversation"),
-        ("/clear", "Clear conversation"),
-        ("/help", "What can you do?"),
-        ("/capabilities", "What can you do? (capabilities)"),
-        ("/tasks", "List scheduled tasks"),
-        ("/summary", "Summary of this chat"),
-        ("/remember", "Remember that…"),
-        ("/save", "Save to memory"),
-        ("/remind", "Remind me"),
-        ("/memory", "Show my memories"),
-        ("/forget", "Forget that"),
-        ("/schedule", "Schedule a task"),
-        ("/simple", "Toggle simple mode (minimal UI)"),
-        ("/strict", "Toggle strict mode (approve every command)"),
-    ]
+    private func toggleYamlBool(_ key: String, banner: String) {
+        let doc = ConfigYamlDocument()
+        let next = !doc.bool(key, default: false)
+        doc.set(key, value: next)
+        do {
+            try doc.save()
+            configStore.reload()
+            session.setChatBannerInfo("\(banner): \(next ? "on" : "off")")
+        } catch {
+            session.setChatBannerInfo(error.localizedDescription)
+        }
+    }
 
-    private static let slashMessagePayload: [String: String] = [
-        "/help": "What can you do?",
-        "/capabilities": "What can you do?",
-        "/tasks": "List my scheduled tasks",
-        "/summary": "Please provide a brief summary of our conversation so far. Keep it to a short paragraph.",
-        "/remember": "Remember that ",
-        "/save": "Save the last assistant message to memory.",
-        "/remind": "Remind me ",
-        "/memory": "What did I tell you about?",
-        "/forget": "Forget that ",
-        "/schedule": "I want to schedule a task or reminder. ",
-    ]
+    private func currentWorkspaceModel() -> String {
+        guard let id = selectedWorkspaceId,
+              let ws = workspaceStore.index?.workspaces.first(where: { $0.id == id })
+        else { return configStore.snapshot.defaultModel }
+        return ws.config?.string(forKey: "llm_model") ?? configStore.snapshot.defaultModel
+    }
+
+    private func currentWorkspaceProvider() -> String {
+        guard let id = selectedWorkspaceId,
+              let ws = workspaceStore.index?.workspaces.first(where: { $0.id == id })
+        else { return configStore.snapshot.defaultLlmProvider }
+        return ws.config?.string(forKey: "llm_provider") ?? configStore.snapshot.defaultLlmProvider
+    }
+
+    private func patchWorkspaceConfig(_ patch: [String: JSONValue], banner: String) {
+        guard let id = selectedWorkspaceId,
+              let ws = workspaceStore.index?.workspaces.first(where: { $0.id == id })
+        else {
+            session.setChatBannerInfo("Select a workspace first.")
+            return
+        }
+        do {
+            try workspaceStore.saveWorkspaceFullEditor(
+                id: id,
+                name: ws.name,
+                description: ws.description,
+                icon: ws.icon ?? "🤖",
+                color: ws.color ?? "#5B8DEF",
+                avatarPath: ws.avatarPath,
+                configPatch: patch
+            )
+            session.setChatBannerInfo(banner)
+        } catch {
+            session.setChatBannerInfo(error.localizedDescription)
+        }
+    }
+
+    private static let allSlashCommands: [(cmd: String, label: String)] = ChatSlashCommands.catalog
 
     private var focusBorderColor: Color {
         Color(red: 0.82, green: 0.82, blue: 0.84)

@@ -63,40 +63,48 @@ public struct GrizzyClawRootContentView: View {
                 syncChatSessionWorkspace()
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenWorkspacesWindow)) { _ in
-                openWindow(id: "workspaces")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.workspaces.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenMemoryWindow)) { _ in
-                openWindow(id: "memory")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.memory.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenSchedulerWindow)) { _ in
-                openWindow(id: "scheduler")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.scheduler.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenBrowserWindow)) { _ in
-                openWindow(id: "browser")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.browser.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenSessionsWindow)) { _ in
-                openWindow(id: "sessions")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.sessions.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenConversationHistoryWindow)) { _ in
-                openWindow(id: "conversationHistory")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.conversationHistory.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenUsageDashboardWindow)) { _ in
-                openWindow(id: "usage")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.usage.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenSwarmWindow)) { _ in
-                openWindow(id: "swarm")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.swarm.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenSubagentsWindow)) { _ in
-                openWindow(id: "subagents")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.subagents.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenWatchersWindow)) { _ in
-                openWindow(id: "watchers")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.watchers.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenPreferencesWindow)) { _ in
                 openWindow(id: "preferences")
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenTriggersWindow)) { _ in
-                openWindow(id: "triggers")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.watchers.rawValue)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .grizzyRevealMainWindow)) { _ in
+                AppActivationPolicy.enter()
+                if let window = NSApp.windows.first(where: { $0.title.contains("Grizzy") || $0.isMainWindow || $0.isKeyWindow })
+                    ?? NSApp.windows.first
+                {
+                    window.makeKeyAndOrderFront(nil)
+                }
             }
     }
 
@@ -112,36 +120,6 @@ public struct GrizzyClawRootContentView: View {
             guiChatPrefs: session.guiChatPrefs,
             selectedWorkspaceId: $session.selectedWorkspaceId,
             visualCanvasWindowOpen: $session.visualCanvasWindowOpen,
-            openWorkspacesWindow: {
-                openWindow(id: "workspaces")
-            },
-            openMemoryWindow: {
-                openWindow(id: "memory")
-            },
-            openSchedulerWindow: {
-                openWindow(id: "scheduler")
-            },
-            openBrowserWindow: {
-                openWindow(id: "browser")
-            },
-            openSessionsWindow: {
-                openWindow(id: "sessions")
-            },
-            openConversationHistoryWindow: {
-                openWindow(id: "conversationHistory")
-            },
-            openUsageDashboardWindow: {
-                openWindow(id: "usage")
-            },
-            openSwarmWindow: {
-                openWindow(id: "swarm")
-            },
-            openSubagentsWindow: {
-                openWindow(id: "subagents")
-            },
-            openWatchersWindow: {
-                openWindow(id: "watchers")
-            },
             openPreferencesWindow: {
                 openWindow(id: "preferences")
             }

@@ -61,6 +61,10 @@ public struct UserConfigSnapshot: Sendable, Equatable {
     public var mcpServersFile: String
     /// Optional path to `skill_marketplace.json`; empty = use `~/.grizzyclaw/skill_marketplace.json` or built-in defaults (Python `skill_marketplace_path`).
     public var skillMarketplacePath: String
+    /// Optional remote marketplace catalog URL (`skill_marketplace_url`) — JSON array with optional ratings.
+    public var skillMarketplaceUrl: String
+    /// AWS region for Bedrock OpenAI-compat / SigV4 (`bedrock_region`). Empty = `us-east-1` when keys are set.
+    public var bedrockRegion: String
     /// Global ClawHub defaults used when a workspace/agent does not override `enabled_skills`.
     public var enabledSkills: [String]
 
@@ -132,6 +136,8 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         customProviderModel: "",
         mcpServersFile: "~/.grizzyclaw/grizzyclaw.json",
         skillMarketplacePath: "",
+        skillMarketplaceUrl: "",
+        bedrockRegion: "",
         enabledSkills: [],
         hasOpenaiApiKey: false,
         hasAnthropicApiKey: false,
@@ -188,6 +194,8 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             customProviderModel: e.customProviderModel,
             mcpServersFile: e.mcpServersFile,
             skillMarketplacePath: e.skillMarketplacePath,
+            skillMarketplaceUrl: e.skillMarketplaceUrl,
+            bedrockRegion: e.bedrockRegion,
             enabledSkills: e.enabledSkills,
             hasOpenaiApiKey: false,
             hasAnthropicApiKey: false,
@@ -242,6 +250,8 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         customProviderModel: String,
         mcpServersFile: String,
         skillMarketplacePath: String,
+        skillMarketplaceUrl: String = "",
+        bedrockRegion: String = "",
         enabledSkills: [String],
         hasOpenaiApiKey: Bool,
         hasAnthropicApiKey: Bool,
@@ -293,6 +303,8 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         self.customProviderModel = customProviderModel
         self.mcpServersFile = mcpServersFile
         self.skillMarketplacePath = skillMarketplacePath
+        self.skillMarketplaceUrl = skillMarketplaceUrl
+        self.bedrockRegion = bedrockRegion
         self.enabledSkills = enabledSkills
         self.hasOpenaiApiKey = hasOpenaiApiKey
         self.hasAnthropicApiKey = hasAnthropicApiKey
@@ -377,6 +389,8 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             customProviderModel: str("custom_provider_model", ""),
             mcpServersFile: str("mcp_servers_file", "~/.grizzyclaw/grizzyclaw.json"),
             skillMarketplacePath: str("skill_marketplace_path", ""),
+            skillMarketplaceUrl: str("skill_marketplace_url", ""),
+            bedrockRegion: str("bedrock_region", ""),
             enabledSkills: Self.coerceStringArray(dict["enabled_skills"]),
             hasOpenaiApiKey: hasSecret("openai_api_key"),
             hasAnthropicApiKey: hasSecret("anthropic_api_key"),

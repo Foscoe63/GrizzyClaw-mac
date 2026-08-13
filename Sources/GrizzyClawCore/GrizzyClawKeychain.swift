@@ -21,6 +21,10 @@ public enum GrizzyClawKeychain {
         case bedrockApiKey = "bedrock_api_key"
         case xaiApiKey = "xai_api_key"
         case deepseekApiKey = "deepseek_api_key"
+        case awsAccessKeyId = "aws_access_key_id"
+        case awsSecretAccessKey = "aws_secret_access_key"
+        case awsSessionToken = "aws_session_token"
+        case skillMarketplaceToken = "skill_marketplace_token"
     }
 
     /// Returns a non-empty UTF-8 string, or `nil` if missing / unreadable.

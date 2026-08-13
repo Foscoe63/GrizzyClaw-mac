@@ -97,6 +97,8 @@ struct MessageBubbleView: View {
     var onBranch: (() -> Void)? = nil
     /// Run a fenced code block inline (assistant messages only).
     var onRunCodeBlock: ((String, String) -> Void)? = nil
+    /// A2UI button/form submit → send a follow-up user message.
+    var onA2UIAction: ((String) -> Void)? = nil
 
     @State private var previewArtifact: ChatArtifact?
 
@@ -160,7 +162,7 @@ struct MessageBubbleView: View {
             }
             .frame(maxWidth: 750, alignment: isUser ? .trailing : .leading)
             .sheet(item: $previewArtifact) { artifact in
-                ArtifactPreviewSheet(artifact: artifact)
+                ArtifactPreviewSheet(artifact: artifact, onA2UIAction: onA2UIAction)
             }
 
             if !isUser { Spacer(minLength: 0) }

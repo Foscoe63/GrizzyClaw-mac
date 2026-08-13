@@ -91,14 +91,24 @@ private final class GrizzyClawHTTP1Router: ChannelInboundHandler, RemovableChann
 
         let query = Self.parseQuery(head.uri)
         let bodyData = bodyBuffer.readableBytes > 0 ? Data(bodyBuffer.readableBytesView) : nil
-        let response = GrizzyClawControlAPI.handle(
-            ControlHTTPRequest(
-                method: head.method.rawValue,
-                path: path,
-                query: query,
-                body: bodyData
-            )
+        let request = ControlHTTPRequest(
+            method: head.method.rawValue,
+            path: path,
+            query: query,
+            body: bodyData
         )
+        if head.method == .POST, path == "/v1/chat" {
+            let channel = context.channel
+            let loop = context.eventLoop
+            Task {
+                let response = await GrizzyClawControlAPI.handleAsync(request)
+                loop.execute {
+                    Self.write(response: response, to: channel)
+                }
+            }
+            return
+        }
+        let response = GrizzyClawControlAPI.handle(request)
         respondAPI(response: response, context: context)
     }
 
@@ -118,17 +128,21 @@ private final class GrizzyClawHTTP1Router: ChannelInboundHandler, RemovableChann
     }
 
     private func respondAPI(response: ControlHTTPResponse, context: ChannelHandlerContext) {
+        Self.write(response: response, to: context.channel)
+    }
+
+    private static func write(response: ControlHTTPResponse, to channel: Channel) {
         let status = HTTPResponseStatus(statusCode: response.status)
         var headers = HTTPHeaders()
         headers.add(name: "Content-Type", value: response.contentType)
         let data = Data(response.body.utf8)
         headers.add(name: "Content-Length", value: "\(data.count)")
         let head = HTTPResponseHead(version: .http1_1, status: status, headers: headers)
-        context.write(wrapOutboundOut(.head(head)), promise: nil)
-        var buf = context.channel.allocator.buffer(capacity: data.count)
+        channel.write(HTTPServerResponsePart.head(head), promise: nil)
+        var buf = channel.allocator.buffer(capacity: data.count)
         buf.writeBytes(data)
-        context.write(wrapOutboundOut(.body(.byteBuffer(buf))), promise: nil)
-        context.writeAndFlush(wrapOutboundOut(.end(nil)), promise: nil)
+        channel.write(HTTPServerResponsePart.body(.byteBuffer(buf)), promise: nil)
+        channel.writeAndFlush(HTTPServerResponsePart.end(nil), promise: nil)
     }
 
     private func respondJSON(context: ChannelHandlerContext, status: HTTPResponseStatus, string: String) {

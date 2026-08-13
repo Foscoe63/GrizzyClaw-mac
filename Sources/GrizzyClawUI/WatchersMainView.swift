@@ -2,7 +2,7 @@ import AppKit
 import GrizzyClawCore
 import SwiftUI
 
-/// CRUD for `~/.grizzyclaw/watchers/*.json` (parity with Python **Watchers** dialog).
+/// CRUD for watchers JSON in the app data folder.
 struct WatchersMainView: View {
     @ObservedObject var store: WatcherStore
     @ObservedObject var workspaceStore: WorkspaceStore
@@ -40,7 +40,7 @@ struct WatchersMainView: View {
                                 .foregroundStyle(.secondary)
                             Text("No watchers yet")
                                 .font(.headline)
-                            Text("Create one with + or add JSON files under ~/.grizzyclaw/watchers/.")
+                            Text("Create one with + or add JSON files in the Watchers folder.")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
@@ -75,7 +75,7 @@ struct WatchersMainView: View {
                     } label: {
                         Label("Reload", systemImage: "arrow.clockwise")
                     }
-                    .help("Reload ~/.grizzyclaw/watchers/")
+                    .help("Reload watchers from the app data folder")
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
@@ -139,7 +139,7 @@ struct WatchersMainView: View {
                 .foregroundStyle(.secondary)
             Text("Select a watcher")
                 .font(.headline)
-            Text("Create one with + or pick a row. Files are stored next to the Python app under ~/.grizzyclaw/watchers/.")
+            Text("Create one with + or pick a row. Files are stored in the app Watchers folder.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

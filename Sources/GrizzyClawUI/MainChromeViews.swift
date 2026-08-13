@@ -54,6 +54,18 @@ enum SidebarNav: String, CaseIterable, Identifiable {
         case .settings: return "Settings"
         }
     }
+
+    /// Chat-first chrome: only Chat + Settings stay in the primary list.
+    static var primaryCases: [SidebarNav] { [.chat, .settings] }
+
+    /// Tools that open the in-window inspector (not separate windows).
+    static var moreCases: [SidebarNav] {
+        allCases.filter { !primaryCases.contains($0) }
+    }
+
+    var opensInspector: Bool {
+        self != .chat && self != .settings
+    }
 }
 
 /// Left column: logo, MENU, nav pills, workspace list, status — ~240pt like Python.
@@ -61,10 +73,9 @@ struct GrizzyClawSidebarChrome: View {
     @Environment(\.colorScheme) private var colorScheme
 
     @Binding var selectedNav: SidebarNav
+    @State private var moreExpanded = false
     @ObservedObject var workspaceStore: WorkspaceStore
     @Binding var selectedWorkspaceId: String?
-    /// Opens the dedicated Workspaces window (Python “Workspaces” dialog).
-    var openWorkspacesWindow: () -> Void
     /// `config.yaml` `theme` — drives sidebar chrome for named palettes (Nord, Dracula, …).
     var themeName: String
 
@@ -99,9 +110,22 @@ struct GrizzyClawSidebarChrome: View {
                 VStack(spacing: 0) {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 4) {
-                            ForEach(SidebarNav.allCases) { nav in
+                            ForEach(SidebarNav.primaryCases) { nav in
                                 sidebarNavButton(nav)
                             }
+                            DisclosureGroup(isExpanded: Binding(
+                                get: { moreExpanded || SidebarNav.moreCases.contains(selectedNav) },
+                                set: { moreExpanded = $0 }
+                            )) {
+                                ForEach(SidebarNav.moreCases) { nav in
+                                    sidebarNavButton(nav)
+                                }
+                            } label: {
+                                Text("More")
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(.secondary)
+                            }
+                            .padding(.top, 4)
                         }
                         .padding(.horizontal, 12)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -259,7 +283,7 @@ struct GrizzyClawSidebarChrome: View {
             Button("Workspace settings…") {
                 selectedWorkspaceId = ws.id
                 workspaceStore.persistActiveWorkspace(id: ws.id)
-                openWorkspacesWindow()
+                selectedNav = .workspaces
             }
         }
     }
@@ -392,16 +416,6 @@ public struct GrizzyClawMainShell: View {
     @Binding var selectedWorkspaceId: String?
     /// Bound to `GrizzyClawSession.visualCanvasWindowOpen`; drives the separate Visual Canvas window.
     @Binding var visualCanvasWindowOpen: Bool
-    var openWorkspacesWindow: () -> Void
-    var openMemoryWindow: () -> Void
-    var openSchedulerWindow: () -> Void
-    var openBrowserWindow: () -> Void
-    var openSessionsWindow: () -> Void
-    var openConversationHistoryWindow: () -> Void
-    var openUsageDashboardWindow: () -> Void
-    var openSwarmWindow: () -> Void
-    var openSubagentsWindow: () -> Void
-    var openWatchersWindow: () -> Void
     var openPreferencesWindow: () -> Void
 
     @State private var selectedNav: SidebarNav = .chat
@@ -418,16 +432,6 @@ public struct GrizzyClawMainShell: View {
         guiChatPrefs: GuiChatPrefsStore,
         selectedWorkspaceId: Binding<String?>,
         visualCanvasWindowOpen: Binding<Bool>,
-        openWorkspacesWindow: @escaping () -> Void,
-        openMemoryWindow: @escaping () -> Void,
-        openSchedulerWindow: @escaping () -> Void,
-        openBrowserWindow: @escaping () -> Void,
-        openSessionsWindow: @escaping () -> Void,
-        openConversationHistoryWindow: @escaping () -> Void,
-        openUsageDashboardWindow: @escaping () -> Void,
-        openSwarmWindow: @escaping () -> Void,
-        openSubagentsWindow: @escaping () -> Void,
-        openWatchersWindow: @escaping () -> Void,
         openPreferencesWindow: @escaping () -> Void
     ) {
         self.workspaceStore = workspaceStore
@@ -440,16 +444,6 @@ public struct GrizzyClawMainShell: View {
         self.guiChatPrefs = guiChatPrefs
         self._selectedWorkspaceId = selectedWorkspaceId
         self._visualCanvasWindowOpen = visualCanvasWindowOpen
-        self.openWorkspacesWindow = openWorkspacesWindow
-        self.openMemoryWindow = openMemoryWindow
-        self.openSchedulerWindow = openSchedulerWindow
-        self.openBrowserWindow = openBrowserWindow
-        self.openSessionsWindow = openSessionsWindow
-        self.openConversationHistoryWindow = openConversationHistoryWindow
-        self.openUsageDashboardWindow = openUsageDashboardWindow
-        self.openSwarmWindow = openSwarmWindow
-        self.openSubagentsWindow = openSubagentsWindow
-        self.openWatchersWindow = openWatchersWindow
         self.openPreferencesWindow = openPreferencesWindow
     }
 
@@ -471,7 +465,6 @@ public struct GrizzyClawMainShell: View {
                             selectedNav: $selectedNav,
                             workspaceStore: workspaceStore,
                             selectedWorkspaceId: $selectedWorkspaceId,
-                            openWorkspacesWindow: openWorkspacesWindow,
                             themeName: configStore.snapshot.theme
                         )
 
@@ -496,20 +489,50 @@ public struct GrizzyClawMainShell: View {
             sidebarVisible.toggle()
         }
         .onChange(of: selectedNav) { _, new in
+            if new == .settings {
+                openPreferencesWindow()
+                selectedNav = .chat
+                return
+            }
             switch new {
             case .scheduler:
                 scheduledTasksStore.reload()
             case .watchers:
                 workspaceStore.reload()
                 watcherStore.reload()
-            case .workspaces, .memory, .browser, .sessions, .conversationHistory, .usage, .swarm, .subagents, .settings, .chat:
+            default:
                 break
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .grizzySelectMainNav)) { note in
+            if let raw = note.object as? String, let nav = SidebarNav(rawValue: raw) {
+                selectedNav = nav
+            }
+        }
+        .inspector(isPresented: inspectorPresented) {
+            inspectorContent
+                .inspectorColumnWidth(min: 360, ideal: 420, max: 640)
+        }
+    }
+
+    private var inspectorPresented: Binding<Bool> {
+        Binding(
+            get: { selectedNav.opensInspector },
+            set: { if !$0 { selectedNav = .chat } }
+        )
     }
 
     private var mainDetailColumn: some View {
-        detailContent
+        ChatPane(
+            session: chatSession,
+            workspaceStore: workspaceStore,
+            configStore: configStore,
+            guiChatPrefs: guiChatPrefs,
+            canvasModel: visualCanvas,
+            statusBarStore: statusBarStore,
+            canvasPanelVisible: $visualCanvasWindowOpen,
+            selectedWorkspaceId: selectedWorkspaceId
+        )
             .frame(minWidth: 600, minHeight: 480)
             .toolbar {
                 ToolbarItem(placement: .navigation) {
@@ -520,23 +543,26 @@ public struct GrizzyClawMainShell: View {
                     }
                     .help(sidebarVisible ? "Hide sidebar (⌃⌘S)" : "Show sidebar (⌃⌘S)")
                 }
+                ToolbarItem(placement: .automatic) {
+                    Button {
+                        if selectedNav.opensInspector {
+                            selectedNav = .chat
+                        } else {
+                            selectedNav = .memory
+                        }
+                    } label: {
+                        Image(systemName: "sidebar.right")
+                    }
+                    .help(selectedNav.opensInspector ? "Hide inspector" : "Show inspector")
+                }
             }
     }
 
     @ViewBuilder
-    private var detailContent: some View {
+    private var inspectorContent: some View {
         switch selectedNav {
-        case .chat:
-            ChatPane(
-                session: chatSession,
-                workspaceStore: workspaceStore,
-                configStore: configStore,
-                guiChatPrefs: guiChatPrefs,
-                canvasModel: visualCanvas,
-                statusBarStore: statusBarStore,
-                canvasPanelVisible: $visualCanvasWindowOpen,
-                selectedWorkspaceId: selectedWorkspaceId
-            )
+        case .chat, .settings:
+            EmptyView()
         case .workspaces:
             WorkspacesMainView(
                 workspaceStore: workspaceStore,
@@ -584,12 +610,6 @@ public struct GrizzyClawMainShell: View {
             )
         case .watchers:
             WatchersMainView(store: watcherStore, workspaceStore: workspaceStore)
-        case .settings:
-            PreferencesMainView(
-                configStore: configStore,
-                workspaceStore: workspaceStore,
-                guiChatPrefs: guiChatPrefs
-            )
         }
     }
 }

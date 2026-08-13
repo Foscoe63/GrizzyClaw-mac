@@ -72,9 +72,10 @@ public enum NativeToolNaming {
 public enum ProviderNativeTools {
     public static func supports(_ resolved: ResolvedLLMStreamRequest) -> Bool {
         switch resolved {
-        case .openAICompatible(let p):
-            return p.providerId.lowercased() != "ollama"
-        case .anthropic:
+        case .openAICompatible:
+            // Ollama `/v1/chat/completions` accepts OpenAI-style `tools` (native function calling).
+            return true
+        case .anthropic, .bedrockConverse:
             return true
         case .mlx:
             return true

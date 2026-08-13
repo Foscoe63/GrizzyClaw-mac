@@ -1,0 +1,16 @@
+// Shared Xcode settings: C++17 for mlx-swift Metal + App Store hardening.
+CLANG_CXX_LANGUAGE_STANDARD = c++17
+OTHER_CPLUSPLUSFLAGS = $(inherited) -std=c++17 -Wno-c++17-extensions
+MTL_COMPILER_FLAGS = -std=c++17 -Wno-c++17-extensions
+ENABLE_HARDENED_RUNTIME = YES
+CODE_SIGN_ENTITLEMENTS = GrizzyClawMac.entitlements
+STRIP_INSTALLED_PRODUCT = YES
+COPY_PHASE_STRIP = NO
+DEAD_CODE_STRIPPING = YES
+ENABLE_ONLY_ACTIVE_RESOURCES = YES
+ASSETCATALOG_COMPILER_OPTIMIZATION = space
+INFOPLIST_KEY_NSCalendarsUsageDescription = GrizzyClaw can create and read calendar events when you ask it to.
+INFOPLIST_KEY_NSContactsUsageDescription = GrizzyClaw can look up contacts when you ask it to.
+INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = GrizzyClaw transcribes your speech into chat messages.
+INFOPLIST_KEY_NSMicrophoneUsageDescription = GrizzyClaw uses the microphone for voice input in chat.
+INFOPLIST_KEY_NSLocalNetworkUsageDescription = GrizzyClaw connects to LLM and tool servers on your network (for example LM Studio, Ollama, or MCP on another computer).

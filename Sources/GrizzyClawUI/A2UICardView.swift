@@ -3,6 +3,7 @@ import SwiftUI
 
 struct A2UICardStack: View {
     let json: String
+    var onAction: ((String) -> Void)? = nil
 
     var body: some View {
         let nodes = A2UIDocument.parse(json)
@@ -17,7 +18,7 @@ struct A2UICardStack: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 10) {
                     ForEach(nodes) { node in
-                        A2UINodeView(node: node)
+                        A2UINodeView(node: node, onAction: onAction)
                     }
                 }
                 .padding(4)
@@ -28,6 +29,8 @@ struct A2UICardStack: View {
 
 struct A2UINodeView: View {
     let node: A2UINode
+    var onAction: ((String) -> Void)? = nil
+    @State private var fieldValues: [String: String] = [:]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -38,10 +41,18 @@ struct A2UINodeView: View {
                 Text(body).font(.subheadline).foregroundStyle(.secondary)
             }
             content
+            if !node.actions.isEmpty || !node.fields.isEmpty {
+                interactive
+            }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 10))
+        .onAppear {
+            if fieldValues.isEmpty {
+                fieldValues = Dictionary(uniqueKeysWithValues: node.fields.map { ($0.name, $0.value) })
+            }
+        }
     }
 
     @ViewBuilder
@@ -87,15 +98,119 @@ struct A2UINodeView: View {
         case .chart:
             A2UIBarChart(values: node.chartValues)
                 .frame(height: 80)
-        case .grid:
+        case .grid, .canvas, .surface:
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 8)], spacing: 8) {
                 ForEach(node.children) { child in
-                    A2UINodeView(node: child)
+                    A2UINodeView(node: child, onAction: onAction)
                 }
             }
-        case .card, .text, .unknown:
+        case .row:
+            HStack(alignment: .top, spacing: 8) {
+                ForEach(node.children) { child in
+                    A2UINodeView(node: child, onAction: onAction)
+                }
+            }
+        case .column:
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(node.children) { child in
+                    A2UINodeView(node: child, onAction: onAction)
+                }
+            }
+        case .tabs:
+            TabView {
+                ForEach(Array(node.children.enumerated()), id: \.element.id) { index, child in
+                    A2UINodeView(node: child, onAction: onAction)
+                        .tabItem { Text(child.title ?? "Tab \(index + 1)") }
+                }
+            }
+            .frame(minHeight: 180)
+        case .image:
+            if let raw = node.imageURL, let url = URL(string: raw) {
+                AsyncImage(url: url) { phase in
+                    switch phase {
+                    case .success(let image):
+                        image.resizable().scaledToFit().frame(maxHeight: 180)
+                    case .failure:
+                        Text(raw).font(.caption).foregroundStyle(.secondary)
+                    default:
+                        ProgressView()
+                    }
+                }
+            }
+        case .card, .text, .unknown, .button, .form, .input, .checkbox, .slider, .choice, .datetime:
             EmptyView()
         }
+    }
+
+    @ViewBuilder
+    private var interactive: some View {
+        if !node.fields.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(node.fields, id: \.name) { field in
+                    fieldControl(field)
+                }
+            }
+        }
+        if !node.actions.isEmpty {
+            HStack {
+                ForEach(node.actions, id: \.id) { action in
+                    Button(action.label) {
+                        onAction?(composedPrompt(for: action))
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func fieldControl(_ field: A2UIField) -> some View {
+        switch field.fieldKind {
+        case "checkbox", "toggle", "bool":
+            Toggle(field.label, isOn: Binding(
+                get: { ["1", "true", "yes", "on"].contains((fieldValues[field.name] ?? field.value).lowercased()) },
+                set: { fieldValues[field.name] = $0 ? "true" : "false" }
+            ))
+        case "slider", "range":
+            VStack(alignment: .leading, spacing: 4) {
+                Text(field.label).font(.caption)
+                Slider(
+                    value: Binding(
+                        get: { Double(fieldValues[field.name] ?? field.value) ?? field.min },
+                        set: { fieldValues[field.name] = String($0) }
+                    ),
+                    in: field.min...max(field.max, field.min + 0.001)
+                )
+            }
+        case "choice", "select", "picker":
+            Picker(field.label, selection: binding(for: field.name)) {
+                ForEach(field.choices.isEmpty ? [field.value] : field.choices, id: \.self) { choice in
+                    Text(choice).tag(choice)
+                }
+            }
+            .pickerStyle(.menu)
+        case "datetime", "date":
+            TextField(field.placeholder.isEmpty ? "YYYY-MM-DD" : field.placeholder, text: binding(for: field.name))
+                .textFieldStyle(.roundedBorder)
+        default:
+            TextField(field.placeholder.isEmpty ? field.label : field.placeholder, text: binding(for: field.name))
+                .textFieldStyle(.roundedBorder)
+        }
+    }
+
+    private func binding(for name: String) -> Binding<String> {
+        Binding(
+            get: { fieldValues[name] ?? "" },
+            set: { fieldValues[name] = $0 }
+        )
+    }
+
+    private func composedPrompt(for action: A2UIAction) -> String {
+        if node.fields.isEmpty { return action.prompt }
+        let filled = node.fields.map { field in
+            "\(field.label): \(fieldValues[field.name] ?? field.value)"
+        }.joined(separator: "\n")
+        return "\(action.prompt)\n\(filled)"
     }
 }
 

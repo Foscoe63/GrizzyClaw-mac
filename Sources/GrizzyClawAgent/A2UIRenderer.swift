@@ -32,6 +32,8 @@ public enum A2UIRenderer: Sendable {
             .a2ui-metric-value { font-size: 18px; font-weight: 600; }
             .a2ui-chart { display: flex; align-items: flex-end; gap: 4px; height: 80px; }
             .a2ui-bar { background: #0a7aff; min-width: 10px; border-radius: 3px 3px 0 0; }
+            .a2ui-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+            .a2ui-btn { background: #0a7aff; color: white; border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; }
             .fallback { font-family: monospace; font-size: 11px; white-space: pre-wrap; opacity: 0.75; }
           </style>
         </head>
@@ -97,6 +99,27 @@ public enum A2UIRenderer: Sendable {
                   el.appendChild(lab); el.appendChild(val); wrap.appendChild(el);
                 });
                 card.appendChild(wrap);
+              } else if (type === "button" || type === "form" || type === "input" || type === "canvas") {
+                const actions = item.actions || item.buttons || (item.prompt ? [{ label: item.label || item.title || "Continue", prompt: item.prompt }] : []);
+                if (Array.isArray(item.fields)) {
+                  item.fields.forEach((f) => {
+                    const lab = document.createElement("div"); lab.className = "a2ui-body";
+                    lab.textContent = (f.label || f.name || "") + (f.value ? ": " + f.value : "");
+                    card.appendChild(lab);
+                  });
+                }
+                const wrap = document.createElement("div"); wrap.className = "a2ui-actions";
+                (actions || []).forEach((a) => {
+                  const btn = document.createElement("button"); btn.className = "a2ui-btn";
+                  btn.textContent = a.label || a.title || a.prompt || "Action";
+                  wrap.appendChild(btn);
+                });
+                if (wrap.childNodes.length) card.appendChild(wrap);
+                if (item.children || item.cards) {
+                  const grid = document.createElement("div"); grid.className = "a2ui-grid";
+                  (item.children || item.cards || []).forEach((child) => grid.appendChild(render(child)));
+                  card.appendChild(grid);
+                }
               } else if (type === "grid" || item.children || item.cards) {
                 const grid = document.createElement("div"); grid.className = "a2ui-grid";
                 (item.children || item.cards || []).forEach((child) => grid.appendChild(render(child)));

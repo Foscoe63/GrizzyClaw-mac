@@ -79,6 +79,9 @@ let package = Package(
                 .product(name: "Tokenizers", package: "swift-transformers"),
             ],
             path: "Sources/GrizzyClawMLX",
+            cxxSettings: [
+                .unsafeFlags(["-std=c++17", "-Wno-c++17-extensions"]),
+            ],
             swiftSettings: [
                 .unsafeFlags(["-strict-concurrency=minimal"]),
             ]
@@ -146,5 +149,7 @@ let package = Package(
                 .unsafeFlags(["-strict-concurrency=minimal"]),
             ]
         ),
-    ]
+    ],
+    cLanguageStandard: .gnu17,
+    cxxLanguageStandard: .cxx17
 )

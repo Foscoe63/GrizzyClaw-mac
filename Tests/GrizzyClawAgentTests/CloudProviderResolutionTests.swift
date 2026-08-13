@@ -69,6 +69,43 @@ final class CloudProviderResolutionTests: XCTestCase {
         XCTAssertTrue(dp.chatCompletionsURL.absoluteString.contains("deepseek.com"))
     }
 
+    func testBedrockRegionalBearerURL() throws {
+        var secrets = UserConfigSecrets.empty
+        secrets.bedrockApiKey = "bedrock-key"
+        var user = UserConfigSnapshot.empty
+        user.bedrockRegion = "us-west-2"
+        let resolved = try ChatParameterResolver.resolve(
+            user: user,
+            routing: .default,
+            secrets: secrets,
+            workspace: workspace(provider: "bedrock", model: "anthropic.claude-sonnet-4-20250514-v1:0")
+        )
+        guard case .bedrockConverse(let p) = resolved else { return XCTFail("bedrock") }
+        XCTAssertEqual(p.region, "us-west-2")
+        XCTAssertEqual(p.apiKey, "bedrock-key")
+        XCTAssertTrue(p.converseStreamURL.absoluteString.contains("bedrock-runtime.us-west-2.amazonaws.com"))
+        XCTAssertTrue(p.converseStreamURL.absoluteString.contains("/converse-stream"))
+    }
+
+    func testBedrockSigV4WithoutBearer() throws {
+        var secrets = UserConfigSecrets.empty
+        secrets.awsAccessKeyId = "AKIATEST"
+        secrets.awsSecretAccessKey = "secret"
+        var user = UserConfigSnapshot.empty
+        user.bedrockRegion = "us-east-1"
+        let resolved = try ChatParameterResolver.resolve(
+            user: user,
+            routing: .default,
+            secrets: secrets,
+            workspace: workspace(provider: "bedrock", model: "anthropic.claude-sonnet-4-20250514-v1:0")
+        )
+        guard case .bedrockConverse(let p) = resolved else { return XCTFail("bedrock sigv4") }
+        XCTAssertNil(p.apiKey)
+        XCTAssertEqual(p.awsSigV4?.accessKeyId, "AKIATEST")
+        XCTAssertEqual(p.awsSigV4?.region, "us-east-1")
+        XCTAssertEqual(p.awsSigV4?.service, "bedrock")
+    }
+
     func testAzureRequiresURL() {
         var secrets = UserConfigSecrets.empty
         secrets.azureOpenaiApiKey = "az"

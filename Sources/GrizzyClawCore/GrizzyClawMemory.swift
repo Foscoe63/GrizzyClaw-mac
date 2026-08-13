@@ -207,6 +207,7 @@ public enum HybridMemoryStore {
         optionalBindText(stmt, 18, iso8601String(fact.updatedAt))
 
         _ = sqlite3_step(stmt)
+        upsertFTS(db: db, fact: fact)
     }
 
     public static func listFacts(
@@ -302,6 +303,10 @@ public enum HybridMemoryStore {
         defer { sqlite3_close(db) }
         _ = try ensureSchema(db: db)
 
+        if let fts = try? searchFTS(userId: userId, query: query, db: db, limit: limit, layer: layer), !fts.isEmpty {
+            return fts
+        }
+
         let pattern = "%" + query.replacingOccurrences(of: "\"", with: "\"") + "%"
         var args: [Any] = [userId, pattern, pattern]
         var whereSQL = "user_id = ? AND (content LIKE ? OR context LIKE ?)"
@@ -365,6 +370,7 @@ public enum HybridMemoryStore {
         defer { sqlite3_finalize(stmt) }
         bindText(stmt, 1, id)
         guard sqlite3_step(stmt) == SQLITE_DONE else { return false }
+        sqlite3_exec(db, "DELETE FROM memory_hybrid_fts WHERE fact_id = '\(id.replacingOccurrences(of: "'", with: "''"))';", nil, nil, nil)
         return sqlite3_changes(db) > 0
     }
 
@@ -389,10 +395,67 @@ public enum HybridMemoryStore {
 
     fileprivate static func ensureSchema(db: OpaquePointer) throws {
         let names = try fetchTableNames(db: db)
-        guard let names, names.contains(tableName) else {
+        if names == nil || !(names?.contains(tableName) ?? false) {
             sqlite3_exec(db, createTableSQL, nil, nil, nil)
             sqlite3_exec(db, createIndexesSQL, nil, nil, nil)
-            return
+        }
+        sqlite3_exec(
+            db,
+            """
+            CREATE VIRTUAL TABLE IF NOT EXISTS memory_hybrid_fts USING fts5(
+                fact_id UNINDEXED,
+                content,
+                context
+            );
+            """,
+            nil, nil, nil
+        )
+    }
+
+    private static func upsertFTS(db: OpaquePointer, fact: MemoryFact) {
+        let safeId = fact.id.replacingOccurrences(of: "'", with: "''")
+        sqlite3_exec(db, "DELETE FROM memory_hybrid_fts WHERE fact_id = '\(safeId)';", nil, nil, nil)
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(
+            db,
+            "INSERT INTO memory_hybrid_fts(fact_id, content, context) VALUES (?, ?, ?)",
+            -1,
+            &stmt,
+            nil
+        ) == SQLITE_OK, let stmt else { return }
+        defer { sqlite3_finalize(stmt) }
+        bindText(stmt, 1, fact.id)
+        bindText(stmt, 2, fact.content)
+        optionalBindText(stmt, 3, fact.context)
+        _ = sqlite3_step(stmt)
+    }
+
+    private static func searchFTS(
+        userId: String,
+        query searchText: String,
+        db: OpaquePointer,
+        limit: Int,
+        layer: MemoryLayer?
+    ) throws -> [MemorySearchResult] {
+        guard let match = MemoryHybridSearch.ftsQuery(from: searchText) else { return [] }
+        var sql = """
+            SELECT m.id, m.user_id, m.content, m.context, m.layer, m.category, m.workspace_id,
+                   m.tags, m.salience_score, m.source_session_id, m.source_message_id, m.pinned_at,
+                   m.identity_key, m.expires_at, m.last_accessed_at, m.access_count, m.created_at, m.updated_at
+            FROM memory_hybrid_fts f
+            JOIN \(tableName) m ON m.id = f.fact_id
+            WHERE m.user_id = ? AND f MATCH ?
+            """
+        var args: [Any] = [userId, match]
+        if let layer {
+            sql += " AND m.layer = ?"
+            args.append(layer.rawValue)
+        }
+        sql += " LIMIT ?"
+        args.append(limit)
+        let facts = try Self.query(db: db, sql: sql, args: args)
+        return facts.enumerated().map { index, fact in
+            MemorySearchResult(fact: fact, score: 1.0 / Double(index + 1), matchReason: "fts")
         }
     }
 

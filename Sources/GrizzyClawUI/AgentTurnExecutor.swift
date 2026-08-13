@@ -222,7 +222,7 @@ public enum AgentTurnExecutor {
                 options.toolGating?.isToolOn(server: srv, tool: tool) ?? true
             }
             switch resolved {
-            case .openAICompatible, .mlx, .lmStudioV1:
+            case .openAICompatible, .mlx, .lmStudioV1, .bedrockConverse:
                 return ProviderNativeTools.openAITools(from: filtered, toolEnabled: enabled)
             case .anthropic:
                 return ProviderNativeTools.anthropicTools(from: filtered, toolEnabled: enabled)
@@ -737,6 +737,14 @@ public enum AgentTurnExecutor {
                 onLoadStatus: { text in
                     onProviderStatus?(text)
                 }
+            )
+        case .bedrockConverse(let p):
+            return BedrockConverseStreamClient.stream(
+                parameters: p,
+                conversation: conversation,
+                usageInfoContainer: usageInfoContainer,
+                toolsContainer: toolsContainer,
+                nativeToolCallsContainer: nativeToolCallsContainer
             )
         }
     }

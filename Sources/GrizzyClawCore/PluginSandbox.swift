@@ -12,12 +12,17 @@ public struct PluginSandboxResult: Sendable, Equatable {
     }
 }
 
-/// Runs user-installed plugin **executables** in a temp cwd with a minimal env. `.dylib` is never dlopen'd.
+/// Runs user-installed plugin **executables** or `.dylib` (via `GrizzyClawCLI plugin-host`) in a temp cwd.
 public enum PluginSandbox {
+    public enum PluginTarget: Sendable, Equatable {
+        case executable(URL)
+        case dylib(URL)
+    }
+
     public enum SandboxError: Error, LocalizedError, Equatable {
         case executableNotFound(String)
         case notExecutable(String)
-        case dylibNotSupported(String)
+        case dylibHostMissing(String)
         case timeout
         case invalidArguments
 
@@ -25,22 +30,22 @@ public enum PluginSandbox {
             switch self {
             case .executableNotFound(let p): return "Plugin executable not found: \(p)"
             case .notExecutable(let p): return "Plugin is not executable: \(p)"
-            case .dylibNotSupported(let p):
-                return "In-process .dylib plugins are not loaded (\(p)). Wrap the plugin as a CLI under ~/.grizzyclaw/plugins/."
+            case .dylibHostMissing(let p):
+                return "Plugin dylib \(p) requires GrizzyClawCLI plugin-host (set GRIZZY_PLUGIN_HOST)."
             case .timeout: return "Plugin timed out."
             case .invalidArguments: return "Plugin arguments must not contain shell metacharacters."
             }
         }
     }
 
-    public static func resolveExecutable(
+    public static func resolve(
         pluginId: String,
         pluginsRoot: URL = GrizzyClawPaths.pluginsDirectory
-    ) throws -> URL {
+    ) throws -> PluginTarget {
         let safe = sanitizePluginId(pluginId)
         let dylib = pluginsRoot.appendingPathComponent("\(safe).dylib")
         if FileManager.default.fileExists(atPath: dylib.path) {
-            throw SandboxError.dylibNotSupported(dylib.path)
+            return .dylib(dylib)
         }
         let candidates = [
             pluginsRoot.appendingPathComponent(safe),
@@ -48,9 +53,49 @@ public enum PluginSandbox {
             pluginsRoot.appendingPathComponent(safe).appendingPathComponent(safe),
         ]
         for url in candidates where FileManager.default.isExecutableFile(atPath: url.path) {
-            return url
+            return .executable(url)
         }
         throw SandboxError.executableNotFound(safe)
+    }
+
+    public static func resolveExecutable(
+        pluginId: String,
+        pluginsRoot: URL = GrizzyClawPaths.pluginsDirectory
+    ) throws -> URL {
+        switch try resolve(pluginId: pluginId, pluginsRoot: pluginsRoot) {
+        case .executable(let url):
+            return url
+        case .dylib(let url):
+            throw SandboxError.dylibHostMissing(url.path)
+        }
+    }
+
+    public static func runPlugin(
+        pluginId: String,
+        tool: String,
+        argumentsJSON: String,
+        pluginsRoot: URL = GrizzyClawPaths.pluginsDirectory,
+        timeoutSeconds: TimeInterval = 20
+    ) throws -> PluginSandboxResult {
+        switch try resolve(pluginId: pluginId, pluginsRoot: pluginsRoot) {
+        case .executable(let url):
+            return try runCLI(
+                executable: url,
+                arguments: [tool, argumentsJSON],
+                timeoutSeconds: timeoutSeconds
+            )
+        case .dylib(let url):
+            do {
+                return try PluginDylibHost.invokeViaHost(
+                    dylib: url,
+                    tool: tool,
+                    argumentsJSON: argumentsJSON,
+                    timeoutSeconds: timeoutSeconds
+                )
+            } catch PluginDylibHost.HostError.hostNotFound {
+                throw SandboxError.dylibHostMissing(url.path)
+            }
+        }
     }
 
     public static func runCLI(

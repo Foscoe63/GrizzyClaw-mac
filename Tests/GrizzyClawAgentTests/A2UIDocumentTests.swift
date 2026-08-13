@@ -25,6 +25,32 @@ final class A2UIDocumentTests: XCTestCase {
         XCTAssertEqual(metrics.first?.metrics.first?.value, "12%")
     }
 
+    func testParsesButtonAndForm() {
+        let btn = A2UIDocument.parse(#"{"type":"button","label":"Retry","prompt":"Try again"}"#)
+        XCTAssertEqual(btn.first?.kind, .button)
+        XCTAssertEqual(btn.first?.actions.first?.prompt, "Try again")
+        let form = A2UIDocument.parse(
+            #"{"type":"form","fields":[{"name":"q","label":"Query"}],"actions":[{"label":"Go","prompt":"Search"}]}"#
+        )
+        XCTAssertEqual(form.first?.kind, .form)
+        XCTAssertEqual(form.first?.fields.count, 1)
+        XCTAssertEqual(form.first?.actions.first?.label, "Go")
+        let canvas = A2UIDocument.parse(#"{"type":"canvas","title":"Board","children":[{"title":"Card"}]}"#)
+        XCTAssertEqual(canvas.first?.kind, .canvas)
+        XCTAssertEqual(canvas.first?.children.count, 1)
+    }
+
+    func testParsesSurfaceRowAndCheckbox() {
+        let surface = A2UIDocument.parse(
+            #"{"type":"surface","dataModel":{"name":"Ada"},"components":[{"type":"row","children":[{"type":"checkbox","name":"ok","label":"OK","value":"true"}]}]}"#
+        )
+        XCTAssertEqual(surface.first?.kind, .surface)
+        XCTAssertEqual(surface.first?.dataModel["name"], "Ada")
+        XCTAssertEqual(surface.first?.children.first?.kind, .row)
+        XCTAssertEqual(surface.first?.children.first?.children.first?.kind, .checkbox)
+        XCTAssertEqual(surface.first?.children.first?.children.first?.fields.first?.name, "ok")
+    }
+
     func testHTMLRendersTable() {
         let html = A2UIRenderer.html(for: #"{"type":"table","columns":["A"],"rows":[["1"]]}"#)
         XCTAssertTrue(html.contains("a2ui-table"))

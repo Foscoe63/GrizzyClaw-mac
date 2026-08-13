@@ -1,4 +1,5 @@
 import Foundation
+import GrizzyClawCore
 
 /// Streams SSE from an OpenAI-compatible `POST .../chat/completions` endpoint (matches `grizzyclaw/llm/openai.py` delta extraction).
 public enum OpenAICompatibleStreamClient {
@@ -111,8 +112,14 @@ public enum OpenAICompatibleStreamClient {
             req.httpMethod = "POST"
             req.httpBody = body
             req.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")
+            for (header, value) in parameters.extraHeaders where !header.isEmpty {
+                req.setValue(value, forHTTPHeaderField: header)
+            }
             if let k = parameters.apiKey, !k.isEmpty {
                 req.setValue("Bearer \(k)", forHTTPHeaderField: "Authorization")
+            }
+            if let sig = parameters.awsSigV4 {
+                AWSSignatureV4.sign(request: &req, credentials: sig)
             }
 
             guard let session = sessionBox.urlSession() else {

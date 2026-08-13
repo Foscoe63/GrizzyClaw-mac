@@ -6,5 +6,7 @@ JSON files in this directory are copied from the upstream
 
 GrizzyClaw-Air registers each manifest’s `capabilities.tools` as synthetic MCP servers named
 `plugin_id` (for example `osaurus.time`) so models see the same surface area as the registry.
-Native `.dylib` plugins are **not** `dlopen`'d. Bundled tools run as Swift implementations; additional
-CLI plugins can be dropped in `~/.grizzyclaw/plugins/` and are executed in a temp-directory sandbox.
+Bundled tools run as Swift implementations. Additional CLI plugins can be dropped in
+the app plugins folder and run in a temp-directory sandbox. `.dylib` plugins are loaded in a
+**child process** via embedded `Contents/Helpers/GrizzyClawCLI plugin-host` (C ABI `grizzyclaw_plugin_invoke`), never
+`dlopen`'d inside the GUI app. Set `GRIZZY_PLUGIN_HOST` if the helper is missing.

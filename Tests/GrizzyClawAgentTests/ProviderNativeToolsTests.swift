@@ -35,6 +35,22 @@ final class ProviderToolSchemaBuilderTests: XCTestCase {
             systemPrompt: "test",
             downloadBaseDirectory: URL(fileURLWithPath: "/tmp")
         )
+        XCTAssertTrue(
+            ProviderNativeTools.supports(
+                .openAICompatible(
+                    ResolvedChatParameters(
+                        providerId: "ollama",
+                        chatCompletionsURL: URL(string: "http://127.0.0.1:11434/v1/chat/completions")!,
+                        apiKey: nil,
+                        model: "llama3.2",
+                        temperature: 0.7,
+                        maxTokens: 128,
+                        frequencyPenalty: nil,
+                        systemPrompt: "test"
+                    )
+                )
+            )
+        )
         XCTAssertTrue(ProviderNativeTools.supports(.mlx(params)))
         XCTAssertTrue(ProviderNativeTools.supports(.lmStudioV1(
             LMStudioV1StreamParameters(

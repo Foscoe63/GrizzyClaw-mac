@@ -24,6 +24,11 @@ public enum ChatConnectionTest {
             )
         case .lmStudioV1(let p):
             return await pingLMStudioV1(modelsURL: p.modelsURL, apiKey: p.apiKey)
+        case .bedrockConverse(let p):
+            return await pingURL(
+                url: URL(string: "https://bedrock-runtime.\(p.region).amazonaws.com")!,
+                label: "Bedrock Runtime (\(p.region))"
+            )
         case .mlx(let p):
             return pingMLX(parameters: p)
         }

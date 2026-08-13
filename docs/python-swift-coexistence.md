@@ -1,6 +1,8 @@
-# Python app and Swift UI sharing `~/.grizzyclaw`
+# Python app and Swift UI data homes
 
-Both the Python desktop app and the **GrizzyClaw** macOS Swift UI read and write the same user data directory:
+The macOS app’s canonical data directory is **`~/Library/Application Support/GrizzyClaw`**. On first launch it copies an existing `~/.grizzyclaw` folder into Application Support and leaves a pointer file behind. Set `GRIZZYCLAW_HOME` to override.
+
+The optional Python desktop app still defaults to `~/.grizzyclaw`. After migration, copy or symlink if you need both processes on one tree.
 
 - **`config.yaml`** — merged on load; either app may save changes.
 - **`workspaces.json`** — `active_workspace_id` and `baseline_workspace_id` are updated by the Swift UI when you select a workspace or set a baseline. Reload the Python app to pick up changes.

@@ -120,18 +120,32 @@ struct SkillMarketplaceRatingsView: View {
     var secondary: Color
     var card: Color
     var border: Color
+    var marketplacePath: String = ""
+    var marketplaceURL: Binding<String> = .constant("")
 
     @State private var entries: [SkillMarketplaceEntry] = []
     @State private var info = ""
+    @State private var remoteBusy = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Marketplace ratings")
+            Text("Marketplace")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(fg)
-            Text("Local install counts and star ratings (stored in ~/.grizzyclaw/skill_marketplace_stats.json).")
+            Text("Remote catalog (JSON or marketplace API). Sign in with a token to publish ratings and installs. Bundles download into the app skills folder.")
                 .font(.system(size: 12))
                 .foregroundStyle(secondary)
+            TextField("https://…/skill_marketplace.json", text: marketplaceURL)
+            SecureField("Marketplace token (optional)", text: Binding(
+                get: { GrizzyClawKeychain.string(for: .skillMarketplaceToken) ?? "" },
+                set: { GrizzyClawKeychain.setString($0, for: .skillMarketplaceToken) }
+            ))
+            HStack {
+                Button(remoteBusy ? "Refreshing…" : "Refresh catalog") {
+                    Task { await reload(includingRemote: true) }
+                }
+                .disabled(remoteBusy)
+            }
             ForEach(entries) { entry in
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -161,34 +175,66 @@ struct SkillMarketplaceRatingsView: View {
         .background(card)
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(border, lineWidth: 1))
-        .onAppear { reload() }
+        .onAppear { Task { await reload(includingRemote: true) } }
     }
 
-    private func reload() {
+    private func reload(includingRemote: Bool) async {
+        remoteBusy = includingRemote && !marketplaceURL.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        defer { remoteBusy = false }
         do {
-            entries = try SkillMarketplaceLoader.load(skillMarketplacePathFromConfig: "")
-            info = ""
+            var local = try SkillMarketplaceLoader.load(skillMarketplacePathFromConfig: marketplacePath)
+            if includingRemote {
+                let remoteURL = marketplaceURL.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !remoteURL.isEmpty {
+                    let token = GrizzyClawKeychain.string(for: .skillMarketplaceToken)
+                    let remote = try await SkillMarketplaceLoader.fetchRemote(urlString: remoteURL, token: token)
+                    local = SkillMarketplaceLoader.merge(local: local, remote: remote)
+                }
+            }
+            await MainActor.run {
+                entries = local
+                info = ""
+            }
         } catch {
-            info = error.localizedDescription
+            await MainActor.run { info = error.localizedDescription }
         }
     }
 
     private func install(_ entry: SkillMarketplaceEntry) {
-        do {
-            _ = try SkillMarketplaceStatsStore.recordInstall(skillId: entry.id)
-            reload()
-            info = "Recorded install for \(entry.name)."
-        } catch {
-            info = error.localizedDescription
+        Task {
+            let token = GrizzyClawKeychain.string(for: .skillMarketplaceToken)
+            let base = marketplaceURL.wrappedValue
+            do {
+                if !entry.downloadURL.isEmpty {
+                    _ = try await SkillMarketplaceClient.installBundle(entry: entry)
+                    info = "Installed \(entry.name) into the skills folder."
+                } else {
+                    _ = try SkillMarketplaceStatsStore.recordInstall(skillId: entry.id)
+                    info = "Recorded install for \(entry.name)."
+                }
+                if !base.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    try? await SkillMarketplaceClient.submitInstall(baseURL: base, skillId: entry.id, token: token)
+                }
+                await reload(includingRemote: false)
+            } catch {
+                info = error.localizedDescription
+            }
         }
     }
 
     private func rate(_ entry: SkillMarketplaceEntry, stars: Int) {
-        do {
-            _ = try SkillMarketplaceStatsStore.rate(skillId: entry.id, stars: stars)
-            reload()
-        } catch {
-            info = error.localizedDescription
+        Task {
+            do {
+                _ = try SkillMarketplaceStatsStore.rate(skillId: entry.id, stars: stars)
+                let base = marketplaceURL.wrappedValue
+                let token = GrizzyClawKeychain.string(for: .skillMarketplaceToken)
+                if !base.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    try? await SkillMarketplaceClient.submitRating(baseURL: base, skillId: entry.id, stars: stars, token: token)
+                }
+                await reload(includingRemote: false)
+            } catch {
+                info = error.localizedDescription
+            }
         }
     }
 }

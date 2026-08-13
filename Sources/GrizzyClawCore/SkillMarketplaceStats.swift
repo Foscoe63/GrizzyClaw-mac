@@ -56,14 +56,19 @@ public enum SkillMarketplaceStatsStore {
 
 extension SkillMarketplaceEntry {
     public func withStats(_ stats: SkillMarketplaceStats?) -> SkillMarketplaceEntry {
-        SkillMarketplaceEntry(
+        let localCount = stats?.ratingCount ?? 0
+        let localInstalls = stats?.installCount ?? 0
+        return SkillMarketplaceEntry(
             id: id,
             name: name,
             description: description,
             enabledSkillsAdd: enabledSkillsAdd,
-            averageRating: stats?.averageRating ?? 0,
-            ratingCount: stats?.ratingCount ?? 0,
-            installCount: stats?.installCount ?? 0
+            averageRating: localCount > 0 ? (stats?.averageRating ?? 0) : averageRating,
+            ratingCount: localCount > 0 ? localCount : ratingCount,
+            installCount: installCount + localInstalls,
+            author: author,
+            version: version,
+            downloadURL: downloadURL
         )
     }
 }

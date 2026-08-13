@@ -945,12 +945,19 @@ public struct PreferencesMainView: View {
                 }
 
                 Section("Amazon Bedrock") {
-                    Text("OpenAI-compatible Bedrock proxy or runtime URL (`bedrock_url`). Direct SigV4 invoke is not used.")
+                    Text("Uses Bedrock ConverseStream in `bedrock_region` (Bearer API key or IAM SigV4). Set `bedrock_protocol: openai` or `bedrock_url` to use the OpenAI-compat proxy instead.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    SecureField("API Key / token:", text: doc.bindingOptionalStringNull("bedrock_api_key"))
+                    SecureField("Bedrock API key / token:", text: doc.bindingOptionalStringNull("bedrock_api_key"))
                         .textContentType(.password)
-                    TextField("URL:", text: doc.bindingOptionalStringNull("bedrock_url"))
+                    TextField("Region:", text: doc.bindingString("bedrock_region", default: "us-east-1"))
+                    TextField("Proxy URL (optional):", text: doc.bindingOptionalStringNull("bedrock_url"))
+                    SecureField("AWS access key id:", text: doc.bindingOptionalStringNull("aws_access_key_id"))
+                        .textContentType(.password)
+                    SecureField("AWS secret access key:", text: doc.bindingOptionalStringNull("aws_secret_access_key"))
+                        .textContentType(.password)
+                    SecureField("AWS session token (optional):", text: doc.bindingOptionalStringNull("aws_session_token"))
+                        .textContentType(.password)
                     TextField("Model:", text: doc.bindingString("bedrock_model", default: "anthropic.claude-sonnet-4-20250514-v1:0"))
                     Toggle("Show in Workspace API Keys", isOn: Binding(
                         get: { doc.isWorkspaceProviderEnabled(id: "bedrock") },
@@ -1448,14 +1455,14 @@ public struct PreferencesMainView: View {
                 }
                 Section("Automation Triggers") {
                     Text(
-                        "Rules live in ~/.grizzyclaw/triggers.json. The Python agent daemon loads them; "
-                            + "events include message, webhook, schedule, file_change, and git_event."
+                        "Automation rules live in the app data folder (triggers.json). "
+                            + "Events include message, webhook, schedule, file_change, and git_event."
                     )
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     Button("Manage Triggers…") {
-                        openWindow(id: "triggers")
+                        NotificationCenter.default.post(name: .grizzyOpenTriggersWindow, object: nil)
                     }
                     Button("Reveal triggers.json in Finder…") {
                         GrizzyClawShell.revealInFinder(GrizzyClawPaths.triggersJSON)

@@ -41,6 +41,7 @@ struct ArtifactChipRow: View {
 
 struct ArtifactPreviewSheet: View {
     let artifact: ChatArtifact
+    var onA2UIAction: ((String) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
 
@@ -70,7 +71,10 @@ struct ArtifactPreviewSheet: View {
     private var previewBody: some View {
         switch artifact.kind {
         case .a2ui:
-            A2UICardStack(json: artifact.content)
+            A2UICardStack(json: artifact.content, onAction: { prompt in
+                onA2UIAction?(prompt)
+                dismiss()
+            })
                 .clipShape(RoundedRectangle(cornerRadius: 8))
         case .html:
             ArtifactHTMLWebView(html: artifact.content)

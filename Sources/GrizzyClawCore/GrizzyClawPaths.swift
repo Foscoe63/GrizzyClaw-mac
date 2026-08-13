@@ -1,11 +1,109 @@
 import Foundation
 
-/// Paths aligned with the Python app (`grizzyclaw.config` / `WorkspaceManager`): `~/.grizzyclaw/`.
+/// App data roots. New installs use Application Support; existing `~/.grizzyclaw` is copied once.
 public enum GrizzyClawPaths {
-    /// `~/.grizzyclaw` — same as Python `_user_config_dir()` / workspace `data_dir`.
-    public static var userDataDirectory: URL {
+    private final class HomeState: @unchecked Sendable {
+        let lock = NSLock()
+        var homeOverride: URL?
+        var cachedResolvedHome: URL?
+    }
+
+    private static let homeState = HomeState()
+
+    /// Test-only override. When set, skips Application Support resolution and legacy migration.
+    public static var homeOverride: URL? {
+        get {
+            homeState.lock.lock()
+            defer { homeState.lock.unlock() }
+            return homeState.homeOverride
+        }
+        set {
+            homeState.lock.lock()
+            homeState.homeOverride = newValue
+            homeState.cachedResolvedHome = nil
+            homeState.lock.unlock()
+        }
+    }
+
+    /// Legacy hidden folder (`~/.grizzyclaw`) from earlier builds.
+    public static var legacyUserDataDirectory: URL {
         FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent(".grizzyclaw", isDirectory: true)
+    }
+
+    /// Native macOS home: `~/Library/Application Support/GrizzyClaw`.
+    public static var applicationSupportDirectory: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Application Support", isDirectory: true)
+        return base.appendingPathComponent("GrizzyClaw", isDirectory: true)
+    }
+
+    /// Resolved app data root (`GRIZZYCLAW_HOME` → override → Application Support after migration).
+    public static var userDataDirectory: URL {
+        if let homeOverride { return homeOverride }
+        if let env = ProcessInfo.processInfo.environment["GRIZZYCLAW_HOME"]?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !env.isEmpty
+        {
+            return URL(fileURLWithPath: (env as NSString).expandingTildeInPath, isDirectory: true)
+        }
+        homeState.lock.lock()
+        defer { homeState.lock.unlock() }
+        if let cached = homeState.cachedResolvedHome { return cached }
+        let url = migrateLegacyHomeIfNeeded()
+        homeState.cachedResolvedHome = url
+        return url
+    }
+
+    /// Clears the resolved-home cache (tests only).
+    public static func resetHomeCacheForTests() {
+        homeState.lock.lock()
+        homeState.cachedResolvedHome = nil
+        homeState.lock.unlock()
+    }
+
+    /// User-facing path for Settings copy (never mention Python).
+    public static var userDataDirectoryDisplay: String {
+        userDataDirectory.path
+    }
+
+    /// Copies `~/.grizzyclaw` into Application Support when the native home is empty.
+    @discardableResult
+    public static func migrateLegacyHomeIfNeeded(
+        fileManager: FileManager = .default,
+        legacy: URL? = nil,
+        destination: URL? = nil
+    ) -> URL {
+        let dest = destination ?? applicationSupportDirectory
+        let src = legacy ?? legacyUserDataDirectory
+        try? fileManager.createDirectory(at: dest, withIntermediateDirectories: true)
+        let destHasFiles = ((try? fileManager.contentsOfDirectory(atPath: dest.path)) ?? [])
+            .contains { !$0.hasPrefix(".") && $0 != "MIGRATED_TO_APPLICATION_SUPPORT.txt" }
+        guard !destHasFiles else { return dest }
+        var isDir: ObjCBool = false
+        guard fileManager.fileExists(atPath: src.path, isDirectory: &isDir), isDir.boolValue else {
+            return dest
+        }
+        if let items = try? fileManager.contentsOfDirectory(at: src, includingPropertiesForKeys: nil) {
+            for item in items where item.lastPathComponent != "MIGRATED_TO_APPLICATION_SUPPORT.txt" {
+                let target = dest.appendingPathComponent(item.lastPathComponent)
+                if !fileManager.fileExists(atPath: target.path) {
+                    try? fileManager.copyItem(at: item, to: target)
+                }
+            }
+        }
+        let note = """
+        GrizzyClaw data moved to:
+        \(dest.path)
+
+        This folder is kept only as a pointer. You can delete it after confirming Settings → General.
+        """
+        try? note.write(
+            to: src.appendingPathComponent("MIGRATED_TO_APPLICATION_SUPPORT.txt"),
+            atomically: true,
+            encoding: .utf8
+        )
+        return dest
     }
 
     /// `~/.grizzyclaw/config.yaml` — GUI load/save path (`get_config_path_for_app()`).
@@ -101,9 +199,14 @@ public enum GrizzyClawPaths {
         userDataDirectory.appendingPathComponent("triggers.json")
     }
 
-    /// `~/.grizzyclaw/plugins/` — sandboxed CLI plugin executables (not in-process dylibs).
+    /// `~/.grizzyclaw/plugins/` — sandboxed CLI plugin executables or `.dylib` loaded via `GrizzyClawCLI plugin-host`.
     public static var pluginsDirectory: URL {
         userDataDirectory.appendingPathComponent("plugins", isDirectory: true)
+    }
+
+    /// `~/.grizzyclaw/telegram_chats.json` — local Telegram polling transcript for tools.
+    public static var telegramChatLogJSON: URL {
+        userDataDirectory.appendingPathComponent("telegram_chats.json")
     }
 
     /// `~/.grizzyclaw/skill_marketplace_stats.json` — local ratings / install counts.
@@ -122,7 +225,7 @@ public enum GrizzyClawPaths {
             .appendingPathComponent("grizzyclaw.log")
     }
 
-    /// Creates `~/.grizzyclaw` (and parents) if needed.
+    /// Creates the app data directory (and parents) if needed.
     @discardableResult
     public static func ensureUserDataDirectoryExists() throws -> URL {
         let url = userDataDirectory

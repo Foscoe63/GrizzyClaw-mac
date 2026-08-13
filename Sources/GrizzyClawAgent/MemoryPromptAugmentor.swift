@@ -44,37 +44,55 @@ public enum MemoryPromptAugmentor {
         }
 
         let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        if selected.count < maxFacts, !trimmedQuery.isEmpty, let embedding {
-            let recent = (try? HybridMemoryStore.listFacts(
+        if selected.count < maxFacts, !trimmedQuery.isEmpty {
+            var textIDs: [String] = []
+            if let hits = try? HybridMemoryStore.search(
                 userId: userId,
+                query: trimmedQuery,
                 dbURL: dbURL,
-                layer: .episode,
-                limit: 48
-            )) ?? []
-            await MemoryEmbeddingIndexer.ensureIndexed(
-                facts: recent,
-                dbURL: dbURL,
-                config: embedding,
-                limit: 24
+                limit: maxFacts * 2
+            ) {
+                textIDs = hits.map(\.fact.id)
+            }
+            var vectorIDs: [String] = []
+            if let embedding {
+                let recent = (try? HybridMemoryStore.listFacts(
+                    userId: userId,
+                    dbURL: dbURL,
+                    layer: .episode,
+                    limit: 48
+                )) ?? []
+                await MemoryEmbeddingIndexer.ensureIndexed(
+                    facts: recent,
+                    dbURL: dbURL,
+                    config: embedding,
+                    limit: 24
+                )
+                if let queryVec = try? await EmbeddingClient.embed(trimmedQuery, config: embedding),
+                   !queryVec.isEmpty,
+                   let hits = try? MemoryVectorIndex.search(query: queryVec, dbURL: dbURL, limit: maxFacts * 2)
+                {
+                    vectorIDs = hits.map(\.factId)
+                }
+            }
+            let fused = MemoryHybridSearch.reciprocalRankFusion(
+                textIDs: textIDs,
+                vectorIDs: vectorIDs,
+                limit: maxFacts
             )
-            if let queryVec = try? await EmbeddingClient.embed(trimmedQuery, config: embedding),
-               !queryVec.isEmpty,
-               let hits = try? MemoryEmbeddingStore.search(query: queryVec, dbURL: dbURL, limit: maxFacts)
-            {
-                let facts = (try? HybridMemoryStore.facts(ids: hits.map(\.factId), dbURL: dbURL)) ?? []
+            if !fused.isEmpty {
+                let facts = (try? HybridMemoryStore.facts(ids: fused, dbURL: dbURL)) ?? []
                 append(facts)
+            } else if let hits = try? HybridMemoryStore.search(
+                userId: userId,
+                query: trimmedQuery,
+                dbURL: dbURL,
+                limit: maxFacts
+            ) {
+                append(hits.map(\.fact))
             }
         }
-        if selected.count < maxFacts, !trimmedQuery.isEmpty,
-           let hits = try? HybridMemoryStore.search(
-               userId: userId,
-               query: trimmedQuery,
-               dbURL: dbURL,
-               limit: maxFacts
-           )
-        {
-            append(hits.map(\.fact))
-        } else if selected.count < maxFacts,
+        if selected.count < maxFacts,
                   let recent = try? HybridMemoryStore.listFacts(
                       userId: userId,
                       dbURL: dbURL,

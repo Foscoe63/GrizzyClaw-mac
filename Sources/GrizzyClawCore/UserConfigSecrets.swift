@@ -18,6 +18,10 @@ public struct UserConfigSecrets: Sendable {
     public var bedrockApiKey: String?
     public var xaiApiKey: String?
     public var deepseekApiKey: String?
+    public var awsAccessKeyId: String?
+    public var awsSecretAccessKey: String?
+    public var awsSessionToken: String?
+    public var skillMarketplaceToken: String?
 
     public static let empty = UserConfigSecrets(
         openaiApiKey: nil,
@@ -34,7 +38,11 @@ public struct UserConfigSecrets: Sendable {
         azureOpenaiApiKey: nil,
         bedrockApiKey: nil,
         xaiApiKey: nil,
-        deepseekApiKey: nil
+        deepseekApiKey: nil,
+        awsAccessKeyId: nil,
+        awsSecretAccessKey: nil,
+        awsSessionToken: nil,
+        skillMarketplaceToken: nil
     )
 
     public init(
@@ -52,7 +60,11 @@ public struct UserConfigSecrets: Sendable {
         azureOpenaiApiKey: String? = nil,
         bedrockApiKey: String? = nil,
         xaiApiKey: String? = nil,
-        deepseekApiKey: String? = nil
+        deepseekApiKey: String? = nil,
+        awsAccessKeyId: String? = nil,
+        awsSecretAccessKey: String? = nil,
+        awsSessionToken: String? = nil,
+        skillMarketplaceToken: String? = nil
     ) {
         self.openaiApiKey = openaiApiKey
         self.anthropicApiKey = anthropicApiKey
@@ -69,6 +81,10 @@ public struct UserConfigSecrets: Sendable {
         self.bedrockApiKey = bedrockApiKey
         self.xaiApiKey = xaiApiKey
         self.deepseekApiKey = deepseekApiKey
+        self.awsAccessKeyId = awsAccessKeyId
+        self.awsSecretAccessKey = awsSecretAccessKey
+        self.awsSessionToken = awsSessionToken
+        self.skillMarketplaceToken = skillMarketplaceToken
     }
 
     init(parsing dict: [String: Any]) {
@@ -96,7 +112,11 @@ public struct UserConfigSecrets: Sendable {
             azureOpenaiApiKey: s("azure_openai_api_key"),
             bedrockApiKey: s("bedrock_api_key"),
             xaiApiKey: s("xai_api_key"),
-            deepseekApiKey: s("deepseek_api_key")
+            deepseekApiKey: s("deepseek_api_key"),
+            awsAccessKeyId: s("aws_access_key_id"),
+            awsSecretAccessKey: s("aws_secret_access_key"),
+            awsSessionToken: s("aws_session_token"),
+            skillMarketplaceToken: s("skill_marketplace_token")
         )
     }
 
@@ -122,7 +142,11 @@ public struct UserConfigSecrets: Sendable {
             azureOpenaiApiKey: pick(azureOpenaiApiKey, .azureOpenaiApiKey),
             bedrockApiKey: pick(bedrockApiKey, .bedrockApiKey),
             xaiApiKey: pick(xaiApiKey, .xaiApiKey),
-            deepseekApiKey: pick(deepseekApiKey, .deepseekApiKey)
+            deepseekApiKey: pick(deepseekApiKey, .deepseekApiKey),
+            awsAccessKeyId: pick(awsAccessKeyId, .awsAccessKeyId),
+            awsSecretAccessKey: pick(awsSecretAccessKey, .awsSecretAccessKey),
+            awsSessionToken: pick(awsSessionToken, .awsSessionToken),
+            skillMarketplaceToken: pick(skillMarketplaceToken, .skillMarketplaceToken)
         )
     }
 }

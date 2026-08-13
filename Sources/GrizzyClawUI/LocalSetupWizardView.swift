@@ -2,7 +2,7 @@ import GrizzyClawAgent
 import GrizzyClawCore
 import SwiftUI
 
-/// First-run 3-step setup: pick a provider, configure a model, test the connection.
+/// First-run setup: provider → model → test → ready (slash / tray / chat-first).
 struct LocalSetupWizardView: View {
     @ObservedObject var configStore: ConfigStore
     @ObservedObject var workspaceStore: WorkspaceStore
@@ -45,12 +45,13 @@ struct LocalSetupWizardView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Set up chat")
                 .font(.title2.weight(.semibold))
-            Text("Three steps: choose a provider, pick a model, then test the connection.")
+            Text(step < 3 ? "Choose a provider, pick a model, then test. Chat is the home surface after that." : "You're ready — chat first, slash commands, menu bar extra.")
                 .foregroundStyle(.secondary)
             Picker("Step", selection: $step) {
                 Text("1. Provider").tag(0)
                 Text("2. Model").tag(1)
                 Text("3. Test").tag(2)
+                Text("4. Ready").tag(3)
             }
             .pickerStyle(.segmented)
             .disabled(busy)
@@ -59,6 +60,7 @@ struct LocalSetupWizardView: View {
                 switch step {
                 case 0: providerStep
                 case 1: modelStep
+                case 3: readyStep
                 default: testStep
                 }
             }
@@ -83,8 +85,12 @@ struct LocalSetupWizardView: View {
                     Button("Continue") { advanceFromCurrentStep() }
                         .keyboardShortcut(.defaultAction)
                         .disabled(busy)
+                } else if step == 3 {
+                    Button("Start chatting") { finish(completed: true) }
+                        .keyboardShortcut(.defaultAction)
+                        .buttonStyle(.borderedProminent)
                 } else if testSucceeded {
-                    Button("Done") { finish(completed: true) }
+                    Button("Continue") { step = 3 }
                         .keyboardShortcut(.defaultAction)
                         .buttonStyle(.borderedProminent)
                 } else {
@@ -133,6 +139,23 @@ struct LocalSetupWizardView: View {
                 }
                 .buttonStyle(.plain)
             }
+        }
+    }
+
+    private var readyStep: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Chat is home", systemImage: "bubble.left.and.bubble.right")
+            Text("The sidebar keeps Chat, Workspaces, Memory, and Settings up front. Everything else is under More.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+            Label("Slash commands", systemImage: "slash.circle")
+            Text("Type /help in the composer. /new, /model, /provider, /memory, and /simple stay local — they don’t call the model.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+            Label("Menu bar", systemImage: "menubar.arrow.up.rectangle")
+            Text("Use the pawprint extra to show the window or quit without hunting through the Dock.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -282,6 +305,7 @@ struct LocalSetupWizardView: View {
             statusIsError = false
             statusMessage = ping.message
             testSucceeded = true
+            step = 3
         } else {
             statusIsError = true
             statusMessage = ping.message

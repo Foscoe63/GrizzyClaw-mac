@@ -168,7 +168,7 @@ public enum MemoryEmbeddingIndexer {
         for fact in facts.filter({ missing.contains($0.id) }).prefix(max(1, limit)) {
             let text = [fact.content, fact.context ?? ""].filter { !$0.isEmpty }.joined(separator: "\n")
             guard let vector = try? await EmbeddingClient.embed(text, config: config), !vector.isEmpty else { continue }
-            try? MemoryEmbeddingStore.upsert(factId: fact.id, model: config.model, vector: vector, dbURL: dbURL)
+            try? MemoryVectorIndex.upsert(factId: fact.id, model: config.model, vector: vector, dbURL: dbURL)
         }
     }
 }

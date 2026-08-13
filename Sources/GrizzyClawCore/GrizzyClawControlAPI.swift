@@ -102,16 +102,58 @@ public enum GrizzyClawControlAPI {
         case ("GET", "/v1/tools"):
             return listTools()
         case ("POST", "/v1/chat"):
+            guard parseChatBody(request.body) != nil else {
+                return .json(400, object: ["error": "workspace_id and message are required"])
+            }
+            if chatHandler() == nil {
+                return .json(503, object: [
+                    "error": "chat handler not registered",
+                    "hint": "Start the GrizzyClaw app (native daemon) or call GrizzyClawControlAPI.setChatHandler.",
+                ])
+            }
             return .json(202, object: [
                 "accepted": true,
-                "message": "Use the async control chat handler or gateway `sessions_send`. POST body: workspace_id, message, optional user_id.",
-                "handler_registered": chatHandler() != nil,
+                "async": true,
+                "message": "POST /v1/chat is handled asynchronously by the HTTP server. Use handleAsync for a synchronous reply.",
+                "handler_registered": true,
             ])
         default:
             if method != "GET", method != "POST", method != "HEAD" {
                 return .text(405, "method not allowed")
             }
             return .text(404, "not found")
+        }
+    }
+
+    /// Async dispatch: `POST /v1/chat` awaits the registered handler; other routes match ``handle``.
+    public static func handleAsync(_ request: ControlHTTPRequest) async -> ControlHTTPResponse {
+        let method = request.method.uppercased()
+        let path = normalize(request.path)
+        if method == "POST", path == "/v1/chat" {
+            return await handleChat(request)
+        }
+        return handle(request)
+    }
+
+    private static func handleChat(_ request: ControlHTTPRequest) async -> ControlHTTPResponse {
+        guard let parsed = parseChatBody(request.body) else {
+            return .json(400, object: ["error": "workspace_id and message are required"])
+        }
+        guard let handler = chatHandler() else {
+            return .json(503, object: [
+                "error": "chat handler not registered",
+                "hint": "Start the GrizzyClaw app (native daemon) or call GrizzyClawControlAPI.setChatHandler.",
+            ])
+        }
+        do {
+            let reply = try await handler(parsed.workspaceId, parsed.userId, parsed.message)
+            return .json(200, object: [
+                "workspace_id": parsed.workspaceId,
+                "user_id": parsed.userId,
+                "reply": reply,
+            ])
+        } catch {
+            return .json(500, object: ["error": error.localizedDescription])
         }
     }
 

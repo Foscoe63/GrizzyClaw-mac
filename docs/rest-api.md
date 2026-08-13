@@ -13,7 +13,7 @@ OpenAPI summary: `GET /v1` or `GET /v1/openapi.json`.
 | GET | `/v1/workspaces` | List workspaces from `~/.grizzyclaw/workspaces.json` |
 | GET | `/v1/memory?workspace_id=&q=&user_id=` | Query `memory_items` for a workspace (`q` optional LIKE search) |
 | GET | `/v1/tools` | Built-in Osaurus-parity tool names |
-| POST | `/v1/chat` | Accepted (`202`) with body `{ "workspace_id", "message", "user_id?" }`. Live chat still uses the gateway WebSocket `sessions_send` (or a registered `GrizzyClawControlAPI.setChatHandler`). |
+| POST | `/v1/chat` | Send a chat turn. Body `{ "workspace_id", "message", "user_id?" }`. Returns `200` `{ reply }` when the native daemon has registered a handler; `503` if the app daemon is not running. |
 
 ## Chat via gateway
 

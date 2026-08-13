@@ -6,10 +6,10 @@ Make GrizzyClaw-mac the best native macOS AI assistant: private by default, loca
 ## Current Strengths (protect these)
 - Native SwiftUI app with strong module boundaries
 - Local/on-device inference (MLX, Ollama, LM Studio)
-- Broad provider coverage (OpenAI-compat locals + cloud: OpenAI, Anthropic, Gemini, Azure, Bedrock proxy, xAI, DeepSeek, OpenRouter, Cursor, Zen)
+- Broad provider coverage (OpenAI-compat locals + cloud: OpenAI, Anthropic, Gemini, Azure, Bedrock regional OpenAI-compat / SigV4, xAI, DeepSeek, OpenRouter, Cursor, Zen)
 - Rich automation: cron, folder watchers, triggers, webhooks
 - MCP client with Python fallback
-- Shared data layout with Python app for migration safety
+- Native Application Support data home (legacy `~/.grizzyclaw` migrated once)
 
 ## Recently shipped (native Mac chat)
 
@@ -26,7 +26,7 @@ Make GrizzyClaw-mac the best native macOS AI assistant: private by default, loca
 - **Done:** Message-linked artifacts: fenced code/HTML/A2UI extraction, `share_artifact` disk write, preview/download chips, session persistence
 
 ### P1 — Native Agent Runtime
-- **Done:** Provider-native function calling for OpenAI-compatible APIs, Anthropic (`tools` / `tool_use`), MLX ChatSession, and LM Studio v1 (`/api/v1/chat` tools + `tool_call.*` SSE); text `TOOL_CALL` fallback for Ollama
+- **Done:** Provider-native function calling for OpenAI-compatible APIs (including Ollama `/v1/chat/completions` `tools`), Anthropic (`tools` / `tool_use`), MLX ChatSession, and LM Studio v1 (`/api/v1/chat` tools + `tool_call.*` SSE); text `TOOL_CALL` remains a fallback when native tools are off
 - **Done:** Runtime tool approval UX for gated tools (mac-shell); `exec_safe_commands_skip_approval` read from `config.yaml`
 - **Done:** Per-message token/cost telemetry on assistant bubbles
 - **Done:** LM Studio v1 multimodal image payloads (`type: image` + `data_url`)
@@ -41,10 +41,10 @@ Make GrizzyClaw-mac the best native macOS AI assistant: private by default, loca
 - Branch conversation, artifacts/downloadables, and Preferences search are shipped
 
 ### Agent Runtime
-- Ollama still uses text TOOL_CALL (no native tool API)
+- Ollama native `tools` via OpenAI-compat `/v1/chat/completions` (text TOOL_CALL only when native FC is disabled)
 
 ### Memory
-- Hybrid identity/pinned/LIKE search plus optional semantic embeddings (`embedding_model`)
+- Hybrid identity/pinned + FTS5 + NSW vector index + RRF
 - Cross-workspace browser, pin, and dedupe/merge shipped
 
 ### Control Plane
@@ -52,11 +52,11 @@ Make GrizzyClaw-mac the best native macOS AI assistant: private by default, loca
 - REST: `/health`, `/doctor`, `/v1/workspaces`, `/v1/memory`, `/v1/tools`, `/v1/chat` (see `docs/rest-api.md`)
 
 ### Plugins & Skills
-- Sandboxed CLI plugins under `~/.grizzyclaw/plugins/` (`.dylib` still not loaded in-process)
-- In-app SKILL.md editor with version bump + local marketplace ratings/install counts
+- Sandboxed CLI / `.dylib` plugins via embedded `Contents/Helpers/GrizzyClawCLI`
+- Skill marketplace: remote catalog, auth token, ratings/installs API, `download_url` SKILL.md install
 
 ### Providers
-- First-class Gemini, Azure OpenAI, Bedrock (OpenAI-compat proxy URL), xAI/Grok, DeepSeek
+- First-class Gemini, Azure OpenAI, Bedrock ConverseStream (SigV4 / Bearer) + optional OpenAI-compat proxy, xAI/Grok, DeepSeek
 - Anthropic prompt caching via `anthropic_prompt_caching`
 
 ## Prioritized Roadmap
@@ -74,24 +74,24 @@ Make GrizzyClaw-mac the best native macOS AI assistant: private by default, loca
 
 ### P2 — Memory & Personalization
 7. ~~Memory editor: edit, recategorize, add, search, pin~~ (shipped)
-8. ~~Semantic memory search using vec_memory~~ (shipped when `embedding_model` is set; LIKE remains fallback)
+8. ~~Semantic memory search using vec_memory~~ (FTS5 + embedding cosine + RRF; LIKE remains fallback)
 9. ~~Cross-workspace memory browser~~ (shipped)
 10. ~~Memory dedupe/merge UI~~ (shipped)
 
 ### P3 — Artifacts & Canvas
-11. ~~Render A2UI into interactive cards/diagrams~~ (native SwiftUI cards/tables/charts + HTML preview)
+11. ~~Render A2UI into interactive cards/diagrams~~ (native SwiftUI cards/tables/charts/forms/buttons/canvas + HTML preview)
 12. ~~Message-linked artifacts: per-response artifact panel with download/iterate~~ (shipped)
 13. ~~HTML/markdown preview pane for generated content~~ (shipped)
 
 ### P4 — Control Plane & Integrations
 14. ~~Harden WebSocket: continuation frames, ping/pong, binary~~ (shipped)
-15. ~~Documented REST API: send message, list workspaces, query memory, manage tools~~ (`docs/rest-api.md`)
-16. ~~Add more LLM providers: Gemini, Azure OpenAI, Bedrock, xAI/Grok, DeepSeek~~ (OpenAI-compat; Bedrock via proxy URL)
+15. ~~Documented REST API: send message, list workspaces, query memory, manage tools~~ (`POST /v1/chat` executes when the daemon handler is registered)
+16. ~~Add more LLM providers: Gemini, Azure OpenAI, Bedrock, xAI/Grok, DeepSeek~~ (Bedrock: regional OpenAI-compat Bearer or IAM SigV4; optional proxy URL)
 
 ### P5 — Plugin Execution & Skills
-17. ~~Sandboxed macOS plugin execution for Osaurus CLI capabilities~~ (`.dylib` still not dlopen'd; CLI under `~/.grizzyclaw/plugins/`)
+17. ~~Sandboxed macOS plugin execution for Osaurus CLI capabilities~~ (CLI sandbox + `.dylib` via `GrizzyClawCLI plugin-host` child process)
 18. ~~In-app skill editor with versioning/updates~~ (shipped)
-19. ~~Skill marketplace with ratings/install counts~~ (local stats JSON)
+19. ~~Skill marketplace with ratings/install counts~~ (remote catalog URL + local overlay stats)
 
 ### P6 — Observability & Telemetry
 20. ~~Per-message token counts and cost estimates~~ (shipped)

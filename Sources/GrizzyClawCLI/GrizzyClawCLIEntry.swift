@@ -16,6 +16,8 @@ enum GrizzyClawCLI {
             await runDoctor(arguments: rest)
         case "serve":
             await runServe(arguments: rest)
+        case "plugin-host":
+            runPluginHost(arguments: rest)
         case "--help", "-h":
             printUsage()
             exit(0)
@@ -35,9 +37,29 @@ enum GrizzyClawCLI {
 
               serve [--port N] [--bind HOST]   Bind loopback HTTP (default \(port)). GET /health, /doctor. Press Enter to stop.
 
+              plugin-host <dylib> <tool>   Load a plugin dylib (stdin = JSON args). Used by the app sandbox.
+
             """,
             stderr
         )
+    }
+
+    private static func runPluginHost(arguments: [String]) {
+        guard arguments.count >= 2 else {
+            fputs("plugin-host requires <dylib> <tool>\n", stderr)
+            exit(64)
+        }
+        let dylib = arguments[0]
+        let tool = arguments[1]
+        let json = String(data: FileHandle.standardInput.readDataToEndOfFile(), encoding: .utf8) ?? "{}"
+        do {
+            let out = try PluginDylibHost.invokeInProcess(dylibPath: dylib, tool: tool, argumentsJSON: json)
+            if !out.isEmpty { print(out) }
+            exit(0)
+        } catch {
+            fputs("\(error.localizedDescription)\n", stderr)
+            exit(1)
+        }
     }
 
     private static func runDoctor(arguments: [String]) async {

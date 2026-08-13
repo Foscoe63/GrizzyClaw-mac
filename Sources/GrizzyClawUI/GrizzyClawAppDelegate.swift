@@ -13,12 +13,29 @@ public final class GrizzyClawAppDelegate: NSObject, NSApplicationDelegate {
 
     public func applicationWillFinishLaunching(_ notification: Notification) {
         GrizzyClawLaunchDiagnostics.log("applicationWillFinishLaunching (before setActivationPolicy)")
-        let policyOk = NSApp.setActivationPolicy(.regular)
-        GrizzyClawLaunchDiagnostics.log("setActivationPolicy(.regular) -> \(policyOk)")
+        AppActivationPolicy.applyLaunchPolicy()
+        NotificationCenter.default.addObserver(
+            forName: NSWindow.didBecomeKeyNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            Task { @MainActor in AppActivationPolicy.syncVisibleWindows() }
+        }
+        NotificationCenter.default.addObserver(
+            forName: NSWindow.willCloseNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 80_000_000)
+                AppActivationPolicy.syncVisibleWindows()
+            }
+        }
     }
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
         GrizzyClawLaunchDiagnostics.log("applicationDidFinishLaunching windows.count=\(NSApp.windows.count)")
+        _ = try? GrizzyClawPaths.ensureUserDataDirectoryExists()
         NSApp.activate(ignoringOtherApps: true)
         // Let SwiftUI create the NSWindow first; then take the advisory lock (stderr message won’t precede a blank screen)
         // and force windows forward — some setups leave the process running with no visible window otherwise.
@@ -28,8 +45,15 @@ public final class GrizzyClawAppDelegate: NSObject, NSApplicationDelegate {
             for window in NSApp.windows {
                 window.makeKeyAndOrderFront(nil)
             }
+            AppActivationPolicy.enter()
             GrizzyClawLaunchDiagnostics.log("postLaunch: after orderFront, windows.count=\(NSApp.windows.count)")
         }
+    }
+
+    public func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        AppActivationPolicy.enter()
+        NotificationCenter.default.post(name: .grizzyRevealMainWindow, object: nil)
+        return true
     }
 
     public func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

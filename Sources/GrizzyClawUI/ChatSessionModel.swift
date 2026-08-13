@@ -576,6 +576,12 @@ public final class ChatSessionModel: ObservableObject {
             return AnthropicStreamClient.stream(parameters: p, conversation: conversation, usageInfoContainer: usageInfoContainer)
         case .lmStudioV1(let p):
             return LMStudioV1StreamClient.stream(parameters: p, conversation: conversation, usageInfoContainer: usageInfoContainer)
+        case .bedrockConverse(let p):
+            return BedrockConverseStreamClient.stream(
+                parameters: p,
+                conversation: conversation,
+                usageInfoContainer: usageInfoContainer
+            )
         case .mlx(let p):
             return MLXStreamClient.stream(parameters: p, conversation: conversation)
         }
@@ -589,6 +595,8 @@ public final class ChatSessionModel: ObservableObject {
             return (p.providerId, p.model)
         case .lmStudioV1(let p):
             return (p.providerId, p.model)
+        case .bedrockConverse(let p):
+            return (p.providerId, p.modelId)
         case .mlx(let p):
             return ("mlx", p.modelId)
         }

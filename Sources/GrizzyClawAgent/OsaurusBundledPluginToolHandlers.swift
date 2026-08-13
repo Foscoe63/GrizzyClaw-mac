@@ -160,26 +160,13 @@ public enum OsaurusBundledPluginToolHandlers {
         }
     }
 
-    /// Runs a user-installed CLI under `~/.grizzyclaw/plugins/` in a temp sandbox. `.dylib` is never loaded.
+    /// Runs a user-installed CLI or `.dylib` (via plugin-host) under `~/.grizzyclaw/plugins/`.
     public static func sandboxedPluginResultIfPresent(
         server: String,
         tool: String,
         arguments: [String: Any]
     ) -> String? {
         let composite = "\(server).\(tool)"
-        let executable: URL
-        do {
-            executable = try PluginSandbox.resolveExecutable(pluginId: server)
-        } catch PluginSandbox.SandboxError.dylibNotSupported(let path) {
-            return ToolEnvelope.failure(
-                tool: composite,
-                kind: "dylib_not_supported",
-                message: "In-process dylib plugins are not loaded (\(path)). Install a CLI wrapper in ~/.grizzyclaw/plugins/.",
-                retryable: false
-            )
-        } catch {
-            return nil
-        }
         let argsJSON: String = {
             if JSONSerialization.isValidJSONObject(arguments),
                let data = try? JSONSerialization.data(withJSONObject: arguments),
@@ -189,29 +176,35 @@ public enum OsaurusBundledPluginToolHandlers {
             }
             return "{}"
         }()
+        let result: PluginSandboxResult
         do {
-            let result = try PluginSandbox.runCLI(
-                executable: executable,
-                arguments: [tool, argsJSON],
-                timeoutSeconds: 20
-            )
-            if result.exitCode == 0 {
-                let out = result.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
-                return out.isEmpty ? ToolEnvelope.success(tool: composite, text: result.stdout) : out
-            }
+            result = try PluginSandbox.runPlugin(pluginId: server, tool: tool, argumentsJSON: argsJSON)
+        } catch PluginSandbox.SandboxError.dylibHostMissing(let path) {
             return ToolEnvelope.failure(
                 tool: composite,
-                kind: "plugin_exit",
-                message: result.stderr.isEmpty ? "Plugin exited \(result.exitCode)." : result.stderr,
+                kind: "dylib_host_missing",
+                message: "Plugin dylib found (\(path)) but GrizzyClawCLI plugin-host is not available. Set GRIZZY_PLUGIN_HOST or install GrizzyClawCLI beside the app.",
                 retryable: false
             )
+        } catch PluginSandbox.SandboxError.executableNotFound {
+            return nil
         } catch {
             return ToolEnvelope.failure(
                 tool: composite,
-                kind: "plugin_sandbox",
+                kind: "plugin_error",
                 message: error.localizedDescription,
                 retryable: false
             )
         }
+        if result.exitCode == 0 {
+            let out = result.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
+            return out.isEmpty ? ToolEnvelope.success(tool: composite, text: result.stdout) : out
+        }
+        return ToolEnvelope.failure(
+            tool: composite,
+            kind: "plugin_exit",
+            message: result.stderr.isEmpty ? "Plugin exited \(result.exitCode)." : result.stderr,
+            retryable: false
+        )
     }
 }

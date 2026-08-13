@@ -13,14 +13,19 @@ final class PluginSandboxTests: XCTestCase {
         XCTAssertTrue(PluginSandbox.isSafeArgument("--json"))
     }
 
-    func testDylibNotSupported() throws {
+    func testResolvesDylibTarget() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
         try Data().write(to: dir.appendingPathComponent("demo.dylib"))
+        let target = try PluginSandbox.resolve(pluginId: "demo", pluginsRoot: dir)
+        guard case .dylib(let url) = target else {
+            return XCTFail("expected dylib target")
+        }
+        XCTAssertTrue(url.path.hasSuffix("demo.dylib"))
         XCTAssertThrowsError(try PluginSandbox.resolveExecutable(pluginId: "demo", pluginsRoot: dir)) { error in
-            guard case PluginSandbox.SandboxError.dylibNotSupported = error else {
-                return XCTFail("expected dylibNotSupported")
+            guard case PluginSandbox.SandboxError.dylibHostMissing = error else {
+                return XCTFail("expected dylibHostMissing, got \(error)")
             }
         }
     }

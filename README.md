@@ -332,7 +332,15 @@ The ClawHub preferences pane manages global/default `enabled_skills`. The worksp
 
 ## MLX Notes
 
-On Apple silicon, you can use MLX-backed local inference with `llm_provider: mlx`. MLX models are cached under `~/.grizzyclaw/mlx_models/` by default, or you can override the model download root with `mlx_models_directory` in `~/.grizzyclaw/config.yaml` or workspace config.
+On Apple silicon, you can use MLX-backed local inference with `llm_provider: mlx`. MLX models are cached under Application Support/`GrizzyClaw/mlx_models/` by default, or you can override the model download root with `mlx_models_directory` in Settings or workspace config.
+
+### Xcode: `constexpr if is a C++17 extension` (mlx-swift)
+
+A clean Xcode build of `Cmlx` often reports Metal diagnostics in `steel_attention.h` / `integral_constant.h`:
+
+`Constexpr if is a C++17 extension`
+
+The Xcode project now forces C++17 (`CLANG_CXX_LANGUAGE_STANDARD`, `MTL_COMPILER_FLAGS`, Package.swift `cxxLanguageStandard`) so those kernels compile as C++17. Remaining noise from the synthetic `PACKAGE-RESOURCE:Cmlx` target is upstream ([mlx-swift#342](https://github.com/ml-explore/mlx-swift/issues/342)) and is not an app bug. Do not edit files under DerivedData `SourcePackages/checkouts/mlx-swift`.
 
 ### oMLX and vMLX (OpenAI-compatible HTTP)
 
@@ -356,6 +364,19 @@ vmlx serve --host 0.0.0.0 --port 8000
 Use a different port for vMLX if oMLX already uses 8000 (e.g. `vmlx serve --port 8001`). GrizzyClaw normalizes schemeless hosts as `http://` and uses the local-network session for model discovery and chat.
 
 macOS may prompt for **Local Network** access the first time you reach a LAN server; the app’s Info.plist includes `NSLocalNetworkUsageDescription` for LLM and MCP traffic.
+
+## Shipping notes
+
+- **Data home:** `~/Library/Application Support/GrizzyClaw`. Existing `~/.grizzyclaw` is copied once on first launch. Override with `GRIZZYCLAW_HOME`. See `docs/python-swift-coexistence.md`.
+- **First run:** setup wizard ends on a Ready step. Chat stays the main surface; tools open an inspector. Settings is Cmd+,.
+- **Menu bar / Dock:** pawprint extra can show the window or quit. Closing the last window hides the Dock icon (toggle in Settings → General).
+- **Telegram:** Preferences token + long polling; tools cover send, list chats, history, reactions, and file send.
+- **Bedrock:** ConverseStream in `bedrock_region` with a Bedrock API key or IAM SigV4. `bedrock_protocol: openai` or `bedrock_url` still uses OpenAI-compat.
+- **Plugins:** `.dylib` plugins run in embedded `Contents/Helpers/GrizzyClawCLI` (`scripts/embed-plugin-host.sh`). Override with `GRIZZY_PLUGIN_HOST`.
+- **App Store:** sandbox entitlements, hardened runtime, thinning (`scripts/appstore-thin.sh`), signing/notarize (`scripts/sign-notarize.sh`), and review notes (`docs/app-store-review.md`).
+- **Marketplace:** remote catalog + optional token for ratings/installs; `download_url` installs `SKILL.md` into the skills folder.
+- **Memory:** FTS5 + NSW vector index (local vec DB) + RRF.
+- **A2UI:** surface / row / column / tabs / checkbox / slider / choice / image / canvas actions.
 
 ## Documentation
 
@@ -386,14 +407,14 @@ The memory system now supports three layers:
 
 Features include:
 
-- Semantic search across memory layers
+- Hybrid search: FTS5 + optional embeddings with reciprocal-rank fusion
 - Background compaction of stale low-value episodes
 - Cross-workspace memory browser in the Memory window
 - Layer filtering with salience-based ranking
 
 ### Visual Canvas
 
-GrizzyClaw supports rendering interactive A2UI cards and diagrams:
+GrizzyClaw supports rendering interactive A2UI cards, tables, charts, forms, buttons, and canvas stacks:
 
 - In-chat prompts can emit ` ```a2ui ` code blocks containing JSON payloads
 - The Visual Canvas window renders interactive cards with title/body extraction

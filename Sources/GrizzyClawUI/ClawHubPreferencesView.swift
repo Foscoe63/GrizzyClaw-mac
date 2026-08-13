@@ -47,7 +47,14 @@ struct ClawHubPreferencesView: View {
 
                 huggingFaceCard
                 skillsCard
-                SkillMarketplaceRatingsView(fg: fg, secondary: secondary, card: card, border: border)
+                SkillMarketplaceRatingsView(
+                    fg: fg,
+                    secondary: secondary,
+                    card: card,
+                    border: border,
+                    marketplacePath: doc.optionalString("skill_marketplace_path"),
+                    marketplaceURL: doc.bindingOptionalStringNull("skill_marketplace_url")
+                )
                 SkillEditorMainView(fg: fg, secondary: secondary, card: card, border: border)
             }
             .padding(EdgeInsets(top: 20, leading: 24, bottom: 24, trailing: 24))

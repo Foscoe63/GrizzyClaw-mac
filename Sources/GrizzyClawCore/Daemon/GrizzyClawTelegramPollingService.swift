@@ -66,6 +66,14 @@ public actor GrizzyClawTelegramPollingService {
             return
         }
 
+        TelegramChatLog.append(
+            TelegramChatMessage(
+                messageId: update.messageId,
+                chatId: update.chatId,
+                username: update.username,
+                text: text
+            )
+        )
         GrizzyClawSwarmActivityStore.appendLine("[telegram:\(update.chatId)] \(String(text.prefix(120)))")
 
         do {
@@ -91,6 +99,8 @@ public actor GrizzyClawTelegramPollingService {
         let updateId: Int
         let chatId: String
         let text: String?
+        let username: String?
+        let messageId: Int?
     }
 
     private static func fetchUpdates(token: String, offset: Int) async throws -> [TelegramUpdate] {
@@ -119,7 +129,15 @@ public actor GrizzyClawTelegramPollingService {
             let chatIdValue = message?["chat"] as? [String: Any]
             let chatId = chatIdString(chatIdValue?["id"])
             let text = message?["text"] as? String
-            return TelegramUpdate(updateId: updateId, chatId: chatId, text: text)
+            let username = chatIdValue?["username"] as? String
+            let messageId = message?["message_id"] as? Int
+            return TelegramUpdate(
+                updateId: updateId,
+                chatId: chatId,
+                text: text,
+                username: username,
+                messageId: messageId
+            )
         }
     }
 

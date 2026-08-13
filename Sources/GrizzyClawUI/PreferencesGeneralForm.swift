@@ -82,6 +82,18 @@ struct PreferencesGeneralForm: View {
                         step: 1
                     )
                     .help("Context window: older turns are trimmed; tool-heavy turns get priority slots.")
+                    labeledToggleRow(
+                        "Hide Dock icon when all windows are closed",
+                        isOn: Binding(
+                            get: { AppActivationPolicy.hideDockWhenInactive },
+                            set: { AppActivationPolicy.hideDockWhenInactive = $0 }
+                        )
+                    )
+                    Text("Data folder: \(GrizzyClawPaths.userDataDirectoryDisplay)")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Color.secondary)
+                        .textSelection(.enabled)
+                        .padding(.leading, PreferencesTheme.labelColumnWidth + 12)
                 }
                 .padding(2)
             } label: {
