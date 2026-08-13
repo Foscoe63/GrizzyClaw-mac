@@ -1,8 +1,9 @@
 .DS_Store
 .build/
 .swiftpm/
-*.xcodeproj/xcuserdata/
-*.xcworkspace/xcuserdata/
+xcuserdata/
 .build/swift-test/
 *.xcworkspace/xcshareddata/
 DerivedData/
+# Xcode local build + SPM checkouts (never commit; mlx-swift gitlinks break `git status`)
+Build/
