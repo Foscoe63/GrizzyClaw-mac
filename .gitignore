@@ -7,3 +7,5 @@ xcuserdata/
 DerivedData/
 # Xcode local build + SPM checkouts (never commit; mlx-swift gitlinks break `git status`)
 Build/
+# GitNexus local parse cache (can exceed GitHub’s 100 MB blob limit)
+.gitnexus/
