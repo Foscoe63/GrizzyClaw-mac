@@ -11,7 +11,13 @@ public struct SubagentsMainView: View {
     @State private var state: GatewaySessionsClient.SubagentsGatewayState?
     @State private var loadError: String?
     @State private var selectedActiveIndex: Int?
+    @State private var pane: Pane = .active
     @State private var refreshTask: Task<Void, Never>?
+
+    private enum Pane: Hashable {
+        case active
+        case completed
+    }
 
     @State private var alertTitle = ""
     @State private var alertMessage = ""
@@ -43,14 +49,21 @@ public struct SubagentsMainView: View {
                 .foregroundStyle(Color(nsColor: .secondaryLabelColor))
                 .fixedSize(horizontal: false, vertical: true)
 
-            TabView {
-                activeTab
-                    .tabItem { Text("Active") }
-
-                completedTab
-                    .tabItem { Text("Completed") }
+            Picker("", selection: $pane) {
+                Text("Active").tag(Pane.active)
+                Text("Completed").tag(Pane.completed)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .pickerStyle(.segmented)
+            .labelsHidden()
+
+            Group {
+                if pane == .active {
+                    activeTab
+                } else {
+                    completedTab
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
 
             HStack {
                 Button("Refresh") {
@@ -68,7 +81,7 @@ public struct SubagentsMainView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color(nsColor: .windowBackgroundColor))
         .onAppear {
-            refresh()
+            DispatchQueue.main.async { refresh() }
         }
         .onDisappear {
             refreshTask?.cancel()
@@ -98,20 +111,26 @@ public struct SubagentsMainView: View {
                 .font(.system(size: 13))
                 .foregroundStyle(Color(nsColor: .labelColor))
 
-            List(selection: $selectedActiveIndex) {
-                ForEach(Array(activeRowIndices), id: \.self) { index in
-                    Text(activeLine(at: index))
-                        .font(.system(size: 13))
-                        .foregroundStyle(Color(nsColor: .labelColor))
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8))
-                        .listRowBackground(alternatingRowBackground(index: index))
-                        .tag(Optional(index))
+            ScrollView {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(Array(activeRowIndices), id: \.self) { index in
+                        let selected = selectedActiveIndex == index
+                        Button {
+                            selectedActiveIndex = index
+                        } label: {
+                            Text(activeLine(at: index))
+                                .font(.system(size: 13))
+                                .foregroundStyle(Color(nsColor: .labelColor))
+                                .textSelection(.enabled)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(selected ? Color.accentColor.opacity(0.18) : alternatingRowBackground(index: index))
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
 
             HStack {
                 Button("Kill selected") {
@@ -128,19 +147,20 @@ public struct SubagentsMainView: View {
                 .font(.system(size: 13))
                 .foregroundStyle(Color(nsColor: .labelColor))
 
-            List {
-                ForEach(Array(completedRowIndices), id: \.self) { index in
-                    Text(completedLines[index])
-                        .font(.system(size: 13))
-                        .foregroundStyle(Color(nsColor: .labelColor))
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8))
-                        .listRowBackground(alternatingRowBackground(index: index))
+            ScrollView {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(Array(completedRowIndices), id: \.self) { index in
+                        Text(completedLines[index])
+                            .font(.system(size: 13))
+                            .foregroundStyle(Color(nsColor: .labelColor))
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(alternatingRowBackground(index: index))
+                    }
                 }
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
         }
     }
 

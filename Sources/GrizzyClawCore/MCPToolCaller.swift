@@ -42,6 +42,7 @@ public enum MCPToolCaller {
         let expanded = (mcpServersFile.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             ? "~/.grizzyclaw/grizzyclaw.json" : mcpServersFile) as NSString
         let path = expanded.expandingTildeInPath
+        let arguments = MCPToolArgumentDefaults.applyingDefaults(tool: tool, arguments: arguments)
 
         let forcePython = ProcessInfo.processInfo.environment[Self.forcePythonCallKey] == "1"
         if !forcePython {

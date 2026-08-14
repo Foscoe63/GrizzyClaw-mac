@@ -98,6 +98,20 @@ public struct UserConfigSnapshot: Sendable, Equatable {
     /// Anthropic prompt caching (`anthropic_prompt_caching`) — system text sent as ephemeral cache_control.
     public var anthropicPromptCaching: Bool
 
+    /// Provider ids hidden from the chat model selector (`llm_providers_disabled`).
+    public var llmProvidersDisabled: [String]
+    /// Legacy `lmstudio_v1_enabled` — native LM Studio v1 stays off unless this is true.
+    public var lmstudioV1Enabled: Bool
+
+    public func isLlmProviderEnabled(_ providerId: String) -> Bool {
+        LLMProviderAvailability.isEnabled(
+            providerId,
+            disabled: Set(llmProvidersDisabled.map(LLMProviderAvailability.canonicalize)),
+            lmstudioV1LegacyEnabled: lmstudioV1Enabled,
+            customProviderName: customProviderName
+        )
+    }
+
     public static let empty = UserConfigSnapshot(
         configPathDisplay: "",
         fileMissing: false,
@@ -150,7 +164,9 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         privacyFilterRedactBeforeCloudSend: true,
         privacyFilterFailClosed: true,
         execSafeCommandsSkipApproval: true,
-        anthropicPromptCaching: false
+        anthropicPromptCaching: false,
+        llmProvidersDisabled: [],
+        lmstudioV1Enabled: false
     )
 
     /// Defaults with `fileMissing == true` (no `config.yaml` on disk yet).
@@ -208,7 +224,9 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             privacyFilterRedactBeforeCloudSend: true,
             privacyFilterFailClosed: true,
             execSafeCommandsSkipApproval: e.execSafeCommandsSkipApproval,
-            anthropicPromptCaching: e.anthropicPromptCaching
+            anthropicPromptCaching: e.anthropicPromptCaching,
+            llmProvidersDisabled: e.llmProvidersDisabled,
+            lmstudioV1Enabled: e.lmstudioV1Enabled
         )
     }
 
@@ -264,7 +282,9 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         privacyFilterRedactBeforeCloudSend: Bool,
         privacyFilterFailClosed: Bool,
         execSafeCommandsSkipApproval: Bool,
-        anthropicPromptCaching: Bool = false
+        anthropicPromptCaching: Bool = false,
+        llmProvidersDisabled: [String] = [],
+        lmstudioV1Enabled: Bool = false
     ) {
         self.configPathDisplay = configPathDisplay
         self.fileMissing = fileMissing
@@ -318,6 +338,8 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         self.privacyFilterFailClosed = privacyFilterFailClosed
         self.execSafeCommandsSkipApproval = execSafeCommandsSkipApproval
         self.anthropicPromptCaching = anthropicPromptCaching
+        self.llmProvidersDisabled = llmProvidersDisabled.map(LLMProviderAvailability.canonicalize)
+        self.lmstudioV1Enabled = lmstudioV1Enabled
     }
 
     /// Parse YAML-loaded dictionary (same keys as Python `Settings` / `yaml.safe_load`).
@@ -403,7 +425,9 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             privacyFilterRedactBeforeCloudSend: bool("privacy_filter_redact_before_cloud_send", true),
             privacyFilterFailClosed: bool("privacy_filter_fail_closed", true),
             execSafeCommandsSkipApproval: bool("exec_safe_commands_skip_approval", true),
-            anthropicPromptCaching: bool("anthropic_prompt_caching", false)
+            anthropicPromptCaching: bool("anthropic_prompt_caching", false),
+            llmProvidersDisabled: Array(LLMProviderAvailability.parseDisabled(dict[LLMProviderAvailability.yamlKey])),
+            lmstudioV1Enabled: bool("lmstudio_v1_enabled", false)
         )
     }
 

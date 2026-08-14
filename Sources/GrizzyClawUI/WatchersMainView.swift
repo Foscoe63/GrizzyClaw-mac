@@ -19,65 +19,18 @@ struct WatchersMainView: View {
     @State private var runAlertMessage = ""
 
     var body: some View {
-        NavigationSplitView {
-            List(selection: $selectedId) {
-                if store.isReloading {
-                    Section {
-                        ProgressView()
-                            .frame(maxWidth: .infinity)
-                    }
-                }
-                if store.loadError != nil || store.saveError != nil {
-                    Section {
-                        GrizzyClawStoreErrorBanner(loadError: store.loadError, saveError: store.saveError)
-                    }
-                }
-                if !store.isReloading && store.watchers.isEmpty && store.loadError == nil {
-                    Section {
-                        VStack(spacing: 8) {
-                            Image(systemName: "eye.slash")
-                                .font(.largeTitle)
-                                .foregroundStyle(.secondary)
-                            Text("No watchers yet")
-                                .font(.headline)
-                            Text("Create one with + or add JSON files in the Watchers folder.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                    }
-                }
-                ForEach(store.watchers) { w in
-                    HStack {
-                        Image(systemName: w.enabled ? "eye" : "eye.slash")
-                            .foregroundStyle(w.enabled ? .primary : .secondary)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(w.name.isEmpty ? w.id : w.name)
-                                .font(.headline)
-                            if !w.watchPath.isEmpty {
-                                Text(w.watchPath)
-                                    .font(.caption)
-                                    .lineLimit(1)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    .tag(w.id as String?)
-                }
-            }
-            .navigationTitle("Watchers")
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
+        HStack(spacing: 0) {
+            VStack(spacing: 0) {
+                HStack {
+                    Text("Watchers")
+                        .font(.headline)
+                    Spacer()
                     Button {
                         store.reload()
                     } label: {
                         Label("Reload", systemImage: "arrow.clockwise")
                     }
                     .help("Reload watchers from the app data folder")
-                }
-                ToolbarItem(placement: .primaryAction) {
                     Button {
                         do {
                             let created = try store.create()
@@ -91,13 +44,79 @@ struct WatchersMainView: View {
                         Label("New watcher", systemImage: "plus")
                     }
                 }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if store.isReloading {
+                            ProgressView()
+                                .frame(maxWidth: .infinity)
+                        }
+                        if store.loadError != nil || store.saveError != nil {
+                            GrizzyClawStoreErrorBanner(loadError: store.loadError, saveError: store.saveError)
+                        }
+                        if !store.isReloading && store.watchers.isEmpty && store.loadError == nil {
+                            VStack(spacing: 8) {
+                                Image(systemName: "eye.slash")
+                                    .font(.largeTitle)
+                                    .foregroundStyle(.secondary)
+                                Text("No watchers yet")
+                                    .font(.headline)
+                                Text("Create one with + or add JSON files in the Watchers folder.")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.center)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                        }
+                        ForEach(store.watchers) { w in
+                            let selected = selectedId == w.id
+                            Button {
+                                selectedId = w.id
+                            } label: {
+                                HStack {
+                                    Image(systemName: w.enabled ? "eye" : "eye.slash")
+                                        .foregroundStyle(w.enabled ? .primary : .secondary)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(w.name.isEmpty ? w.id : w.name)
+                                            .font(.headline)
+                                        if !w.watchPath.isEmpty {
+                                            Text(w.watchPath)
+                                                .font(.caption)
+                                                .lineLimit(1)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
+                                    Spacer(minLength: 0)
+                                }
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 6)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .fill(selected ? Color.accentColor.opacity(0.18) : Color.clear)
+                                )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
-        } detail: {
-            if let w = store.watchers.first(where: { $0.id == selectedId }) {
-                watcherDetail(w)
-            } else {
-                emptyDetail
+            .frame(minWidth: 200, idealWidth: 240, maxWidth: 300)
+
+            Divider()
+
+            Group {
+                if let w = store.watchers.first(where: { $0.id == selectedId }) {
+                    watcherDetail(w)
+                } else {
+                    emptyDetail
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .sheet(item: $editing) { row in
             watcherEditSheet(row)
@@ -123,11 +142,13 @@ struct WatchersMainView: View {
             Text(runAlertMessage)
         }
         .onAppear {
-            workspaceStore.reload()
-            store.reload()
-            store.saveError = nil
-            if selectedId == nil {
-                selectedId = store.watchers.first?.id
+            DispatchQueue.main.async {
+                workspaceStore.reload()
+                store.reload()
+                store.saveError = nil
+                if selectedId == nil {
+                    selectedId = store.watchers.first?.id
+                }
             }
         }
     }

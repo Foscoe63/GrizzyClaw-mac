@@ -81,7 +81,7 @@ public struct ChatPane: View {
             }
             if !workspaceReady {
                 GrizzyClawInfoBanner(
-                    text: "Choose a workspace in the left sidebar (Workspaces in the menu, or a workspace chip below). Send stays off until a workspace is selected and loaded."
+                    text: "Choose an agent in the AGENTS list at the bottom of the left sidebar. Send stays off until one is selected."
                 )
             }
 
@@ -177,9 +177,11 @@ public struct ChatPane: View {
 
             Spacer(minLength: 16)
 
-            Text("Chat")
+            Text(workspaceDisplayName)
                 .font(AppearanceTheme.swiftUIFont(snap, delta: 11, weight: .bold))
                 .foregroundStyle(primaryLabel)
+                .lineLimit(1)
+                .help("Active agent for this chat")
 
             Spacer(minLength: 16)
 
@@ -828,7 +830,7 @@ public struct ChatPane: View {
 
     private var emptyStateWelcome: String {
         if !workspaceReady {
-            return "Welcome! Start a conversation by typing a message below.\n\nSelect a workspace in the sidebar first."
+            return "Welcome! Start a conversation by typing a message below.\n\nSelect an agent in the left sidebar first."
         }
         return "Welcome! Start a conversation by typing a message below.\n\n"
             + "I can help with questions, remember things for you, schedule tasks, and browse the web."

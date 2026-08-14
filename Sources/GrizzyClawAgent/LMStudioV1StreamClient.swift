@@ -45,10 +45,10 @@ public enum LMStudioV1StreamClient {
         nativeToolCallsContainer: LLMStreamSessionBox.NativeToolCallsContainer? = nil,
         sessionState: LLMStreamSessionBox.LMStudioSessionState? = nil
     ) -> AsyncThrowingStream<String, Error> {
-        AsyncThrowingStream { continuation in
+        _ = toolsContainer
+        return AsyncThrowingStream { continuation in
             let box = LLMStreamSessionBox()
             let reasoningBox = reasoningContainer
-            let toolsBox = toolsContainer
             let nativeBox = nativeToolCallsContainer
             let stateBox = sessionState
             let task = Task {
@@ -58,7 +58,6 @@ public enum LMStudioV1StreamClient {
                     sessionBox: box,
                     usageInfoContainer: usageInfoContainer,
                     reasoningContainer: reasoningBox,
-                    toolsContainer: toolsBox,
                     nativeToolCallsContainer: nativeBox,
                     sessionState: stateBox,
                     continuation: continuation
@@ -76,7 +75,6 @@ public enum LMStudioV1StreamClient {
         sessionBox: LLMStreamSessionBox,
         usageInfoContainer: LLMStreamSessionBox.UsageInfoContainer,
         reasoningContainer: LLMStreamSessionBox.ReasoningContainer?,
-        toolsContainer: LLMStreamSessionBox.ProviderToolsContainer?,
         nativeToolCallsContainer: LLMStreamSessionBox.NativeToolCallsContainer?,
         sessionState: LLMStreamSessionBox.LMStudioSessionState?,
         continuation: AsyncThrowingStream<String, Error>.Continuation
@@ -118,9 +116,8 @@ public enum LMStudioV1StreamClient {
             if let rp = parameters.repeatPenalty {
                 payload["repeat_penalty"] = rp
             }
-            if let tools = toolsContainer?.tools, !tools.isEmpty {
-                payload["tools"] = tools
-            }
+            // Native v1 schema has no OpenAI `tools` key — sending it 400s (`unrecognized_keys`).
+            // MCP on this endpoint uses `integrations`; GrizzyClaw tools stay prompt-based.
             if let prev = sessionState?.previousResponseId, !prev.isEmpty {
                 payload["previous_response_id"] = prev
             }

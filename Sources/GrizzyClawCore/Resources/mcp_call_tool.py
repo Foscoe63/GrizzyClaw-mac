@@ -98,6 +98,36 @@ if not MCP_AVAILABLE:
     _load_mcp_sdk()
 
 
+def _format_exception(exc: BaseException) -> str:
+    """Unwrap asyncio TaskGroup / ExceptionGroup so callers see the real MCP error."""
+    exceptions = getattr(exc, "exceptions", None)
+    if isinstance(exceptions, (list, tuple)) and exceptions:
+        parts = [_format_exception(e) for e in exceptions]
+        return "; ".join(p for p in parts if p) or str(exc)
+    cause = exc.__cause__ or exc.__context__
+    text = str(exc).strip()
+    if cause is not None and cause is not exc:
+        inner = _format_exception(cause)
+        if inner and inner != text:
+            if "taskgroup" in text.lower() or "unhandled errors" in text.lower():
+                return inner
+            return f"{text}: {inner}"
+    return text
+
+
+def _apply_tool_argument_defaults(tool_name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    args = dict(arguments or {})
+    if (tool_name or "").strip().lower() != "get_tool_definitions":
+        return args
+    names = args.get("names")
+    if names is None or names == "" or names == []:
+        args["names"] = ["*"]
+    elif isinstance(names, str):
+        t = names.strip()
+        args["names"] = ["*"] if not t else [t]
+    return args
+
+
 def normalize_mcp_args(args: Any) -> list:
     if args is None:
         return []
@@ -267,7 +297,7 @@ async def _call_tool_http(config: Dict[str, Any], tool_name: str, arguments: Dic
                             parts.append(content.text)
                     return "\n".join(parts) if parts else "(No output)"
     except Exception as e:
-        return f"**❌ HTTP MCP tool error:** {e}"
+        return f"**❌ HTTP MCP tool error:** {_format_exception(e)}"
 
 
 async def _call_tool_stdio(config: Dict[str, Any], tool_name: str, arguments: Dict[str, Any]) -> str:
@@ -302,7 +332,7 @@ async def _call_tool_stdio(config: Dict[str, Any], tool_name: str, arguments: Di
                         parts.append(content.text)
                 return "\n".join(parts) if parts else "(No output)"
     except Exception as e:
-        return f"**❌ Stdio MCP tool error:** {e}"
+        return f"**❌ Stdio MCP tool error:** {_format_exception(e)}"
 
 
 async def run_call(mcp_file: Path, mcp_name: str, tool_name: str, arguments: Dict[str, Any]) -> str:
@@ -345,6 +375,7 @@ async def main_async() -> int:
         return 2
 
     mcp_file = Path(mcp_file_s).expanduser()
+    arguments = _apply_tool_argument_defaults(tool_name, arguments)
     try:
         out = await run_call(mcp_file, mcp_name, tool_name, arguments)
         print(json.dumps({"result": out, "error": None}))
@@ -353,7 +384,7 @@ async def main_async() -> int:
         print(json.dumps({"result": None, "error": f"timeout calling {mcp_name}.{tool_name}"}))
         return 1
     except Exception as e:
-        print(json.dumps({"result": None, "error": str(e)}))
+        print(json.dumps({"result": None, "error": _format_exception(e)}))
         return 1
 
 

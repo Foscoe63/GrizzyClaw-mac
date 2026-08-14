@@ -5,7 +5,8 @@ Use this before submitting `com.grizzyclaw.macos` to App Review.
 ## Packaging
 
 - [ ] Archive with **App Store Connect** distribution (not Developer ID).
-- [ ] Entitlements: `GrizzyClawMac.entitlements` (App Sandbox on). Direct/Sparkle builds may use `GrizzyClawMac-Direct.entitlements`.
+- [ ] Entitlements: `GrizzyClawMac.entitlements` (App Sandbox on). Debug / Direct / Sparkle builds use `GrizzyClawMac-Direct.entitlements` (no `com.apple.developer.*` keys).
+- [ ] Account Holder has accepted the current Program License Agreement for team `5XKHL47YG3` (otherwise Automatic signing fails with “PLA Update available”).
 - [ ] Hardened Runtime enabled (`ENABLE_HARDENED_RUNTIME`).
 - [ ] Thin the binary: `scripts/appstore-thin.sh path/to/GrizzyClawMac.app`.
 - [ ] Embed plugin host: Xcode run script `scripts/embed-plugin-host.sh` copies `GrizzyClawCLI` into `Contents/Helpers`.

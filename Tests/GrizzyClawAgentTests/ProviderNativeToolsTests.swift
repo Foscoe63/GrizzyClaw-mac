@@ -25,7 +25,7 @@ final class ProviderToolSchemaBuilderTests: XCTestCase {
         XCTAssertEqual(split.tool, "execute_command")
     }
 
-    func testMLXSupportsNativeTools() {
+    func testMLXAndLocalProvidersNativeToolSupport() {
         let params = MLXStreamParameters(
             providerId: "mlx",
             modelId: "mlx-community/Llama-3.2-3B-Instruct-4bit",
@@ -52,7 +52,7 @@ final class ProviderToolSchemaBuilderTests: XCTestCase {
             )
         )
         XCTAssertTrue(ProviderNativeTools.supports(.mlx(params)))
-        XCTAssertTrue(ProviderNativeTools.supports(.lmStudioV1(
+        XCTAssertFalse(ProviderNativeTools.supports(.lmStudioV1(
             LMStudioV1StreamParameters(
                 providerId: "lmstudio_v1",
                 chatURL: URL(string: "http://localhost:1234/api/v1/chat")!,

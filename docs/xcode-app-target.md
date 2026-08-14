@@ -53,8 +53,25 @@ Shared UI is in **`GrizzyClawUI`** (`GrizzyClawRootScene`).
 
 ## Entitlements & signing
 
-- Target uses **Automatic** signing and **Generated Info.plist**; add entitlements (sandbox, hardened runtime) in Xcode when you prepare for notarization.
-- Set your **Team** for release builds.
+Local Run uses **Sign to Run Locally** on **both** Debug and Release (`CODE_SIGN_STYLE = Manual`, `CODE_SIGN_IDENTITY = "-"`, empty team, Hardened Runtime off, `GrizzyClawMac-Direct.entitlements`). That does not need team `5XKHL47YG3` or a provisioning profile.
+
+Do **not** toggle **Signing & Capabilities** in Xcode. That editor applies one mode to every configuration and will rewrite `project.pbxproj` (it previously flipped Debug to Automatic + “Apple Development” and cleared the Release team).
+
+### “Signing for GrizzyClawMac requires a development team”
+
+Xcode shows that when **Automatically manage signing** is on and the Team popup is empty. It was happening because:
+
+1. Signing & Capabilities had turned the target to **Automatic** + identity **Apple Development**.
+2. Release (the project default) had `DEVELOPMENT_TEAM` blank.
+3. Team `5XKHL47YG3` only appears in that popup if **Xcode → Settings → Accounts** is signed in with an Apple ID that belongs to that team.
+
+Leave signing as **Sign to Run Locally**. Do not pick a team until you are ready to Archive.
+
+### App Store / Automatic (after PLA)
+
+1. Account Holder accepts the Program License Agreement at [https://developer.apple.com/account](https://developer.apple.com/account).
+2. Xcode → **Settings → Accounts** → Apple ID that is on team **`5XKHL47YG3`**.
+3. Then switch **both** configurations together: Automatic, team `5XKHL47YG3`, Hardened Runtime on, `GrizzyClawMac.entitlements`.
 
 ## CI
 

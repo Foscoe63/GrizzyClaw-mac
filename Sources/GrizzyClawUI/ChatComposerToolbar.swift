@@ -338,7 +338,9 @@ struct ChatComposerToolbar: View {
                     } else {
                         defaultModelRow
                         ForEach(modelsByProvider.keys.sorted(), id: \.self) { prov in
-                            providerSection(provider: prov, rows: modelsByProvider[prov] ?? [])
+                            if configStore.snapshot.isLlmProviderEnabled(prov) {
+                                providerSection(provider: prov, rows: modelsByProvider[prov] ?? [])
+                            }
                         }
                     }
                 }
@@ -541,7 +543,7 @@ struct ChatComposerToolbar: View {
                 for (key, rows) in data {
                     normalized[key.lowercased()] = rows
                 }
-                modelsByProvider = normalized
+                modelsByProvider = normalized.filter { user.isLlmProviderEnabled($0.key) }
                 modelListLoading = false
                 isRefreshingModels = false
                 revalidateSelectedModel(against: normalized)

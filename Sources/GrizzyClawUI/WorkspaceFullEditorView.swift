@@ -707,7 +707,7 @@ struct WorkspaceFullEditorView: View {
         if !cur.isEmpty, !o.contains(where: { $0.caseInsensitiveCompare(cur) == .orderedSame }) {
             o.insert(cur, at: 0)
         }
-        return o
+        return o.filter { snap.isLlmProviderEnabled($0) || $0.caseInsensitiveCompare(cur) == .orderedSame }
     }
 
     private func normalizedProviderKey(_ provider: String) -> String {

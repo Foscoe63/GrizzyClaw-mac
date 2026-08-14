@@ -38,6 +38,7 @@ public struct PreferencesMainView: View {
     @State private var mlxPrefetchBusy = false
     #endif
     @State private var llmModelFetchAlert: String?
+    @State private var expandedLlmProviderIds: Set<String> = []
     @State private var telegramTesting = false
     @State private var telegramTestMessage: String?
     @State private var daemonStatusText = "Checking…"
@@ -416,7 +417,7 @@ public struct PreferencesMainView: View {
     private var llmTab: some View {
         ScrollView {
             Form {
-                Section("Ollama (Local)") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "ollama", title: "Ollama (Local)") {
                     TextField("URL:", text: doc.bindingString("ollama_url", default: "http://localhost:11434"))
                     Text("Default: http://localhost:11434").font(.caption).foregroundStyle(.secondary)
                     LLMModelField(
@@ -445,7 +446,7 @@ public struct PreferencesMainView: View {
                     .help("If checked, workspaces can override the API key for this provider (Ollama usually does not need one).")
                 }
 
-                Section("LM Studio (OpenAI-compatible)") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "lmstudio", title: "LM Studio (OpenAI-compatible)") {
                     Text("Provider id: lmstudio — OpenAI-compatible HTTP API at /v1/chat/completions.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -488,7 +489,7 @@ public struct PreferencesMainView: View {
                     .help("If checked, workspaces can override the API key for this provider (LM Studio usually does not need one).")
                 }
 
-                Section("oMLX (local, Apple Silicon)") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "omlx", title: "oMLX (local, Apple Silicon)") {
                     Text("Provider id: omlx — OpenAI-compatible HTTP API (MLX-based server, e.g. https://github.com/jundot/omlx). Default listen URL is http://localhost:8000/v1.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -527,7 +528,7 @@ public struct PreferencesMainView: View {
                     .help("If checked, workspaces can override the API key for oMLX.")
                 }
 
-                Section("vMLX (local, Apple Silicon)") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "vmlx", title: "vMLX (local, Apple Silicon)") {
                     Text(
                         "Provider id: vmlx — OpenAI-compatible HTTP API from [vMLX](https://github.com/jjang-ai/vmlx) (`vmlx serve`). Default listen URL is http://localhost:8000/v1."
                     )
@@ -568,12 +569,10 @@ public struct PreferencesMainView: View {
                     .help("If checked, workspaces can override the API key for vMLX.")
                 }
 
-                Section("LM Studio v1 (native API)") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "lmstudio_v1", title: "LM Studio v1 (native API)") {
                     Text("Provider id: lmstudio_v1 — native REST (POST /api/v1/chat), stateful chat, MCP via LM Studio integrations. Distinct from OpenAI-compatible lmstudio above.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Toggle("Enable LM Studio v1 API", isOn: doc.bindingBool("lmstudio_v1_enabled", default: false))
-                        .help("When enabled, \"lmstudio_v1\" appears in Default Provider.")
                     TextField("Base URL:", text: doc.bindingString("lmstudio_v1_url", default: "http://localhost:1234"))
                     LLMModelField(
                         doc: doc,
@@ -609,7 +608,7 @@ public struct PreferencesMainView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                Section("OpenAI") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "openai", title: "OpenAI") {
                     SecureField("API Key:", text: doc.bindingOptionalStringNull("openai_api_key"))
                         .textContentType(.password)
                     Text("From platform.openai.com").font(.caption).foregroundStyle(.secondary)
@@ -639,7 +638,7 @@ public struct PreferencesMainView: View {
                     .help("If checked, workspaces get a field to override the API key for this provider.")
                 }
 
-                Section("Anthropic") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "anthropic", title: "Anthropic") {
                     SecureField("API Key:", text: doc.bindingOptionalStringNull("anthropic_api_key"))
                         .textContentType(.password)
                     Text("From console.anthropic.com").font(.caption).foregroundStyle(.secondary)
@@ -669,7 +668,7 @@ public struct PreferencesMainView: View {
                     .help("If checked, workspaces get a field to override the API key for this provider.")
                 }
 
-                Section("OpenRouter") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "openrouter", title: "OpenRouter") {
                     SecureField("API Key:", text: doc.bindingOptionalStringNull("openrouter_api_key"))
                         .textContentType(.password)
                     Text("From openrouter.ai").font(.caption).foregroundStyle(.secondary)
@@ -703,7 +702,7 @@ public struct PreferencesMainView: View {
                     .help("If checked, workspaces get a field to override the API key for this provider.")
                 }
 
-                Section("Cursor") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "cursor", title: "Cursor") {
                     SecureField("API Key:", text: doc.bindingOptionalStringNull("cursor_api_key"))
                         .textContentType(.password)
                     TextField("URL:", text: doc.bindingString("cursor_url", default: ""))
@@ -741,7 +740,7 @@ public struct PreferencesMainView: View {
                     .help("If checked, workspaces get a field to override the API key for this provider.")
                 }
 
-                Section("OpenCode Zen (hosted)") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "opencode_zen", title: "OpenCode Zen (hosted)") {
                     Text("API base: https://opencode.ai/zen/v1 — models: /models")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -779,7 +778,7 @@ public struct PreferencesMainView: View {
                 }
 
                 #if arch(arm64)
-                Section("MLX (on-device, Apple silicon)") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "mlx", title: "MLX (on-device, Apple silicon)") {
                     Text("Provider id: mlx — Hugging Face Hub downloads via mlx-swift-lm 3.x; weights live under the directory below (models/…, hub/…, org/repo/, or a single model folder with config.json).")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -835,7 +834,7 @@ public struct PreferencesMainView: View {
                 }
                 #endif
 
-                Section("Custom Provider") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "custom", title: "Custom Provider") {
                     TextField("Name:", text: doc.bindingString("custom_provider_name", default: "custom"))
                     Text("This name will appear in the workspace LLM provider list and the chat model picker.")
                         .font(.caption)
@@ -885,7 +884,7 @@ public struct PreferencesMainView: View {
                     .help("If checked, workspaces get a field to override the API key for this provider.")
                 }
 
-                Section("Google Gemini") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "gemini", title: "Google Gemini") {
                     Text("OpenAI-compatible Gemini API (`generativelanguage.googleapis.com/v1beta/openai`).")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -915,7 +914,7 @@ public struct PreferencesMainView: View {
                     ))
                 }
 
-                Section("Azure OpenAI") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "azure", title: "Azure OpenAI") {
                     Text("Use your Azure OpenAI resource base URL ending in `/openai/v1` (or a deployment `/chat/completions` host).")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -944,7 +943,7 @@ public struct PreferencesMainView: View {
                     ))
                 }
 
-                Section("Amazon Bedrock") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "bedrock", title: "Amazon Bedrock") {
                     Text("Uses Bedrock ConverseStream in `bedrock_region` (Bearer API key or IAM SigV4). Set `bedrock_protocol: openai` or `bedrock_url` to use the OpenAI-compat proxy instead.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -965,7 +964,7 @@ public struct PreferencesMainView: View {
                     ))
                 }
 
-                Section("xAI / Grok") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "xai", title: "xAI / Grok") {
                     SecureField("API Key:", text: doc.bindingOptionalStringNull("xai_api_key"))
                         .textContentType(.password)
                     TextField("URL:", text: doc.bindingString("xai_url", default: "https://api.x.ai/v1"))
@@ -992,7 +991,7 @@ public struct PreferencesMainView: View {
                     ))
                 }
 
-                Section("DeepSeek") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "deepseek", title: "DeepSeek") {
                     SecureField("API Key:", text: doc.bindingOptionalStringNull("deepseek_api_key"))
                         .textContentType(.password)
                     TextField("URL:", text: doc.bindingString("deepseek_url", default: "https://api.deepseek.com/v1"))

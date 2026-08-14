@@ -67,6 +67,22 @@ final class PromptAugmentorTests: XCTestCase {
         XCTAssertTrue(suffix.contains("Never create system crontab entries"))
     }
 
+    func testMcpSuffixDocumentsMacuseLowContextNamesArgument() {
+        let discovery = MCPToolsDiscoveryResult(
+            servers: [
+                "MacUse": [
+                    MCPToolDescriptor(name: "get_tool_definitions", description: "Discover Macuse tools"),
+                    MCPToolDescriptor(name: "call_tool_by_name", description: "Run a Macuse tool by name"),
+                ],
+            ],
+            errorMessage: nil
+        )
+        let suffix = MCPSystemPromptAugmentor.mcpSuffix(discovery: discovery) { _, _ in true }
+        XCTAssertTrue(suffix.contains(#""names": ["*"]"#) || suffix.contains("\"names\": [\"*\"]"), suffix)
+        XCTAssertTrue(suffix.localizedCaseInsensitiveContains("call_tool_by_name"), suffix)
+        XCTAssertTrue(suffix.localizedCaseInsensitiveContains("Low Context"), suffix)
+    }
+
     func testCanvasSuffixGuidesA2UIAndAvoidsFakeImages() {
         let suffix = CanvasPromptAugmentor.suffix()
 

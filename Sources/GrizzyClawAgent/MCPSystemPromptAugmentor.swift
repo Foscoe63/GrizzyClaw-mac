@@ -77,6 +77,14 @@ public enum MCPSystemPromptAugmentor {
                     + "Never use `<tool_call>` XML tags; use TOOL_CALL = { ... } plain text only."
             )
         }
+        if let macuse = macuseLowContextServer(in: discovery, toolEnabled: toolEnabled) {
+            lines.append(
+                "Macuse Low Context Mode: first call `\(macuse).get_tool_definitions` with arguments { \"names\": [\"*\"] } "
+                    + "(or a glob like \"calendar_*\"). Then call `\(macuse).call_tool_by_name` with "
+                    + "{ \"name\": \"<exact tool>\", \"arguments\": { ... } }. "
+                    + "Never call get_tool_definitions with empty arguments — `names` is required."
+            )
+        }
         lines.append(
             "Do not invent server names like `mcp.events` or tool names like `events`; use only exact discovered names from the list below."
         )
@@ -105,7 +113,17 @@ public enum MCPSystemPromptAugmentor {
                 let short = t.description.trimmingCharacters(in: .whitespacesAndNewlines)
                 let desc = short.count > 120 ? String(short.prefix(120)) + "…" : short
                 lines.append("- \(srv).\(t.name): \(desc)")
-                lines.append("  Example: TOOL_CALL = { \"mcp\": \"\(srv)\", \"tool\": \"\(t.name)\", \"arguments\": {} }")
+                if t.name == "get_tool_definitions" {
+                    lines.append(
+                        "  Example: TOOL_CALL = { \"mcp\": \"\(srv)\", \"tool\": \"get_tool_definitions\", \"arguments\": { \"names\": [\"*\"] } }"
+                    )
+                } else if t.name == "call_tool_by_name" {
+                    lines.append(
+                        "  Example: TOOL_CALL = { \"mcp\": \"\(srv)\", \"tool\": \"call_tool_by_name\", \"arguments\": { \"name\": \"calendar_create_event\", \"arguments\": {} } }"
+                    )
+                } else {
+                    lines.append("  Example: TOOL_CALL = { \"mcp\": \"\(srv)\", \"tool\": \"\(t.name)\", \"arguments\": {} }")
+                }
                 if srv == "grizzyclaw", t.name == "create_scheduled_task" {
                     lines.append(
                         "  Required arguments: { \"name\": string, \"cron\": string, \"message\": string, \"mcp_post_action\": optional object }"
@@ -141,6 +159,21 @@ public enum MCPSystemPromptAugmentor {
             return ""
         }
         return lines.joined(separator: "\n")
+    }
+
+    private static func macuseLowContextServer(
+        in discovery: MCPToolsDiscoveryResult,
+        toolEnabled: (String, String) -> Bool
+    ) -> String? {
+        for srv in discovery.servers.keys where srv.lowercased() == "macuse" {
+            let tools = discovery.servers[srv] ?? []
+            let hasGet = tools.contains(where: { $0.name == "get_tool_definitions" })
+            let hasCall = tools.contains(where: { $0.name == "call_tool_by_name" })
+            guard hasGet, toolEnabled(srv, "get_tool_definitions") else { continue }
+            if hasCall, !toolEnabled(srv, "call_tool_by_name") { continue }
+            return srv
+        }
+        return nil
     }
 
     private static func filesystemServer(

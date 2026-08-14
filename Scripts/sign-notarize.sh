@@ -4,6 +4,7 @@ set -euo pipefail
 
 APP="${1:?Usage: sign-notarize.sh /path/to/GrizzyClawMac.app}"
 IDENTITY="${SIGN_IDENTITY:-Developer ID Application}"
+TEAM_ID="${TEAM_ID:-5XKHL47YG3}"
 ENTITLEMENTS="${ENTITLEMENTS_FILE:-$(cd "$(dirname "$0")/.." && pwd)/GrizzyClawMac.entitlements}"
 
 codesign --force --deep --options runtime \

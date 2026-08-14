@@ -70,7 +70,7 @@ public enum ModelPickerModels: Sendable {
                 out["custom"] = customRows
             }
         }
-        return out
+        return out.filter { user.isLlmProviderEnabled($0.key) }
     }
 
     private static func anthropicCuratedRows() -> [Row] {

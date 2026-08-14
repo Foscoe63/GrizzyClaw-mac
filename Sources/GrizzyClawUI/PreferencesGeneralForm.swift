@@ -140,15 +140,21 @@ struct PreferencesGeneralForm: View {
         base.insert("omlx", at: 2)
         base.insert("vmlx", at: 3)
         #endif
-        if doc.bool("lmstudio_v1_enabled", default: false) {
-            base.append("lmstudio-v1")
-        }
+        base.append("lmstudio-v1")
         let customUrl = doc.optionalString("custom_provider_url").trimmingCharacters(in: .whitespacesAndNewlines)
         if !customUrl.isEmpty {
             let name = doc.string("custom_provider_name", default: "custom").trimmingCharacters(in: .whitespacesAndNewlines)
             base.append(name.isEmpty ? "custom" : name)
         }
-        return base
+        return base.filter { tag in
+            let yaml = displayDefaultProviderToYaml(tag)
+            return LLMProviderAvailability.isEnabled(
+                yaml,
+                disabled: doc.disabledLlmProviderTokens(),
+                lmstudioV1LegacyEnabled: doc.bool("lmstudio_v1_enabled", default: false),
+                customProviderName: doc.string("custom_provider_name", default: "custom")
+            )
+        }
     }
 
     private var defaultProviderPickerTags: [String] {

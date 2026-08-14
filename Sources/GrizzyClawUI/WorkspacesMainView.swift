@@ -20,10 +20,11 @@ struct WorkspacesMainView: View {
     @State private var selectedTemplateKey = BuiltInWorkspaceTemplates.orderedKeys[0]
 
     var body: some View {
-        NavigationSplitView {
+        HStack(spacing: 0) {
             workspaceSidebar
-        } detail: {
+                .frame(minWidth: 220, idealWidth: 260, maxWidth: 300)
             workspaceDetail
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .navigationTitle("🗂️ Workspaces")
         .sheet(isPresented: $showingCreate) {
@@ -119,48 +120,47 @@ struct WorkspacesMainView: View {
             .padding(.top, 20)
             .padding(.bottom, 10)
 
-            List(selection: $selectedWorkspaceId) {
-                if workspaceStore.isReloading {
-                    Section {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 4) {
+                    if workspaceStore.isReloading {
                         ProgressView()
                             .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
                     }
-                }
-                if workspaceStore.loadError != nil || workspaceStore.saveError != nil {
-                    Section {
+                    if workspaceStore.loadError != nil || workspaceStore.saveError != nil {
                         GrizzyClawStoreErrorBanner(
                             loadError: workspaceStore.loadError,
                             saveError: workspaceStore.saveError
                         )
                     }
-                }
-                if workspaceStore.index == nil && workspaceStore.loadError == nil {
-                    Section {
+                    if workspaceStore.index == nil && workspaceStore.loadError == nil {
                         Text("No workspaces.json")
                             .foregroundStyle(.secondary)
                         Text("Use + New, or add ~/.grizzyclaw/workspaces.json.")
                             .font(.caption)
                             .foregroundStyle(.tertiary)
                     }
-                }
-                if let idx = workspaceStore.index {
-                    Section {
+                    if let idx = workspaceStore.index {
                         ForEach(idx.workspaces) { ws in
-                            workspaceRow(ws, index: idx)
-                                .tag(Optional(ws.id))
-                        }
-                        .onMove { source, destination in
-                            do {
-                                try workspaceStore.moveWorkspace(from: source, to: destination)
-                            } catch {
-                                mutationError = error.localizedDescription
+                            let selected = selectedWorkspaceId == ws.id
+                            Button {
+                                selectedWorkspaceId = ws.id
+                            } label: {
+                                workspaceRow(ws, index: idx)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 4)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                            .fill(selected ? Color.accentColor.opacity(0.18) : Color.clear)
+                                    )
                             }
+                            .buttonStyle(.plain)
                         }
                     }
                 }
+                .padding(.horizontal, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
 
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
@@ -222,7 +222,6 @@ struct WorkspacesMainView: View {
                 .fill(Color(nsColor: .separatorColor))
                 .frame(width: 1)
         }
-        .navigationSplitViewColumnWidth(min: 280, ideal: 280, max: 320)
     }
 
     private var canDeleteSelection: Bool {

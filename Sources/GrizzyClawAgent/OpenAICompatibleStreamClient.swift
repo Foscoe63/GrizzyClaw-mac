@@ -89,52 +89,51 @@ public enum OpenAICompatibleStreamClient {
                 }
             }
 
-            var payload: [String: Any] = [
-                "model": parameters.model,
-                "messages": apiMessages,
-                "temperature": parameters.temperature,
-                "stream": true,
-            ]
-            if let providerTools = toolsContainer?.tools, !providerTools.isEmpty {
-                payload["tools"] = providerTools
-                payload["tool_choice"] = "auto"
-            }
-            if let m = parameters.maxTokens {
-                payload["max_tokens"] = m
-            }
-            if let fp = parameters.frequencyPenalty {
-                payload["frequency_penalty"] = fp
-            }
-
-            let body = try JSONSerialization.data(withJSONObject: payload, options: [])
-
-            var req = URLRequest(url: parameters.chatCompletionsURL)
-            req.httpMethod = "POST"
-            req.httpBody = body
-            req.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")
-            for (header, value) in parameters.extraHeaders where !header.isEmpty {
-                req.setValue(value, forHTTPHeaderField: header)
-            }
-            if let k = parameters.apiKey, !k.isEmpty {
-                req.setValue("Bearer \(k)", forHTTPHeaderField: "Authorization")
-            }
-            if let sig = parameters.awsSigV4 {
-                AWSSignatureV4.sign(request: &req, credentials: sig)
-            }
-
             guard let session = sessionBox.urlSession() else {
                 continuation.finish()
                 return
             }
-            let (bytes, response) = try await session.bytes(for: req)
+
+            let providerTools = toolsContainer?.tools
+            let includeTools = shouldSendTools(
+                url: parameters.chatCompletionsURL,
+                providerTools: providerTools
+            )
+            var (bytes, response) = try await postChatCompletions(
+                parameters: parameters,
+                messages: apiMessages,
+                includeTools: includeTools,
+                providerTools: providerTools,
+                session: session
+            )
             guard let http = response as? HTTPURLResponse else {
                 continuation.finish(throwing: URLError(.badServerResponse))
                 return
             }
-            guard (200...299).contains(http.statusCode) else {
+            if !(200...299).contains(http.statusCode) {
                 let errText = try await readErrorBody(bytes: bytes)
-                continuation.finish(throwing: LLMStreamHTTPError.httpStatus(http.statusCode, errText))
-                return
+                if includeTools, http.statusCode == 400, LLMStreamUnrecognizedKeys.rejectsTools(errText) {
+                    OpenAICompatToolCapability.shared.markToolsUnsupported(on: parameters.chatCompletionsURL)
+                    (bytes, response) = try await postChatCompletions(
+                        parameters: parameters,
+                        messages: apiMessages,
+                        includeTools: false,
+                        providerTools: providerTools,
+                        session: session
+                    )
+                    guard let retryHTTP = response as? HTTPURLResponse else {
+                        continuation.finish(throwing: URLError(.badServerResponse))
+                        return
+                    }
+                    guard (200...299).contains(retryHTTP.statusCode) else {
+                        let retryText = try await readErrorBody(bytes: bytes)
+                        continuation.finish(throwing: LLMStreamHTTPError.httpStatus(retryHTTP.statusCode, retryText))
+                        return
+                    }
+                } else {
+                    continuation.finish(throwing: LLMStreamHTTPError.httpStatus(http.statusCode, errText))
+                    return
+                }
             }
 
             try await parseSSE(
@@ -152,6 +151,67 @@ public enum OpenAICompatibleStreamClient {
         } catch {
             continuation.finish(throwing: error)
         }
+    }
+
+    static func shouldSendTools(url: URL, providerTools: [[String: Any]]?) -> Bool {
+        guard let providerTools, !providerTools.isEmpty else { return false }
+        return OpenAICompatToolCapability.shared.allowsTools(on: url)
+    }
+
+    /// Builds the OpenAI chat-completions JSON body. `includeTools` is false for servers that 400 on `tools`.
+    static func chatCompletionsPayload(
+        parameters: ResolvedChatParameters,
+        messages: [[String: Any]],
+        includeTools: Bool,
+        providerTools: [[String: Any]]?
+    ) -> [String: Any] {
+        var payload: [String: Any] = [
+            "model": parameters.model,
+            "messages": messages,
+            "temperature": parameters.temperature,
+            "stream": true,
+        ]
+        if includeTools, let providerTools, !providerTools.isEmpty {
+            payload["tools"] = providerTools
+            payload["tool_choice"] = "auto"
+        }
+        if let m = parameters.maxTokens {
+            payload["max_tokens"] = m
+        }
+        if let fp = parameters.frequencyPenalty {
+            payload["frequency_penalty"] = fp
+        }
+        return payload
+    }
+
+    private static func postChatCompletions(
+        parameters: ResolvedChatParameters,
+        messages: [[String: Any]],
+        includeTools: Bool,
+        providerTools: [[String: Any]]?,
+        session: URLSession
+    ) async throws -> (URLSession.AsyncBytes, URLResponse) {
+        let payload = chatCompletionsPayload(
+            parameters: parameters,
+            messages: messages,
+            includeTools: includeTools,
+            providerTools: providerTools
+        )
+        let body = try JSONSerialization.data(withJSONObject: payload, options: [])
+        var req = URLRequest(url: parameters.chatCompletionsURL)
+        req.httpMethod = "POST"
+        req.httpBody = body
+        req.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")
+        for (header, value) in parameters.extraHeaders where !header.isEmpty {
+            req.setValue(value, forHTTPHeaderField: header)
+        }
+        if let k = parameters.apiKey, !k.isEmpty {
+            req.setValue("Bearer \(k)", forHTTPHeaderField: "Authorization")
+        }
+        if let sig = parameters.awsSigV4 {
+            AWSSignatureV4.sign(request: &req, credentials: sig)
+        }
+        return try await session.bytes(for: req)
     }
 
     private static func readErrorBody(bytes: URLSession.AsyncBytes) async throws -> String {

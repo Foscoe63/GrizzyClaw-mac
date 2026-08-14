@@ -80,7 +80,9 @@ public enum ProviderNativeTools {
         case .mlx:
             return true
         case .lmStudioV1:
-            return true
+            // Native `/api/v1/chat` has no OpenAI `tools` key (MCP goes via `integrations`).
+            // Prompt-based tool calling still runs in the agent loop.
+            return false
         }
     }
 

@@ -157,16 +157,31 @@ public struct SchedulerMainView: View {
                                     openPreferencesWindow()
                                 }
                             }
-                            .frame(maxWidth: .infinity, minHeight: 120, alignment: .leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(8)
                         } else {
-                            List(selection: $selectedTaskId) {
+                            VStack(alignment: .leading, spacing: 2) {
                                 ForEach(scheduledTasksStore.tasks) { task in
-                                    Text(taskListLine(task: task))
-                                        .tag(Optional(task.taskId))
+                                    let selected = selectedTaskId == task.taskId
+                                    Button {
+                                        selectedTaskId = task.taskId
+                                    } label: {
+                                        Text(taskListLine(task: task))
+                                            .font(.system(size: 13))
+                                            .foregroundStyle(p.fg)
+                                            .multilineTextAlignment(.leading)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 7)
+                                            .background(
+                                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                                    .fill(selected ? p.accent.opacity(0.22) : Color.clear)
+                                            )
+                                    }
+                                    .buttonStyle(.plain)
                                 }
                             }
-                            .frame(minHeight: 160)
+                            .padding(4)
                         }
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 8))
@@ -214,28 +229,9 @@ public struct SchedulerMainView: View {
                         }
                     }
                     LabeledContent("Message:") {
-                        TextEditor(text: $messageField)
-                            .font(.body)
-                            .frame(minHeight: 88, maxHeight: 180)
-                            .scrollContentBackground(.hidden)
-                            .padding(6)
-                            .background(
-                                RoundedRectangle(cornerRadius: 4)
-                                    .fill(Color(nsColor: .textBackgroundColor))
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 4)
-                                    .stroke(p.border, lineWidth: 1)
-                            )
-                            .overlay(alignment: .topLeading) {
-                                if messageField.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                                    Text("What should happen when this task runs?")
-                                        .foregroundStyle(.tertiary)
-                                        .padding(.horizontal, 10)
-                                        .padding(.vertical, 12)
-                                        .allowsHitTesting(false)
-                                }
-                            }
+                        TextField("What should happen when this task runs?", text: $messageField, axis: .vertical)
+                            .lineLimit(4...10)
+                            .textFieldStyle(.roundedBorder)
                     }
                 }
 
@@ -273,10 +269,10 @@ public struct SchedulerMainView: View {
                         }
                     }
                     LabeledContent("Arguments (JSON):") {
-                        TextEditor(text: $mcpArgsText)
+                        TextField("{ }", text: $mcpArgsText, axis: .vertical)
                             .font(.system(size: 12, design: .monospaced))
-                            .frame(minHeight: 70)
-                            .overlay(RoundedRectangle(cornerRadius: 4).stroke(p.border, lineWidth: 1))
+                            .lineLimit(3...8)
+                            .textFieldStyle(.roundedBorder)
                     }
                     HStack {
                         Button("🧩 Insert args template") {
@@ -292,13 +288,18 @@ public struct SchedulerMainView: View {
             .padding(20)
         }
         .onAppear {
-            workspaceStore.reload()
-            scheduledTasksStore.reload()
-            scheduledTasksStore.syncRuntimeScheduleState()
-            runTimeoutSeconds = max(0, min(3600, configStore.snapshot.scheduledTaskRunTimeoutSeconds))
-            refreshStatus()
-            loadMcpChoices()
-            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+            // Defer store I/O until after the inspector finishes its first constraint pass.
+            // Reloading during layout + List/TextEditor inside ScrollView crashed AppKit
+            // (`_postWindowNeedsUpdateConstraints` → `_crashOnException`).
+            DispatchQueue.main.async {
+                workspaceStore.reload()
+                scheduledTasksStore.reload()
+                scheduledTasksStore.syncRuntimeScheduleState()
+                runTimeoutSeconds = max(0, min(3600, configStore.snapshot.scheduledTaskRunTimeoutSeconds))
+                refreshStatus()
+                loadMcpChoices()
+                UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: .grizzyClawScheduledTasksDidChange)) { _ in
             scheduledTasksStore.reload()

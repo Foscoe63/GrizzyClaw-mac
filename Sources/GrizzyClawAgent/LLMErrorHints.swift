@@ -35,7 +35,9 @@ public enum LLMErrorHints {
         var line = (error as LocalizedError).errorDescription
             ?? (tail.isEmpty ? "HTTP \(code)" : "HTTP \(code): \(tail.prefix(500))")
         let lower = tail.lowercased()
-        if lower.contains("model") && (lower.contains("not found") || lower.contains("does not exist") || lower.contains("invalid model")) {
+        if LLMStreamUnrecognizedKeys.rejectsTools(tail) {
+            line += "\n\nHint: This server does not accept OpenAI-style `tools` (common on older LM Studio / llama.cpp). Chat retries without function calling; update LM Studio for native tools."
+        } else if lower.contains("model") && (lower.contains("not found") || lower.contains("does not exist") || lower.contains("invalid model")) {
             line += "\n\nHint: That model is not loaded on this LM Studio server. Tap ↻ beside Model and choose one from the refreshed list."
         } else if let h = httpHint(statusCode: code) {
             line += "\n\n\(h)"
