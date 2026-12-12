@@ -41,6 +41,11 @@ public enum MLXStreamClient {
         continuation: AsyncThrowingStream<String, Error>.Continuation
     ) async {
         do {
+            let t0 = ContinuousClock.now
+            func ms(_ since: ContinuousClock.Instant) -> Int {
+                let d = ContinuousClock.now - since
+                return Int(d.components.seconds * 1000 + d.components.attoseconds / 1_000_000_000_000_000)
+            }
             onLoadStatus?("Loading MLX model…")
             let container = try await MLXModelCache.shared.container(
                 downloadBase: parameters.downloadBaseDirectory,
@@ -55,6 +60,7 @@ public enum MLXStreamClient {
                     }
                 }
             )
+            GrizzyClawLog.info("MLX timing: model container ready in \(ms(t0)) ms (cached loads ≈ 0)")
             onLoadStatus?("Processing prompt…")
 
             let useNativeTools = !(mlxTools?.isEmpty ?? true)
@@ -99,6 +105,13 @@ public enum MLXStreamClient {
             )
 
             var emittedFirstToken = false
+            let tPrompt = ContinuousClock.now
+            var tokenChunks = 0
+            let promptChars = instructions.count + mlxMessages.reduce(0) { $0 + $1.content.count }
+            GrizzyClawLog.info("MLX timing: prompt ≈ \(promptChars) chars, \(mlxTools?.count ?? 0) tools, \(history.count) history msgs")
+            defer {
+                GrizzyClawLog.info("MLX timing: generation finished, \(tokenChunks) chunks, total since request \(ms(t0)) ms, since prompt start \(ms(tPrompt)) ms")
+            }
             if useNativeTools {
                 let stream = session.streamDetails(
                     to: last.content,
@@ -114,8 +127,10 @@ public enum MLXStreamClient {
                         if !piece.isEmpty {
                             if !emittedFirstToken {
                                 emittedFirstToken = true
+                                GrizzyClawLog.info("MLX timing: first token \(ms(tPrompt)) ms after prompt start (prefill)")
                                 onLoadStatus?("Generating…")
                             }
+                            tokenChunks += 1
                             if case .terminated = continuation.yield(piece) { break }
                         }
                     case .toolCall(let call):
@@ -140,8 +155,10 @@ public enum MLXStreamClient {
                     if Task.isCancelled { break }
                     if !emittedFirstToken, !piece.isEmpty {
                         emittedFirstToken = true
+                        GrizzyClawLog.info("MLX timing: first token \(ms(tPrompt)) ms after prompt start (prefill)")
                         onLoadStatus?("Generating…")
                     }
+                    if !piece.isEmpty { tokenChunks += 1 }
                     if case .terminated = continuation.yield(piece) { break }
                 }
             }

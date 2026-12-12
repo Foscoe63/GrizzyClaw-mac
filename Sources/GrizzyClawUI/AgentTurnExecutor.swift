@@ -151,8 +151,12 @@ public enum AgentTurnExecutor {
         let nativePromptLikely = options.useNativeFunctionCalling
             && providerHint != "ollama"
 
+        // Local MLX re-prefills the whole prompt each turn: list only relevant tools in the prompt too.
+        let promptDiscovery = providerHint == "mlx"
+            ? LocalModelToolSelector.select(from: filtered, userMessage: lastUserMessage)
+            : filtered
         let mcpSuffix = MCPSystemPromptAugmentor.mcpSuffix(
-            discovery: filtered,
+            discovery: promptDiscovery,
             toolEnabled: { srv, tool in
                 options.toolGating?.isToolOn(server: srv, tool: tool) ?? true
             },
@@ -228,7 +232,17 @@ public enum AgentTurnExecutor {
                 options.toolGating?.isToolOn(server: srv, tool: tool) ?? true
             }
             switch resolved {
-            case .openAICompatible, .mlx, .lmStudioV1, .bedrockConverse:
+            case .mlx:
+                // Local models re-prefill every tool schema each turn (~30 s for 200+ tools): send a relevant subset.
+                let history = messages.filter { $0.role != .user }.map(\.content).joined(separator: "\n")
+                var used = Set<String>()
+                for tools in filtered.servers.values {
+                    for t in tools where history.contains(t.name) { used.insert(t.name) }
+                }
+                let subset = LocalModelToolSelector.select(
+                    from: filtered, userMessage: lastUserMessage, usedToolNames: used)
+                return ProviderNativeTools.openAITools(from: subset, toolEnabled: enabled)
+            case .openAICompatible, .lmStudioV1, .bedrockConverse:
                 return ProviderNativeTools.openAITools(from: filtered, toolEnabled: enabled)
             case .anthropic:
                 return ProviderNativeTools.anthropicTools(from: filtered, toolEnabled: enabled)
