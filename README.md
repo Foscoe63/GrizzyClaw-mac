@@ -10,6 +10,7 @@ The Swift app is a sibling to the legacy Python/PyInstaller build. They share th
 
 - Chat-first main window with sidebar navigation (Chat + **Multi-Agent** sub-tabs)
 - **Command palette** (⌘K) for navigation, slash commands, and workspace switching
+- **Global hotkey** Ctrl+Shift+Space toggles the quick prompt panel from any app (Carbon hot key; no Accessibility permission needed)
 - **Quick Prompt** floating panel (⌃⇧Space from any app, or the menu bar) with send-and-stay / send-and-dismiss
 - Menu bar extra showing streaming status, active workspace, and quick actions
 - **App Intents / Shortcuts**: send a prompt, switch workspace, run a scheduled task, query memory
@@ -91,6 +92,10 @@ The chat composer includes controls to reduce context size for long-running sess
 - Native MCP tool calling and identity resolution (Python `mcp_call_tool.py` optional via `GRIZZYCLAW_MCP_USE_PYTHON=1`)
 - GUI MCP transcript filtering/preferences
 - Bundled **Osaurus** plugin manifests and built-in skills (registry parity; native time/reminders tools where supported)
+- **Agent self-management tools**: agents can list/create/update/delete watchers, add/update/remove/enable MCP servers, and list/create/update workspaces (mutations require approval)
+- **Google tools** (Preferences → Google): `gmail_search/read/send` and `calendar_list/create/delete` via OAuth loopback (`http://127.0.0.1:8765`); credentials live in the Keychain, and sending mail or changing events needs approval
+- **Built-in system tools** per agent: `read_file`/`write_file`/`search_files`/`move_file`/`file_info` (on by default) and `shell_exec` (off by default), toggled in the workspace editor and enforced at execution time
+- Tools that are not implemented (graph memory search) are hidden from the model rather than returning stub results; Apple Music, Office and Maps write actions return an explicit "not available" error
 - In-process **`grizzyclaw_air`** tool catalog in the workspace **Tools** tab (Air parity for workspace chat)
 
 ### Privacy and memory

@@ -208,20 +208,6 @@ public enum OsaurusParityToolDescriptors {
         ),
         .init(
             server: "grizzyclaw",
-            name: "memory_search_graph",
-            description: "Graph memory search (stub): returns an empty adjacency list until a graph store exists.",
-            inputSchema: .object([
-                "type": .string("object"),
-                "additionalProperties": .bool(false),
-                "properties": .object([
-                    "query": .object(["type": .string("string")]),
-                    "top_k": .object(["type": .string("integer")]),
-                ]),
-                "required": .array([.string("query")]),
-            ])
-        ),
-        .init(
-            server: "grizzyclaw",
             name: "spawn_subagent",
             description:
                 "Spawn a specialist workspace as a sub-agent (Orchestrator delegation). "

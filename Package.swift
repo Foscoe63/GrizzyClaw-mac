@@ -60,7 +60,7 @@ let package = Package(
             dependencies: ["GrizzyClawCore"],
             path: "Sources/GrizzyClawAgent",
             swiftSettings: [
-                .unsafeFlags(["-strict-concurrency=minimal"]),
+                .unsafeFlags(["-strict-concurrency=complete"]),
             ],
             linkerSettings: [
                 .linkedFramework("EventKit"),
@@ -84,7 +84,7 @@ let package = Package(
                 .unsafeFlags(["-std=c++17", "-Wno-c++17-extensions"]),
             ],
             swiftSettings: [
-                .unsafeFlags(["-strict-concurrency=minimal"]),
+                .unsafeFlags(["-strict-concurrency=complete"]),
             ]
         ),
         .target(
@@ -92,7 +92,7 @@ let package = Package(
             dependencies: ["GrizzyClawCore"],
             path: "Sources/GrizzyClawWorkspaceUI",
             swiftSettings: [
-                .unsafeFlags(["-strict-concurrency=minimal"]),
+                .unsafeFlags(["-strict-concurrency=complete"]),
             ]
         ),
         .target(
@@ -100,7 +100,7 @@ let package = Package(
             dependencies: ["GrizzyClawCore", "GrizzyClawAgent", "GrizzyClawMLX", "GrizzyClawWorkspaceUI"],
             path: "Sources/GrizzyClawUI",
             swiftSettings: [
-                .unsafeFlags(["-strict-concurrency=minimal"]),
+                .unsafeFlags(["-strict-concurrency=complete"]),
             ],
             linkerSettings: [
                 .linkedFramework("AppIntents"),
@@ -111,7 +111,7 @@ let package = Package(
             dependencies: ["GrizzyClawCore", "GrizzyClawUI"],
             path: "Sources/RunGrizzy",
             swiftSettings: [
-                .unsafeFlags(["-strict-concurrency=minimal"]),
+                .unsafeFlags(["-strict-concurrency=complete"]),
             ]
         ),
         .executableTarget(
@@ -119,7 +119,7 @@ let package = Package(
             dependencies: ["GrizzyClawCore"],
             path: "Sources/GrizzyClawCLI",
             swiftSettings: [
-                .unsafeFlags(["-strict-concurrency=minimal"]),
+                .unsafeFlags(["-strict-concurrency=complete"]),
             ]
         ),
         .testTarget(
@@ -142,7 +142,7 @@ let package = Package(
             dependencies: ["GrizzyClawMLX", "GrizzyClawAgent"],
             path: "Tests/GrizzyClawMLXTests",
             swiftSettings: [
-                .unsafeFlags(["-strict-concurrency=minimal"]),
+                .unsafeFlags(["-strict-concurrency=complete"]),
             ]
         ),
         .testTarget(
@@ -150,7 +150,7 @@ let package = Package(
             dependencies: ["GrizzyClawWorkspaceUI", "GrizzyClawCore"],
             path: "Tests/GrizzyClawWorkspaceUITests",
             swiftSettings: [
-                .unsafeFlags(["-strict-concurrency=minimal"]),
+                .unsafeFlags(["-strict-concurrency=complete"]),
             ]
         ),
     ],

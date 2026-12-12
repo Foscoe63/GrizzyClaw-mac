@@ -21,7 +21,7 @@ final class OsaurusParityToolsTests: XCTestCase {
         XCTAssertTrue(names.contains("methods_save"))
         XCTAssertTrue(names.contains("methods_report"))
         XCTAssertTrue(names.contains("memory_search_working"))
-        XCTAssertTrue(names.contains("memory_search_graph"))
+        XCTAssertFalse(names.contains("memory_search_graph"), "stub tools must stay hidden from the model")
         XCTAssertTrue(names.contains("spawn_subagent"))
         XCTAssertTrue(names.contains("inspect"))
         XCTAssertTrue(names.contains("help"))

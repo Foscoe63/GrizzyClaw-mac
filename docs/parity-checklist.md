@@ -55,6 +55,11 @@ This checklist tracks feature parity between the **legacy Python / PyQt** app (`
 - [x] OpenAI-compatible, Ollama, LM Studio, LM Studio v1, Anthropic, OpenRouter, Cursor, OpenCode Zen, oMLX, vMLX, MLX
 - [x] Secure credential storage (Keychain on macOS via GrizzyClawKeychain)
 - [x] MCP client / tool discovery (native Swift runtime + Python fallback via GRIZZYCLAW_MCP_USE_PYTHON=1)
+- [x] Orchestrator, Document Index, Local Models (MLX), global quick-prompt hotkey (Ctrl+Shift+Space)
+- [x] Agent self-management tools (watchers, MCP servers, workspaces) with approval gating
+- [x] Gmail and Google Calendar tools (OAuth loopback, Keychain)
+- [x] Per-agent built-in filesystem and shell tools
+- [~] Graph memory, Apple Music, Office extraction, image transforms, Maps write actions: not implemented (hidden or explicit error)
 
 ## Non-goals (explicit)
 

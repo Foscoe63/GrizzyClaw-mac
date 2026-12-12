@@ -19,7 +19,6 @@ public enum OsaurusParityToolHandlers {
         case "memory_search_working": return memorySearchWorking(arguments: arguments)
         case "memory_search_conversations": return memorySearchConversations(arguments: arguments)
         case "memory_search_summaries": return memorySearchSummaries(arguments: arguments)
-        case "memory_search_graph": return memorySearchGraph(arguments: arguments)
         case "spawn_subagent": return spawnSubagent(arguments: arguments, workspaceId: workspaceId)
         case "inspect": return inspect(arguments: arguments)
         case "help": return help(arguments: arguments)
@@ -686,27 +685,6 @@ public enum OsaurusParityToolHandlers {
         } catch {
             return ToolEnvelope.fromError(error, tool: "grizzyclaw.\(toolName)")
         }
-    }
-
-    private static func memorySearchGraph(arguments: [String: Any]) -> String {
-        let query = stringArg("query", in: arguments)
-        guard !query.isEmpty else {
-            return ToolEnvelope.failure(
-                tool: "grizzyclaw.memory_search_graph",
-                kind: "invalid_args",
-                message: "Missing `query`.",
-                field: "query"
-            )
-        }
-        return ToolEnvelope.success(
-            tool: "grizzyclaw.memory_search_graph",
-            result: [
-                "query": query,
-                "nodes": [],
-                "edges": [],
-                "note": "Graph memory is not implemented; stub returns an empty graph.",
-            ]
-        )
     }
 
     // MARK: - Paths

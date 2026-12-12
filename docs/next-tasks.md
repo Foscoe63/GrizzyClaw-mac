@@ -67,8 +67,8 @@ Copy a row into a GitHub issue: title `A1: Export conversation`, body = Notes co
 
 ## Track D — Open items (audit 2026-12-12)
 
-- [ ] Implement or hide stubbed tools: graph memory search, Apple Maps actions, Vision (beyond `detect_text`/`classify_image`), image transforms, Apple Music, Office extraction.
-- [ ] Replace `fatalError` in `SwarmWorkspaceTemplateCatalog` with a recoverable error.
-- [ ] Add tests for `GrizzyClawMLXServerEngine`, `MLXServerRunner` and the new UI views (see `ui-test-plan.md`).
-- [ ] Migrate remaining targets from `-strict-concurrency=minimal` to `complete` (see `strict-concurrency-plan.md`).
-- [ ] Document Orchestrator, document index, local MLX models, command palette and global hotkeys in `README.md` and `parity-checklist.md`.
+- [x] Implement or hide stubbed tools: graph memory search, Apple Maps actions, Vision (beyond `detect_text`/`classify_image`), image transforms, Apple Music, Office extraction.
+- [x] Replace `fatalError` in `SwarmWorkspaceTemplateCatalog` with a recoverable error.
+- [x] Add tests for `GrizzyClawMLXServerEngine`, `MLXServerRunner` and the new UI views (see `ui-test-plan.md`).
+- [x] Migrate remaining targets from `-strict-concurrency=minimal` to `complete` (see `strict-concurrency-plan.md`).
+- [x] Document Orchestrator, document index, local MLX models, command palette and global hotkeys in `README.md` and `parity-checklist.md`.
