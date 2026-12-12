@@ -44,7 +44,7 @@ public struct GooglePreferencesView: View {
                         TextField("Client ID", text: $clientId)
                         SecureField("Client secret", text: $clientSecret)
                         HStack {
-                            Button("Save credentials", action: saveCreds)
+                            Button("Save credentials") { saveCreds() }
                             if credential == nil {
                                 Button("Sign in with Google") { signIn() }
                                     .disabled(busy || clientId.isEmpty || clientSecret.isEmpty)
@@ -62,14 +62,20 @@ public struct GooglePreferencesView: View {
         }
     }
 
-    private func saveCreds() {
-        GrizzyClawKeychain.setString(clientId, for: .googleOAuthClientId)
-        GrizzyClawKeychain.setString(clientSecret, for: .googleOAuthClientSecret)
+    @discardableResult
+    private func saveCreds() -> Bool {
+        let idOK = GrizzyClawKeychain.setString(clientId, for: .googleOAuthClientId)
+        let secretOK = GrizzyClawKeychain.setString(clientSecret, for: .googleOAuthClientSecret)
+        guard idOK, secretOK else {
+            message = "Could not save the Client ID/Secret to the Keychain."
+            return false
+        }
         message = "Saved to Keychain."
+        return true
     }
 
     private func signIn() {
-        saveCreds()
+        guard saveCreds() else { return }
         busy = true
         message = "Complete sign-in in your browser…"
         Task {

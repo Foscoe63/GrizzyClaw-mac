@@ -32,8 +32,12 @@ public struct GoogleWorkspaceClient: Sendable {
 
     public static var isConnected: Bool { storedCredential() != nil }
 
-    public static func saveCredential(_ c: GoogleOAuthCredential?) {
-        GrizzyClawKeychain.setString(c.flatMap(GoogleOAuth.encodeCredential), for: .googleOAuthCredential)
+    /// Stores (or, with `nil`, deletes) the credential. Returns false when the Keychain write failed.
+    @discardableResult
+    public static func saveCredential(_ c: GoogleOAuthCredential?) -> Bool {
+        guard let c else { return GrizzyClawKeychain.setString(nil, for: .googleOAuthCredential) }
+        guard let encoded = GoogleOAuth.encodeCredential(c) else { return false }
+        return GrizzyClawKeychain.setString(encoded, for: .googleOAuthCredential)
     }
 
     public static func signIn(
@@ -42,7 +46,11 @@ public struct GoogleWorkspaceClient: Sendable {
         guard let id = clientId, let secret = clientSecret else { throw GoogleOAuthError.missingCredentials }
         var c = try await oauth.authorize(clientId: id, clientSecret: secret, scopes: scopes)
         if c.email == nil { c.email = try? await oauth.fetchEmail(accessToken: c.access) }
-        saveCredential(c)
+        guard saveCredential(c), storedCredential() != nil else {
+            GrizzyClawLog.error("Google sign-in succeeded but the credential could not be saved to the Keychain")
+            throw GoogleWorkspaceError.rejected(
+                "Signed in with Google, but the sign-in could not be saved to the Keychain, so Gmail and Calendar will not work. Try signing in again; if it repeats, allow GrizzyClaw access to its Keychain items.")
+        }
         return c
     }
 
