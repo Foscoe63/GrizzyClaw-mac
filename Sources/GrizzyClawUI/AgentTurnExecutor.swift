@@ -24,7 +24,10 @@ public enum AgentTurnExecutor {
             logContext: "run_turn_user_message"
         )
 
-        var turns = try SessionPersistence.loadTurns(workspaceId: sessionId, userId: userId)
+        var turns: [PersistedChatTurn] = []
+        if options.reusePersistedSession {
+            turns = try SessionPersistence.loadTurns(workspaceId: sessionId, userId: userId)
+        }
         turns.append(PersistedChatTurn(role: "user", content: outboundMessage))
 
         let maxMsgs = workspace.config?.int(forKey: "max_session_messages") ?? userSnap.maxSessionMessages
@@ -166,7 +169,9 @@ public enum AgentTurnExecutor {
             maxFacts: max(1, memLimit),
             embedding: EmbeddingClient.resolve(user: userSnap, workspace: workspace, secrets: secrets)
         )
-        let suffixParts = [mcpSuffix, skillSuffix, canvasSuffix, memorySuffix, options.extraSystemPromptSuffix ?? ""]
+        let orch = OrchestratorConfigurationStore.load()
+        let orchSuffix = orch.disableTools ? "" : OrchestratorSystemPromptBuilder.render(configuration: orch)
+        let suffixParts = [orchSuffix, mcpSuffix, skillSuffix, canvasSuffix, memorySuffix, options.extraSystemPromptSuffix ?? ""]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
         let systemPromptSuffix: String? = suffixParts.isEmpty ? nil : suffixParts.joined(separator: "\n\n")
@@ -437,6 +442,33 @@ public enum AgentTurnExecutor {
             onAssistantMessageUpdated?()
             onMessagesUpdate?(messages)
         }
+
+        ingestConversationMemory(
+            messages: messages,
+            userId: userId,
+            sessionId: sessionId,
+            workspace: workspace
+        )
+    }
+
+    private static func ingestConversationMemory(
+        messages: [ChatMessage],
+        userId: String,
+        sessionId: String,
+        workspace: WorkspaceRecord
+    ) {
+        let utterance = messages.reversed().first(where: { message in
+            guard message.role == .user else { return false }
+            let text = message.content.trimmingCharacters(in: .whitespacesAndNewlines)
+            return !text.hasPrefix("[Tool") && !text.hasPrefix("TOOL_CALL")
+        })?.content
+        guard let utterance else { return }
+        ConversationMemoryCapture.ingestUserUtterance(
+            utterance,
+            userId: userId,
+            workspace: workspace,
+            sourceSessionId: sessionId
+        )
     }
 
     private static func synthesizeSwarmConsensus(

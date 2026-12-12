@@ -60,13 +60,15 @@ final class ScheduledTasksStoreIntegrationTests: XCTestCase {
         ScheduledTasksPersistence.testingTasksURL = url
 
         let store = ScheduledTasksStore()
-        try store.createTask(
+        let created = try store.createTask(
             name: "Check",
             cron: "0 9 * * *",
             message: "old message",
             mcpPostAction: nil
         )
-        let taskId = store.tasks[0].taskId
+        XCTAssertEqual(created.name, "Check")
+        let taskId = created.taskId
+        XCTAssertEqual(store.tasks[0].taskId, taskId)
 
         try store.updateTask(
             taskId: taskId,

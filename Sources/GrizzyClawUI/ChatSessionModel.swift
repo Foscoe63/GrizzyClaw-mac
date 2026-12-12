@@ -482,6 +482,26 @@ public final class ChatSessionModel: ObservableObject {
             messages.append(ChatMessage(role: .user, content: userText, imageAttachments: attachments))
         }
 
+        // Evaluate dynamic routing rules (only when no explicit GUI override is active)
+        let effectiveLlmOverride: GuiChatPreferences.LLM? = {
+            if guiLlmOverride?.provider?.isEmpty == false || guiLlmOverride?.model?.isEmpty == false {
+                return guiLlmOverride
+            }
+            let rules = ModelRoutingRulesStore.load()
+            guard !rules.isEmpty else { return guiLlmOverride }
+            let tokenEstimate = messages.reduce(0) { $0 + $1.content.utf8.count } / 4
+            if let route = ModelRoutingEngine.evaluate(
+                rules: rules,
+                prompt: outboundText,
+                workspaceId: wid,
+                conversationTokenEstimate: tokenEstimate
+            ) {
+                infoLine = "Routed via \"\(route.ruleName)\" → \(route.provider)/\(route.model)"
+                return GuiChatPreferences.LLM(provider: route.provider, model: route.model)
+            }
+            return guiLlmOverride
+        }()
+
         var transcript = messages
         do {
             if let resolved = try? ChatParameterResolver.resolve(
@@ -489,7 +509,7 @@ public final class ChatSessionModel: ObservableObject {
                 routing: routing,
                 secrets: secrets,
                 workspace: ws,
-                guiLlmOverride: guiLlmOverride
+                guiLlmOverride: effectiveLlmOverride
             ), case .mlx = resolved {
                 statusLine = "Loading MLX model (first run may take several minutes)…"
             } else {
@@ -502,7 +522,7 @@ public final class ChatSessionModel: ObservableObject {
                 routing: routing,
                 secrets: secrets,
                 workspace: ws,
-                guiLlmOverride: guiLlmOverride,
+                guiLlmOverride: effectiveLlmOverride,
                 options: AgentTurnOptions(
                     maxToolRounds: 12,
                     toolGating: guiChatPrefs,
@@ -677,5 +697,168 @@ public final class ChatSessionModel: ObservableObject {
                 GrizzyClawLog.error("export failed: \(err.localizedDescription)")
             }
         }
+    }
+
+    // MARK: - Multi-agent swarm
+
+    @Published public private(set) var activeAgents: [ActiveAgent] = []
+    private var agentTasks: [String: Task<Void, Never>] = [:]
+    public var guiChatPrefs: GuiChatPrefsStore? { nil }
+
+    public func stopStreaming() {
+        streamTask?.cancel()
+        isStreaming = false
+    }
+
+    public func addAgent(workspaceId: String, config: UserConfigSnapshot, workspaceStore: WorkspaceStore? = nil) {
+        let ws = workspaceStore?.index?.workspaces.first(where: { $0.id == workspaceId })
+        let name = ws?.name ?? workspaceId
+        let model = ws?.config?.string(forKey: "llm_model") ?? config.defaultLlmProvider
+        let avatar = ws?.avatarPath
+        var agent = ActiveAgent(id: UUID().uuidString, workspaceId: workspaceId, status: .idle)
+        agent.name = name
+        agent.model = model
+        agent.avatarPath = avatar
+        activeAgents.append(agent)
+    }
+
+    public func removeAgent(agentId: String) {
+        agentTasks[agentId]?.cancel()
+        agentTasks.removeValue(forKey: agentId)
+        activeAgents.removeAll { $0.id == agentId }
+    }
+
+    public func stopAgent(agentId: String) {
+        agentTasks[agentId]?.cancel()
+        agentTasks.removeValue(forKey: agentId)
+        if let idx = activeAgents.firstIndex(where: { $0.id == agentId }) {
+            activeAgents[idx].status = .idle
+        }
+    }
+
+    public func sendToAgent(agentId: String, text: String, workspaceStore: WorkspaceStore, configStore: ConfigStore, guiChatPrefs: GuiChatPrefsStore?, selectedWorkspaceId: String?) {
+        // Find the agent
+        guard let agentIndex = activeAgents.firstIndex(where: { $0.id == agentId }) else { return }
+        var agent = activeAgents[agentIndex]
+        
+        // Get workspace and config
+        let wid = agent.workspaceId
+        guard let ws = workspaceStore.index?.workspaces.first(where: { $0.id == wid }) else {
+            agent.status = .error("Workspace not found")
+            activeAgents[agentIndex] = agent
+            return
+        }
+        
+        // Load secrets
+        let secrets: UserConfigSecrets
+        do {
+            secrets = try UserConfigLoader.loadSecretsWithKeychain()
+        } catch {
+            GrizzyClawLog.error("secrets load failed (sendToAgent): \(error.localizedDescription)")
+            secrets = .empty
+        }
+        
+        let cs = configStore
+        cs.reload()
+        let userSnap = cs.snapshot
+        let routing = cs.routingExtras
+        
+        // Apply privacy filter
+        let outboundText: String
+        do {
+            outboundText = try PrivacyFilter.applyForSend(
+                text,
+                settings: PrivacyFilterSettings(
+                    enabled: userSnap.privacyFilterEnabled,
+                    redactBeforeCloudSend: userSnap.privacyFilterRedactBeforeCloudSend,
+                    failClosed: userSnap.privacyFilterFailClosed
+                ),
+                logContext: "multi_agent_chat"
+            )
+        } catch {
+            agent.status = .error(Self.formatError(error))
+            activeAgents[agentIndex] = agent
+            return
+        }
+        
+        // Add user message to agent's history
+        agent.messages.append(ChatMessage(role: .user, content: outboundText))
+        agent.status = .running
+        activeAgents[agentIndex] = agent
+        
+        // Run the turn
+        let task = Task {
+            var transcript = agent.messages
+            do {
+                try await AgentTurnExecutor.runTurnOnMessages(
+                    messages: &transcript,
+                    sessionId: wid,
+                    userSnap: userSnap,
+                    routing: routing,
+                    secrets: secrets,
+                    workspace: ws,
+                    guiLlmOverride: guiChatPrefs?.resolverLlmOverride(),
+                    options: AgentTurnOptions(
+                        maxToolRounds: 12,
+                        toolGating: guiChatPrefs,
+                        approvalSessionState: nil,
+                        toolApprovalHandler: { _ in .approve },
+                        onProviderStatus: { @Sendable text in
+                            Task { @MainActor in
+                                if let idx = self.activeAgents.firstIndex(where: { $0.id == agentId }) {
+                                    self.activeAgents[idx].status = .running
+                                }
+                            }
+                        }
+                    ),
+                    onAssistantToken: { _ in },
+                    onAssistantMessageUpdated: { },
+                    onMessagesUpdate: { @MainActor updated in
+                        if let idx = self.activeAgents.firstIndex(where: { $0.id == agentId }) {
+                            self.activeAgents[idx].messages = updated
+                        }
+                    }
+                )
+                
+                // Update agent status to finished
+                await MainActor.run {
+                    if let idx = self.activeAgents.firstIndex(where: { $0.id == agentId }) {
+                        self.activeAgents[idx].status = .finished
+                    }
+                }
+            } catch is CancellationError {
+                await MainActor.run {
+                    if let idx = self.activeAgents.firstIndex(where: { $0.id == agentId }) {
+                        self.activeAgents[idx].status = .idle
+                    }
+                }
+            } catch {
+                await MainActor.run {
+                    if let idx = self.activeAgents.firstIndex(where: { $0.id == agentId }) {
+                        self.activeAgents[idx].status = .error(Self.formatError(error))
+                    }
+                }
+            }
+        }
+        agentTasks[agentId] = task
+    }
+}
+
+/// Represents a single agent in a multi-agent swarm session.
+public struct ActiveAgent: Identifiable, Sendable {
+    public let id: String
+    public let workspaceId: String
+    public var name: String = "Agent"
+    public var model: String = ""
+    public var status: AgentStatus
+    public var messages: [ChatMessage] = []
+    public var isStreaming: Bool { status == .running }
+    public var avatarPath: String?
+
+    public enum AgentStatus: Sendable, Equatable {
+        case idle
+        case running
+        case finished
+        case error(String)
     }
 }

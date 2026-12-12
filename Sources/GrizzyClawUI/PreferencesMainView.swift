@@ -5,7 +5,7 @@ import GrizzyClawMLX
 import Security
 import SwiftUI
 
-/// Native `Preferences` window matching Python `SettingsDialog` (`settings_dialog.py`): title, 12 tabs in a 2×6 grid, Save / Close.
+/// Native `Preferences` window matching Python `SettingsDialog` (`settings_dialog.py`): title, 13 tabs, Save / Close.
 public struct PreferencesMainView: View {
     @StateObject private var doc = ConfigYamlDocument()
     @ObservedObject var configStore: ConfigStore
@@ -79,6 +79,9 @@ public struct PreferencesMainView: View {
                 case 9: swarmTab
                 case 10: securityTab
                 case 11: integrationsTab
+                case 12: orchestratorTab
+                case 13: LocalModelsMainView(configStore: configStore, workspaceStore: workspaceStore)
+                case 14: AllowedDirectoriesPreferencesView(doc: doc, configStore: configStore, workspaceStore: workspaceStore)
                 default: EmptyView()
                 }
             }
@@ -1398,6 +1401,12 @@ public struct PreferencesMainView: View {
             .formStyle(.grouped)
             .padding()
         }
+    }
+
+    // MARK: - Tab 12 Orchestrator
+
+    private var orchestratorTab: some View {
+        OrchestratorPreferencesView(workspaceStore: workspaceStore)
     }
 
     private static func randomToken() -> String {

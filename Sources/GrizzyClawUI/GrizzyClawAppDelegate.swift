@@ -14,6 +14,7 @@ public final class GrizzyClawAppDelegate: NSObject, NSApplicationDelegate {
     public func applicationWillFinishLaunching(_ notification: Notification) {
         GrizzyClawLaunchDiagnostics.log("applicationWillFinishLaunching (before setActivationPolicy)")
         AppActivationPolicy.applyLaunchPolicy()
+        GlobalHotkeyMonitor.shared.install()
         NotificationCenter.default.addObserver(
             forName: NSWindow.didBecomeKeyNotification,
             object: nil,

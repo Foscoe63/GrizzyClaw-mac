@@ -156,6 +156,7 @@ public struct GrizzyClawRootContentView: View {
         MCPAutoStart.startEnabledLocalServersIfNeeded(mcpServersFile: session.configStore.snapshot.mcpServersFile)
         syncWorkspaceSelectionAfterLoad()
         syncChatSessionWorkspace()
+        QuickPromptPanelController.shared.install(session: session)
         if LocalSetupWizardGate.shouldShow() {
             showSetupWizard = true
         }

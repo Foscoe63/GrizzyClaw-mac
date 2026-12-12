@@ -13,10 +13,13 @@ enum SidebarNav: String, CaseIterable, Identifiable {
     case browser
     case sessions
     case swarm
+    case agentFlowBuilder
     case subagents
     case conversationHistory
     case usage
     case watchers
+    case localModels
+    case documentIndex
     case settings
 
     var id: String { rawValue }
@@ -30,10 +33,13 @@ enum SidebarNav: String, CaseIterable, Identifiable {
         case .browser: return "🌐"
         case .sessions: return "👥"
         case .swarm: return "🐝"
+        case .agentFlowBuilder: return "🔀"
         case .subagents: return "🤖"
         case .conversationHistory: return "📜"
         case .usage: return "📊"
         case .watchers: return "👁️"
+        case .localModels: return "💾"
+        case .documentIndex: return "📑"
         case .settings: return "⚙️"
         }
     }
@@ -47,10 +53,13 @@ enum SidebarNav: String, CaseIterable, Identifiable {
         case .browser: return "Browser"
         case .sessions: return "Sessions"
         case .swarm: return "Swarm activity"
+        case .agentFlowBuilder: return "Agent Flows"
         case .subagents: return "Sub-agents"
         case .conversationHistory: return "Conversation history"
         case .usage: return "Usage"
         case .watchers: return "Watchers"
+        case .localModels: return "Local Models"
+        case .documentIndex: return "Document Index"
         case .settings: return "Settings"
         }
     }
@@ -58,12 +67,13 @@ enum SidebarNav: String, CaseIterable, Identifiable {
     /// Chat-first chrome: only Chat + Settings stay in the primary list.
     static var primaryCases: [SidebarNav] { [.chat, .settings] }
 
-    /// Tools that open the in-window inspector (not separate windows).
+    /// Tools under More — each replaces the main content area (full width), not a trailing pane.
     static var moreCases: [SidebarNav] {
         allCases.filter { !primaryCases.contains($0) }
     }
 
-    var opensInspector: Bool {
+    /// True when this destination owns the main column (not chat, not Settings which opens Preferences).
+    var replacesMainContent: Bool {
         self != .chat && self != .settings
     }
 }
@@ -211,6 +221,9 @@ struct GrizzyClawSidebarChrome: View {
         }
         .buttonStyle(.plain)
         .contentShape(Rectangle())
+        .accessibilityLabel(Text(nav.title))
+        .accessibilityHint(Text("Navigate to \(nav.title)"))
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private var agentList: some View {
@@ -412,6 +425,7 @@ public struct GrizzyClawMainShell: View {
     var openPreferencesWindow: () -> Void
 
     @State private var selectedNav: SidebarNav = .chat
+    @State private var commandPaletteVisible = false
     @AppStorage(MainChromeSidebarStorage.visibleKey) private var sidebarVisible = true
 
     public init(
@@ -491,17 +505,72 @@ public struct GrizzyClawMainShell: View {
                 selectedNav = nav
             }
         }
+        .onKeyPress(characters: CharacterSet(charactersIn: "k"), phases: .down) { press in
+            guard press.modifiers == .command else { return .ignored }
+            commandPaletteVisible.toggle()
+            return .handled
+        }
+        .overlay {
+            if commandPaletteVisible {
+                // Backdrop
+                Color.black.opacity(0.25)
+                    .ignoresSafeArea()
+                    .onTapGesture { commandPaletteVisible = false }
+
+                // Palette — vertically offset toward top
+                VStack {
+                    Spacer().frame(height: 80)
+                    CommandPaletteView(
+                        isPresented: $commandPaletteVisible,
+                        items: commandPaletteItems
+                    )
+                    Spacer()
+                }
+                .transition(.opacity.combined(with: .scale(scale: 0.95)))
+            }
+        }
+        .animation(.easeOut(duration: 0.15), value: commandPaletteVisible)
+    }
+
+    private var commandPaletteItems: [CommandPaletteItem] {
+        CommandPaletteItemBuilder.allItems(
+            navAction: { nav in
+                if nav == .settings {
+                    openPreferencesWindow()
+                } else {
+                    selectedNav = nav
+                }
+            },
+            slashAction: { cmd in
+                selectedNav = .chat
+                NotificationCenter.default.post(name: .grizzyExecuteSlashCommand, object: cmd)
+            },
+            workspaces: workspaceStore.index?.workspaces ?? [],
+            activeWorkspaceId: selectedWorkspaceId ?? workspaceStore.index?.activeWorkspaceId,
+            switchWorkspace: { ws in
+                selectedWorkspaceId = ws.id
+                workspaceStore.persistActiveWorkspace(id: ws.id)
+                selectedNav = .chat
+            },
+            toggleSidebar: {
+                sidebarVisible.toggle()
+            },
+            newChat: {
+                selectedNav = .chat
+                NotificationCenter.default.post(name: .grizzyExecuteSlashCommand, object: "/new")
+            },
+            openPreferences: openPreferencesWindow
+        )
     }
 
     private var chromeMinWidth: CGFloat {
         var w: CGFloat = 720
         if sidebarVisible { w += 240 }
-        if selectedNav.opensInspector { w += 360 }
         return w
     }
 
     /// Plain split columns — not `.inspector()`. On macOS 27, inspector hosting + List/NavigationSplitView
-    /// crashes in `_postWindowNeedsUpdateConstraints`.
+    /// crashes in `_postWindowNeedsUpdateConstraints`. More destinations use the main column full-width.
     @ViewBuilder
     private var chromeSplit: some View {
         HSplitView {
@@ -514,52 +583,50 @@ public struct GrizzyClawMainShell: View {
                 )
             }
             mainDetailColumn
-            if selectedNav.opensInspector {
-                inspectorContent
-                    .frame(minWidth: 360, idealWidth: 440, maxWidth: 800)
-                    .frame(maxHeight: .infinity)
+        }
+    }
+
+    @ViewBuilder
+    private var mainDetailColumn: some View {
+        Group {
+            if selectedNav.replacesMainContent {
+                toolMainContent
+            } else {
+                ChatPane(
+                    session: chatSession,
+                    workspaceStore: workspaceStore,
+                    configStore: configStore,
+                    guiChatPrefs: guiChatPrefs,
+                    canvasModel: visualCanvas,
+                    statusBarStore: statusBarStore,
+                    canvasPanelVisible: $visualCanvasWindowOpen,
+                    selectedWorkspaceId: selectedWorkspaceId
+                )
+            }
+        }
+        .frame(minWidth: 600, minHeight: 480)
+        .toolbar {
+            ToolbarItem(placement: .navigation) {
+                Button {
+                    sidebarVisible.toggle()
+                } label: {
+                    Image(systemName: sidebarVisible ? "sidebar.left" : "sidebar.right")
+                }
+                .help(sidebarVisible ? "Hide sidebar (⌃⌘S)" : "Show sidebar (⌃⌘S)")
+            }
+            if selectedNav.replacesMainContent {
+                ToolbarItem(placement: .automatic) {
+                    Button("Chat") {
+                        selectedNav = .chat
+                    }
+                    .help("Return to chat")
+                }
             }
         }
     }
 
-    private var mainDetailColumn: some View {
-        ChatPane(
-            session: chatSession,
-            workspaceStore: workspaceStore,
-            configStore: configStore,
-            guiChatPrefs: guiChatPrefs,
-            canvasModel: visualCanvas,
-            statusBarStore: statusBarStore,
-            canvasPanelVisible: $visualCanvasWindowOpen,
-            selectedWorkspaceId: selectedWorkspaceId
-        )
-            .frame(minWidth: 600, minHeight: 480)
-            .toolbar {
-                ToolbarItem(placement: .navigation) {
-                    Button {
-                        sidebarVisible.toggle()
-                    } label: {
-                        Image(systemName: sidebarVisible ? "sidebar.left" : "sidebar.right")
-                    }
-                    .help(sidebarVisible ? "Hide sidebar (⌃⌘S)" : "Show sidebar (⌃⌘S)")
-                }
-                ToolbarItem(placement: .automatic) {
-                    Button {
-                        if selectedNav.opensInspector {
-                            selectedNav = .chat
-                        } else {
-                            selectedNav = .memory
-                        }
-                    } label: {
-                        Image(systemName: "sidebar.right")
-                    }
-                    .help(selectedNav.opensInspector ? "Hide inspector" : "Show inspector")
-                }
-            }
-    }
-
     @ViewBuilder
-    private var inspectorContent: some View {
+    private var toolMainContent: some View {
         switch selectedNav {
         case .chat, .settings:
             EmptyView()
@@ -593,6 +660,12 @@ public struct GrizzyClawMainShell: View {
             SessionsMainView(configStore: configStore)
         case .swarm:
             SwarmActivityMainView()
+        case .agentFlowBuilder:
+            AgentFlowBuilderView(
+                workspaceStore: workspaceStore,
+                configStore: configStore,
+                guiChatPrefs: guiChatPrefs
+            )
         case .subagents:
             SubagentsMainView(configStore: configStore)
         case .conversationHistory:
@@ -610,6 +683,15 @@ public struct GrizzyClawMainShell: View {
             )
         case .watchers:
             WatchersMainView(store: watcherStore, workspaceStore: workspaceStore)
+        case .localModels:
+            LocalModelsMainView(configStore: configStore, workspaceStore: workspaceStore)
+        case .documentIndex:
+            DocumentIndexMainView(
+                workspaceStore: workspaceStore,
+                selectedWorkspaceId: selectedWorkspaceId,
+                theme: configStore.snapshot.theme
+            )
+            .id("\(selectedWorkspaceId ?? "")-\(configStore.snapshot.theme)")
         }
     }
 }

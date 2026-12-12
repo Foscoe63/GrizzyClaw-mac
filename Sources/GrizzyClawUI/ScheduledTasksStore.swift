@@ -84,15 +84,16 @@ public final class ScheduledTasksStore: ObservableObject {
         }
     }
 
+    @discardableResult
     public func createTask(
         name: String,
         cron: String,
         message: String,
         mcpPostAction: MCPPostActionRecord?,
         workspaceId: String? = nil
-    ) throws {
+    ) throws -> ScheduledTaskRecord {
         saveError = nil
-        _ = try ScheduledTasksRepository.create(
+        let record = try ScheduledTasksRepository.create(
             name: name,
             cron: cron,
             message: message,
@@ -100,8 +101,10 @@ public final class ScheduledTasksStore: ObservableObject {
             workspaceId: workspaceId
         )
         reload()
+        return record
     }
 
+    @discardableResult
     public func updateTask(
         taskId: String,
         name: String,
@@ -109,10 +112,10 @@ public final class ScheduledTasksStore: ObservableObject {
         message: String,
         mcpPostAction: MCPPostActionRecord?,
         workspaceId: String? = nil
-    ) throws {
+    ) throws -> ScheduledTaskRecord {
         saveError = nil
         do {
-            _ = try ScheduledTasksRepository.update(
+            let record = try ScheduledTasksRepository.update(
                 taskId: taskId,
                 name: name,
                 cron: cron,
@@ -121,6 +124,7 @@ public final class ScheduledTasksStore: ObservableObject {
                 workspaceId: workspaceId
             )
             reload()
+            return record
         } catch {
             saveError = error.localizedDescription
             throw error
@@ -149,6 +153,7 @@ public final class ScheduledTasksStore: ObservableObject {
         persistDisabled()
         Task {
             await ScheduledTaskRuntimeState.shared.setEnabled(taskId: taskId, enabled: enabled)
+            await GrizzyClawScheduledTaskService.shared.wakePollLoop()
         }
     }
 

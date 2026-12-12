@@ -1,4 +1,5 @@
 import AppKit
+import GrizzyClawAgent
 import GrizzyClawCore
 import SwiftUI
 import UserNotifications
@@ -89,207 +90,19 @@ public struct SchedulerMainView: View {
 
     public var body: some View {
         let p = palette
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("Scheduled Tasks")
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(p.fg)
-
-                Text(statusText)
-                    .font(.system(size: 14))
-                    .foregroundStyle(p.fg)
-                    .padding(10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(p.summaryBg)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-
-                if scheduledTasksStore.loadError != nil || scheduledTasksStore.saveError != nil {
-                    GrizzyClawStoreErrorBanner(
-                        loadError: scheduledTasksStore.loadError,
-                        saveError: scheduledTasksStore.saveError
-                    )
-                }
-
-                if let lastRunBanner {
-                    Text(lastRunBanner)
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(p.fg)
-                        .padding(10)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(p.summaryBg.opacity(0.85))
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
-
-                Text(
-                    "Scheduled tasks run only while GrizzyClaw is open (no launchd/SMAppService yet). "
-                        + "See README → Scheduled tasks."
-                )
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-                GroupBox("Scheduler settings") {
-                    HStack {
-                        Text("Run timeout:")
-                        Stepper(value: $runTimeoutSeconds, in: 0...3600, step: 1) {
-                            Text("\(runTimeoutSeconds) s")
-                        }
-                        .help("Hard timeout for a single scheduled task run. 0 disables the timeout (not recommended).")
-                        Spacer()
-                        Button("💾 Save scheduler settings") {
-                            saveSchedulerSettings()
-                        }
-                    }
-                }
-
-                GroupBox {
-                    Group {
-                        if scheduledTasksStore.tasks.isEmpty {
-                            VStack(alignment: .leading, spacing: 10) {
-                                Text("No scheduled tasks yet.")
-                                    .font(.headline)
-                                Text(
-                                    "Enable grizzyclaw.create_scheduled_task, grizzyclaw.delete_scheduled_task, and grizzyclaw.list_scheduled_tasks "
-                                        + "in Workspace → Tools and the Chat Tools menu, then ask the agent to create tasks."
-                                )
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                                Button("Open Tools preferences…") {
-                                    openPreferencesWindow()
-                                }
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(8)
-                        } else {
-                            VStack(alignment: .leading, spacing: 2) {
-                                ForEach(scheduledTasksStore.tasks) { task in
-                                    let selected = selectedTaskId == task.taskId
-                                    Button {
-                                        selectedTaskId = task.taskId
-                                    } label: {
-                                        Text(taskListLine(task: task))
-                                            .font(.system(size: 13))
-                                            .foregroundStyle(p.fg)
-                                            .multilineTextAlignment(.leading)
-                                            .frame(maxWidth: .infinity, alignment: .leading)
-                                            .padding(.horizontal, 8)
-                                            .padding(.vertical, 7)
-                                            .background(
-                                                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                                    .fill(selected ? p.accent.opacity(0.22) : Color.clear)
-                                            )
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                            .padding(4)
-                        }
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8)
-                            .stroke(p.border, lineWidth: 1)
-                    )
-                } label: {
-                    Text("Tasks")
-                }
-
-                GroupBox("Create New Task") {
-                    LabeledContent("Task Name:") {
-                        TextField("e.g., Daily Email Check", text: $nameField)
-                            .textFieldStyle(.roundedBorder)
-                    }
-                    LabeledContent("Workspace:") {
-                        Picker("", selection: $workspaceField) {
-                            Text("Active workspace (default)").tag("")
-                            if let workspaces = workspaceStore.index?.workspaces {
-                                ForEach(workspaces) { ws in
-                                    Text("\(ws.icon ?? "🤖") \(ws.name)").tag(ws.id)
-                                }
-                            }
-                        }
-                        .labelsHidden()
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    LabeledContent("Schedule:") {
-                        HStack {
-                            Picker("", selection: $cronPresetIndex) {
-                                ForEach(Self.cronPresets.indices, id: \.self) { i in
-                                    Text(Self.cronPresets[i].label).tag(i)
-                                }
-                            }
-                            .labelsHidden()
-                            .frame(minWidth: 220)
-                            .onChange(of: cronPresetIndex) { _, new in
-                                if new > 0, new < Self.cronPresets.count {
-                                    cronField = Self.cronPresets[new].cron
-                                }
-                            }
-                            TextField("* * * * * (min hour day month weekday)", text: $cronField)
-                                .textFieldStyle(.roundedBorder)
-                        }
-                    }
-                    LabeledContent("Message:") {
-                        TextField("What should happen when this task runs?", text: $messageField, axis: .vertical)
-                            .lineLimit(4...10)
-                            .textFieldStyle(.roundedBorder)
-                    }
-                }
-
-                GroupBox("Post result to MCP tool (optional)") {
-                    LabeledContent("MCP server:") {
-                        HStack {
-                            TextField("e.g. mcp-obsidian-advanced", text: $mcpServerField)
-                                .textFieldStyle(.roundedBorder)
-                                .onChange(of: mcpServerField) { _, _ in
-                                    syncMcpToolsForServer()
-                                }
-                            if !mcpServers.isEmpty {
-                                Menu("Pick…") {
-                                    ForEach(mcpServers, id: \.self) { s in
-                                        Button(s) {
-                                            mcpServerField = s
-                                            syncMcpToolsForServer()
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    LabeledContent("Tool name:") {
-                        HStack {
-                            TextField("e.g. obsidian_put_file", text: $mcpToolField)
-                                .textFieldStyle(.roundedBorder)
-                            if !mcpToolsForServer.isEmpty {
-                                Menu("Pick…") {
-                                    ForEach(mcpToolsForServer, id: \.self) { t in
-                                        Button(t) { mcpToolField = t }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    LabeledContent("Arguments (JSON):") {
-                        TextField("{ }", text: $mcpArgsText, axis: .vertical)
-                            .font(.system(size: 12, design: .monospaced))
-                            .lineLimit(3...8)
-                            .textFieldStyle(.roundedBorder)
-                    }
-                    HStack {
-                        Button("🧩 Insert args template") {
-                            insertArgsTemplate()
-                        }
-                        .help("Insert a starter JSON template with {{result}}, {{task_name}}, {{message}}, {{date}} placeholders.")
-                        Spacer()
-                    }
-                }
-
-                buttonRow()
+        VStack(alignment: .leading, spacing: 0) {
+            ScrollView {
+                formContent(p)
+                    .padding(20)
             }
-            .padding(20)
+            Divider()
+            buttonRow()
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
         }
         .onAppear {
-            // Defer store I/O until after the inspector finishes its first constraint pass.
-            // Reloading during layout + List/TextEditor inside ScrollView crashed AppKit
+            // Defer store I/O until after the first constraint pass. Reloading during
+            // layout + List/TextEditor inside ScrollView crashed AppKit
             // (`_postWindowNeedsUpdateConstraints` → `_crashOnException`).
             DispatchQueue.main.async {
                 workspaceStore.reload()
@@ -357,63 +170,290 @@ public struct SchedulerMainView: View {
     }
 
     @ViewBuilder
-    private func buttonRow() -> some View {
-        HStack(spacing: 10) {
-            Button("➕ Create Task") {
-                createTask()
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(.green)
+    private func formContent(_ p: (fg: Color, summaryBg: Color, border: Color, accent: Color)) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+                Text("Scheduled Tasks")
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(p.fg)
 
-            Button("💾 Save") {
-                saveSelectedTask()
-            }
-            .disabled(selectedTaskId == nil)
-            .buttonStyle(.borderedProminent)
-            .tint(Color(nsColor: .controlAccentColor))
+                Text(statusText)
+                    .font(.system(size: 14))
+                    .foregroundStyle(p.fg)
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(p.summaryBg)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
 
-            Button("▶ Start") {
-                startSelected()
-            }
-            .disabled(lastSelectedTaskId == nil)
-            .buttonStyle(.borderedProminent)
-            .tint(.green)
-
-            Button("⏸ Stop") {
-                stopSelected()
-            }
-            .disabled(lastSelectedTaskId == nil)
-            .buttonStyle(.borderedProminent)
-            .tint(.orange)
-
-            Button("🔄 Refresh") {
-                scheduledTasksStore.reload()
-            scheduledTasksStore.syncRuntimeScheduleState()
-                refreshStatus()
-                reselect(taskId: lastSelectedTaskId)
-            }
-
-            Button("▶ Run now") {
-                runSelectedTaskNow()
-            }
-            .disabled(lastSelectedTaskId == nil || runNowBusy)
-            .buttonStyle(.borderedProminent)
-            .tint(.purple)
-
-            Button("✏️ Edit") {
-                if let id = lastSelectedTaskId ?? selectedTaskId {
-                    selectedTaskId = id
+                if scheduledTasksStore.loadError != nil || scheduledTasksStore.saveError != nil {
+                    GrizzyClawStoreErrorBanner(
+                        loadError: scheduledTasksStore.loadError,
+                        saveError: scheduledTasksStore.saveError
+                    )
                 }
-            }
 
-            Button("🗑️ Delete Selected") {
-                if let id = lastSelectedTaskId ?? selectedTaskId {
-                    confirmDeleteTaskId = id
+                if let lastRunBanner {
+                    Text(lastRunBanner)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(p.fg)
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(p.summaryBg.opacity(0.85))
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
                 }
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(.red)
+
+                Text(
+                    "Scheduled tasks run only while GrizzyClaw is open (no launchd/SMAppService yet). "
+                        + "See README → Scheduled tasks."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+                GroupBox("Scheduler settings") {
+                    HStack {
+                        Text("Run timeout:")
+                        Stepper(value: $runTimeoutSeconds, in: 0...3600, step: 1) {
+                            Text("\(runTimeoutSeconds) s")
+                        }
+                        .help("Hard timeout for a single scheduled task run. 0 disables the timeout (not recommended).")
+                        Spacer()
+                        Button("💾 Save scheduler settings") {
+                            saveSchedulerSettings()
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                }
+
+                GroupBox {
+                    Group {
+                        if scheduledTasksStore.tasks.isEmpty {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("No scheduled tasks yet.")
+                                    .font(.headline)
+                                Text(
+                                    "Enable grizzyclaw.create_scheduled_task, grizzyclaw.delete_scheduled_task, and grizzyclaw.list_scheduled_tasks "
+                                        + "in Workspace → Tools and the Chat Tools menu, then ask the agent to create tasks."
+                                )
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                Button("Open Tools preferences…") {
+                                    openPreferencesWindow()
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(8)
+                        } else {
+                            VStack(alignment: .leading, spacing: 2) {
+                                ForEach(scheduledTasksStore.tasks) { task in
+                                    let selected = selectedTaskId == task.taskId
+                                    Text(taskListLine(task: task))
+                                        .font(.system(size: 13))
+                                        .foregroundStyle(p.fg)
+                                        .multilineTextAlignment(.leading)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 7)
+                                        .background(
+                                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                                .fill(selected ? p.accent.opacity(0.22) : Color.clear)
+                                        )
+                                        .contentShape(Rectangle())
+                                        .onTapGesture {
+                                            selectedTaskId = task.taskId
+                                        }
+                                }
+                            }
+                            .padding(4)
+                        }
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(p.border, lineWidth: 1)
+                    )
+                } label: {
+                    Text("Tasks")
+                }
+
+                GroupBox {
+                    LabeledContent("Task Name:") {
+                        TextField("e.g., Daily Email Check", text: $nameField)
+                            .textFieldStyle(.roundedBorder)
+                    }
+                    LabeledContent("Workspace:") {
+                        Picker("", selection: $workspaceField) {
+                            Text("Active workspace (default)").tag("")
+                            if let workspaces = workspaceStore.index?.workspaces {
+                                ForEach(workspaces) { ws in
+                                    Text("\(ws.icon ?? "🤖") \(ws.name)").tag(ws.id)
+                                }
+                            }
+                        }
+                        .labelsHidden()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    LabeledContent("Schedule:") {
+                        HStack {
+                            Picker("", selection: $cronPresetIndex) {
+                                ForEach(Self.cronPresets.indices, id: \.self) { i in
+                                    Text(Self.cronPresets[i].label).tag(i)
+                                }
+                            }
+                            .labelsHidden()
+                            .frame(minWidth: 220)
+                            .onChange(of: cronPresetIndex) { _, new in
+                                if new > 0, new < Self.cronPresets.count {
+                                    cronField = Self.cronPresets[new].cron
+                                }
+                            }
+                            TextField("* * * * * (min hour day month weekday)", text: $cronField)
+                                .textFieldStyle(.roundedBorder)
+                                .onChange(of: cronField) { _, new in
+                                    let trimmed = new.trimmingCharacters(in: .whitespacesAndNewlines)
+                                    if let idx = Self.cronPresets.firstIndex(where: { $0.cron == trimmed }), idx > 0 {
+                                        if cronPresetIndex != idx { cronPresetIndex = idx }
+                                    } else {
+                                        if cronPresetIndex != 0 { cronPresetIndex = 0 }
+                                    }
+                                }
+                        }
+                    }
+                    LabeledContent("Message:") {
+                        TextField("What should happen when this task runs?", text: $messageField, axis: .vertical)
+                            .lineLimit(4...10)
+                            .textFieldStyle(.roundedBorder)
+                    }
+                } label: {
+                    HStack {
+                        Text(selectedTaskId != nil ? "Edit Task (\(nameField.isEmpty ? "Selected" : nameField))" : "Create New Task")
+                        Spacer()
+                        if selectedTaskId != nil || !nameField.isEmpty || !messageField.isEmpty || !cronField.isEmpty {
+                            Button("Clear / New Task") {
+                                clearForm()
+                            }
+                            .buttonStyle(.plain)
+                            .font(.caption)
+                            .foregroundStyle(p.accent)
+                        }
+                    }
+                }
+
+                GroupBox("Post result to MCP tool (optional)") {
+                    LabeledContent("MCP server:") {
+                        HStack {
+                            TextField("e.g. mcp-obsidian-advanced", text: $mcpServerField)
+                                .textFieldStyle(.roundedBorder)
+                                .onChange(of: mcpServerField) { _, _ in
+                                    syncMcpToolsForServer()
+                                }
+                            if !mcpServers.isEmpty {
+                                Menu("Pick…") {
+                                    ForEach(mcpServers, id: \.self) { s in
+                                        Button(s) {
+                                            mcpServerField = s
+                                            syncMcpToolsForServer()
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    LabeledContent("Tool name:") {
+                        HStack {
+                            TextField("e.g. obsidian_put_file", text: $mcpToolField)
+                                .textFieldStyle(.roundedBorder)
+                            if !mcpToolsForServer.isEmpty {
+                                Menu("Pick…") {
+                                    ForEach(mcpToolsForServer, id: \.self) { t in
+                                        Button(t) { mcpToolField = t }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    LabeledContent("Arguments (JSON):") {
+                        TextField("{ }", text: $mcpArgsText, axis: .vertical)
+                            .font(.system(size: 12, design: .monospaced))
+                            .lineLimit(3...8)
+                            .textFieldStyle(.roundedBorder)
+                    }
+                    HStack {
+                        Button("🧩 Insert args template") {
+                            insertArgsTemplate()
+                        }
+                        .help("Insert a starter JSON template with {{result}}, {{task_name}}, {{message}}, {{date}} placeholders.")
+                        Spacer()
+                    }
+                }
         }
+    }
+
+    @ViewBuilder
+    private func buttonRow() -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                Button("➕ Create Task") {
+                    createTask()
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.green)
+                .help("Create a new scheduled task from the form.")
+
+                Button("💾 Save") {
+                    saveSelectedTask()
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Color(nsColor: .controlAccentColor))
+                .help("Save the form. Creates a new task if none is selected.")
+
+                Button("▶ Start") {
+                    startSelected()
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.green)
+
+                Button("⏸ Stop") {
+                    stopSelected()
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.orange)
+
+                Button("🔄 Refresh") {
+                    scheduledTasksStore.reload()
+                    scheduledTasksStore.syncRuntimeScheduleState()
+                    refreshStatus()
+                    reselect(taskId: lastSelectedTaskId)
+                    presentInfo(title: "Refreshed", message: "Scheduled tasks and runtime status reloaded.")
+                }
+
+                Button(runNowBusy ? "▶ Running…" : "▶ Run now") {
+                    runSelectedTaskNow()
+                }
+                .disabled(runNowBusy)
+                .buttonStyle(.borderedProminent)
+                .tint(.purple)
+                .help("Run the selected task immediately. Saves the form first if nothing is selected.")
+
+                Button("✏️ Edit") {
+                    if let id = lastSelectedTaskId ?? selectedTaskId {
+                        selectedTaskId = id
+                    } else {
+                        presentInfo(title: "No Selection", message: "Select a task first, then click Edit.")
+                    }
+                }
+
+                Button("🗑️ Delete Selected") {
+                    if let id = lastSelectedTaskId ?? selectedTaskId {
+                        confirmDeleteTaskId = id
+                    } else {
+                        presentInfo(title: "No Selection", message: "Select a task first, then click Delete.")
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.red)
+            }
+            .padding(.vertical, 2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func refreshStatus() {
@@ -561,20 +601,47 @@ public struct SchedulerMainView: View {
         """
     }
 
+    private func clearForm() {
+        selectedTaskId = nil
+        lastSelectedTaskId = nil
+        nameField = ""
+        cronField = ""
+        messageField = ""
+        workspaceField = ""
+        mcpServerField = ""
+        mcpToolField = ""
+        mcpArgsText = ""
+        cronPresetIndex = 0
+    }
+
     private func mcpPostActionFromForm() throws -> MCPPostActionRecord? {
         let m = mcpServerField.trimmingCharacters(in: .whitespacesAndNewlines)
         let t = mcpToolField.trimmingCharacters(in: .whitespacesAndNewlines)
-        if m.isEmpty || t.isEmpty { return nil }
+        if m.isEmpty && t.isEmpty { return nil }
+        if !m.isEmpty && t.isEmpty {
+            throw NSError(
+                domain: "GrizzyClaw",
+                code: 1,
+                userInfo: [NSLocalizedDescriptionKey: "Please enter or pick an MCP tool name, or clear the MCP server field."]
+            )
+        }
+        if m.isEmpty && !t.isEmpty {
+            throw NSError(
+                domain: "GrizzyClaw",
+                code: 1,
+                userInfo: [NSLocalizedDescriptionKey: "Please enter or pick an MCP server name, or clear the tool name field."]
+            )
+        }
         let raw = mcpArgsText.trimmingCharacters(in: .whitespacesAndNewlines)
         if raw.isEmpty {
             return MCPPostActionRecord(mcp: m, tool: t, arguments: nil)
         }
         guard let data = raw.data(using: .utf8) else {
-            throw NSError(domain: "GrizzyClaw", code: 1, userInfo: [NSLocalizedDescriptionKey: "Invalid UTF-8"])
+            throw NSError(domain: "GrizzyClaw", code: 1, userInfo: [NSLocalizedDescriptionKey: "Invalid UTF-8 in MCP arguments"])
         }
         let decoded = try JSONDecoder().decode(JSONValue.self, from: data)
         guard case .object(let dict) = decoded else {
-            throw NSError(domain: "GrizzyClaw", code: 2, userInfo: [NSLocalizedDescriptionKey: "Arguments must be a JSON object"])
+            throw NSError(domain: "GrizzyClaw", code: 2, userInfo: [NSLocalizedDescriptionKey: "Arguments must be a valid JSON object (e.g. {\"key\": \"value\"})"])
         }
         return MCPPostActionRecord(mcp: m, tool: t, arguments: dict)
     }
@@ -591,79 +658,72 @@ public struct SchedulerMainView: View {
         }
     }
 
-    private func createTask() {
+    private func validatedFormFields() -> (name: String, cron: String, message: String, workspaceId: String?)? {
         let name = nameField.trimmingCharacters(in: .whitespacesAndNewlines)
         let cron = cronField.trimmingCharacters(in: .whitespacesAndNewlines)
         let message = messageField.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else {
             presentInfo(title: "Missing Name", message: "Please enter a task name.")
-            return
+            return nil
         }
         guard !cron.isEmpty else {
-            presentInfo(title: "Missing Schedule", message: "Please enter a cron expression.")
-            return
+            presentInfo(title: "Missing Schedule", message: "Please enter a cron expression or pick a schedule.")
+            return nil
         }
         guard !message.isEmpty else {
             presentInfo(title: "Missing Message", message: "Please enter a task message.")
-            return
+            return nil
         }
+        let ws = workspaceField.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (name, cron, message, ws.isEmpty ? nil : ws)
+    }
+
+    @discardableResult
+    private func createTask(presentSuccess: Bool = true) -> ScheduledTaskRecord? {
+        guard let fields = validatedFormFields() else { return nil }
         do {
             let mcp = try mcpPostActionFromForm()
-            let ws = workspaceField.trimmingCharacters(in: .whitespacesAndNewlines)
-            let workspaceId: String? = ws.isEmpty ? nil : ws
-            try scheduledTasksStore.createTask(
-                name: name,
-                cron: cron,
-                message: message,
+            let created = try scheduledTasksStore.createTask(
+                name: fields.name,
+                cron: fields.cron,
+                message: fields.message,
                 mcpPostAction: mcp,
-                workspaceId: workspaceId
+                workspaceId: fields.workspaceId
             )
-            nameField = ""
-            cronField = ""
-            messageField = ""
-            workspaceField = ""
-            mcpServerField = ""
-            mcpToolField = ""
-            mcpArgsText = ""
-            cronPresetIndex = 0
-            presentInfo(title: "Task Created", message: "✅ Task created and saved to scheduled_tasks.json.")
+            selectedTaskId = created.taskId
+            lastSelectedTaskId = created.taskId
+            if presentSuccess {
+                presentInfo(title: "Task Created", message: "✅ Task created and saved to scheduled_tasks.json.")
+            }
+            return created
         } catch {
             presentInfo(title: "Error", message: error.localizedDescription)
+            return nil
         }
     }
 
     private func saveSelectedTask() {
-        guard let id = selectedTaskId ?? lastSelectedTaskId else {
-            presentInfo(title: "No Selection", message: "Select a task to save.")
-            return
+        if let id = selectedTaskId ?? lastSelectedTaskId {
+            updateTask(id: id)
+        } else {
+            createTask()
         }
-        let name = nameField.trimmingCharacters(in: .whitespacesAndNewlines)
-        let cron = cronField.trimmingCharacters(in: .whitespacesAndNewlines)
-        let message = messageField.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty else {
-            presentInfo(title: "Missing Name", message: "Enter a task name.")
-            return
-        }
-        guard !cron.isEmpty else {
-            presentInfo(title: "Missing Schedule", message: "Enter a cron expression.")
-            return
-        }
-        guard !message.isEmpty else {
-            presentInfo(title: "Missing Message", message: "Enter a task message.")
-            return
-        }
+    }
+
+    private func updateTask(id: String) {
+        guard let fields = validatedFormFields() else { return }
         do {
             let mcp = try mcpPostActionFromForm()
-            let ws = workspaceField.trimmingCharacters(in: .whitespacesAndNewlines)
-            let workspaceId: String? = ws.isEmpty ? nil : ws
-            try scheduledTasksStore.updateTask(
+            _ = try scheduledTasksStore.updateTask(
                 taskId: id,
-                name: name,
-                cron: cron,
-                message: message,
+                name: fields.name,
+                cron: fields.cron,
+                message: fields.message,
                 mcpPostAction: mcp,
-                workspaceId: workspaceId
+                workspaceId: fields.workspaceId
             )
+            selectedTaskId = id
+            lastSelectedTaskId = id
             presentInfo(title: "Saved", message: "✅ Task updated.")
         } catch {
             presentInfo(title: "Error", message: error.localizedDescription)
@@ -675,9 +735,11 @@ public struct SchedulerMainView: View {
             presentInfo(title: "No Selection", message: "Select a task first, then click Start.")
             return
         }
+        let taskName = scheduledTasksStore.tasks.first(where: { $0.taskId == id })?.name ?? "Task"
         scheduledTasksStore.setScheduleEnabled(taskId: id, enabled: true)
         refreshStatus()
         reselect(taskId: id)
+        presentInfo(title: "Schedule Started", message: "▶ '\(taskName)' is now enabled and scheduled.")
     }
 
     private func stopSelected() {
@@ -685,9 +747,11 @@ public struct SchedulerMainView: View {
             presentInfo(title: "No Selection", message: "Select a task first, then click Stop.")
             return
         }
+        let taskName = scheduledTasksStore.tasks.first(where: { $0.taskId == id })?.name ?? "Task"
         scheduledTasksStore.setScheduleEnabled(taskId: id, enabled: false)
         refreshStatus()
         reselect(taskId: id)
+        presentInfo(title: "Schedule Paused", message: "⏸ '\(taskName)' is now paused (disabled from cron schedule).")
     }
 
     private func reselect(taskId: String?) {
@@ -698,9 +762,8 @@ public struct SchedulerMainView: View {
     private func deleteTask(id: String) {
         do {
             try scheduledTasksStore.deleteTask(taskId: id)
-            if selectedTaskId == id {
-                selectedTaskId = nil
-                lastSelectedTaskId = nil
+            if selectedTaskId == id || lastSelectedTaskId == id {
+                clearForm()
             }
             refreshStatus()
             presentInfo(title: "Deleted", message: "✅ Task removed from scheduled_tasks.json.")
@@ -710,15 +773,21 @@ public struct SchedulerMainView: View {
     }
 
     private func runSelectedTaskNow() {
-        guard let id = lastSelectedTaskId ?? selectedTaskId else {
-            presentInfo(title: "No Selection", message: "Select a task first, then click Run now.")
+        let existingId = lastSelectedTaskId ?? selectedTaskId
+        if let id = existingId {
+            executeRunNow(taskId: id)
             return
         }
-        let task = scheduledTasksStore.tasks.first { $0.taskId == id }
+        guard let created = createTask(presentSuccess: false) else { return }
+        executeRunNow(taskId: created.taskId)
+    }
+
+    private func executeRunNow(taskId: String) {
+        let task = scheduledTasksStore.tasks.first { $0.taskId == taskId }
         runNowBusy = true
         Task {
             do {
-                let result = try await GrizzyClawScheduledTaskService.shared.runTaskNow(taskId: id)
+                let result = try await GrizzyClawScheduledTaskService.shared.runTaskNow(taskId: taskId)
                 await MainActor.run {
                     runNowBusy = false
                     presentInfo(
@@ -729,7 +798,8 @@ public struct SchedulerMainView: View {
             } catch {
                 await MainActor.run {
                     runNowBusy = false
-                    presentInfo(title: "Run failed", message: error.localizedDescription)
+                    let formatted = LLMErrorHints.formattedMessage(for: error)
+                    presentInfo(title: "Run failed", message: formatted)
                 }
             }
         }

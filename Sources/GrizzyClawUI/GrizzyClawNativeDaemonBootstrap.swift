@@ -1,7 +1,8 @@
 import Foundation
 import GrizzyClawCore
+import GrizzyClawMLX
 
-/// Registers gateway services when the app launches.
+/// Registers gateway services and local MLX inference server when the app launches.
 public enum GrizzyClawNativeDaemonBootstrap {
     @MainActor private static var didRegister = false
 
@@ -13,6 +14,8 @@ public enum GrizzyClawNativeDaemonBootstrap {
         }
         didRegister = true
         GrizzyClawAgentRuntime.sharedToolGating = prefs
+        GrizzyClawMLXServerEngine.setDelegate(MLXServerRunner.shared)
+
         let executor = GatewaySessionAgentExecutor(toolGating: prefs)
         let webChat = GrizzyClawWebChatService(executor: executor)
         let scheduledRunner = ScheduledTaskRunner(executor: executor)

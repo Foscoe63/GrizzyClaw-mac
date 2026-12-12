@@ -168,8 +168,10 @@ struct ChatComposerToolbar: View {
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 .strokeBorder(dropdownBorder, lineWidth: 1)
                         )
-                }
-                .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Choose provider and model"))
+                        .help("Choose provider and model")
+                } .buttonStyle(.plain)
+                .accessibilityLabel(Text("Choose provider and model"))
                 .help("Choose provider and model")
                 .popover(isPresented: $showModelPopover, arrowEdge: .bottom) {
                     modelSelectorPopover
@@ -191,6 +193,7 @@ struct ChatComposerToolbar: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(isRefreshingModels)
+                .accessibilityLabel(Text("Refresh model list from providers"))
                 .help("Refresh model list from providers")
 
                 Text("Tools")
@@ -215,6 +218,7 @@ struct ChatComposerToolbar: View {
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 .strokeBorder(dropdownBorder, lineWidth: 1)
                         )
+                        .accessibilityLabel(Text("MCP tools"))
                 }
                 .buttonStyle(.plain)
                 .popover(isPresented: $showToolsPopover, arrowEdge: .bottom) {
@@ -237,6 +241,7 @@ struct ChatComposerToolbar: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(isRefreshingTools)
+                .accessibilityLabel(Text("Refresh tool list from MCP servers"))
                 .help("Refresh tool list from MCP servers")
 
                 if !compact {
@@ -743,6 +748,7 @@ struct ChatComposerToolbar: View {
             .labelsHidden()
             .toggleStyle(.switch)
             .controlSize(.small)
+            .accessibilityLabel(Text("\(toolName) on \(server)"))
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 2)

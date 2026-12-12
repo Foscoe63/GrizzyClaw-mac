@@ -3,6 +3,7 @@ import SwiftUI
 
 // MARK: - Workspace API key providers (comma-separated YAML ↔ checkboxes, parity with Python)
 
+@MainActor
 extension ConfigYamlDocument {
     fileprivate func workspaceProviderTokens() -> Set<String> {
         string("workspace_api_key_providers", default: "")
@@ -134,7 +135,10 @@ struct LLMProviderSettingsGroup<Content: View>: View {
 
                 Spacer(minLength: 8)
 
-                Toggle("Enabled", isOn: doc.llmProviderEnabledBinding(id: id))
+                Toggle(
+                    doc.isLlmProviderEnabled(id: id) ? "Enabled" : "Disabled",
+                    isOn: doc.llmProviderEnabledBinding(id: id)
+                )
                     .toggleStyle(.switch)
                     .controlSize(.small)
                     .help("When off, this provider does not appear in the chat model selector.")

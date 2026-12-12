@@ -49,7 +49,8 @@ public struct ScheduledTaskRunner: ScheduledTaskRunning {
             options: AgentTurnOptions(
                 maxToolRounds: 12,
                 extraSystemPromptSuffix: scheduledSuffix,
-                toolGating: gating
+                toolGating: gating,
+                reusePersistedSession: false
             )
         )
 

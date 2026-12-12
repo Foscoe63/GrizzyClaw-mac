@@ -51,7 +51,11 @@ public struct FolderWatcherRunner: FolderWatcherRunning {
             routing: routing,
             secrets: secrets,
             workspace: ws,
-            options: AgentTurnOptions(maxToolRounds: 12, toolGating: gating)
+            options: AgentTurnOptions(
+                maxToolRounds: 12,
+                toolGating: gating,
+                reusePersistedSession: false
+            )
         )
     }
 }

@@ -178,6 +178,13 @@ struct MemoryMainView: View {
 
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
+                    if memories.isEmpty {
+                        Text("No memories yet. Chat with a durable fact (“I prefer dark mode”, “my name is …”) or type /remember in chat. Open Hybrid Memory to browse identity, pinned, and episode layers.")
+                            .font(.system(size: 13))
+                            .foregroundStyle(palette.fg.opacity(0.7))
+                            .padding(16)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    } else {
                     ForEach(Array(memories.enumerated()), id: \.element.id) { idx, row in
                         memoryRow(row)
                             .padding(.vertical, 8)
@@ -188,6 +195,7 @@ struct MemoryMainView: View {
                             .onTapGesture {
                                 selectedMemoryId = row.id
                             }
+                    }
                     }
                 }
             }
@@ -364,12 +372,23 @@ struct MemoryMainView: View {
             return
         }
         do {
+            try WorkspaceMemoryDatabase.ensureReady(at: url)
             let s = try WorkspaceMemorySQLite.loadSummary(userId: userId, dbURL: url)
-            let total = s.totalItems
+            let hybrid = (try? HybridMemoryStore.summary(userId: userId, dbURL: url)) ?? MemorySummary()
+            let total = max(s.totalItems, hybrid.totalFacts)
             let recentCount = s.recentItems.count
-            summaryText = "Total Memories: \(total) | Recent: \(recentCount) | User: \(userId)"
+            if total == 0 {
+                summaryText = "No memories yet · User: \(userId)"
+            } else {
+                summaryText = "Total Memories: \(total) | Hybrid: \(hybrid.totalFacts) | Recent: \(recentCount) | User: \(userId)"
+            }
             var choices: [CategoryChoice] = [CategoryChoice(tag: nil, label: "All (\(total))")]
-            for c in s.categories {
+            var cats = s.categories
+            if cats.isEmpty {
+                cats = hybrid.byCategory.map { MemoryCategorySummary(name: $0.key, itemCount: $0.value) }
+                    .sorted { $0.itemCount > $1.itemCount }
+            }
+            for c in cats {
                 choices.append(CategoryChoice(tag: c.name, label: "\(c.name) (\(c.itemCount))"))
             }
             categoryChoices = choices
@@ -432,12 +451,32 @@ struct MemoryMainView: View {
     }
 
     private func refreshListOnlyCore(url: URL) throws {
-        memories = try WorkspaceMemorySQLite.listMemories(
+        var items = try WorkspaceMemorySQLite.listMemories(
             userId: userId,
             limit: 50,
             category: selectedCategoryTag,
             dbURL: url
         )
+        let hybrid = (try? HybridMemoryStore.listFacts(
+            userId: userId,
+            dbURL: url,
+            category: selectedCategoryTag,
+            limit: 50
+        )) ?? []
+        var seen = Set(items.map(\.id))
+        for fact in hybrid where seen.insert(fact.id).inserted {
+            items.append(
+                MemoryItemRow(
+                    id: fact.id,
+                    userId: fact.userId,
+                    content: fact.content,
+                    category: fact.category,
+                    createdAt: fact.createdAt
+                )
+            )
+        }
+        items.sort { ($0.createdAt ?? .distantPast) > ($1.createdAt ?? .distantPast) }
+        memories = Array(items.prefix(50))
         selectedMemoryId = nil
     }
 
@@ -498,6 +537,25 @@ struct MemoryMainView: View {
                 limit: 50,
                 dbURL: url
             )
+            if let hybridHits = try? HybridMemoryStore.search(
+                userId: userId,
+                query: searchQuery,
+                dbURL: url,
+                limit: 50
+            ) {
+                var seen = Set(searchResults.map(\.id))
+                for hit in hybridHits where seen.insert(hit.fact.id).inserted {
+                    searchResults.append(
+                        MemoryItemRow(
+                            id: hit.fact.id,
+                            userId: hit.fact.userId,
+                            content: hit.fact.content,
+                            category: hit.fact.category,
+                            createdAt: hit.fact.createdAt
+                        )
+                    )
+                }
+            }
             showSearchResults = true
         } catch {
             infoAlertTitle = "Search Error"
@@ -507,26 +565,25 @@ struct MemoryMainView: View {
     }
 
     private func editSelectedTapped() {
-        guard let id = selectedMemoryId, let url = dbURL else { return }
-        do {
-            let memories = try WorkspaceMemorySQLite.listMemories(userId: userId, limit: 1, category: nil, dbURL: url)
-            guard let memory = memories.first else { return }
-            editingMemoryId = id
-            editContent = memory.content
-            editCategory = memory.category
-            showEditSheet = true
-        } catch {
-            infoAlertTitle = "Error"
-            infoAlertMessage = error.localizedDescription
-            showInfoAlert = true
-        }
+        guard let id = selectedMemoryId else { return }
+        guard let memory = memories.first(where: { $0.id == id }) else { return }
+        editingMemoryId = id
+        editContent = memory.content
+        editCategory = memory.category
+        showEditSheet = true
     }
 
     private func performEdit() {
         guard let id = editingMemoryId, let url = dbURL else { return }
         do {
             let ok = try WorkspaceMemorySQLite.updateMemory(id: id, content: editContent, category: editCategory.isEmpty ? nil : editCategory, dbURL: url)
-            if ok {
+            let hybridOk = (try? HybridMemoryStore.updateFact(
+                id: id,
+                content: editContent,
+                category: editCategory.isEmpty ? nil : editCategory,
+                dbURL: url
+            )) ?? false
+            if ok || hybridOk {
                 refresh()
                 infoAlertTitle = "Updated"
                 infoAlertMessage = "Memory updated."
@@ -662,12 +719,12 @@ struct MemoryMainView: View {
                 Button("Save") {
                     guard !newMemoryContent.isEmpty else { return }
                     do {
-                        try WorkspaceMemorySQLite.addMemory(
-                            id: UUID().uuidString,
-                            userId: userId,
+                        guard let ws = workspace else { return }
+                        try ConversationMemoryCapture.persistExplicit(
                             content: newMemoryContent,
-                            category: newMemoryCategory.isEmpty ? nil : newMemoryCategory,
-                            dbURL: dbURL ?? URL(fileURLWithPath: "/dev/null")
+                            userId: userId,
+                            workspace: ws,
+                            category: newMemoryCategory.isEmpty ? "general" : newMemoryCategory
                         )
                         newMemoryContent = ""
                         newMemoryCategory = "general"

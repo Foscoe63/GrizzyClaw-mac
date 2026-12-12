@@ -33,8 +33,87 @@ extension Notification.Name {
     public static let grizzyToggleMainSidebar = Notification.Name("GrizzyClaw.toggleMainSidebar")
     /// Bring the main chat window forward (menu bar extra).
     public static let grizzyRevealMainWindow = Notification.Name("GrizzyClaw.revealMainWindow")
-    /// Select a main-window inspector destination (`SidebarNav.rawValue`).
+    /// Select a main-window destination (`SidebarNav.rawValue`).
     public static let grizzySelectMainNav = Notification.Name("GrizzyClaw.selectMainNav")
+    /// Execute a slash command from the command palette (`String` cmd as object).
+    public static let grizzyExecuteSlashCommand = Notification.Name("GrizzyClaw.executeSlashCommand")
+}
+
+// MARK: - Menu Bar Extra Content
+
+/// Enhanced menu bar extra with status display, quick actions, and workspace info.
+private struct GrizzyClawMenuBarExtraContent: View {
+    @ObservedObject var session: GrizzyClawSession
+
+    var body: some View {
+        // Status section
+        if session.chatSession.isStreaming {
+            Label("Streaming…", systemImage: "circle.fill")
+                .foregroundStyle(.green)
+        } else {
+            Label(session.statusBarStore.statusMessage, systemImage: "circle")
+                .foregroundStyle(.secondary)
+        }
+
+        if let wid = session.selectedWorkspaceId {
+            Text("Workspace: \(wid)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+
+        Divider()
+
+        // Quick actions
+        Button("Show GrizzyClaw") {
+            NotificationCenter.default.post(name: .grizzyRevealMainWindow, object: nil)
+            AppActivationPolicy.enter()
+        }
+        .keyboardShortcut("g", modifiers: [.command, .shift])
+
+        Button("Quick Prompt") {
+            NotificationCenter.default.post(name: .grizzyToggleQuickPrompt, object: nil)
+        }
+        .keyboardShortcut(" ", modifiers: [.control, .shift])
+
+        Button("New Chat") {
+            session.chatSession.newChatArchivingPrevious(
+                selectedWorkspaceId: session.selectedWorkspaceId,
+                config: session.configStore.snapshot
+            )
+            NotificationCenter.default.post(name: .grizzyRevealMainWindow, object: nil)
+            AppActivationPolicy.enter()
+        }
+
+        Divider()
+
+        Button("Memory") {
+            NotificationCenter.default.post(name: .grizzyOpenMemoryWindow, object: nil)
+            AppActivationPolicy.enter()
+        }
+
+        Button("Scheduler") {
+            NotificationCenter.default.post(name: .grizzyOpenSchedulerWindow, object: nil)
+            AppActivationPolicy.enter()
+        }
+
+        Button("Preferences…") {
+            NotificationCenter.default.post(name: .grizzyOpenPreferencesWindow, object: nil)
+            AppActivationPolicy.enter()
+        }
+
+        Divider()
+
+        Button(AppActivationPolicy.hideDockWhenInactive ? "Show in Dock" : "Hide Dock icon when idle") {
+            AppActivationPolicy.hideDockWhenInactive = !AppActivationPolicy.hideDockWhenInactive
+        }
+
+        Divider()
+
+        Button("Quit GrizzyClaw") {
+            NSApp.terminate(nil)
+        }
+        .keyboardShortcut("q")
+    }
 }
 
 /// Main window + Workspaces window + menu commands (shared by the Xcode app and `swift run` executable).
@@ -53,21 +132,7 @@ public struct GrizzyClawRootScene: Scene {
         }
 
         MenuBarExtra("GrizzyClaw", systemImage: "pawprint.fill") {
-            Button("Show GrizzyClaw") {
-                NotificationCenter.default.post(name: .grizzyRevealMainWindow, object: nil)
-                AppActivationPolicy.enter()
-            }
-            Button("Preferences…") {
-                NotificationCenter.default.post(name: .grizzyOpenPreferencesWindow, object: nil)
-            }
-            Divider()
-            Button(AppActivationPolicy.hideDockWhenInactive ? "Show in Dock" : "Hide Dock icon when idle") {
-                AppActivationPolicy.hideDockWhenInactive = !AppActivationPolicy.hideDockWhenInactive
-            }
-            Divider()
-            Button("Quit GrizzyClaw") {
-                NSApp.terminate(nil)
-            }
+            GrizzyClawMenuBarExtraContent(session: session)
         }
 
         Window("Preferences", id: "preferences") {
@@ -77,7 +142,6 @@ public struct GrizzyClawRootScene: Scene {
                 guiChatPrefs: session.guiChatPrefs
             )
             .environmentObject(session.statusBarStore)
-            .id(session.configStore.snapshot.theme)
             .frame(minWidth: 700, minHeight: 550)
             .onAppear {
                 session.configStore.reload()
