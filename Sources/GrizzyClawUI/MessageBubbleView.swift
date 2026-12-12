@@ -160,11 +160,11 @@ struct MessageBubbleView: View {
             ForEach(Array(segments.enumerated()), id: \.offset) { _, seg in
                 switch seg {
                 case .prose(let t):
-                    Text(message.role == .assistant ? MessageTextSegment.inlineMarkdown(t) : AttributedString(t))
-                        .font(AppearanceTheme.swiftUIFont(fontSnapshot, delta: 0))
-                        .foregroundStyle(bubbleForeground)
-                        .multilineTextAlignment(message.role == .user ? .trailing : .leading)
-                        .textSelection(.enabled)
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(Array(MessageProseBlock.parse(t).enumerated()), id: \.offset) { _, block in
+                            proseBlockView(block)
+                        }
+                    }
                 case .code(_, let body):
                     Text(body)
                         .font(.system(.callout, design: .monospaced))
@@ -178,6 +178,38 @@ struct MessageBubbleView: View {
                         )
                 }
             }
+        }
+    }
+
+    private func rendered(_ t: String) -> AttributedString {
+        message.role == .assistant ? MessageTextSegment.inlineMarkdown(t) : AttributedString(t)
+    }
+
+    @ViewBuilder
+    private func proseBlockView(_ block: MessageProseBlock) -> some View {
+        let base = AppearanceTheme.swiftUIFont(fontSnapshot, delta: 0)
+        switch block {
+        case .paragraph(let t):
+            Text(rendered(t))
+                .font(base)
+                .foregroundStyle(bubbleForeground)
+                .multilineTextAlignment(message.role == .user ? .trailing : .leading)
+                .textSelection(.enabled)
+        case .heading(let level, let t):
+            Text(rendered(t))
+                .font(level == 1 ? .title2.bold() : (level == 2 ? .title3.bold() : base.weight(.bold)))
+                .foregroundStyle(bubbleForeground)
+                .padding(.top, level <= 2 ? 4 : 2)
+                .textSelection(.enabled)
+        case .listItem(let indent, let marker, let t):
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(marker).font(base).foregroundStyle(bubbleForeground)
+                Text(rendered(t))
+                    .font(base)
+                    .foregroundStyle(bubbleForeground)
+                    .textSelection(.enabled)
+            }
+            .padding(.leading, CGFloat(indent) * 14)
         }
     }
 

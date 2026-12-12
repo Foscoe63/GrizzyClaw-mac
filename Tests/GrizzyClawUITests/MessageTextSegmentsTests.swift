@@ -43,3 +43,27 @@ final class InlineMarkdownTests: XCTestCase {
         XCTAssertEqual(String(MessageTextSegment.inlineMarkdown("hello world").characters), "hello world")
     }
 }
+
+final class ProseBlockTests: XCTestCase {
+    func testHeadingsListsAndParagraphs() {
+        let t = "## Title\nIntro line\n- one\n- two\n  - nested\n1. first\n2) second"
+        XCTAssertEqual(MessageProseBlock.parse(t), [
+            .heading(level: 2, text: "Title"),
+            .paragraph("Intro line"),
+            .listItem(indent: 0, marker: "•", text: "one"),
+            .listItem(indent: 0, marker: "•", text: "two"),
+            .listItem(indent: 1, marker: "•", text: "nested"),
+            .listItem(indent: 0, marker: "1.", text: "first"),
+            .listItem(indent: 0, marker: "2.", text: "second"),
+        ])
+    }
+
+    func testNotAHeadingOrListWithoutSpace() {
+        XCTAssertEqual(MessageProseBlock.parse("#hashtag\n-dash\n3.14 is pi"),
+                       [.paragraph("#hashtag\n-dash\n3.14 is pi")])
+    }
+
+    func testBoldAtLineStartIsNotAList() {
+        XCTAssertEqual(MessageProseBlock.parse("**Exit code:** 0"), [.paragraph("**Exit code:** 0")])
+    }
+}

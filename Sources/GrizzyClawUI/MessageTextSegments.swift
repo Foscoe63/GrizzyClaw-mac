@@ -56,3 +56,55 @@ extension MessageTextSegment {
         return (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
     }
 }
+
+/// Block-level markdown inside a prose segment: headings, list items and paragraphs.
+enum MessageProseBlock: Equatable {
+    case paragraph(String)
+    case heading(level: Int, text: String)
+    case listItem(indent: Int, marker: String, text: String)
+
+    static func parse(_ text: String) -> [MessageProseBlock] {
+        var out: [MessageProseBlock] = []
+        var para: [Substring] = []
+
+        func flush() {
+            let joined = para.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+            if !joined.isEmpty { out.append(.paragraph(joined)) }
+            para.removeAll()
+        }
+
+        for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
+            let leading = line.prefix(while: { $0 == " " || $0 == "\t" })
+            let indent = leading.reduce(0) { $0 + ($1 == "\t" ? 4 : 1) } / 2
+            let body = line.dropFirst(leading.count)
+
+            let hashes = body.prefix(while: { $0 == "#" }).count
+            if (1...6).contains(hashes), body.dropFirst(hashes).first == " " {
+                flush()
+                out.append(.heading(level: hashes, text: body.dropFirst(hashes + 1).trimmingCharacters(in: .whitespaces)))
+                continue
+            }
+            if let bullet = body.first, "-*+".contains(bullet), body.dropFirst().first == " " {
+                flush()
+                out.append(.listItem(indent: indent, marker: "•", text: body.dropFirst(2).trimmingCharacters(in: .whitespaces)))
+                continue
+            }
+            let digits = body.prefix(while: { $0.isNumber })
+            if !digits.isEmpty, digits.count <= 3 {
+                let rest = body.dropFirst(digits.count)
+                if let sep = rest.first, sep == "." || sep == ")", rest.dropFirst().first == " " {
+                    flush()
+                    out.append(.listItem(indent: indent, marker: "\(digits).", text: rest.dropFirst(2).trimmingCharacters(in: .whitespaces)))
+                    continue
+                }
+            }
+            if body.trimmingCharacters(in: .whitespaces).isEmpty {
+                flush()
+            } else {
+                para.append(line)
+            }
+        }
+        flush()
+        return out
+    }
+}
