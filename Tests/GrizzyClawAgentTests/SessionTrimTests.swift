@@ -44,3 +44,39 @@ final class SessionTrimTests: XCTestCase {
         XCTAssertEqual(SessionTrim.trim(session, maxMessages: 20), session)
     }
 }
+
+final class SessionTrimChunkedTests: XCTestCase {
+    private func chat(_ turns: Int) -> [ChatMessage] {
+        (0..<turns).flatMap { i in
+            [ChatMessage(role: .user, content: "u\(i)"), ChatMessage(role: .assistant, content: "a\(i)")]
+        }
+    }
+
+    func testShortSessionIsUntouched() {
+        let s = chat(3)
+        XCTAssertEqual(SessionTrim.trimChunked(s, maxMessages: 20).count, 6)
+    }
+
+    func testWindowStartIsStableBetweenChunks() {
+        var starts: [String] = []
+        var session = chat(12)
+        for i in 12..<20 {
+            session.append(ChatMessage(role: .user, content: "u\(i)"))
+            let kept = SessionTrim.trimChunked(session, maxMessages: 20, chunk: 8)
+            XCTAssertLessThanOrEqual(kept.count, 20)
+            XCTAssertEqual(kept.first?.role, .user)
+            XCTAssertEqual(kept.last?.content, "u\(i)")
+            starts.append(kept.first?.content ?? "")
+            session.append(ChatMessage(role: .assistant, content: "a\(i)"))
+        }
+        // 8 consecutive turns must move the start at most twice (once per block of 8 messages ≈ 4 turns).
+        XCTAssertLessThanOrEqual(Set(starts).count, 3)
+    }
+
+    func testAlwaysKeepsLatestUser() {
+        let s = chat(30)
+        let kept = SessionTrim.trimChunked(s, maxMessages: 10)
+        XCTAssertEqual(kept.last?.content, "a29")
+        XCTAssertTrue(kept.contains { $0.content == "u29" })
+    }
+}

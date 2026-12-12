@@ -39,6 +39,22 @@ public enum SessionTrim {
         return ensureLatestUserKept(from: session, trimmed: kept, maxMessages: maxMessages)
     }
 
+    /// Like ``trim(_:maxMessages:)`` but drops old messages in blocks of `chunk`, so the start of the window
+    /// stays put for several turns in a row. A local model's KV cache can then keep covering the whole
+    /// retained history instead of being rebuilt every turn once the chat is long. The window always starts
+    /// at a user message and keeps the latest user prompt. Older tool-heavy turns are not preserved.
+    public static func trimChunked(_ session: [ChatMessage], maxMessages: Int, chunk: Int = 8) -> [ChatMessage] {
+        guard maxMessages > 0 else { return [] }
+        guard session.count > maxMessages else { return session }
+        let step = max(1, min(chunk, maxMessages / 2))
+        let over = session.count - maxMessages
+        var start = ((over + step - 1) / step) * step
+        while start < session.count, session[start].role != .user { start += 1 }
+        guard start < session.count else { return trim(session, maxMessages: maxMessages) }
+        return ensureLatestUserKept(
+            from: session, trimmed: Array(session[start...]), maxMessages: maxMessages)
+    }
+
     static func ensureLatestUserKept(
         from session: [ChatMessage],
         trimmed: [ChatMessage],

@@ -250,7 +250,13 @@ public enum AgentTurnExecutor {
         }()
         while toolRound < options.maxToolRounds {
             toolRound += 1
-            let trimmed = SessionTrim.trim(messages, maxMessages: maxMessages)
+            let trimmed: [ChatMessage]
+            if case .mlx = resolved {
+                // Stable window start so the local model's KV cache survives between turns of a long chat.
+                trimmed = SessionTrim.trimChunked(messages, maxMessages: maxMessages)
+            } else {
+                trimmed = SessionTrim.trim(messages, maxMessages: maxMessages)
+            }
             messages.append(ChatMessage(role: .assistant, content: ""))
             onAssistantMessageUpdated?()
             onMessagesUpdate?(messages)

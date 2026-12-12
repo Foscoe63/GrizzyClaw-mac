@@ -98,18 +98,27 @@ public enum MLXStreamClient {
                 temperature: Float(parameters.temperature)
             )
             let sessionKey = "\(parameters.modelId)@\(parameters.revision)"
-            func entry(_ m: Chat.Message) -> MLXSessionStore.Entry {
-                .init(role: String(describing: m.role), text: m.content)
+            func entry(_ m: ChatMessage) -> MLXSessionStore.Entry {
+                .init(
+                    role: m.role.rawValue,
+                    text: sanitizeForHFChatTemplate(m.content),
+                    calls: (m.nativeToolCalls ?? []).map(\.name))
             }
-            let incoming = history.map(entry)
+            // Only comparable when the MLX message list maps 1:1 onto the app's messages.
+            let fullEntries: [MLXSessionStore.Entry]? =
+                mlxMessages.count == prepared.count ? prepared.map(entry) : nil
             let session: ChatSession
-            if let continued = await MLXSessionStore.shared.continuation(key: sessionKey, history: incoming) {
-                // Same conversation as last turn: continue its KV cache, only the new message is prefilled.
-                continued.session.instructions = instructions
-                continued.session.tools = mlxTools
-                continued.session.generateParameters = generateParameters
-                session = continued.session
-                GrizzyClawLog.info("MLX timing: continuing cached session")
+            var pending: [Chat.Message] = [last]
+            if let full = fullEntries,
+               let continued = await MLXSessionStore.shared.continuation(key: sessionKey, full: full)
+            {
+                // Same conversation as last turn: continue its KV cache; only the new messages are prefilled.
+                continued.handle.session.instructions = instructions
+                continued.handle.session.tools = mlxTools
+                continued.handle.session.generateParameters = generateParameters
+                session = continued.handle.session
+                pending = Array(mlxMessages[continued.consumed...])
+                GrizzyClawLog.info("MLX timing: continuing cached session (+\(pending.count) new messages)")
             } else {
                 session = ChatSession(
                     container,
@@ -121,7 +130,7 @@ public enum MLXStreamClient {
             }
             var emittedFirstToken = false
             var emittedText = ""
-            var sawToolCall = false
+            var callNames: [String] = []
             let tPrompt = ContinuousClock.now
             var tokenChunks = 0
             let promptChars = instructions.count + mlxMessages.reduce(0) { $0 + $1.content.count }
@@ -130,13 +139,7 @@ public enum MLXStreamClient {
                 GrizzyClawLog.info("MLX timing: generation finished, \(tokenChunks) chunks, total since request \(ms(t0)) ms, since prompt start \(ms(tPrompt)) ms")
             }
             if useNativeTools {
-                let stream = session.streamDetails(
-                    to: last.content,
-                    role: last.role,
-                    images: last.images,
-                    videos: [],
-                    audios: []
-                )
+                let stream = session.streamDetails(to: pending)
                 for try await generation in stream {
                     if Task.isCancelled { break }
                     switch generation {
@@ -152,7 +155,7 @@ public enum MLXStreamClient {
                             if case .terminated = continuation.yield(piece) { break }
                         }
                     case .toolCall(let call):
-                        sawToolCall = true
+                        callNames.append(call.function.name)
                         nativeToolCallsContainer?.calls.append(nativeCall(from: call))
                     case .info(let info):
                         GrizzyClawLog.info("MLX timing: prompt tokens prefilled \(info.promptTokenCount), served from cache \(info.cachedPromptTokenCount), generated \(info.generationTokenCount)")
@@ -163,13 +166,7 @@ public enum MLXStreamClient {
                     }
                 }
             } else {
-                let stream = session.streamResponse(
-                    to: last.content,
-                    role: last.role,
-                    images: last.images,
-                    videos: [],
-                    audios: []
-                )
+                let stream = session.streamResponse(to: pending)
                 for try await piece in stream {
                     if Task.isCancelled { break }
                     if !emittedFirstToken, !piece.isEmpty {
@@ -181,11 +178,11 @@ public enum MLXStreamClient {
                     if case .terminated = continuation.yield(piece) { break }
                 }
             }
-            if Task.isCancelled || sawToolCall {
-                // A tool-call turn is stored differently inside the session than in the app transcript.
+            if Task.isCancelled || fullEntries == nil {
                 await MLXSessionStore.shared.forget(key: sessionKey)
             } else {
-                let transcript = incoming + [entry(last), .init(role: "assistant", text: emittedText)]
+                let transcript = (fullEntries ?? [])
+                    + [.init(role: "assistant", text: emittedText, calls: callNames)]
                 await MLXSessionStore.shared.remember(
                     key: sessionKey, session: .init(session: session), transcript: transcript)
             }
