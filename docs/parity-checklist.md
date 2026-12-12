@@ -13,7 +13,7 @@ This checklist tracks feature parity between the **legacy Python / PyQt** app (`
 ## Workspaces
 
 - [~] Multiple named workspaces; load from `workspaces.json`; **sidebar selection persists `active_workspace_id`**. **Swift: New / Edit / Delete** workspaces (full JSON save via `WorkspaceIndexLoader.save`), plus **structured LLM fields** (llm_provider, llm_model, ollama_url) in Edit sheet
-- [ ] Baseline workspace + “return to baseline” shortcut (`Ctrl+Shift+B` equivalent)
+- [x] Baseline workspace + “return to baseline” shortcut (⌃⇧B)
 - [ ] Workspace dialog: create, edit, delete, templates (if any)
 - [ ] Per-workspace agent creation / LLM routing (match `WorkspaceManager` behavior)
 - [~] Sidebar or equivalent: **NavigationSplitView** lists workspaces with Active / Baseline badges; reload toolbar button
@@ -23,38 +23,43 @@ This checklist tracks feature parity between the **legacy Python / PyQt** app (`
 - [~] Main chat UI: **`ChatPane`** + **`ChatSessionModel`**; **OpenAI-compatible SSE** (`OpenAICompatibleStreamClient`) with **`ChatParameterResolver`** + **`SessionTrim`** + **`RoutingExtras`** from `config.yaml`
 - [~] Stream responses; **Stop** cancels the streaming `Task` (best-effort)
 - [~] **Session persistence**: `~/.grizzyclaw/sessions/{workspaceId}_gui_user.json` (Python-compatible list JSON); honor **`session_persistence`** from config; restore on workspace switch; **Clear chat** removes file
-- [ ] New chat, export conversation
-- [ ] Slash commands or command palette (if exposed in Python GUI)
-- [~] Tools / MCP / execution — **Config tab** explains scope; full **AgentCore** loop remains Python/Qt only
-- [ ] Visual canvas: screenshots, A2UI, attachments (parity with `CanvasWidget` features you care about)
-- [ ] Swarm / multi-agent / sub-agents UI (if in scope)
+- [x] New chat (archives previous), export conversation (Markdown/JSON), import conversation
+- [x] Slash commands and command palette (⌘K palette, `/` commands in chat)
+- [~] Tools / MCP / execution — native MCP client + internal grizzyclaw tools; Python `mcp_call_tool.py` fallback via `GRIZZYCLAW_MCP_USE_PYTHON=1`
+- [~] Visual canvas: screenshots, A2UI, attachments (parity with `CanvasWidget` features you care about)
+- [~] Swarm / multi-agent / sub-agents UI — embedded tabs + activity log
 
 ## Folder Watchers (automation)
 
 - [x] List/create/edit/delete watcher definitions (**Watchers** tab, `WatcherStore`)
 - [x] Storage compatibility with `~/.grizzyclaw/watchers/` JSON (same schema as Python `FolderWatcher`)
-- [ ] Debounce, globs, fingerprint / convergence behavior (or delegate to a small local service)
-- [ ] Enable/disable per workspace (`enable_folder_watchers` equivalent)
-- [ ] Manual “run once” and reload after edits
+- [x] Native runtime: FSEvents, debounce, globs, convergence (`GrizzyClawFolderWatcherService`)
+- [~] Enable/disable per workspace (`enable_folder_watchers` equivalent)
+- [x] Manual “run once” and reload after edits
 
 ## Other dialogs & features (from Python main window)
 
-- [ ] Memory browser
-- [ ] Scheduler
-- [ ] Built-in browser dialog
-- [ ] Sessions
-- [ ] Usage dashboard
-- [ ] Swarm activity
-- [ ] Sub-agents
-- [ ] Conversation history
-- [ ] Settings / preferences (`Ctrl+,` equivalent)
+- [x] Memory browser (embedded main window)
+- [x] Scheduler (embedded; native cron + run history)
+- [x] Built-in browser dialog (embedded)
+- [x] Sessions (embedded)
+- [x] Usage dashboard (embedded)
+- [x] Swarm activity (embedded)
+- [x] Sub-agents (embedded)
+- [x] Conversation history (embedded)
+- [~] Settings / preferences (`Ctrl+,` equivalent) — embedded + separate window
 - [ ] Telegram integration (if required for parity)
 
 ## LLM & integrations
 
-- [ ] OpenAI-compatible, Ollama, LM Studio, Anthropic, OpenRouter, etc. (match `llm/` providers in use)
-- [ ] Secure credential storage (Keychain on macOS)
-- [ ] MCP client / tool discovery (if required)
+- [x] OpenAI-compatible, Ollama, LM Studio, LM Studio v1, Anthropic, OpenRouter, Cursor, OpenCode Zen, oMLX, vMLX, MLX
+- [x] Secure credential storage (Keychain on macOS via GrizzyClawKeychain)
+- [x] MCP client / tool discovery (native Swift runtime + Python fallback via GRIZZYCLAW_MCP_USE_PYTHON=1)
+- [x] Orchestrator, Document Index, Local Models (MLX), global quick-prompt hotkey (Ctrl+Shift+Space)
+- [x] Agent self-management tools (watchers, MCP servers, workspaces) with approval gating
+- [x] Gmail and Google Calendar tools (OAuth loopback, Keychain)
+- [x] Per-agent built-in filesystem and shell tools
+- [~] Graph memory, Apple Music, Office extraction, image transforms, Maps write actions: not implemented (hidden or explicit error)
 
 ## Non-goals (explicit)
 

@@ -34,7 +34,12 @@ public enum LLMErrorHints {
         let tail = body.trimmingCharacters(in: .whitespacesAndNewlines)
         var line = (error as LocalizedError).errorDescription
             ?? (tail.isEmpty ? "HTTP \(code)" : "HTTP \(code): \(tail.prefix(500))")
-        if let h = httpHint(statusCode: code) {
+        let lower = tail.lowercased()
+        if LLMStreamUnrecognizedKeys.rejectsTools(tail) {
+            line += "\n\nHint: This server does not accept OpenAI-style `tools` (common on older LM Studio / llama.cpp). Chat retries without function calling; update LM Studio for native tools."
+        } else if lower.contains("model") && (lower.contains("not found") || lower.contains("does not exist") || lower.contains("invalid model")) {
+            line += "\n\nHint: That model is not loaded on this LM Studio server. Tap ↻ beside Model and choose one from the refreshed list."
+        } else if let h = httpHint(statusCode: code) {
             line += "\n\n\(h)"
         }
         return line
@@ -47,7 +52,9 @@ public enum LLMErrorHints {
         case 403:
             return "Hint: Forbidden — key or token may be invalid for this model/region, or account lacks access."
         case 404:
-            return "Hint: Verify base URL, model name, and that the server exposes this endpoint."
+            return "Hint: Verify base URL, model name, and that the server exposes this endpoint. If you just switched LM Studio hosts, open the Model menu and pick a model that exists on this server (or tap ↻ to refresh)."
+        case 400:
+            return "Hint: Bad request — often an unknown model id. Refresh the model list and select a model loaded in LM Studio."
         case 408, 504:
             return "Hint: Server or network timed out — retry, or increase timeouts if your provider allows it."
         case 429:
@@ -152,7 +159,7 @@ public enum LLMErrorHints {
             || s.contains("jinjaerror")
             || s.contains("jina.") // NSError / autocorrect sometimes shows “Jina” for Jinja
         {
-            return "Hint: On-device MLX uses the model’s Hugging Face chat template (Jinja). Tool results with `{{` / `{%`-like text used to confuse the template — that case is sanitized in current builds; if this persists, try Clear chat or a shorter history."
+            return "Hint: On-device MLX uses the model’s Hugging Face chat template (Jinja). Qwen/Ornith templates fail if the prompt window has no user turn — that happens when a long tool trace is trimmed. Scheduled tasks now start each run clean; for chat, raise workspace max_session_messages or clear history."
         }
         if s.contains("connection refused") || s.contains("refused") {
             return "Hint: Nothing is listening on that address/port — start Ollama/LM Studio or fix the URL."

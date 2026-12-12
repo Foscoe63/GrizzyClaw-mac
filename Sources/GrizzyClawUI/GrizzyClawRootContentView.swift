@@ -8,6 +8,7 @@ public struct GrizzyClawRootContentView: View {
     /// Observed separately so `preferredColorScheme` and chrome update when Preferences saves YAML (`snapshot` publishes).
     @ObservedObject private var configStore: ConfigStore
     @Environment(\.openWindow) private var openWindow
+    @State private var showSetupWizard = false
 
     public init(session: GrizzyClawSession) {
         self.session = session
@@ -28,6 +29,14 @@ public struct GrizzyClawRootContentView: View {
                 }
             }
             .onAppear(perform: performRootOnAppear)
+            .sheet(isPresented: $showSetupWizard) {
+                LocalSetupWizardView(
+                    configStore: configStore,
+                    workspaceStore: session.workspaceStore,
+                    selectedWorkspaceId: session.selectedWorkspaceId,
+                    onFinished: { showSetupWizard = false }
+                )
+            }
             .onChange(of: session.selectedWorkspaceId) { _, newId in
                 if let newId, let active = session.workspaceStore.index?.activeWorkspaceId, newId != active {
                     session.workspaceStore.persistActiveWorkspace(id: newId)
@@ -54,40 +63,48 @@ public struct GrizzyClawRootContentView: View {
                 syncChatSessionWorkspace()
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenWorkspacesWindow)) { _ in
-                openWindow(id: "workspaces")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.workspaces.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenMemoryWindow)) { _ in
-                openWindow(id: "memory")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.memory.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenSchedulerWindow)) { _ in
-                openWindow(id: "scheduler")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.scheduler.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenBrowserWindow)) { _ in
-                openWindow(id: "browser")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.browser.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenSessionsWindow)) { _ in
-                openWindow(id: "sessions")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.sessions.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenConversationHistoryWindow)) { _ in
-                openWindow(id: "conversationHistory")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.conversationHistory.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenUsageDashboardWindow)) { _ in
-                openWindow(id: "usage")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.usage.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenSwarmWindow)) { _ in
-                openWindow(id: "swarm")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.swarm.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenSubagentsWindow)) { _ in
-                openWindow(id: "subagents")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.subagents.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenWatchersWindow)) { _ in
-                openWindow(id: "watchers")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.watchers.rawValue)
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenPreferencesWindow)) { _ in
                 openWindow(id: "preferences")
             }
             .onReceive(NotificationCenter.default.publisher(for: .grizzyOpenTriggersWindow)) { _ in
-                openWindow(id: "triggers")
+                NotificationCenter.default.post(name: .grizzySelectMainNav, object: SidebarNav.watchers.rawValue)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .grizzyRevealMainWindow)) { _ in
+                AppActivationPolicy.enter()
+                if let window = NSApp.windows.first(where: { $0.title.contains("Grizzy") || $0.isMainWindow || $0.isKeyWindow })
+                    ?? NSApp.windows.first
+                {
+                    window.makeKeyAndOrderFront(nil)
+                }
             }
     }
 
@@ -95,42 +112,14 @@ public struct GrizzyClawRootContentView: View {
         GrizzyClawMainShell(
             workspaceStore: session.workspaceStore,
             configStore: configStore,
+            scheduledTasksStore: session.scheduledTasksStore,
+            watcherStore: session.watcherStore,
             chatSession: session.chatSession,
             statusBarStore: session.statusBarStore,
             visualCanvas: session.visualCanvas,
             guiChatPrefs: session.guiChatPrefs,
             selectedWorkspaceId: $session.selectedWorkspaceId,
             visualCanvasWindowOpen: $session.visualCanvasWindowOpen,
-            openWorkspacesWindow: {
-                openWindow(id: "workspaces")
-            },
-            openMemoryWindow: {
-                openWindow(id: "memory")
-            },
-            openSchedulerWindow: {
-                openWindow(id: "scheduler")
-            },
-            openBrowserWindow: {
-                openWindow(id: "browser")
-            },
-            openSessionsWindow: {
-                openWindow(id: "sessions")
-            },
-            openConversationHistoryWindow: {
-                openWindow(id: "conversationHistory")
-            },
-            openUsageDashboardWindow: {
-                openWindow(id: "usage")
-            },
-            openSwarmWindow: {
-                openWindow(id: "swarm")
-            },
-            openSubagentsWindow: {
-                openWindow(id: "subagents")
-            },
-            openWatchersWindow: {
-                openWindow(id: "watchers")
-            },
             openPreferencesWindow: {
                 openWindow(id: "preferences")
             }
@@ -161,10 +150,16 @@ public struct GrizzyClawRootContentView: View {
         NSApplication.shared.activate(ignoringOtherApps: true)
         session.workspaceStore.reload()
         session.configStore.reload()
+        session.scheduledTasksStore.reload()
+        GrizzyClawNativeDaemonBootstrap.registerServicesIfNeeded(prefs: session.guiChatPrefs)
         // Local MCP subprocesses always exit when the app quits; restart rows that are still enabled in grizzyclaw.json.
         MCPAutoStart.startEnabledLocalServersIfNeeded(mcpServersFile: session.configStore.snapshot.mcpServersFile)
         syncWorkspaceSelectionAfterLoad()
         syncChatSessionWorkspace()
+        QuickPromptPanelController.shared.install(session: session)
+        if LocalSetupWizardGate.shouldShow() {
+            showSetupWizard = true
+        }
     }
 
     private func syncChatSessionWorkspace() {

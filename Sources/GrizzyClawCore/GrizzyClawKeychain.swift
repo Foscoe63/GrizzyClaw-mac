@@ -16,6 +16,18 @@ public enum GrizzyClawKeychain {
         case omlxApiKey = "omlx_api_key"
         case vmlxApiKey = "vmlx_api_key"
         case customProviderApiKey = "custom_provider_api_key"
+        case geminiApiKey = "gemini_api_key"
+        case azureOpenaiApiKey = "azure_openai_api_key"
+        case bedrockApiKey = "bedrock_api_key"
+        case xaiApiKey = "xai_api_key"
+        case deepseekApiKey = "deepseek_api_key"
+        case awsAccessKeyId = "aws_access_key_id"
+        case awsSecretAccessKey = "aws_secret_access_key"
+        case awsSessionToken = "aws_session_token"
+        case skillMarketplaceToken = "skill_marketplace_token"
+        case googleOAuthClientId = "google_oauth_client_id"
+        case googleOAuthClientSecret = "google_oauth_client_secret"
+        case googleOAuthCredential = "google_oauth_credential"
     }
 
     /// Returns a non-empty UTF-8 string, or `nil` if missing / unreadable.

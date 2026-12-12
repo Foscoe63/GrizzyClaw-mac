@@ -29,6 +29,91 @@ extension Notification.Name {
     /// Open the Preferences window (Python `SettingsDialog` / `Preferences` title parity).
     public static let grizzyOpenPreferencesWindow = Notification.Name("GrizzyClaw.openPreferencesWindow")
     public static let grizzyOpenTriggersWindow = Notification.Name("GrizzyClaw.openTriggersWindow")
+    /// Toggle main window left sidebar visibility (menu View → Sidebar).
+    public static let grizzyToggleMainSidebar = Notification.Name("GrizzyClaw.toggleMainSidebar")
+    /// Bring the main chat window forward (menu bar extra).
+    public static let grizzyRevealMainWindow = Notification.Name("GrizzyClaw.revealMainWindow")
+    /// Select a main-window destination (`SidebarNav.rawValue`).
+    public static let grizzySelectMainNav = Notification.Name("GrizzyClaw.selectMainNav")
+    /// Execute a slash command from the command palette (`String` cmd as object).
+    public static let grizzyExecuteSlashCommand = Notification.Name("GrizzyClaw.executeSlashCommand")
+}
+
+// MARK: - Menu Bar Extra Content
+
+/// Enhanced menu bar extra with status display, quick actions, and workspace info.
+private struct GrizzyClawMenuBarExtraContent: View {
+    @ObservedObject var session: GrizzyClawSession
+
+    var body: some View {
+        // Status section
+        if session.chatSession.isStreaming {
+            Label("Streaming…", systemImage: "circle.fill")
+                .foregroundStyle(.green)
+        } else {
+            Label(session.statusBarStore.statusMessage, systemImage: "circle")
+                .foregroundStyle(.secondary)
+        }
+
+        if let wid = session.selectedWorkspaceId {
+            Text("Workspace: \(wid)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+
+        Divider()
+
+        // Quick actions
+        Button("Show GrizzyClaw") {
+            NotificationCenter.default.post(name: .grizzyRevealMainWindow, object: nil)
+            AppActivationPolicy.enter()
+        }
+        .keyboardShortcut("g", modifiers: [.command, .shift])
+
+        Button("Quick Prompt") {
+            NotificationCenter.default.post(name: .grizzyToggleQuickPrompt, object: nil)
+        }
+        .keyboardShortcut(" ", modifiers: [.control, .shift])
+
+        Button("New Chat") {
+            session.chatSession.newChatArchivingPrevious(
+                selectedWorkspaceId: session.selectedWorkspaceId,
+                config: session.configStore.snapshot
+            )
+            NotificationCenter.default.post(name: .grizzyRevealMainWindow, object: nil)
+            AppActivationPolicy.enter()
+        }
+
+        Divider()
+
+        Button("Memory") {
+            NotificationCenter.default.post(name: .grizzyOpenMemoryWindow, object: nil)
+            AppActivationPolicy.enter()
+        }
+
+        Button("Scheduler") {
+            NotificationCenter.default.post(name: .grizzyOpenSchedulerWindow, object: nil)
+            AppActivationPolicy.enter()
+        }
+
+        Button("Preferences…") {
+            NotificationCenter.default.post(name: .grizzyOpenPreferencesWindow, object: nil)
+            AppActivationPolicy.enter()
+        }
+
+        Divider()
+
+        Button(AppActivationPolicy.hideDockWhenInactive ? "Show in Dock" : "Hide Dock icon when idle") {
+            AppActivationPolicy.hideDockWhenInactive = !AppActivationPolicy.hideDockWhenInactive
+        }
+
+        Divider()
+
+        Button("Quit GrizzyClaw") {
+            NSApp.terminate(nil)
+        }
+        .keyboardShortcut("q")
+    }
 }
 
 /// Main window + Workspaces window + menu commands (shared by the Xcode app and `swift run` executable).
@@ -46,187 +131,10 @@ public struct GrizzyClawRootScene: Scene {
             GrizzyClawMenuCommands()
         }
 
-        Window("🗂️ Workspaces", id: "workspaces") {
-            AppThemedWindowRoot(configStore: session.configStore) {
-                WorkspacesMainView(
-                    workspaceStore: session.workspaceStore,
-                    configStore: session.configStore,
-                    chatSession: session.chatSession,
-                    selectedWorkspaceId: Binding(
-                        get: { session.selectedWorkspaceId },
-                        set: { session.selectedWorkspaceId = $0 }
-                    )
-                )
-                .id(session.configStore.snapshot.theme)
-                .frame(minWidth: 880, minHeight: 620)
-                .onAppear {
-                    session.workspaceStore.reload()
-                    session.configStore.reload()
-                }
-            }
+        MenuBarExtra("GrizzyClaw", systemImage: "pawprint.fill") {
+            GrizzyClawMenuBarExtraContent(session: session)
         }
 
-        /// Python `MemoryDialog`: separate window, title `🧠 Memory`, minimum 600×500 (`memory_dialog.py`).
-        Window("🧠 Memory", id: "memory") {
-            AppThemedWindowRoot(configStore: session.configStore) {
-                MemoryMainView(
-                    workspaceStore: session.workspaceStore,
-                    selectedWorkspaceId: session.selectedWorkspaceId,
-                    theme: session.configStore.snapshot.theme
-                )
-                .id(session.configStore.snapshot.theme)
-                .frame(minWidth: 600, minHeight: 500)
-                .onAppear {
-                    session.workspaceStore.reload()
-                    session.configStore.reload()
-                }
-            }
-        }
-        .defaultSize(width: 600, height: 520)
-
-        /// Python `SchedulerDialog`: `setWindowTitle("⏰ Scheduled Tasks")`, `setMinimumSize(700, 500)` (`scheduler_dialog.py`).
-        Window("⏰ Scheduled Tasks", id: "scheduler") {
-            AppThemedWindowRoot(configStore: session.configStore) {
-                SchedulerMainView(
-                    scheduledTasksStore: session.scheduledTasksStore,
-                    configStore: session.configStore,
-                    theme: session.configStore.snapshot.theme
-                )
-                .id(session.configStore.snapshot.theme)
-                .frame(minWidth: 700, minHeight: 500)
-                .onAppear {
-                    session.workspaceStore.reload()
-                    session.configStore.reload()
-                    session.scheduledTasksStore.reload()
-                }
-            }
-        }
-        .defaultSize(width: 720, height: 520)
-
-        /// Python `BrowserDialog`: `setWindowTitle("🌐 Browser Automation")`, `setMinimumSize(800, 600)` (`browser_dialog.py`).
-        Window("🌐 Browser Automation", id: "browser") {
-            AppThemedWindowRoot(configStore: session.configStore) {
-                BrowserMainView(theme: session.configStore.snapshot.theme)
-                    .id(session.configStore.snapshot.theme)
-                    .frame(minWidth: 800, minHeight: 600)
-                    .onAppear {
-                        session.configStore.reload()
-                    }
-            }
-        }
-        .defaultSize(width: 880, height: 640)
-
-        /// Python `SessionsDialog`: `setWindowTitle("Sessions")`, `setMinimumSize(700, 500)` (`sessions_dialog.py`).
-        Window("Sessions", id: "sessions") {
-            AppThemedWindowRoot(configStore: session.configStore) {
-                SessionsMainView(configStore: session.configStore)
-                    .id(session.configStore.snapshot.theme)
-                    .frame(minWidth: 700, minHeight: 500)
-                    .onAppear {
-                        session.configStore.reload()
-                    }
-            }
-        }
-        .defaultSize(width: 760, height: 540)
-
-        /// Python `ConversationHistoryDialog`: `setWindowTitle("Conversation history")`, `setMinimumWidth(360)`.
-        Window("📜 Conversation history", id: "conversationHistory") {
-            AppThemedWindowRoot(configStore: session.configStore) {
-                ConversationHistoryMainView(
-                    chatSession: session.chatSession,
-                    configStore: session.configStore,
-                    selectedWorkspaceId: Binding(
-                        get: { session.selectedWorkspaceId },
-                        set: { session.selectedWorkspaceId = $0 }
-                    )
-                )
-                .id(session.configStore.snapshot.theme)
-                .frame(minWidth: 360, minHeight: 220)
-                .onAppear {
-                    session.configStore.reload()
-                    session.workspaceStore.reload()
-                }
-            }
-        }
-        .defaultSize(width: 420, height: 260)
-
-        /// Python `UsageDashboardDialog`: `setWindowTitle("Usage & Performance")`, `setMinimumSize(640, 480)`.
-        Window("📊 Usage & Performance", id: "usage") {
-            AppThemedWindowRoot(configStore: session.configStore) {
-                UsageDashboardMainView(
-                    workspaceStore: session.workspaceStore,
-                    configStore: session.configStore,
-                    chatSession: session.chatSession,
-                    selectedWorkspaceId: Binding(
-                        get: { session.selectedWorkspaceId },
-                        set: { session.selectedWorkspaceId = $0 }
-                    )
-                )
-                .id(session.configStore.snapshot.theme)
-                .frame(minWidth: 640, minHeight: 480)
-                .onAppear {
-                    session.configStore.reload()
-                    session.workspaceStore.reload()
-                }
-            }
-        }
-        .defaultSize(width: 720, height: 560)
-
-        /// Python `SwarmActivityDialog`: `setWindowTitle("Swarm activity")`, `setMinimumSize(560, 400)` (`swarm_activity_dialog.py`).
-        Window("Swarm activity", id: "swarm") {
-            AppThemedWindowRoot(configStore: session.configStore) {
-                SwarmActivityMainView()
-                    .id(session.configStore.snapshot.theme)
-                    .frame(minWidth: 560, minHeight: 400)
-                    .onAppear {
-                        session.configStore.reload()
-                    }
-            }
-        }
-        .defaultSize(width: 600, height: 480)
-
-        /// Python `SubagentsDialog`: `setWindowTitle("Sub-agents")`, `setMinimumSize(620, 480)` (`subagents_dialog.py`).
-        Window("Sub-agents", id: "subagents") {
-            AppThemedWindowRoot(configStore: session.configStore) {
-                SubagentsMainView(configStore: session.configStore)
-                    .id(session.configStore.snapshot.theme)
-                    .frame(minWidth: 620, minHeight: 480)
-                    .onAppear {
-                        session.configStore.reload()
-                    }
-            }
-        }
-        .defaultSize(width: 640, height: 520)
-
-        /// Folder watchers: `~/.grizzyclaw/watchers/*.json` (Python **Watchers** dialog parity; Osaurus-style dedicated window).
-        Window("👁️ Watchers", id: "watchers") {
-            AppThemedWindowRoot(configStore: session.configStore) {
-                WatchersMainView(store: session.watcherStore, workspaceStore: session.workspaceStore)
-                    .id(session.configStore.snapshot.theme)
-                    .frame(minWidth: 720, minHeight: 520)
-                    .onAppear {
-                        session.configStore.reload()
-                        session.workspaceStore.reload()
-                        session.watcherStore.reload()
-                    }
-            }
-        }
-        .defaultSize(width: 800, height: 600)
-
-        /// Python `TriggersDialog`: `~/.grizzyclaw/triggers.json`.
-        Window("⚡ Automation Triggers", id: "triggers") {
-            AppThemedWindowRoot(configStore: session.configStore) {
-                AutomationTriggersMainView()
-                    .id(session.configStore.snapshot.theme)
-                    .frame(minWidth: 650, minHeight: 500)
-                    .onAppear {
-                        session.configStore.reload()
-                    }
-            }
-        }
-        .defaultSize(width: 700, height: 560)
-
-        /// Python `SettingsDialog`: `setWindowTitle("Preferences")`, `setMinimumSize(700, 550)` (`settings_dialog.py`).
         Window("Preferences", id: "preferences") {
             PreferencesMainView(
                 configStore: session.configStore,
@@ -234,7 +142,6 @@ public struct GrizzyClawRootScene: Scene {
                 guiChatPrefs: session.guiChatPrefs
             )
             .environmentObject(session.statusBarStore)
-            .id(session.configStore.snapshot.theme)
             .frame(minWidth: 700, minHeight: 550)
             .onAppear {
                 session.configStore.reload()
@@ -256,27 +163,5 @@ public struct GrizzyClawRootScene: Scene {
             }
         }
         .defaultSize(width: 720, height: 620)
-    }
-}
-
-/// Legacy entry when using `SomeApp.main()` from a custom `main`; prefer `@main struct … App` + delegate + `GrizzyClawRootScene`.
-public struct GrizzyClawRootApp: App {
-    @NSApplicationDelegateAdaptor(GrizzyClawAppDelegate.self) private var appDelegate
-
-    public init() {}
-
-    public var body: some Scene {
-        GrizzyClawRootScene()
-    }
-}
-
-/// Legacy single-window preview; prefer `GrizzyClawRootContentView(session:)`.
-public struct ContentView: View {
-    @StateObject private var session = GrizzyClawSession()
-
-    public init() {}
-
-    public var body: some View {
-        GrizzyClawRootContentView(session: session)
     }
 }

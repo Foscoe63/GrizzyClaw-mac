@@ -62,9 +62,12 @@ public struct SwarmActivityMainView: View {
             await MainActor.run {
                 switch result {
                 case .success(let rows):
-                    lines = rows
-                case .failure(let err):
-                    lines = ["Daemon not reachable: \(err.message)"]
+                    lines = rows.isEmpty ? GrizzyClawSwarmActivityStore.recentLines(limit: 50) : rows
+                case .failure:
+                    let local = GrizzyClawSwarmActivityStore.recentLines(limit: 50)
+                    lines = local.isEmpty
+                        ? ["No swarm activity yet. @mention specialists or use spawn_subagent."]
+                        : local
                 }
             }
         }

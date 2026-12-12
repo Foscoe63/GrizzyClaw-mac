@@ -1,0 +1,37 @@
+{
+    "triggerTaskOnSave.tasks": {
+        "sweetpad: build": [
+            "**/*.swift"
+        ]
+    },
+    "triggerTaskOnSave.on": true,
+    "triggerTaskOnSave.showNotifications": false,
+    "triggerTaskOnSave.restart": true,
+    "triggerTaskOnSave.delay": 1000,
+    "triggerTaskOnSave.resultIndicatorResetTimeout": 5,
+    "workbench.colorCustomizations": {},
+    "sweetpad.format.args": [
+        "--in-place",
+        "--configuration",
+        ".vscode/.swift-format",
+        "${file}"
+    ],
+    "[swift]": {
+        "editor.defaultFormatter": "sweetpad.sweetpad",
+        "editor.formatOnSave": true
+    },
+    "git.ignoreLimitWarning": true,
+    "snyk.advanced.organization": "fbcab67d-aaeb-4e60-8b74-d8a834214699",
+    "snyk.advanced.autoSelectOrganization": true,
+    "lmstudio.baseUrl": "http://192.168.1.176:1234/v1",
+    "lmstudio-copilot.apiKey": "",
+    "lmstudioCode.defaultModel": "   qwen3-coder-next-mlx-5",
+    "lmstudioAssistant.model": "qwen3-coder-next-mlx-5",
+    "lmStudioCopilot.model": "qwen3-coder-next-mlx-5",
+    "vibecoding.lmStudioModel": "qwen3-coder-next-mlx-5",
+    "vibecoding.openaiBaseUrl": "http://192.168.1.176:1234/v1",
+    "vibecoding.openaiModel": "qwen3-coder-next-mlx-5",
+    "vibecoding.provider": "lmStudio",
+    "sweetpad.build.arch": "arm64",
+    "bestIde.baseUrl": "http://192.168.1.176:1234/v1"
+}

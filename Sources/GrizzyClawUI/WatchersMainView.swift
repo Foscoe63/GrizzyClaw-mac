@@ -2,7 +2,7 @@ import AppKit
 import GrizzyClawCore
 import SwiftUI
 
-/// CRUD for `~/.grizzyclaw/watchers/*.json` (parity with Python **Watchers** dialog).
+/// CRUD for watchers JSON in the app data folder.
 struct WatchersMainView: View {
     @ObservedObject var store: WatcherStore
     @ObservedObject var workspaceStore: WorkspaceStore
@@ -13,67 +13,24 @@ struct WatchersMainView: View {
     @State private var deleteTarget: FolderWatcherRecord?
     @State private var includeGlobsDraft = ""
     @State private var excludeGlobsDraft = ""
+    @State private var runOnceBusy = false
+    @State private var showRunAlert = false
+    @State private var runAlertTitle = ""
+    @State private var runAlertMessage = ""
 
     var body: some View {
-        NavigationSplitView {
-            List(selection: $selectedId) {
-                if store.isReloading {
-                    Section {
-                        ProgressView()
-                            .frame(maxWidth: .infinity)
-                    }
-                }
-                if store.loadError != nil || store.saveError != nil {
-                    Section {
-                        GrizzyClawStoreErrorBanner(loadError: store.loadError, saveError: store.saveError)
-                    }
-                }
-                if !store.isReloading && store.watchers.isEmpty && store.loadError == nil {
-                    Section {
-                        VStack(spacing: 8) {
-                            Image(systemName: "eye.slash")
-                                .font(.largeTitle)
-                                .foregroundStyle(.secondary)
-                            Text("No watchers yet")
-                                .font(.headline)
-                            Text("Create one with + or add JSON files under ~/.grizzyclaw/watchers/.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                    }
-                }
-                ForEach(store.watchers) { w in
-                    HStack {
-                        Image(systemName: w.enabled ? "eye" : "eye.slash")
-                            .foregroundStyle(w.enabled ? .primary : .secondary)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(w.name.isEmpty ? w.id : w.name)
-                                .font(.headline)
-                            if !w.watchPath.isEmpty {
-                                Text(w.watchPath)
-                                    .font(.caption)
-                                    .lineLimit(1)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    .tag(w.id as String?)
-                }
-            }
-            .navigationTitle("Watchers")
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
+        HStack(spacing: 0) {
+            VStack(spacing: 0) {
+                HStack {
+                    Text("Watchers")
+                        .font(.headline)
+                    Spacer()
                     Button {
                         store.reload()
                     } label: {
                         Label("Reload", systemImage: "arrow.clockwise")
                     }
-                    .help("Reload ~/.grizzyclaw/watchers/")
-                }
-                ToolbarItem(placement: .primaryAction) {
+                    .help("Reload watchers from the app data folder")
                     Button {
                         do {
                             let created = try store.create()
@@ -87,13 +44,79 @@ struct WatchersMainView: View {
                         Label("New watcher", systemImage: "plus")
                     }
                 }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if store.isReloading {
+                            ProgressView()
+                                .frame(maxWidth: .infinity)
+                        }
+                        if store.loadError != nil || store.saveError != nil {
+                            GrizzyClawStoreErrorBanner(loadError: store.loadError, saveError: store.saveError)
+                        }
+                        if !store.isReloading && store.watchers.isEmpty && store.loadError == nil {
+                            VStack(spacing: 8) {
+                                Image(systemName: "eye.slash")
+                                    .font(.largeTitle)
+                                    .foregroundStyle(.secondary)
+                                Text("No watchers yet")
+                                    .font(.headline)
+                                Text("Create one with + or add JSON files in the Watchers folder.")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.center)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                        }
+                        ForEach(store.watchers) { w in
+                            let selected = selectedId == w.id
+                            Button {
+                                selectedId = w.id
+                            } label: {
+                                HStack {
+                                    Image(systemName: w.enabled ? "eye" : "eye.slash")
+                                        .foregroundStyle(w.enabled ? .primary : .secondary)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(w.name.isEmpty ? w.id : w.name)
+                                            .font(.headline)
+                                        if !w.watchPath.isEmpty {
+                                            Text(w.watchPath)
+                                                .font(.caption)
+                                                .lineLimit(1)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
+                                    Spacer(minLength: 0)
+                                }
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 6)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .fill(selected ? Color.accentColor.opacity(0.18) : Color.clear)
+                                )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
-        } detail: {
-            if let w = store.watchers.first(where: { $0.id == selectedId }) {
-                watcherDetail(w)
-            } else {
-                emptyDetail
+            .frame(minWidth: 200, idealWidth: 240, maxWidth: 300)
+
+            Divider()
+
+            Group {
+                if let w = store.watchers.first(where: { $0.id == selectedId }) {
+                    watcherDetail(w)
+                } else {
+                    emptyDetail
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .sheet(item: $editing) { row in
             watcherEditSheet(row)
@@ -113,19 +136,21 @@ struct WatchersMainView: View {
         } message: {
             Text(deleteTarget?.name ?? "")
         }
+        .alert(runAlertTitle, isPresented: $showRunAlert) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(runAlertMessage)
+        }
         .onAppear {
-            workspaceStore.reload()
-            store.reload()
-            store.saveError = nil
+            DispatchQueue.main.async {
+                workspaceStore.reload()
+                store.reload()
+                store.saveError = nil
+                if selectedId == nil {
+                    selectedId = store.watchers.first?.id
+                }
+            }
         }
-    }
-
-    private func workspaceLabel(for id: String?) -> String {
-        guard let id, !id.isEmpty,
-              let w = workspaceStore.index?.workspaces.first(where: { $0.id == id }) else {
-            return "Default (active workspace)"
-        }
-        return w.name
     }
 
     private var emptyDetail: some View {
@@ -135,7 +160,7 @@ struct WatchersMainView: View {
                 .foregroundStyle(.secondary)
             Text("Select a watcher")
                 .font(.headline)
-            Text("Create one with + or pick a row. Files are stored next to the Python app under ~/.grizzyclaw/watchers/.")
+            Text("Create one with + or pick a row. Files are stored in the app Watchers folder.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -161,17 +186,111 @@ struct WatchersMainView: View {
             }
             Section("Summary") {
                 LabeledContent("Watch path", value: w.watchPath.isEmpty ? "—" : w.watchPath)
-                LabeledContent("Agent", value: workspaceLabel(for: w.workspaceId))
+                agentPicker(for: w)
                 LabeledContent("Enabled", value: w.enabled ? "Yes" : "No")
                 LabeledContent("Responsiveness", value: w.responsiveness)
+                if let triggered = w.lastTriggeredAt, !triggered.isEmpty {
+                    LabeledContent("Last triggered", value: triggered)
+                }
+                if let err = w.lastError, !err.isEmpty {
+                    LabeledContent("Last error", value: err)
+                }
             }
             Section {
+                Button {
+                    runWatcherOnce(w)
+                } label: {
+                    HStack {
+                        Text(runOnceBusy ? "Running…" : "Run once")
+                        if runOnceBusy {
+                            Spacer()
+                            ProgressView()
+                                .controlSize(.small)
+                        }
+                    }
+                }
+                .disabled(runOnceBusy)
                 Button("Edit…") { openEditorExisting(w) }
+                    .disabled(runOnceBusy)
                 Button("Delete…", role: .destructive) { deleteTarget = w }
+                    .disabled(runOnceBusy)
             }
         }
         .formStyle(.grouped)
         .navigationTitle(w.name.isEmpty ? "Watcher" : w.name)
+    }
+
+    private func agentPicker(for w: FolderWatcherRecord) -> some View {
+        LabeledContent("Agent") {
+            Picker("Agent", selection: agentSelectionBinding(for: w)) {
+                Text("Default (active workspace)").tag("")
+                ForEach(workspaceStore.index?.workspaces ?? []) { ws in
+                    Text("\(ws.icon ?? "🤖") \(ws.name)").tag(ws.id)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .frame(maxWidth: 280, alignment: .trailing)
+            .disabled(runOnceBusy)
+        }
+    }
+
+    private func agentSelectionBinding(for w: FolderWatcherRecord) -> Binding<String> {
+        Binding(
+            get: { w.workspaceId ?? "" },
+            set: { newValue in
+                var updated = w
+                let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
+                updated.workspaceId = trimmed.isEmpty ? nil : trimmed
+                do {
+                    try store.save(updated)
+                } catch {
+                    store.saveError = error.localizedDescription
+                }
+            }
+        )
+    }
+
+    private func runWatcherOnce(_ w: FolderWatcherRecord) {
+        guard !runOnceBusy else { return }
+        runOnceBusy = true
+        store.saveError = nil
+        Task {
+            do {
+                let result = try await GrizzyClawFolderWatcherService.shared.runWatcherNow(id: w.id)
+                await MainActor.run {
+                    runOnceBusy = false
+                    store.reload()
+                    presentRunAlert(
+                        title: "Run complete",
+                        message: Self.runCompleteSummary(result: result, watcher: w)
+                    )
+                }
+            } catch {
+                await MainActor.run {
+                    runOnceBusy = false
+                    store.reload()
+                    presentRunAlert(title: "Run failed", message: error.localizedDescription)
+                }
+            }
+        }
+    }
+
+    private func presentRunAlert(title: String, message: String) {
+        runAlertTitle = title
+        runAlertMessage = message
+        showRunAlert = true
+    }
+
+    private static func runCompleteSummary(result: String, watcher: FolderWatcherRecord) -> String {
+        let trimmed = result.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty {
+            return "Watcher “\(watcher.name)” finished with no assistant text."
+        }
+        if trimmed.count > 600 {
+            return String(trimmed.prefix(600)) + "…"
+        }
+        return trimmed
     }
 
     private func openEditor(_ w: FolderWatcherRecord) {
@@ -276,6 +395,7 @@ private struct WatcherEditForm: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(nsColor: .windowBackgroundColor))
         .onAppear {
+            workspaceStore.reload()
             name = watcher.name
             instructions = watcher.instructions
             selectedWatchPath = watcher.watchPath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -567,12 +687,13 @@ private struct WatcherEditForm: View {
                     Text("Agent")
                         .font(.system(size: 13, weight: .medium))
                     Spacer()
-                    Picker("Agent", selection: $agentWorkspaceId) {
+                    Picker("", selection: $agentWorkspaceId) {
                         Text("Default (active workspace)").tag("")
                         ForEach(workspaceStore.index?.workspaces ?? []) { w in
-                            Text(w.name).tag(w.id)
+                            Text("\(w.icon ?? "🤖") \(w.name)").tag(w.id)
                         }
                     }
+                    .labelsHidden()
                     .pickerStyle(.menu)
                     .frame(minWidth: 220, alignment: .trailing)
                 }

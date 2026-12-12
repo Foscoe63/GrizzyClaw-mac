@@ -123,7 +123,22 @@ struct ChatComposerToolbar: View {
             refreshModelsList()
             refreshTools()
         }
-        .onChange(of: configStore.snapshot.mcpServersFile) { _ in
+        .onChange(of: selectedWorkspaceId) { _, _ in
+            refreshModelsList()
+        }
+        .onChange(of: configStore.snapshot.lmstudioUrl) { _, _ in
+            refreshModelsList()
+        }
+        .onChange(of: configStore.snapshot.lmstudioV1Url) { _, _ in
+            refreshModelsList()
+        }
+        .onChange(of: configStore.snapshot.mlxModelsDirectory) { _, _ in
+            refreshModelsList()
+        }
+        .onChange(of: configStore.snapshot.mlxModel) { _, _ in
+            refreshModelsList()
+        }
+        .onChange(of: configStore.snapshot.mcpServersFile) { _, _ in
             refreshTools()
         }
     }
@@ -153,8 +168,10 @@ struct ChatComposerToolbar: View {
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 .strokeBorder(dropdownBorder, lineWidth: 1)
                         )
-                }
-                .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Choose provider and model"))
+                        .help("Choose provider and model")
+                } .buttonStyle(.plain)
+                .accessibilityLabel(Text("Choose provider and model"))
                 .help("Choose provider and model")
                 .popover(isPresented: $showModelPopover, arrowEdge: .bottom) {
                     modelSelectorPopover
@@ -176,6 +193,7 @@ struct ChatComposerToolbar: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(isRefreshingModels)
+                .accessibilityLabel(Text("Refresh model list from providers"))
                 .help("Refresh model list from providers")
 
                 Text("Tools")
@@ -200,6 +218,7 @@ struct ChatComposerToolbar: View {
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 .strokeBorder(dropdownBorder, lineWidth: 1)
                         )
+                        .accessibilityLabel(Text("MCP tools"))
                 }
                 .buttonStyle(.plain)
                 .popover(isPresented: $showToolsPopover, arrowEdge: .bottom) {
@@ -222,6 +241,7 @@ struct ChatComposerToolbar: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(isRefreshingTools)
+                .accessibilityLabel(Text("Refresh tool list from MCP servers"))
                 .help("Refresh tool list from MCP servers")
 
                 if !compact {
@@ -323,7 +343,9 @@ struct ChatComposerToolbar: View {
                     } else {
                         defaultModelRow
                         ForEach(modelsByProvider.keys.sorted(), id: \.self) { prov in
-                            providerSection(provider: prov, rows: modelsByProvider[prov] ?? [])
+                            if configStore.snapshot.isLlmProviderEnabled(prov) {
+                                providerSection(provider: prov, rows: modelsByProvider[prov] ?? [])
+                            }
                         }
                     }
                 }
@@ -341,9 +363,7 @@ struct ChatComposerToolbar: View {
         )
         .shadow(color: Color.black.opacity(0.24), radius: 14, x: 0, y: 8)
         .onAppear {
-            if modelsByProvider.isEmpty && !modelListLoading {
-                refreshModelsList()
-            }
+            refreshModelsList()
         }
     }
 
@@ -371,6 +391,7 @@ struct ChatComposerToolbar: View {
         if let cap = workspaceAllowlistCap(), !cap.isEmpty {
             m = m.filteredByWorkspaceAllowlist(cap)
         }
+        m = m.filteredByBuiltinToolFlags(workspaceConfig: currentWorkspace()?.config)
         return m
     }
 
@@ -503,6 +524,9 @@ struct ChatComposerToolbar: View {
     private func refreshModelsList() {
         isRefreshingModels = true
         modelListLoading = true
+        // Prefer freshly saved Preferences URLs over a stale in-memory snapshot.
+        configStore.reload()
+        workspaceStore.reload()
         let cfg = currentWorkspace()?.config
         let user = configStore.snapshot
         let routing = configStore.routingExtras
@@ -520,11 +544,37 @@ struct ChatComposerToolbar: View {
                 secrets: secrets
             )
             await MainActor.run {
-                modelsByProvider = data
+                var normalized: [String: [ModelPickerModels.Row]] = [:]
+                normalized.reserveCapacity(data.count)
+                for (key, rows) in data {
+                    normalized[key.lowercased()] = rows
+                }
+                modelsByProvider = normalized.filter { user.isLlmProviderEnabled($0.key) }
                 modelListLoading = false
                 isRefreshingModels = false
+                revalidateSelectedModel(against: normalized)
             }
         }
+    }
+
+    /// After switching LM Studio hosts, the toolbar can still point at a model that only existed on the old server.
+    private func revalidateSelectedModel(against modelsByProvider: [String: [ModelPickerModels.Row]]) {
+        let pair = selectionPair
+        guard let provider = pair.provider?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+              !provider.isEmpty
+        else { return }
+        let rows = modelsByProvider[provider] ?? []
+        guard !rows.isEmpty else { return }
+        let current = pair.model?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !current.isEmpty, rows.contains(where: { $0.modelId == current }) {
+            return
+        }
+        // Prefer a non-embedding chat-looking id when possible.
+        let preferred = rows.first(where: { id in
+            let lower = id.modelId.lowercased()
+            return !lower.contains("embed") && !lower.contains("rerank")
+        }) ?? rows[0]
+        guiPrefs.setLlm(provider: provider, model: preferred.modelId)
     }
 
     private func refreshTools() {
@@ -699,6 +749,7 @@ struct ChatComposerToolbar: View {
             .labelsHidden()
             .toggleStyle(.switch)
             .controlSize(.small)
+            .accessibilityLabel(Text("\(toolName) on \(server)"))
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 2)

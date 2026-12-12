@@ -78,6 +78,9 @@ public enum GrizzyClawAirFirstPartyToolCatalog {
         }
         appendInternal(MCPToolsDiscoveryResult.pythonInternalTools)
         appendInternal(OsaurusParityToolDescriptors.tools)
+        appendInternal(SelfManagementToolDescriptors.tools)
+        appendInternal(GoogleToolDescriptors.tools)
+        appendInternal(BuiltinSystemTools.tools)
 
         for t in OsaurusBundledPluginToolRegistry.internalTools {
             let airName = airToolId(osaurusServer: t.server, osaurusTool: t.name)

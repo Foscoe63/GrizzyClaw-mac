@@ -51,6 +51,9 @@ public final class WorkspaceStore: ObservableObject {
             try persistNormalized(file)
             index = try WorkspaceIndexLoader.load(from: url)
             loadError = nil
+            if let ids = index?.workspaces.map(\.id) {
+                OrchestratorConfigurationStore.seedExistingWorkspacesIfNeeded(ids)
+            }
         } catch {
             GrizzyClawLog.error("workspaces load failed, replacing with default: \(error.localizedDescription)")
             do {
@@ -59,6 +62,9 @@ public final class WorkspaceStore: ObservableObject {
                 try persistNormalized(recovered)
                 index = try WorkspaceIndexLoader.load(from: url)
                 loadError = nil
+                if let ids = index?.workspaces.map(\.id) {
+                    OrchestratorConfigurationStore.seedExistingWorkspacesIfNeeded(ids)
+                }
             } catch {
                 loadError = error.localizedDescription
                 index = nil
@@ -120,6 +126,7 @@ public final class WorkspaceStore: ObservableObject {
         try WorkspaceIndexLoader.save(file, to: url)
         saveError = nil
         reload()
+        OrchestratorConfigurationStore.registerWorkspaceInSpawnPool(id: newId)
         return newId
     }
 
@@ -260,6 +267,7 @@ public final class WorkspaceStore: ObservableObject {
         try WorkspaceIndexLoader.save(file, to: url)
         saveError = nil
         reload()
+        OrchestratorConfigurationStore.registerWorkspaceInSpawnPool(id: newId)
         return newId
     }
 
@@ -288,6 +296,7 @@ public final class WorkspaceStore: ObservableObject {
         try WorkspaceIndexLoader.save(file, to: url)
         saveError = nil
         reload()
+        OrchestratorConfigurationStore.registerWorkspaceInSpawnPool(id: newId)
         return newId
     }
 

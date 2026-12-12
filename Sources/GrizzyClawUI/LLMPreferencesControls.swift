@@ -3,6 +3,7 @@ import SwiftUI
 
 // MARK: - Workspace API key providers (comma-separated YAML ↔ checkboxes, parity with Python)
 
+@MainActor
 extension ConfigYamlDocument {
     fileprivate func workspaceProviderTokens() -> Set<String> {
         string("workspace_api_key_providers", default: "")
@@ -50,6 +51,103 @@ extension ConfigYamlDocument {
             s.insert(effective)
         }
         setWorkspaceProviderTokens(s)
+    }
+
+    func disabledLlmProviderTokens() -> Set<String> {
+        let fromList = Set(stringArray(LLMProviderAvailability.yamlKey).map(LLMProviderAvailability.canonicalize))
+        if !fromList.isEmpty { return fromList }
+        return LLMProviderAvailability.parseDisabled(optionalString(LLMProviderAvailability.yamlKey))
+    }
+
+    func isLlmProviderEnabled(id: String) -> Bool {
+        LLMProviderAvailability.isEnabled(
+            id,
+            disabled: disabledLlmProviderTokens(),
+            lmstudioV1LegacyEnabled: bool("lmstudio_v1_enabled", default: false),
+            customProviderName: string("custom_provider_name", default: "custom")
+        )
+    }
+
+    func setLlmProviderEnabled(id: String, enabled: Bool) {
+        var disabled = disabledLlmProviderTokens()
+        let canon = LLMProviderAvailability.canonicalize(id)
+        let customName = LLMProviderAvailability.canonicalize(
+            string("custom_provider_name", default: "custom")
+        )
+        let keys: [String] = {
+            if canon == "custom" || canon == customName {
+                return ["custom", customName].filter { !$0.isEmpty }
+            }
+            return [canon]
+        }()
+        if enabled {
+            for k in keys { disabled.remove(k) }
+        } else {
+            for k in keys { disabled.insert(k) }
+        }
+        if canon == "lmstudio_v1" {
+            set("lmstudio_v1_enabled", value: enabled)
+        }
+        set(LLMProviderAvailability.yamlKey, value: disabled.sorted())
+    }
+
+    func llmProviderEnabledBinding(id: String) -> Binding<Bool> {
+        Binding(
+            get: { self.isLlmProviderEnabled(id: id) },
+            set: { self.setLlmProviderEnabled(id: id, enabled: $0) }
+        )
+    }
+}
+
+/// Collapsible LLM provider block: click the name to expand settings; switch hides it from the chat model picker.
+struct LLMProviderSettingsGroup<Content: View>: View {
+    @ObservedObject var doc: ConfigYamlDocument
+    @Binding var expandedIds: Set<String>
+    let id: String
+    let title: String
+    @ViewBuilder var content: () -> Content
+
+    private var isExpanded: Bool { expandedIds.contains(id) }
+
+    var body: some View {
+        Section {
+            HStack(alignment: .center, spacing: 10) {
+                Button {
+                    if isExpanded {
+                        expandedIds.remove(id)
+                    } else {
+                        expandedIds.insert(id)
+                    }
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 14, alignment: .center)
+                        Text(title)
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("Show or hide this provider’s settings")
+
+                Spacer(minLength: 8)
+
+                Toggle(
+                    doc.isLlmProviderEnabled(id: id) ? "Enabled" : "Disabled",
+                    isOn: doc.llmProviderEnabledBinding(id: id)
+                )
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+                    .help("When off, this provider does not appear in the chat model selector.")
+            }
+
+            if isExpanded {
+                content()
+            }
+        }
     }
 }
 

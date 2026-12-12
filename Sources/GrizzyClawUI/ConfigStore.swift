@@ -12,6 +12,22 @@ public final class ConfigStore: ObservableObject {
     public init() {
         snapshot = UserConfigSnapshot.empty
         routingExtras = .default
+        NotificationCenter.default.addObserver(
+            forName: .grizzyClawConfigYAMLDidChange,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.reload()
+            }
+        }
+    }
+
+    /// Updates in-memory theme immediately (Preferences picker preview before Save).
+    public func applyThemePreview(_ theme: String) {
+        var s = snapshot
+        s.theme = theme
+        snapshot = s
     }
 
     public func reload() {

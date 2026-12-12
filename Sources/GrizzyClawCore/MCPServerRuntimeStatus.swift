@@ -112,6 +112,23 @@ public enum MCPServerRuntimeStatus {
         return (allow, rest)
     }
 
+    /// Merges allowed directory paths into arguments for filesystem MCP servers.
+    public static func mergeAllowPathsIntoArgs(args: [String], allowedDirectories: [String]) -> [String] {
+        let (existingAllow, rest) = splitAllowFromArgs(args)
+        var mergedAllow = existingAllow
+        for dir in allowedDirectories {
+            let std = AllowedDirectoriesPolicy.standardizePath(dir)
+            if !mergedAllow.map({ AllowedDirectoriesPolicy.standardizePath($0) }).contains(std) {
+                mergedAllow.append(dir)
+            }
+        }
+        var result = rest
+        for p in mergedAllow {
+            result.append(contentsOf: ["--allow", p])
+        }
+        return result
+    }
+
     /// Returns true if `ps aux` output contains any long pattern (local command servers).
     public static func isLocalCommandServerRunning(serverData: [String: Any]) -> Bool {
         evaluateLocalRunning(serverData: serverData).running

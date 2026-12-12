@@ -6,7 +6,8 @@ final class PromptAugmentorTests: XCTestCase {
     func testInternalSchedulerToolHasDescriptionInDiscovery() {
         let merged = MCPToolsDiscoveryResult(servers: [:], errorMessage: nil).mergingPythonInternalTools()
         let createTool = merged.servers["grizzyclaw"]?.first(where: { $0.name == "create_scheduled_task" })
-        XCTAssertEqual(createTool?.description, "Create a scheduled task in the scheduler using a cron expression and task message.")
+        XCTAssertTrue(createTool?.description.contains("GrizzyClaw Scheduler") == true)
+        XCTAssertNotNil(createTool?.inputSchema)
     }
 
     func testMcpSuffixIncludesAllEnabledToolsWithoutCap() {
@@ -63,6 +64,23 @@ final class PromptAugmentorTests: XCTestCase {
         let suffix = MCPSystemPromptAugmentor.mcpSuffix(discovery: discovery) { _, _ in true }
         XCTAssertTrue(suffix.contains("Do not invent server names like `mcp.events`"))
         XCTAssertTrue(suffix.contains("tool names like `events`"))
+        XCTAssertTrue(suffix.contains("Never create system crontab entries"))
+    }
+
+    func testMcpSuffixDocumentsMacuseLowContextNamesArgument() {
+        let discovery = MCPToolsDiscoveryResult(
+            servers: [
+                "MacUse": [
+                    MCPToolDescriptor(name: "get_tool_definitions", description: "Discover Macuse tools"),
+                    MCPToolDescriptor(name: "call_tool_by_name", description: "Run a Macuse tool by name"),
+                ],
+            ],
+            errorMessage: nil
+        )
+        let suffix = MCPSystemPromptAugmentor.mcpSuffix(discovery: discovery) { _, _ in true }
+        XCTAssertTrue(suffix.contains(#""names": ["*"]"#) || suffix.contains("\"names\": [\"*\"]"), suffix)
+        XCTAssertTrue(suffix.localizedCaseInsensitiveContains("call_tool_by_name"), suffix)
+        XCTAssertTrue(suffix.localizedCaseInsensitiveContains("Low Context"), suffix)
     }
 
     func testCanvasSuffixGuidesA2UIAndAvoidsFakeImages() {

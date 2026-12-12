@@ -4,7 +4,7 @@ import GrizzyClawAgent
 import GrizzyClawCore
 import SwiftUI
 
-private enum ChatSubTab: Int {
+enum ChatSubTab: Int {
     case chat
     case multiAgent
 }
@@ -37,6 +37,19 @@ public struct ChatPane: View {
     @State private var streamingA2UIEmitted = false
     @State private var streamingPixmapEmitted = false
     @State private var lastAssistantMessageId: UUID?
+    @State private var editingMessageId: UUID? = nil
+    @State private var editDraft: String = ""
+    @State private var pendingImagePaths: [String] = []
+    @StateObject private var speechService = SpeechService()
+    @StateObject private var voiceInput = VoiceInputTranscriber()
+
+    // PII redaction preview
+    @State private var showPIIPreview = false
+    @State private var piiDetections: [PIIDetection] = []
+    @State private var pendingSendText = ""
+    @State private var pendingSendImages: [String] = []
+    @State private var piiPreviewText = ""
+    @State private var piiPreviewOriginal = ""
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -77,7 +90,7 @@ public struct ChatPane: View {
             }
             if !workspaceReady {
                 GrizzyClawInfoBanner(
-                    text: "Choose a workspace in the left sidebar (Workspaces in the menu, or a workspace chip below). Send stays off until a workspace is selected and loaded."
+                    text: "Choose an agent in the AGENTS list at the bottom of the left sidebar. Send stays off until one is selected."
                 )
             }
 
@@ -95,7 +108,7 @@ public struct ChatPane: View {
                 if subTab == .chat {
                     chatScroll
                 } else {
-                    multiAgentPlaceholder
+                    multiAgentPane
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -120,7 +133,7 @@ public struct ChatPane: View {
 
             Text(
                 "Visual Canvas shows screenshots, A2UI blocks, and inline images from replies. "
-                    + "MCP tools use the same JSON and Python helpers as the desktop app (TOOL_CALL loop); skills, shell approval, and browser automation beyond that still use the Python agent."
+                    + "MCP tools run natively (including MLX ChatSession tools). Swarm @mentions and spawn_subagent run in-process."
             )
             .font(AppearanceTheme.swiftUIFont(snap, delta: -3))
             .foregroundStyle(.tertiary)
@@ -129,12 +142,46 @@ public struct ChatPane: View {
             .padding(.bottom, 10)
         }
         .background(AppearanceTheme.chatBackground(theme: snap.theme))
-        .onChange(of: session.assistantCanvasObservationEpoch) { _ in
+        .onChange(of: session.assistantCanvasObservationEpoch) { _, _ in
             applyCanvasSyncAfterAssistantObservation()
         }
-        .onChange(of: session.isStreaming) { streaming in
+        .onChange(of: session.isStreaming) { _, streaming in
             if !streaming {
                 syncCanvasFromAssistantStream(forceFinal: true)
+            }
+        }
+        .sheet(isPresented: Binding(
+            get: { editingMessageId != nil },
+            set: { if !$0 { editingMessageId = nil } }
+        ), content: {
+            if let messageId = editingMessageId {
+                editSheet(for: messageId)
+            }
+        })
+        .sheet(isPresented: Binding(
+            get: { session.pendingToolApproval != nil },
+            set: { if !$0 { session.resolvePendingToolApproval(.deny(reason: "Approval dismissed.")) } }
+        )) {
+            if let request = session.pendingToolApproval {
+                ToolApprovalSheet(request: request) { decision in
+                    session.resolvePendingToolApproval(decision)
+                }
+            }
+        }
+        .sheet(isPresented: $showPIIPreview, content: {
+            PIIPreviewSheet(
+                detections: $piiDetections,
+                previewText: $piiPreviewText,
+                onConfirm: { self.sendWithRedaction() },
+                onCancel: {
+                    self.draft = self.piiPreviewOriginal
+                    self.showPIIPreview = false
+                }
+            )
+        })
+        .onReceive(NotificationCenter.default.publisher(for: .grizzyExecuteSlashCommand)) { note in
+            if let cmd = note.object as? String {
+                executeSlashCommand(cmd)
             }
         }
     }
@@ -145,7 +192,7 @@ public struct ChatPane: View {
     }
 
     private var separatorColor: Color {
-        colorScheme == .dark ? Color(red: 0.22, green: 0.22, blue: 0.24) : Color(red: 0.90, green: 0.90, blue: 0.92)
+        AppearanceTheme.separator(theme: snap.theme, colorScheme: colorScheme)
     }
 
     private var headerRow: some View {
@@ -155,9 +202,11 @@ public struct ChatPane: View {
 
             Spacer(minLength: 16)
 
-            Text("Chat")
+            Text(workspaceDisplayName)
                 .font(AppearanceTheme.swiftUIFont(snap, delta: 11, weight: .bold))
                 .foregroundStyle(primaryLabel)
+                .lineLimit(1)
+                .help("Active agent for this chat")
 
             Spacer(minLength: 16)
 
@@ -204,7 +253,7 @@ public struct ChatPane: View {
     }
 
     private var primaryLabel: Color {
-        colorScheme == .dark ? Color(red: 0.95, green: 0.95, blue: 0.97) : Color(red: 0.11, green: 0.11, blue: 0.12)
+        AppearanceTheme.primaryText(theme: snap.theme, colorScheme: colorScheme)
     }
 
     private var chatScroll: some View {
@@ -239,6 +288,13 @@ public struct ChatPane: View {
                             .padding(40)
                     }
                     ForEach(visible) { msg in
+                        let speakAction: ((String) -> Void)? = msg.role == .assistant ? { speakAssistantReply($0) } : nil
+                        let feedbackUpAction: (() -> Void)? = msg.role == .assistant ? { recordChatFeedback(up: true) } : nil
+                        let feedbackDownAction: (() -> Void)? = msg.role == .assistant ? { recordChatFeedback(up: false) } : nil
+                        let editAction: ((ChatMessage) -> Void)? = msg.role == .user ? { _ in startEditingMessage(msg) } : nil
+                        let regenerateAction: ((ChatMessage) -> Void)? = msg.role == .assistant ? { _ in regenerateAssistantMessage(msg) } : nil
+                        let branchAction: ((ChatMessage) -> Void)? = (msg.role == .user || msg.role == .assistant) ? { _ in branchFromMessage(msg) } : nil
+                        let runCodeAction: (((String, String)) -> Void)? = msg.role == .assistant ? { pair in runCodeBlock(lang: pair.0, code: pair.1) } : nil
                         MessageBubbleView(
                             message: msg,
                             workspaceTitle: workspaceDisplayName,
@@ -247,12 +303,18 @@ public struct ChatPane: View {
                             colorScheme: colorScheme,
                             fontSnapshot: snap,
                             assistantAvatarPath: msg.role == .assistant ? workspaceAvatarResolvedPath : nil,
-                            onSpeak: msg.role == .assistant ? { speakAssistantReply($0) } : nil,
-                            onFeedbackUp: msg.role == .assistant ? { recordChatFeedback(up: true) } : nil,
-                            onFeedbackDown: msg.role == .assistant ? { recordChatFeedback(up: false) } : nil
+                            onSpeak: speakAction,
+                            onFeedbackUp: feedbackUpAction,
+                            onFeedbackDown: feedbackDownAction,
+                            onEdit: editAction,
+                            onRegenerate: regenerateAction,
+                            onBranch: branchAction,
+                            onRunCodeBlock: runCodeAction,
+                            onA2UIAction: { prompt in sendComposerText(prompt) }
                         )
                         .frame(maxWidth: .infinity, alignment: msg.role == .user ? .trailing : .leading)
                     }
+                    .id(snap.theme)
                     Color.clear
                         .frame(height: 1)
                         .id(ChatScrollAnchor.bottom)
@@ -261,13 +323,13 @@ public struct ChatPane: View {
                 .padding(.top, 16)
                 .padding(.trailing, 12)
             }
-            .onChange(of: session.assistantCanvasObservationEpoch) { _ in
+            .onChange(of: session.assistantCanvasObservationEpoch) { _, _ in
                 scrollChatToBottom(proxy: proxy)
             }
-            .onChange(of: session.messages.count) { _ in
+            .onChange(of: session.messages.count) { _, _ in
                 scrollChatToBottom(proxy: proxy)
             }
-            .onChange(of: guiChatPrefs.mcpTranscriptMode) { _ in
+            .onChange(of: guiChatPrefs.mcpTranscriptMode) { _, _ in
                 scrollChatToBottom(proxy: proxy)
             }
         }
@@ -286,20 +348,12 @@ public struct ChatPane: View {
         return displayText(for: msg) == "…"
     }
 
-    private var multiAgentPlaceholder: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "arrow.triangle.branch")
-                .font(AppearanceTheme.swiftUIFont(snap, delta: 23))
-                .foregroundStyle(.secondary)
-            Text("Multi-Agent")
-                .font(AppearanceTheme.swiftUIFont(snap, delta: 9, weight: .semibold))
-            Text("Delegate to specialists and swarm workflows run in the Python desktop app. Chat streaming here uses the workspace LLM only.")
-                .font(AppearanceTheme.swiftUIFont(snap, delta: 3))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 420)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    private var multiAgentPane: some View {
+        MultiAgentStatusView(
+            workspaceStore: workspaceStore,
+            selectedWorkspaceId: selectedWorkspaceId,
+            fontSnapshot: snap
+        )
     }
 
     private var inputArea: some View {
@@ -351,6 +405,10 @@ public struct ChatPane: View {
                         .buttonStyle(.plain)
                     }
                 }
+            }
+
+            if !pendingImagePaths.isEmpty {
+                pendingImageAttachmentRow
             }
 
             HStack(alignment: .bottom, spacing: 12) {
@@ -461,12 +519,8 @@ public struct ChatPane: View {
             showMentionPalette = false
             mentionReplaceRange = nil
             let afterSlash = String(trimmed.dropFirst()).trimmingCharacters(in: .whitespaces).lowercased()
-            let filtered = Self.allSlashCommands.filter { row in
-                let tail = String(row.cmd.dropFirst()).lowercased()
-                return afterSlash.isEmpty || tail.hasPrefix(afterSlash)
-            }
-            slashPaletteRows = filtered
-            showSlashPalette = !filtered.isEmpty
+            slashPaletteRows = ChatSlashCommands.filterCatalog(prefix: "/" + afterSlash)
+            showSlashPalette = !slashPaletteRows.isEmpty
             return
         }
 
@@ -533,76 +587,184 @@ public struct ChatPane: View {
     }
 
     private func executeSlashCommand(_ cmd: String) {
-        let key = cmd.lowercased()
         draft = ""
         hideComposerPalettes()
+        applySlashAction(ChatSlashCommands.resolve(cmd))
+    }
 
-        switch key {
-        case "/new":
+    private func sendComposerText(_ text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        session.send(
+            text: trimmed,
+            workspaceStore: workspaceStore,
+            configStore: configStore,
+            guiChatPrefs: guiChatPrefs,
+            selectedWorkspaceId: selectedWorkspaceId,
+            guiLlmOverride: guiChatPrefs.resolverLlmOverride()
+        )
+    }
+
+    private func applySlashAction(_ action: ChatSlashAction) {
+        switch action {
+        case .newChat, .clear:
             session.newChatArchivingPrevious(
                 selectedWorkspaceId: selectedWorkspaceId,
                 config: configStore.snapshot
             )
-        case "/export":
+        case .export:
             session.exportConversationViaPanel()
-        case "/clear":
-            session.newChatArchivingPrevious(
-                selectedWorkspaceId: selectedWorkspaceId,
-                config: configStore.snapshot
-            )
-        case "/simple":
-            session.setChatBannerInfo(
-                "Compact mode is stored as `compact_mode` in ~/.grizzyclaw/config.yaml. Reload config after editing (or restart the app)."
-            )
-        case "/strict":
-            session.setChatBannerInfo(
-                "Strict execution mode (`exec_strict_mode`) is applied when using the Python agent runtime; edit config.yaml for parity."
-            )
-        default:
-            if let msg = Self.slashMessagePayload[key] {
-                session.send(
-                    text: msg,
-                    workspaceStore: workspaceStore,
-                    configStore: configStore,
-                    guiChatPrefs: guiChatPrefs,
-                    selectedWorkspaceId: selectedWorkspaceId,
-                    guiLlmOverride: guiChatPrefs.resolverLlmOverride()
-                )
+        case .localHelp(let text):
+            session.setChatBannerInfo(text)
+        case .toggleCompact:
+            toggleYamlBool("compact_mode", banner: "Compact UI")
+        case .toggleStrict:
+            toggleYamlBool("exec_strict_mode", banner: "Strict command approval")
+        case .showModel:
+            session.setChatBannerInfo("Model: \(currentWorkspaceModel())")
+        case .setModel(let id):
+            patchWorkspaceConfig(["llm_model": .string(id)], banner: "Model set to \(id)")
+        case .showProvider:
+            session.setChatBannerInfo("Provider: \(currentWorkspaceProvider())")
+        case .setProvider(let id):
+            patchWorkspaceConfig(["llm_provider": .string(id)], banner: "Provider set to \(id)")
+        case .sendMessage(let text):
+            sendComposerText(text)
+        case .saveMemory(let text):
+            persistMemory(text)
+        case .saveLastAssistant:
+            guard let content = session.messages.reversed().first(where: { $0.role == .assistant })?.content
+                .trimmingCharacters(in: .whitespacesAndNewlines),
+                !content.isEmpty
+            else {
+                session.setChatBannerInfo("No assistant message to save.")
+                return
             }
+            persistMemory(content)
+        case .showMemories:
+            showStoredMemories()
+        case .forgetMemory(let query):
+            forgetStoredMemory(query)
+        case .unknown(let cmd):
+            session.setChatBannerInfo("Unknown slash command \(cmd). Type /help.")
         }
     }
 
-    /// Python `ChatWidget._slash_commands` (cmd, label).
-    private static let allSlashCommands: [(cmd: String, label: String)] = [
-        ("/new", "New chat"),
-        ("/export", "Export conversation"),
-        ("/clear", "Clear conversation"),
-        ("/help", "What can you do?"),
-        ("/capabilities", "What can you do? (capabilities)"),
-        ("/tasks", "List scheduled tasks"),
-        ("/summary", "Summary of this chat"),
-        ("/remember", "Remember that…"),
-        ("/save", "Save to memory"),
-        ("/remind", "Remind me"),
-        ("/memory", "Show my memories"),
-        ("/forget", "Forget that"),
-        ("/schedule", "Schedule a task"),
-        ("/simple", "Toggle simple mode (minimal UI)"),
-        ("/strict", "Toggle strict mode (approve every command)"),
-    ]
+    private func persistMemory(_ text: String) {
+        guard let ws = currentWorkspace() else {
+            session.setChatBannerInfo("Select a workspace first.")
+            return
+        }
+        do {
+            let n = try ConversationMemoryCapture.persistExplicit(
+                content: text,
+                userId: SessionPersistence.defaultUserId,
+                workspace: ws,
+                sourceSessionId: selectedWorkspaceId
+            )
+            if n == 0 {
+                session.setChatBannerInfo("That was already saved to memory.")
+            } else {
+                session.setChatBannerInfo("Saved to memory. Open the Memory tab to review.")
+            }
+        } catch {
+            session.setChatBannerInfo("Could not save memory: \(error.localizedDescription)")
+        }
+    }
 
-    private static let slashMessagePayload: [String: String] = [
-        "/help": "What can you do?",
-        "/capabilities": "What can you do?",
-        "/tasks": "List my scheduled tasks",
-        "/summary": "Please provide a brief summary of our conversation so far. Keep it to a short paragraph.",
-        "/remember": "Remember that ",
-        "/save": "Save the last assistant message to memory.",
-        "/remind": "Remind me ",
-        "/memory": "What did I tell you about?",
-        "/forget": "Forget that ",
-        "/schedule": "I want to schedule a task or reminder. ",
-    ]
+    private func showStoredMemories() {
+        guard let ws = currentWorkspace() else {
+            session.setChatBannerInfo("Select a workspace first.")
+            return
+        }
+        do {
+            let lines = try ConversationMemoryCapture.recentSummaries(
+                userId: SessionPersistence.defaultUserId,
+                workspace: ws
+            )
+            if lines.isEmpty {
+                session.setChatBannerInfo("No stored memories yet. Try /remember I prefer dark mode")
+            } else {
+                session.setChatBannerInfo(lines.map { "• \($0)" }.joined(separator: "\n"))
+            }
+        } catch {
+            session.setChatBannerInfo("Could not load memory: \(error.localizedDescription)")
+        }
+    }
+
+    private func forgetStoredMemory(_ query: String) {
+        guard let ws = currentWorkspace() else {
+            session.setChatBannerInfo("Select a workspace first.")
+            return
+        }
+        do {
+            let n = try ConversationMemoryCapture.forgetMatching(
+                query: query,
+                userId: SessionPersistence.defaultUserId,
+                workspace: ws
+            )
+            session.setChatBannerInfo(n == 0 ? "No memories matched “\(query)”." : "Forgot \(n) memor\(n == 1 ? "y" : "ies").")
+        } catch {
+            session.setChatBannerInfo("Could not forget memory: \(error.localizedDescription)")
+        }
+    }
+
+    private func currentWorkspace() -> WorkspaceRecord? {
+        guard let id = selectedWorkspaceId else { return nil }
+        return workspaceStore.index?.workspaces.first(where: { $0.id == id })
+    }
+
+    private func toggleYamlBool(_ key: String, banner: String) {
+        let doc = ConfigYamlDocument()
+        let next = !doc.bool(key, default: false)
+        doc.set(key, value: next)
+        do {
+            try doc.save()
+            configStore.reload()
+            session.setChatBannerInfo("\(banner): \(next ? "on" : "off")")
+        } catch {
+            session.setChatBannerInfo(error.localizedDescription)
+        }
+    }
+
+    private func currentWorkspaceModel() -> String {
+        guard let id = selectedWorkspaceId,
+              let ws = workspaceStore.index?.workspaces.first(where: { $0.id == id })
+        else { return configStore.snapshot.defaultModel }
+        return ws.config?.string(forKey: "llm_model") ?? configStore.snapshot.defaultModel
+    }
+
+    private func currentWorkspaceProvider() -> String {
+        guard let id = selectedWorkspaceId,
+              let ws = workspaceStore.index?.workspaces.first(where: { $0.id == id })
+        else { return configStore.snapshot.defaultLlmProvider }
+        return ws.config?.string(forKey: "llm_provider") ?? configStore.snapshot.defaultLlmProvider
+    }
+
+    private func patchWorkspaceConfig(_ patch: [String: JSONValue], banner: String) {
+        guard let id = selectedWorkspaceId,
+              let ws = workspaceStore.index?.workspaces.first(where: { $0.id == id })
+        else {
+            session.setChatBannerInfo("Select a workspace first.")
+            return
+        }
+        do {
+            try workspaceStore.saveWorkspaceFullEditor(
+                id: id,
+                name: ws.name,
+                description: ws.description,
+                icon: ws.icon ?? "🤖",
+                color: ws.color ?? "#5B8DEF",
+                avatarPath: ws.avatarPath,
+                configPatch: patch
+            )
+            session.setChatBannerInfo(banner)
+        } catch {
+            session.setChatBannerInfo(error.localizedDescription)
+        }
+    }
+
+    private static let allSlashCommands: [(cmd: String, label: String)] = ChatSlashCommands.catalog
 
     private var focusBorderColor: Color {
         Color(red: 0.82, green: 0.82, blue: 0.84)
@@ -643,6 +805,25 @@ public struct ChatPane: View {
         return "```\(lang)\n\(code)\n```"
     }
 
+    private func runCodeBlock(lang: String, code: String) {
+        let fence: String
+        if lang.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            fence = "```\n\(code)\n```"
+        } else {
+            fence = "```\(lang)\n\(code)\n```"
+        }
+        session.setChatBannerInfo(nil)
+        let msg = "Please run this code and show the output:\n\n\(fence)"
+        session.send(
+            text: msg,
+            workspaceStore: workspaceStore,
+            configStore: configStore,
+            guiChatPrefs: guiChatPrefs,
+            selectedWorkspaceId: selectedWorkspaceId,
+            guiLlmOverride: guiChatPrefs.resolverLlmOverride()
+        )
+    }
+
     private func runLastCodeBlockFromAssistant() {
         guard let block = firstCodeFenceInLastAssistantMessage() else {
             session.setChatBannerInfo("No code block found in the last assistant message.")
@@ -677,15 +858,51 @@ public struct ChatPane: View {
         .help("Show or hide the Visual Canvas panel")
     }
 
+    private var pendingImageAttachmentRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(pendingImagePaths, id: \.self) { path in
+                    ZStack(alignment: .topTrailing) {
+                        if let img = NSImage(contentsOfFile: path) {
+                            Image(nsImage: img)
+                                .resizable()
+                                .aspectRatio(contentMode: .fill)
+                                .frame(width: 56, height: 56)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                        } else {
+                            RoundedRectangle(cornerRadius: 8)
+                                .fill(Color.secondary.opacity(0.2))
+                                .frame(width: 56, height: 56)
+                                .overlay(Text("🖼").font(.caption))
+                        }
+                        Button {
+                            pendingImagePaths.removeAll { $0 == path }
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .offset(x: 4, y: -4)
+                    }
+                }
+            }
+            .padding(.horizontal, 4)
+        }
+    }
+
     private var attachButton: some View {
         Button {
             let panel = NSOpenPanel()
             panel.allowedContentTypes = [.png, .jpeg, .gif, .webP]
-            panel.allowsMultipleSelection = false
+            panel.allowsMultipleSelection = true
             panel.begin { response in
-                guard response == .OK, let url = panel.url else { return }
-                if canvasModel.appendImageFile(at: url.path), !canvasPanelVisible {
-                    canvasPanelVisible = true
+                guard response == .OK else { return }
+                for url in panel.urls {
+                    pendingImagePaths.append(url.path)
+                    if canvasModel.appendImageFile(at: url.path), !canvasPanelVisible {
+                        canvasPanelVisible = true
+                    }
                 }
             }
         } label: {
@@ -695,21 +912,26 @@ public struct ChatPane: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(Color(red: 0.56, green: 0.56, blue: 0.58))
-        .help("Attach image (shown on Visual Canvas)")
+        .help("Attach image to message (also shown on Visual Canvas)")
     }
 
     private var micButton: some View {
         Button {
-            // Voice capture matches Python app; native build focuses on text + canvas.
+            voiceInput.toggleTranscription(
+                onPartial: { partial in draft = partial },
+                onFinal: { final in
+                    draft = final
+                    send()
+                }
+            )
         } label: {
-            Text("🎤")
+            Text(voiceInput.state == .listening ? "⏹" : "🎤")
                 .font(AppearanceTheme.swiftUIFont(snap, delta: 1))
                 .frame(width: 44, height: 44)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(Color(red: 0.56, green: 0.56, blue: 0.58))
-        .help("Record voice or attach audio (full pipeline in Python app)")
-        .disabled(true)
+        .foregroundStyle(voiceInput.state == .listening ? Color.red : Color(red: 0.56, green: 0.56, blue: 0.58))
+        .help(voiceInput.state == .listening ? "Stop voice input" : "Dictate a message")
     }
 
     private var workspaceReady: Bool {
@@ -719,7 +941,7 @@ public struct ChatPane: View {
 
     private var emptyStateWelcome: String {
         if !workspaceReady {
-            return "Welcome! Start a conversation by typing a message below.\n\nSelect a workspace in the sidebar first."
+            return "Welcome! Start a conversation by typing a message below.\n\nSelect an agent in the left sidebar first."
         }
         return "Welcome! Start a conversation by typing a message below.\n\n"
             + "I can help with questions, remember things for you, schedule tasks, and browse the web."
@@ -727,13 +949,18 @@ public struct ChatPane: View {
 
     /// Python `_workspace_display_name`: `f"{icon} {name}"` for assistant sender label.
     private var workspaceDisplayName: String {
+        let orch = OrchestratorConfigurationStore.load().resolvedDisplayName
         guard let id = selectedWorkspaceId,
               let ws = workspaceStore.index?.workspaces.first(where: { $0.id == id })
         else {
-            return "Assistant"
+            return orch ?? "Assistant"
         }
         let icon = (ws.icon ?? "🤖").trimmingCharacters(in: .whitespacesAndNewlines)
-        return icon.isEmpty ? ws.name : "\(icon) \(ws.name)"
+        let base = icon.isEmpty ? ws.name : "\(icon) \(ws.name)"
+        if let orch {
+            return "\(base) · \(orch)"
+        }
+        return base
     }
 
     /// Expanded path; only when file exists (Python `MessageBubble` avatar).
@@ -749,16 +976,13 @@ public struct ChatPane: View {
 
     /// Python `_on_speak_requested` on macOS: `say -r 200`.
     private func speakAssistantReply(_ raw: String) {
+        if speechService.isSpeaking {
+            speechService.stop()
+            return
+        }
         let t = Self.stripForSayCommand(raw)
         guard !t.isEmpty else { return }
-        let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/usr/bin/say")
-        task.arguments = ["-r", "200", t]
-        do {
-            try task.run()
-        } catch {
-            GrizzyClawLog.error("say failed: \(error.localizedDescription)")
-        }
+        speechService.speak(t)
     }
 
     /// Python `_connect_feedback` → `WorkspaceManager.record_feedback`.
@@ -790,6 +1014,72 @@ public struct ChatPane: View {
         return t
     }
 
+    private func startEditingMessage(_ msg: ChatMessage) {
+        guard msg.role == .user else { return }
+        editingMessageId = msg.id
+        editDraft = msg.content
+    }
+
+    private func branchFromMessage(_ msg: ChatMessage) {
+        session.branchFrom(
+            messageId: msg.id,
+            selectedWorkspaceId: selectedWorkspaceId,
+            config: configStore.snapshot
+        )
+    }
+
+    private func regenerateAssistantMessage(_ msg: ChatMessage) {
+        guard let idx = session.messages.firstIndex(where: { $0.id == msg.id }) else { return }
+        // Find the user message that preceded this assistant response
+        var userIdx = idx - 1
+        while userIdx >= 0 && session.messages[userIdx].role != .user {
+            userIdx -= 1
+        }
+        guard userIdx >= 0 else { return }
+        session.regenerate(
+            fromIndex: userIdx,
+            workspaceStore: workspaceStore,
+            configStore: configStore,
+            guiChatPrefs: guiChatPrefs,
+            selectedWorkspaceId: selectedWorkspaceId
+        )
+    }
+
+    private func editSheet(for messageId: UUID) -> some View {
+        VStack(spacing: 12) {
+            Text("Edit Message")
+                .font(.headline)
+            TextEditor(text: $editDraft)
+                .frame(minWidth: 400, minHeight: 200)
+            HStack {
+                Spacer()
+                Button("Cancel") { editingMessageId = nil }
+                    .keyboardShortcut(.escape)
+                Button("Save") {
+                    guard let msg = session.messages.first(where: { $0.id == messageId }),
+                          editDraft.trimmingCharacters(in: .whitespacesAndNewlines) != msg.content else {
+                        editingMessageId = nil
+                        return
+                    }
+                    session.editMessage(id: messageId, newContent: editDraft)
+                    // Re-send with updated content
+                    session.send(
+                        text: editDraft,
+                        workspaceStore: workspaceStore,
+                        configStore: configStore,
+                        guiChatPrefs: guiChatPrefs,
+                        selectedWorkspaceId: selectedWorkspaceId,
+                        guiLlmOverride: guiChatPrefs.resolverLlmOverride(),
+                        isRegeneration: true
+                    )
+                    editingMessageId = nil
+                }
+                .keyboardShortcut(.return, modifiers: [.command])
+            }
+        }
+        .padding()
+    }
+
     private func displayText(for msg: ChatMessage) -> String {
         let raw = msg.content
         if msg.role == .assistant {
@@ -804,8 +1094,28 @@ public struct ChatPane: View {
 
     private func send() {
         let t = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !t.isEmpty else { return }
+        guard !t.isEmpty || !pendingImagePaths.isEmpty else { return }
         hideComposerPalettes()
+        
+        // Check for PII redaction preview before sending
+        let settings = PrivacyFilterSettings(
+            enabled: snap.privacyFilterEnabled,
+            redactBeforeCloudSend: snap.privacyFilterRedactBeforeCloudSend,
+            failClosed: snap.privacyFilterFailClosed
+        )
+        let detections = PrivacyFilter.detections(in: t, settings: settings)
+        
+        if !detections.isEmpty {
+            // Show preview - keep original draft and show confirmation sheet
+            piiPreviewText = t
+            piiPreviewOriginal = t
+            piiDetections = detections
+            showPIIPreview = true
+            return
+        }
+        
+        let images = pendingImagePaths
+        pendingImagePaths = []
         draft = ""
         statusBarStore.showMessage("Sending to \(snap.defaultLlmProvider)...")
         session.send(
@@ -814,7 +1124,8 @@ public struct ChatPane: View {
             configStore: configStore,
             guiChatPrefs: guiChatPrefs,
             selectedWorkspaceId: selectedWorkspaceId,
-            guiLlmOverride: guiChatPrefs.resolverLlmOverride()
+            guiLlmOverride: guiChatPrefs.resolverLlmOverride(),
+            imagePaths: images
         )
     }
 
@@ -856,5 +1167,100 @@ public struct ChatPane: View {
             streamingPixmapEmitted = true
             if !canvasPanelVisible { canvasPanelVisible = true }
         }
+    }
+
+    /// Sends the PII-preview-confirmed redacted text to the session.
+    private func sendWithRedaction() {
+        showPIIPreview = false
+        guard !piiDetections.isEmpty else { return }
+        let original = piiPreviewOriginal
+        var redacted = original
+        // Apply redactions from last to first so indices stay valid
+        for detection in piiDetections.reversed() {
+            redacted = redacted.replacingOccurrences(
+                of: detection.originalText,
+                with: "[REDACTED: " + detection.type.displayName + "]",
+                options: .caseInsensitive,
+                range: nil
+            )
+        }
+        // Clear draft and send redacted text
+        let images = pendingImagePaths
+        draft = ""
+        pendingImagePaths = []
+        hideComposerPalettes()
+        statusBarStore.showMessage("Sending to \(snap.defaultLlmProvider)...")
+        session.send(
+            text: redacted,
+            workspaceStore: workspaceStore,
+            configStore: configStore,
+            guiChatPrefs: guiChatPrefs,
+            selectedWorkspaceId: selectedWorkspaceId,
+            guiLlmOverride: guiChatPrefs.resolverLlmOverride(),
+            imagePaths: images
+        )
+    }
+}
+
+/// Sheet shown before sending when PII is detected, letting the user preview
+/// what will be redacted and confirm or cancel.
+struct PIIPreviewSheet: View {
+    @Binding var detections: [PIIDetection]
+    @Binding var previewText: String
+    var onConfirm: () -> Void
+    var onCancel: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Privacy Preview")
+                .font(.headline)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            Text("The following sensitive data was detected in your message. It will be redacted before sending:")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(detections) { detection in
+                    HStack(alignment: .top, spacing: 8) {
+                        Text(detection.type.displayName)
+                            .font(.caption)
+                            .fontWeight(.medium)
+                            .foregroundStyle(.blue)
+                            .frame(width: 110, alignment: .leading)
+                        Text(detection.originalText)
+                            .font(.caption)
+                            .foregroundStyle(.primary)
+                        Spacer(minLength: 8)
+                        Text("→ [REDACTED]")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 2)
+                                        }
+                }
+            }
+            .frame(maxHeight: 200)
+
+            Divider()
+
+            HStack {
+                Button("Cancel") {
+                    onCancel()
+                }
+                .keyboardShortcut(.cancelAction)
+
+                Spacer()
+
+                Button("Send Redacted") {
+                    onConfirm()
+                }
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(24)
+        .frame(width: 520, height: 420)
     }
 }

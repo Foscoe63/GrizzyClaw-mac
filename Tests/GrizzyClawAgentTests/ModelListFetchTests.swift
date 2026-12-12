@@ -67,7 +67,26 @@ final class ModelListFetchTests: XCTestCase {
         XCTAssertEqual(c, ["http://192.168.1.10:1234"])
     }
 
+    func testRepairHTTPSchemeFixesMissingSlashes() {
+        XCTAssertEqual(
+            ModelListFetch.repairHTTPSchemeIfNeeded("http:192.168.1.176:1234/v1"),
+            "http://192.168.1.176:1234/v1"
+        )
+        XCTAssertEqual(
+            ModelListFetch.repairHTTPSchemeIfNeeded("https:example.com:8000/v1"),
+            "https://example.com:8000/v1"
+        )
+        XCTAssertEqual(
+            ModelListFetch.repairHTTPSchemeIfNeeded("http://localhost:1234/v1"),
+            "http://localhost:1234/v1"
+        )
+    }
+
     func testNormalizeLmStudioOpenAICompatBaseForModelsList() {
+        XCTAssertEqual(
+            ModelListFetch.normalizeLmStudioOpenAICompatBaseForModelsList("http:192.168.1.176:1234/v1"),
+            "http://192.168.1.176:1234/v1"
+        )
         XCTAssertEqual(
             ModelListFetch.normalizeLmStudioOpenAICompatBaseForModelsList("http://localhost:1234"),
             "http://localhost:1234/v1"
@@ -92,5 +111,28 @@ final class ModelListFetchTests: XCTestCase {
             ModelListFetch.collapseDuplicateLmStudioAuthorityPort("http://192.168.1.10:8000:8000/v1"),
             "http://192.168.1.10:8000/v1"
         )
+    }
+
+    func testLmStudioV0DataArray() {
+        let json = """
+        {
+          "object": "list",
+          "data": [
+            {
+              "id": "meta-llama-3.1-8b-instruct",
+              "object": "model",
+              "type": "llm"
+            },
+            {
+              "id": "text-embedding-nomic-embed-text-v1.5",
+              "object": "model",
+              "type": "embeddings"
+            }
+          ]
+        }
+        """
+        let data = json.data(using: .utf8)!
+        let ids = ModelListFetch.parseLmStudioNativeModelsJSON(data)
+        XCTAssertEqual(ids, ["meta-llama-3.1-8b-instruct"])
     }
 }

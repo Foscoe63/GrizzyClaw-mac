@@ -44,6 +44,22 @@ struct PreferencesGeneralForm: View {
                         range: 3...50,
                         step: 1
                     )
+                    labeledTextFieldRow(
+                        "Embedding model:",
+                        text: doc.bindingString("embedding_model", default: "")
+                    )
+                    Text("Optional. Enables semantic memory search (Ollama nomic-embed-text, OpenAI text-embedding-3-small, LM Studio embeddings). Leave empty for keyword search only.")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Color.secondary)
+                        .padding(.leading, PreferencesTheme.labelColumnWidth + 12)
+                    labeledTextFieldRow(
+                        "Embedding URL:",
+                        text: doc.bindingString("embedding_url", default: "")
+                    )
+                    labeledTextFieldRow(
+                        "Embedding provider:",
+                        text: doc.bindingString("embedding_provider", default: "")
+                    )
                     labeledToggleRow(
                         "Prompt to continue or answer after tool results",
                         isOn: doc.bindingBool("agent_reflection_enabled", default: true)
@@ -66,6 +82,18 @@ struct PreferencesGeneralForm: View {
                         step: 1
                     )
                     .help("Context window: older turns are trimmed; tool-heavy turns get priority slots.")
+                    labeledToggleRow(
+                        "Hide Dock icon when all windows are closed",
+                        isOn: Binding(
+                            get: { AppActivationPolicy.hideDockWhenInactive },
+                            set: { AppActivationPolicy.hideDockWhenInactive = $0 }
+                        )
+                    )
+                    Text("Data folder: \(GrizzyClawPaths.userDataDirectoryDisplay)")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Color.secondary)
+                        .textSelection(.enabled)
+                        .padding(.leading, PreferencesTheme.labelColumnWidth + 12)
                 }
                 .padding(2)
             } label: {
@@ -76,7 +104,7 @@ struct PreferencesGeneralForm: View {
             .groupBoxStyle(GrizzyClawGroupBoxStyle())
             .padding(.horizontal, 40) // Match container_layout.setContentsMargins(40, 24, 40, 24)
             .padding(.vertical, 24)
-            .onChange(of: doc.root.keys.count) { _ in
+            .onChange(of: doc.root.keys.count) { _, _ in
                 statusBarStore.showMessage("Settings saved", timeoutMs: 3000)
             }
         }
@@ -103,7 +131,7 @@ struct PreferencesGeneralForm: View {
     }
 
     private func defaultProviderPickerOptions() -> [String] {
-        var base = ["ollama", "lmstudio", "openai", "anthropic", "openrouter", "cursor", "opencode-zen"]
+        var base = ["ollama", "lmstudio", "openai", "anthropic", "gemini", "azure", "bedrock", "xai", "deepseek", "openrouter", "cursor", "opencode-zen"]
         #if arch(arm64)
         base.insert("mlx", at: 2)
         base.insert("omlx", at: 3)
@@ -112,15 +140,21 @@ struct PreferencesGeneralForm: View {
         base.insert("omlx", at: 2)
         base.insert("vmlx", at: 3)
         #endif
-        if doc.bool("lmstudio_v1_enabled", default: false) {
-            base.append("lmstudio-v1")
-        }
+        base.append("lmstudio-v1")
         let customUrl = doc.optionalString("custom_provider_url").trimmingCharacters(in: .whitespacesAndNewlines)
         if !customUrl.isEmpty {
             let name = doc.string("custom_provider_name", default: "custom").trimmingCharacters(in: .whitespacesAndNewlines)
             base.append(name.isEmpty ? "custom" : name)
         }
-        return base
+        return base.filter { tag in
+            let yaml = displayDefaultProviderToYaml(tag)
+            return LLMProviderAvailability.isEnabled(
+                yaml,
+                disabled: doc.disabledLlmProviderTokens(),
+                lmstudioV1LegacyEnabled: doc.bool("lmstudio_v1_enabled", default: false),
+                customProviderName: doc.string("custom_provider_name", default: "custom")
+            )
+        }
     }
 
     private var defaultProviderPickerTags: [String] {
@@ -215,6 +249,7 @@ private struct GrizzyClawGroupBoxStyle: GroupBoxStyle {
 private struct GrizzyClawGroupBoxChrome: View {
     let configuration: GroupBoxStyleConfiguration
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.preferencesThemeName) private var themeName
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -225,11 +260,11 @@ private struct GrizzyClawGroupBoxChrome: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
                     RoundedRectangle(cornerRadius: PreferencesTheme.groupCornerRadius, style: .continuous)
-                        .fill(PreferencesTheme.groupFill(colorScheme))
+                        .fill(PreferencesTheme.groupFill(theme: themeName, colorScheme: colorScheme))
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: PreferencesTheme.groupCornerRadius, style: .continuous)
-                        .stroke(PreferencesTheme.groupStroke(colorScheme), lineWidth: 1)
+                        .stroke(PreferencesTheme.groupStroke(theme: themeName, colorScheme: colorScheme), lineWidth: 1)
                 )
         }
     }

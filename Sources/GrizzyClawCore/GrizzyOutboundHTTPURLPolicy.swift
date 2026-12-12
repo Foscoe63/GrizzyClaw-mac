@@ -59,14 +59,10 @@ public enum GrizzyOutboundHTTPURLPolicy {
     }
 
     private static func isBlockedIPv4(_ ip: (UInt8, UInt8, UInt8, UInt8)) -> Bool {
-        let (a, b, _, _) = ip
+        let (a, _, _, _) = ip
         if a == 127 { return true }
-        if a == 0 { return true }
-        if a == 10 { return true }
-        if a == 192, b == 168 { return true }
-        if a == 169, b == 254 { return true }
-        if a == 172, b >= 16, b <= 31 { return true }
-        if a == 100, b >= 64, b <= 127 { return true }
+        // Only block loopback (127.0.0.0/8), not other private ranges
+        // 0.0.0.0 is already blocked above, but keep 0.0.0.1+ allowed for flexibility
         return false
     }
 

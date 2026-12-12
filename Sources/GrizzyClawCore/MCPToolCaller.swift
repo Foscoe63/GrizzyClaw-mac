@@ -42,19 +42,24 @@ public enum MCPToolCaller {
         let expanded = (mcpServersFile.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             ? "~/.grizzyclaw/grizzyclaw.json" : mcpServersFile) as NSString
         let path = expanded.expandingTildeInPath
+        let arguments = MCPToolArgumentDefaults.applyingDefaults(tool: tool, arguments: arguments)
 
         let forcePython = ProcessInfo.processInfo.environment[Self.forcePythonCallKey] == "1"
         if !forcePython {
             do {
-                return try await GrizzyMCPNativeRuntime.shared.callTool(
+                let result = try await GrizzyMCPNativeRuntime.shared.callTool(
                     mcpServersFile: path,
                     server: mcpServer,
                     tool: tool,
                     arguments: arguments
                 )
+                MCPToolCallerMetrics.recordNativeSuccess()
+                return result
             } catch {
-                GrizzyClawLog.error("MCP native tool call failed, falling back to Python: \(error.localizedDescription)")
+                MCPToolCallerMetrics.recordPythonFallback(reason: error.localizedDescription)
             }
+        } else {
+            MCPToolCallerMetrics.recordPythonFallback(reason: "GRIZZYCLAW_MCP_USE_PYTHON=1")
         }
 
         return try await callViaPythonHelper(
@@ -75,7 +80,7 @@ public enum MCPToolCaller {
         guard let scriptURL = resolveScriptURL() else {
             throw MCPToolCallerError.scriptMissing
         }
-        let python = resolvePython3Executable()
+        let python = GrizzyClawPaths.resolveMCPPython3Executable()
         guard FileManager.default.isExecutableFile(atPath: python) else {
             throw MCPToolCallerError.pythonNotFound
         }
@@ -236,12 +241,6 @@ public enum MCPToolCaller {
         return nil
     }
 
-    private static func resolvePython3Executable() -> String {
-        for p in ["/usr/bin/python3", "/opt/homebrew/bin/python3", "/usr/local/bin/python3"] where FileManager.default.isExecutableFile(atPath: p) {
-            return p
-        }
-        return "/usr/bin/python3"
-    }
 }
 
 private final class MCPToolCallerBundleAnchor: NSObject {}

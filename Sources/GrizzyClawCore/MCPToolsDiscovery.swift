@@ -125,7 +125,9 @@ public enum MCPToolsDiscovery {
                     await DiscoveryCache.shared.put(mergedEmpty, for: cacheKey)
                     return mergedEmpty
                 }
-                let native = try await GrizzyMCPNativeRuntime.shared.discoverTools(servers: rowsToProbe)
+                let native = try await Task.detached(priority: .userInitiated) {
+                    try await GrizzyMCPNativeRuntime.discoverTools(servers: rowsToProbe)
+                }.value
                 let merged = native.mergingPythonInternalTools()
                 await DiscoveryCache.shared.put(merged, for: cacheKey)
                 return merged
@@ -144,7 +146,7 @@ public enum MCPToolsDiscovery {
         guard let scriptURL = resolveMcpDiscoverScriptURL() else {
             throw MCPToolsDiscoveryError.scriptResourceMissing
         }
-        let python = resolvePython3Executable()
+        let python = GrizzyClawPaths.resolveMCPPython3Executable()
         guard FileManager.default.isExecutableFile(atPath: python) else {
             throw MCPToolsDiscoveryError.pythonNotFound
         }
@@ -241,14 +243,6 @@ public enum MCPToolsDiscovery {
         return nil
     }
 
-    private static func resolvePython3Executable() -> String {
-        for p in ["/usr/bin/python3", "/opt/homebrew/bin/python3", "/usr/local/bin/python3"]
-        where FileManager.default.isExecutableFile(atPath: p) {
-            return p
-        }
-        return "/usr/bin/python3"
-    }
-
     static func probeRows(rows: [MCPServerRow], onlyServerNames: Set<String>? = nil)
         -> [MCPServerRow]
     {
@@ -338,12 +332,122 @@ extension MCPToolsDiscoveryResult {
             server: "grizzyclaw",
             name: "create_scheduled_task",
             description:
-                "Create a scheduled task in the scheduler using a cron expression and task message."
+                "Create a recurring task in GrizzyClaw Scheduler (~/.grizzyclaw/scheduled_tasks.json). "
+                + "Use this for reminders and background jobs — never system crontab, launchd, or shell scripts.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "additionalProperties": .bool(false),
+                "properties": .object([
+                    "name": .object([
+                        "type": .string("string"),
+                        "description": .string("Short label shown in the Scheduler window."),
+                    ]),
+                    "cron": .object([
+                        "type": .string("string"),
+                        "description": .string(
+                            "Standard 5-field cron in the Mac's local time zone (minute hour day month weekday), "
+                                + "e.g. `30 23 * * *` for daily at 11:30 PM local. Do not convert to UTC."
+                        ),
+                    ]),
+                    "message": .object([
+                        "type": .string("string"),
+                        "description": .string(
+                            "Prompt the agent should run when the schedule fires (what to do each time)."
+                        ),
+                    ]),
+                    "mcp_post_action": .object([
+                        "type": .string("object"),
+                        "description": .string(
+                            "Optional follow-up MCP call after the run: { \"mcp\", \"tool\", \"arguments\" }."
+                        ),
+                    ]),
+                ]),
+                "required": .array([.string("name"), .string("cron"), .string("message")]),
+            ])
+        ),
+        .init(
+            server: "grizzyclaw",
+            name: "update_scheduled_task",
+            description:
+                "Update an existing scheduled task in GrizzyClaw Scheduler (~/.grizzyclaw/scheduled_tasks.json). "
+                + "Use when the user wants to change cron, message, or name of a task that already exists.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "additionalProperties": .bool(false),
+                "properties": .object([
+                    "task_id": .object([
+                        "type": .string("string"),
+                        "description": .string("Task id from create_scheduled_task or list_scheduled_tasks."),
+                    ]),
+                    "name": .object([
+                        "type": .string("string"),
+                        "description": .string("Optional new label shown in the Scheduler window."),
+                    ]),
+                    "cron": .object([
+                        "type": .string("string"),
+                        "description": .string(
+                            "Optional new 5-field cron in local time, e.g. `30 23 * * *` for 11:30 PM local."
+                        ),
+                    ]),
+                    "message": .object([
+                        "type": .string("string"),
+                        "description": .string(
+                            "Optional new prompt for each run. Include an explicit output file path when the task should save a file."
+                        ),
+                    ]),
+                    "workspace_id": .object([
+                        "type": .string("string"),
+                        "description": .string("Optional workspace id for the task."),
+                    ]),
+                    "mcp_post_action": .object([
+                        "type": .string("object"),
+                        "description": .string(
+                            "Optional follow-up MCP call after the run: { \"mcp\", \"tool\", \"arguments\" }."
+                        ),
+                    ]),
+                ]),
+                "required": .array([.string("task_id")]),
+            ])
+        ),
+        .init(
+            server: "grizzyclaw",
+            name: "delete_scheduled_task",
+            description:
+                "Delete a scheduled task from GrizzyClaw Scheduler (~/.grizzyclaw/scheduled_tasks.json). "
+                + "Use when the user wants to remove a recurring task entirely.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "additionalProperties": .bool(false),
+                "properties": .object([
+                    "task_id": .object([
+                        "type": .string("string"),
+                        "description": .string("Task id from create_scheduled_task or list_scheduled_tasks."),
+                    ]),
+                ]),
+                "required": .array([.string("task_id")]),
+            ])
+        ),
+        .init(
+            server: "grizzyclaw",
+            name: "delete_all_scheduled_tasks",
+            description:
+                "Delete every scheduled task from GrizzyClaw Scheduler (~/.grizzyclaw/scheduled_tasks.json). "
+                + "Use when the user wants to clear or remove all scheduled tasks at once.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "additionalProperties": .bool(false),
+                "properties": .object([:]),
+            ])
         ),
         .init(
             server: "grizzyclaw",
             name: "list_scheduled_tasks",
-            description: "List scheduled tasks currently saved in the scheduler."
+            description: "List scheduled tasks saved in GrizzyClaw Scheduler.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "additionalProperties": .bool(false),
+                "properties": .object([:]),
+            ])
         ),
         .init(
             server: "grizzyclaw",
@@ -417,13 +521,39 @@ extension MCPToolsDiscoveryResult {
         .init(
             server: "grizzyclaw",
             name: "run_scheduled_task",
-            description: "Run a scheduled task immediately by task id."
+            description:
+                "Run a scheduled task immediately by task id. Waits for completion by default and returns the run result.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "additionalProperties": .bool(false),
+                "properties": .object([
+                    "task_id": .object([
+                        "type": .string("string"),
+                        "description": .string("Task id from create_scheduled_task or list_scheduled_tasks."),
+                    ]),
+                    "wait": .object([
+                        "type": .string("boolean"),
+                        "description": .string(
+                            "When true (default), block until the task finishes and return its result. "
+                                + "When false, start the task and return immediately with status \"started\"."
+                        ),
+                        "default": .bool(true),
+                    ]),
+                    "blocking": .object([
+                        "type": .string("boolean"),
+                        "description": .string("Alias for `wait`."),
+                    ]),
+                ]),
+                "required": .array([.string("task_id")]),
+            ])
         ),
     ]
 
     /// `pythonInternalTools` plus Osaurus `ToolRegistry` parity tools plus bundled osaurus-tools plugin manifests.
     public static let allBundledInternalTools: [InternalTool] =
         pythonInternalTools + OsaurusParityToolDescriptors.tools
+        + SelfManagementToolDescriptors.tools + GoogleToolDescriptors.tools
+        + BuiltinSystemTools.tools
         + OsaurusBundledPluginToolRegistry.internalTools
 
     /// Flat merge: first-party `grizzyclaw` + `grizzyclaw_air` catalog, then external MCP servers (no per-plugin `osaurus.*` rows).
@@ -480,6 +610,29 @@ extension MCPToolsDiscoveryResult {
             let canonTool = MCPIdentityResolution.canonicalToolName(
                 modelOutput: atool, knownTools: names)
             ok.insert(canonSrv + "\u{1E}" + canonTool)
+        }
+        let schedulerTools = [
+            "create_scheduled_task",
+            "update_scheduled_task",
+            "delete_scheduled_task",
+            "delete_all_scheduled_tasks",
+            "list_scheduled_tasks",
+            "run_scheduled_task",
+        ]
+        if expanded.contains(where: { $0.0 == "grizzyclaw" && schedulerTools.contains($0.1) }) {
+            for tool in schedulerTools {
+                ok.insert("grizzyclaw" + "\u{1E}" + tool)
+            }
+        }
+        if expanded.contains(where: { $0.0 == "grizzyclaw" && SelfManagementToolDescriptors.toolNames.contains($0.1) }) {
+            for tool in SelfManagementToolDescriptors.toolNames {
+                ok.insert("grizzyclaw" + "\u{1E}" + tool)
+            }
+        }
+        if expanded.contains(where: { $0.0 == "grizzyclaw" && GoogleToolDescriptors.toolNames.contains($0.1) }) {
+            for tool in GoogleToolDescriptors.toolNames {
+                ok.insert("grizzyclaw" + "\u{1E}" + tool)
+            }
         }
         var by: [String: [MCPToolDescriptor]] = [:]
         for (srv, tools) in servers {

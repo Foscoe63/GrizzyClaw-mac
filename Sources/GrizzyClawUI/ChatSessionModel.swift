@@ -24,6 +24,9 @@ public final class ChatSessionModel: ObservableObject {
 
     private var streamTask: Task<Void, Never>?
     private var coalesceAssistantCanvasEpochTask: Task<Void, Never>?
+    private let toolApprovalSessionState = ToolApprovalSessionState()
+    @Published public private(set) var pendingToolApproval: ToolApprovalRequest?
+    private var toolApprovalContinuation: CheckedContinuation<ToolApprovalDecision, Never>?
 
     public init() {}
 
@@ -56,6 +59,19 @@ public final class ChatSessionModel: ObservableObject {
     /// Composer actions (e.g. Run) can surface short feedback in the info banner.
     public func setChatBannerInfo(_ text: String?) {
         infoLine = text
+    }
+
+    public func resolvePendingToolApproval(_ decision: ToolApprovalDecision) {
+        pendingToolApproval = nil
+        toolApprovalContinuation?.resume(returning: decision)
+        toolApprovalContinuation = nil
+    }
+
+    private func requestToolApproval(_ request: ToolApprovalRequest) async -> ToolApprovalDecision {
+        await withCheckedContinuation { continuation in
+            pendingToolApproval = request
+            toolApprovalContinuation = continuation
+        }
     }
 
     public func cancel() {
@@ -118,6 +134,7 @@ public final class ChatSessionModel: ObservableObject {
 
     public func clearChat(selectedWorkspaceId: String?, config: UserConfigSnapshot) {
         streamTask?.cancel()
+        toolApprovalSessionState.reset()
         messages = []
         bumpAssistantCanvasObservationImmediate()
         statusLine = nil
@@ -129,6 +146,7 @@ public final class ChatSessionModel: ObservableObject {
     /// Starts a fresh thread: archives the current session file (if it had messages), then saves an empty session (A2).
     public func newChatArchivingPrevious(selectedWorkspaceId: String?, config: UserConfigSnapshot) {
         streamTask?.cancel()
+        toolApprovalSessionState.reset()
         statusLine = nil
         infoLine = nil
         guard config.sessionPersistence else {
@@ -169,6 +187,71 @@ public final class ChatSessionModel: ObservableObject {
     ) -> Int {
         syncWorkspace(selectedWorkspaceId: selectedWorkspaceId, config: config)
         return messages.count
+    }
+
+    /// Edits a user message and re-sends the conversation from that point.
+    public func editMessage(id: UUID, newContent: String) {
+        guard let idx = messages.firstIndex(where: { $0.id == id && $0.role == .user }) else { return }
+        messages[idx].content = newContent
+        // Remove all assistant/tool messages after this user message
+        let count = messages.count
+        for _ in (idx + 1)..<count {
+            messages.remove(at: idx + 1)
+        }
+        bumpAssistantCanvasObservationImmediate()
+    }
+
+    /// Archives the full transcript and continues from ``messageId`` (inclusive) as a new thread.
+    public func branchFrom(messageId: UUID, selectedWorkspaceId: String?, config: UserConfigSnapshot) {
+        guard config.sessionPersistence else {
+            statusLine = "Turn on session_persistence to branch conversations."
+            return
+        }
+        guard let wid = selectedWorkspaceId else {
+            statusLine = "Select a workspace first."
+            return
+        }
+        guard let idx = messages.firstIndex(where: { $0.id == messageId }) else { return }
+        streamTask?.cancel()
+        let prefix = Array(messages.prefix(idx + 1))
+        do {
+            let archived = try SessionPersistence.branchFromPrefix(
+                prefix.map { $0.toPersistedTurn() },
+                workspaceId: wid
+            )
+            messages = prefix
+            bumpAssistantCanvasObservationImmediate()
+            statusLine = nil
+            if let archived {
+                infoLine = "Branched here. Previous chat archived to \(archived.lastPathComponent)."
+            } else {
+                infoLine = "Branched conversation from this message."
+            }
+        } catch {
+            statusLine = error.localizedDescription
+        }
+    }
+
+    /// Regenerates the assistant response starting from a given message index.
+    public func regenerate(fromIndex idx: Int, workspaceStore: WorkspaceStore?, configStore: ConfigStore?, guiChatPrefs: GuiChatPrefsStore?, selectedWorkspaceId: String?) {
+        guard idx < messages.count, messages[idx].role == .user else { return }
+        // Remove all assistant/tool messages after this user message
+        let count = messages.count
+        for _ in (idx + 1)..<count {
+            messages.remove(at: idx + 1)
+        }
+        bumpAssistantCanvasObservationImmediate()
+        // Re-send from this user message
+        let userMsg = messages[idx]
+        send(
+            text: userMsg.content,
+            workspaceStore: workspaceStore,
+            configStore: configStore,
+            guiChatPrefs: guiChatPrefs,
+            selectedWorkspaceId: selectedWorkspaceId,
+            guiLlmOverride: nil,
+            isRegeneration: true
+        )
     }
 
     /// Imports JSON or Markdown (export format) into the current workspace and saves (A6).
@@ -274,14 +357,16 @@ public final class ChatSessionModel: ObservableObject {
 
     public func send(
         text: String,
-        workspaceStore: WorkspaceStore,
-        configStore: ConfigStore,
-        guiChatPrefs: GuiChatPrefsStore,
+        workspaceStore: WorkspaceStore?,
+        configStore: ConfigStore?,
+        guiChatPrefs: GuiChatPrefsStore?,
         selectedWorkspaceId: String?,
-        guiLlmOverride: GuiChatPreferences.LLM? = nil
+        guiLlmOverride: GuiChatPreferences.LLM? = nil,
+        isRegeneration: Bool = false,
+        imagePaths: [String] = []
     ) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        guard !trimmed.isEmpty || !imagePaths.isEmpty else { return }
         streamTask?.cancel()
         streamTask = Task { [weak self] in
             guard let self else { return }
@@ -291,25 +376,43 @@ public final class ChatSessionModel: ObservableObject {
                 configStore: configStore,
                 guiChatPrefs: guiChatPrefs,
                 selectedWorkspaceId: selectedWorkspaceId,
-                guiLlmOverride: guiLlmOverride
+                guiLlmOverride: guiLlmOverride,
+                isRegeneration: isRegeneration,
+                imagePaths: imagePaths
             )
         }
     }
 
     private func performSend(
         text: String,
-        workspaceStore: WorkspaceStore,
-        configStore: ConfigStore,
-        guiChatPrefs: GuiChatPrefsStore,
+        workspaceStore: WorkspaceStore?,
+        configStore: ConfigStore?,
+        guiChatPrefs: GuiChatPrefsStore?,
         selectedWorkspaceId: String?,
-        guiLlmOverride: GuiChatPreferences.LLM? = nil
+        guiLlmOverride: GuiChatPreferences.LLM? = nil,
+        isRegeneration: Bool = false,
+        imagePaths: [String] = []
     ) async {
         statusLine = nil
         infoLine = nil
         isStreaming = true
+        if !isRegeneration {
+            statusLine = "Discovering MCP tools…"
+        }
+
+        guard let cs = configStore else {
+            statusLine = "Config store unavailable."
+            return
+        }
+        guard let wsStore = workspaceStore else {
+            statusLine = "Workspace store unavailable."
+            return
+        }
+
         defer {
             isStreaming = false
-            persistSession(workspaceId: selectedWorkspaceId ?? workspaceStore.index?.activeWorkspaceId, config: configStore.snapshot)
+            let wid = selectedWorkspaceId ?? wsStore.index?.activeWorkspaceId
+            persistSession(workspaceId: wid, config: cs.snapshot)
         }
 
         let secrets: UserConfigSecrets
@@ -320,10 +423,11 @@ public final class ChatSessionModel: ObservableObject {
             secrets = .empty
         }
 
-        let userSnap = configStore.snapshot
-        let routing = configStore.routingExtras
+        cs.reload()
+        let userSnap = cs.snapshot
+        let routing = cs.routingExtras
 
-        guard let idx = workspaceStore.index else {
+        guard let idx = wsStore.index else {
             statusLine = "No workspaces file found."
             return
         }
@@ -337,234 +441,131 @@ public final class ChatSessionModel: ObservableObject {
             return
         }
 
-        let maxMsgs = ws.config?.int(forKey: "max_session_messages") ?? userSnap.maxSessionMessages
-
-        var disc = guiChatPrefs.lastDiscovery?.mergingPythonInternalTools()
-        if disc == nil {
-            if let d = try? await MCPToolsDiscovery.discover(mcpServersFile: userSnap.mcpServersFile) {
-                disc = d.mergingPythonInternalTools()
-                guiChatPrefs.applyDiscovery(d)
-            }
-        }
-
-        let allowPairs = ws.config?.mcpToolAllowlistPairs(forKey: "mcp_tool_allowlist") ?? []
-        let filtered = (disc ?? MCPToolsDiscoveryResult(servers: [:], errorMessage: nil))
-            .mergingPythonInternalTools()
-            .filteredByWorkspaceAllowlist(allowPairs)
-
-        let mcpSuffix = MCPSystemPromptAugmentor.mcpSuffix(discovery: filtered) { srv, tool in
-            guiChatPrefs.isToolOn(server: srv, tool: tool)
-        }
-        let skillSuffix = SkillPromptAugmentor.skillsSuffix(
-            enabledSkillIDs: ClawHubSkillResolver.resolvedSkillIDs(
-                user: userSnap,
-                workspace: ws
+        let outboundText: String
+        do {
+            outboundText = try PrivacyFilter.applyForSend(
+                text,
+                settings: PrivacyFilterSettings(
+                    enabled: userSnap.privacyFilterEnabled,
+                    redactBeforeCloudSend: userSnap.privacyFilterRedactBeforeCloudSend,
+                    failClosed: userSnap.privacyFilterFailClosed
+                ),
+                logContext: "chat_composer"
             )
-        )
-        let canvasSuffix = CanvasPromptAugmentor.suffix()
-        let combinedPromptSuffix = [mcpSuffix, skillSuffix, canvasSuffix]
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-            .joined(separator: "\n\n")
-        let systemPromptSuffix: String? = combinedPromptSuffix.isEmpty ? nil : combinedPromptSuffix
+        } catch {
+            statusLine = Self.formatError(error)
+            GrizzyClawLog.error("chat privacy block: \(error.localizedDescription)")
+            return
+        }
 
-        messages.append(ChatMessage(role: .user, content: text))
-
-        var toolRound = 0
-        let maxToolRounds = 5
-
-        while toolRound < maxToolRounds {
-            toolRound += 1
-
-            let resolved: ResolvedLLMStreamRequest
-            do {
-                resolved = try ChatParameterResolver.resolve(
+        if !isRegeneration {
+            var effectiveImagePaths = imagePaths
+            if !imagePaths.isEmpty {
+                let resolved = try? ChatParameterResolver.resolve(
                     user: userSnap,
                     routing: routing,
                     secrets: secrets,
                     workspace: ws,
-                    guiLlmOverride: guiLlmOverride,
-                    systemPromptSuffix: systemPromptSuffix
+                    guiLlmOverride: guiLlmOverride
                 )
-            } catch {
-                statusLine = Self.formatError(error)
-                return
-            }
-
-            switch resolved {
-            case .openAICompatible:
-                GrizzyClawLog.debug("chat send: OpenAI-compatible stream")
-            case .anthropic:
-                GrizzyClawLog.debug("chat send: Anthropic stream")
-            case .lmStudioV1:
-                GrizzyClawLog.debug("chat send: LM Studio v1 stream")
-            case .mlx:
-                GrizzyClawLog.debug("chat send: MLX local stream")
-            }
-
-            let trimmedSession = SessionTrim.trim(messages, maxMessages: maxMsgs)
-            messages.append(ChatMessage(role: .assistant, content: ""))
-            bumpAssistantCanvasObservationImmediate()
-            guard let assistantIndex = messages.indices.last else { return }
-
-            let stream = Self.stream(for: resolved, conversation: trimmedSession)
-
-            do {
-                for try await piece in stream {
-                    if Task.isCancelled { break }
-                    var copy = messages
-                    copy[assistantIndex].content += piece
-                    messages = copy
-                    scheduleCoalescedAssistantCanvasObservation()
+                if let resolved {
+                    let (providerId, modelId) = Self.providerModel(from: resolved)
+                    if !VisionModelSupport.supportsVision(providerId: providerId, modelId: modelId) {
+                        effectiveImagePaths = []
+                        infoLine = VisionModelSupport.unsupportedVisionMessage(
+                            providerId: providerId,
+                            modelId: modelId
+                        )
+                    }
                 }
-                if Task.isCancelled {
-                    infoLine = "Cancelled."
-                    statusLine = nil
-                    return
+            }
+            let attachments = effectiveImagePaths.map { ChatImageAttachment(filePath: $0) }
+            let userText = outboundText.isEmpty ? "Describe this image." : outboundText
+            messages.append(ChatMessage(role: .user, content: userText, imageAttachments: attachments))
+        }
+
+        // Evaluate dynamic routing rules (only when no explicit GUI override is active)
+        let effectiveLlmOverride: GuiChatPreferences.LLM? = {
+            if guiLlmOverride?.provider?.isEmpty == false || guiLlmOverride?.model?.isEmpty == false {
+                return guiLlmOverride
+            }
+            let rules = ModelRoutingRulesStore.load()
+            guard !rules.isEmpty else { return guiLlmOverride }
+            let tokenEstimate = messages.reduce(0) { $0 + $1.content.utf8.count } / 4
+            if let route = ModelRoutingEngine.evaluate(
+                rules: rules,
+                prompt: outboundText,
+                workspaceId: wid,
+                conversationTokenEstimate: tokenEstimate
+            ) {
+                infoLine = "Routed via \"\(route.ruleName)\" → \(route.provider)/\(route.model)"
+                return GuiChatPreferences.LLM(provider: route.provider, model: route.model)
+            }
+            return guiLlmOverride
+        }()
+
+        var transcript = messages
+        do {
+            if let resolved = try? ChatParameterResolver.resolve(
+                user: userSnap,
+                routing: routing,
+                secrets: secrets,
+                workspace: ws,
+                guiLlmOverride: effectiveLlmOverride
+            ), case .mlx = resolved {
+                statusLine = "Loading MLX model (first run may take several minutes)…"
+            } else {
+                statusLine = nil
+            }
+            try await AgentTurnExecutor.runTurnOnMessages(
+                messages: &transcript,
+                sessionId: wid,
+                userSnap: userSnap,
+                routing: routing,
+                secrets: secrets,
+                workspace: ws,
+                guiLlmOverride: effectiveLlmOverride,
+                options: AgentTurnOptions(
+                    maxToolRounds: 12,
+                    toolGating: guiChatPrefs,
+                    approvalSessionState: toolApprovalSessionState,
+                    toolApprovalHandler: { [weak self] request in
+                        await self?.requestToolApproval(request) ?? .deny(reason: "Chat session ended.")
+                    },
+                    onProviderStatus: { @Sendable [weak self] text in
+                        Task { @MainActor in
+                            self?.statusLine = text
+                        }
+                    }
+                ),
+                onAssistantToken: { [weak self] _ in
+                    self?.scheduleCoalescedAssistantCanvasObservation()
+                },
+                onAssistantMessageUpdated: { [weak self] in
+                    self?.bumpAssistantCanvasObservationImmediate()
+                },
+                onMessagesUpdate: { [weak self] updated in
+                    self?.messages = updated
                 }
-            } catch is CancellationError {
+            )
+            if Task.isCancelled {
+                infoLine = "Cancelled."
+                statusLine = nil
+            } else {
+                statusLine = nil
+            }
+        } catch is CancellationError {
+            infoLine = "Cancelled."
+            statusLine = nil
+        } catch {
+            if Task.isCancelled || Self.isCancellationLikeError(error) {
                 infoLine = "Cancelled."
                 statusLine = nil
                 return
-            } catch {
-                if Task.isCancelled || Self.isCancellationLikeError(error) {
-                    infoLine = "Cancelled."
-                    statusLine = nil
-                    return
-                }
-                statusLine = Self.formatError(error)
-                GrizzyClawLog.error("chat stream error: \(error.localizedDescription)")
-                return
             }
-
-            let rawAssistant = messages[assistantIndex].content
-            let jsonBodies = ToolCallCommandParsing.findToolCallJsonObjects(in: rawAssistant)
-            if jsonBodies.isEmpty {
-                messages[assistantIndex].content = CanvasExtraction.stripMLXChannelFormat(
-                    ToolCallCommandParsing.stripToolCallBlocks(rawAssistant)
-                )
-                bumpAssistantCanvasObservationImmediate()
-                break
-            }
-
-            messages[assistantIndex].content = CanvasExtraction.stripMLXChannelFormat(
-                ToolCallCommandParsing.stripToolCallBlocks(rawAssistant)
-            )
-            bumpAssistantCanvasObservationImmediate()
-
-            var parts: [String] = []
-            for body in jsonBodies {
-                guard let data = body.data(using: .utf8),
-                      let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-                else { continue }
-                let mcpName = ToolCallCommandParsing.normalizeMcpIdentifier(
-                    ((obj["mcp"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-                )
-                var toolName = ToolCallCommandParsing.normalizeMcpIdentifier(
-                    ((obj["tool"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-                )
-                if toolName.isEmpty, !mcpName.isEmpty {
-                    let merged = guiChatPrefs.lastDiscovery?.mergingPythonInternalTools()
-                    let toolList = merged?.servers[mcpName] ?? []
-                    if toolList.count == 1 {
-                        toolName = toolList[0].name
-                    }
-                }
-                var args = obj["arguments"] as? [String: Any] ?? [:]
-                if args.isEmpty, toolName.lowercased().contains("search") {
-                    if let q = Self.heuristicSearchQueryFromSession(messages) {
-                        args = ["query": q]
-                    }
-                }
-                if mcpName.isEmpty || toolName.isEmpty { continue }
-
-                let (canonMcp, canonTool) = guiChatPrefs.resolvedMcpToolPair(modelMcp: mcpName, modelTool: toolName)
-                let merged = guiChatPrefs.lastDiscovery?.mergingPythonInternalTools()
-
-                if !ToolCallValidation.isKnownTool(server: canonMcp, tool: canonTool, discovery: merged) {
-                    parts.append(
-                        "[Tool result \(canonMcp).\(canonTool)]\n"
-                            + ToolCallValidation.invalidToolMessage(
-                                requestedServer: canonMcp,
-                                requestedTool: canonTool,
-                                discovery: merged
-                            )
-                    )
-                    continue
-                }
-
-                if !guiChatPrefs.isToolOn(server: mcpName, tool: toolName) {
-                    parts.append(
-                        "[Tool result \(canonMcp).\(canonTool)]\n**⏸ Tool disabled in the Tools menu for this chat session.**"
-                    )
-                    continue
-                }
-
-                if canonMcp == "grizzyclaw" {
-                    let r = GrizzyClawInternalToolStubs.result(
-                        tool: canonTool,
-                        arguments: args,
-                        workspaceId: wid,
-                        config: userSnap
-                    )
-                    parts.append("[Tool result \(canonMcp).\(canonTool)]\n\(r)")
-                    continue
-                }
-
-                let bundledServer: String
-                let bundledTool: String
-                if canonMcp == GrizzyClawAirFirstPartyToolCatalog.airServerName,
-                    let delegated = GrizzyClawAirFirstPartyToolCatalog.osaurusDelegation(
-                        server: canonMcp,
-                        tool: canonTool
-                    )
-                {
-                    bundledServer = delegated.0
-                    bundledTool = delegated.1
-                } else {
-                    bundledServer = canonMcp
-                    bundledTool = canonTool
-                }
-
-                if let bundled = await OsaurusBundledPluginToolHandlers.bundledResultIfApplicableFromMainActor(
-                    server: bundledServer,
-                    tool: bundledTool,
-                    arguments: args
-                ) {
-                    parts.append("[Tool result \(canonMcp).\(canonTool)]\n\(bundled)")
-                    continue
-                }
-
-                do {
-                    let r = try await MCPToolCaller.call(
-                        mcpServersFile: userSnap.mcpServersFile,
-                        mcpServer: canonMcp,
-                        tool: canonTool,
-                        arguments: args
-                    )
-                    parts.append("[Tool result \(canonMcp).\(canonTool)]\n\(r)")
-                } catch {
-                    parts.append("[Tool error]\n\(error.localizedDescription)")
-                }
-            }
-
-            if parts.isEmpty {
-                break
-            }
-
-            var toolUserMsg = parts.joined(separator: "\n\n")
-            toolUserMsg += McpToolTranscriptFormatting.llmFollowUpInstructionSuffix
-            messages.append(ChatMessage(role: .tool, content: toolUserMsg))
-            bumpAssistantCanvasObservationImmediate()
+            statusLine = Self.formatError(error)
+            GrizzyClawLog.error("chat stream error: \(error.localizedDescription)")
         }
-    }
-
-    /// Small local models often emit `search` with `{}`; map the user’s actual question into a `query` argument when empty.
-    private static func heuristicSearchQueryFromSession(_ messages: [ChatMessage]) -> String? {
-        let users = messages.filter { $0.role == .user }
-        let pick = users.reversed().first(where: { !$0.content.hasPrefix("[Tool output]") }) ?? users.last
-        let t = pick?.content.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return t.isEmpty ? nil : t
     }
 
     private static func isCancellationLikeError(_ error: Error) -> Bool {
@@ -576,31 +577,50 @@ public final class ChatSessionModel: ObservableObject {
 
     private func persistSession(workspaceId: String?, config: UserConfigSnapshot) {
         guard config.sessionPersistence, let wid = workspaceId else { return }
-        let turns = messages.map { PersistedChatTurn(role: $0.role.rawValue, content: $0.content) }
+        let turns = messages.map { $0.toPersistedTurn() }
         try? SessionPersistence.saveTurns(turns, workspaceId: wid)
         SessionPersistence.recordSessionFileModificationDate(workspaceId: wid)
     }
 
     private static func mapTurns(_ turns: [PersistedChatTurn]) -> [ChatMessage] {
-        turns.compactMap { t in
-            let role = ChatMessage.Role(rawValue: t.role) ?? .user
-            return ChatMessage(role: role, content: t.content)
-        }
+        turns.map { ChatMessage(persistedTurn: $0) }
     }
 
     private static func stream(
         for resolved: ResolvedLLMStreamRequest,
-        conversation: [ChatMessage]
+        conversation: [ChatMessage],
+        usageInfoContainer: LLMStreamSessionBox.UsageInfoContainer
     ) -> AsyncThrowingStream<String, Error> {
         switch resolved {
         case .openAICompatible(let p):
-            return OpenAICompatibleStreamClient.stream(parameters: p, conversation: conversation)
+            return OpenAICompatibleStreamClient.stream(parameters: p, conversation: conversation, usageInfoContainer: usageInfoContainer)
         case .anthropic(let p):
-            return AnthropicStreamClient.stream(parameters: p, conversation: conversation)
+            return AnthropicStreamClient.stream(parameters: p, conversation: conversation, usageInfoContainer: usageInfoContainer)
         case .lmStudioV1(let p):
-            return LMStudioV1StreamClient.stream(parameters: p, conversation: conversation)
+            return LMStudioV1StreamClient.stream(parameters: p, conversation: conversation, usageInfoContainer: usageInfoContainer)
+        case .bedrockConverse(let p):
+            return BedrockConverseStreamClient.stream(
+                parameters: p,
+                conversation: conversation,
+                usageInfoContainer: usageInfoContainer
+            )
         case .mlx(let p):
             return MLXStreamClient.stream(parameters: p, conversation: conversation)
+        }
+    }
+
+    private static func providerModel(from resolved: ResolvedLLMStreamRequest) -> (String, String) {
+        switch resolved {
+        case .openAICompatible(let p):
+            return (p.providerId, p.model)
+        case .anthropic(let p):
+            return (p.providerId, p.model)
+        case .lmStudioV1(let p):
+            return (p.providerId, p.model)
+        case .bedrockConverse(let p):
+            return (p.providerId, p.modelId)
+        case .mlx(let p):
+            return ("mlx", p.modelId)
         }
     }
 
@@ -649,8 +669,9 @@ public final class ChatSessionModel: ObservableObject {
         let trimmed = SessionTrim.trim(convo, maxMessages: maxMsgs)
         let t0 = CFAbsoluteTimeGetCurrent()
         var out = ""
+        let _usageContainer = LLMStreamSessionBox.UsageInfoContainer()
         do {
-            for try await piece in Self.stream(for: resolved, conversation: trimmed) {
+            for try await piece in Self.stream(for: resolved, conversation: trimmed, usageInfoContainer: _usageContainer) {
                 out += piece
             }
         } catch {
@@ -678,5 +699,168 @@ public final class ChatSessionModel: ObservableObject {
                 GrizzyClawLog.error("export failed: \(err.localizedDescription)")
             }
         }
+    }
+
+    // MARK: - Multi-agent swarm
+
+    @Published public private(set) var activeAgents: [ActiveAgent] = []
+    private var agentTasks: [String: Task<Void, Never>] = [:]
+    public var guiChatPrefs: GuiChatPrefsStore? { nil }
+
+    public func stopStreaming() {
+        streamTask?.cancel()
+        isStreaming = false
+    }
+
+    public func addAgent(workspaceId: String, config: UserConfigSnapshot, workspaceStore: WorkspaceStore? = nil) {
+        let ws = workspaceStore?.index?.workspaces.first(where: { $0.id == workspaceId })
+        let name = ws?.name ?? workspaceId
+        let model = ws?.config?.string(forKey: "llm_model") ?? config.defaultLlmProvider
+        let avatar = ws?.avatarPath
+        var agent = ActiveAgent(id: UUID().uuidString, workspaceId: workspaceId, status: .idle)
+        agent.name = name
+        agent.model = model
+        agent.avatarPath = avatar
+        activeAgents.append(agent)
+    }
+
+    public func removeAgent(agentId: String) {
+        agentTasks[agentId]?.cancel()
+        agentTasks.removeValue(forKey: agentId)
+        activeAgents.removeAll { $0.id == agentId }
+    }
+
+    public func stopAgent(agentId: String) {
+        agentTasks[agentId]?.cancel()
+        agentTasks.removeValue(forKey: agentId)
+        if let idx = activeAgents.firstIndex(where: { $0.id == agentId }) {
+            activeAgents[idx].status = .idle
+        }
+    }
+
+    public func sendToAgent(agentId: String, text: String, workspaceStore: WorkspaceStore, configStore: ConfigStore, guiChatPrefs: GuiChatPrefsStore?, selectedWorkspaceId: String?) {
+        // Find the agent
+        guard let agentIndex = activeAgents.firstIndex(where: { $0.id == agentId }) else { return }
+        var agent = activeAgents[agentIndex]
+        
+        // Get workspace and config
+        let wid = agent.workspaceId
+        guard let ws = workspaceStore.index?.workspaces.first(where: { $0.id == wid }) else {
+            agent.status = .error("Workspace not found")
+            activeAgents[agentIndex] = agent
+            return
+        }
+        
+        // Load secrets
+        let secrets: UserConfigSecrets
+        do {
+            secrets = try UserConfigLoader.loadSecretsWithKeychain()
+        } catch {
+            GrizzyClawLog.error("secrets load failed (sendToAgent): \(error.localizedDescription)")
+            secrets = .empty
+        }
+        
+        let cs = configStore
+        cs.reload()
+        let userSnap = cs.snapshot
+        let routing = cs.routingExtras
+        
+        // Apply privacy filter
+        let outboundText: String
+        do {
+            outboundText = try PrivacyFilter.applyForSend(
+                text,
+                settings: PrivacyFilterSettings(
+                    enabled: userSnap.privacyFilterEnabled,
+                    redactBeforeCloudSend: userSnap.privacyFilterRedactBeforeCloudSend,
+                    failClosed: userSnap.privacyFilterFailClosed
+                ),
+                logContext: "multi_agent_chat"
+            )
+        } catch {
+            agent.status = .error(Self.formatError(error))
+            activeAgents[agentIndex] = agent
+            return
+        }
+        
+        // Add user message to agent's history
+        agent.messages.append(ChatMessage(role: .user, content: outboundText))
+        agent.status = .running
+        activeAgents[agentIndex] = agent
+        
+        // Run the turn
+        let task = Task {
+            var transcript = agent.messages
+            do {
+                try await AgentTurnExecutor.runTurnOnMessages(
+                    messages: &transcript,
+                    sessionId: wid,
+                    userSnap: userSnap,
+                    routing: routing,
+                    secrets: secrets,
+                    workspace: ws,
+                    guiLlmOverride: guiChatPrefs?.resolverLlmOverride(),
+                    options: AgentTurnOptions(
+                        maxToolRounds: 12,
+                        toolGating: guiChatPrefs,
+                        approvalSessionState: nil,
+                        toolApprovalHandler: { _ in .approve },
+                        onProviderStatus: { @Sendable text in
+                            Task { @MainActor in
+                                if let idx = self.activeAgents.firstIndex(where: { $0.id == agentId }) {
+                                    self.activeAgents[idx].status = .running
+                                }
+                            }
+                        }
+                    ),
+                    onAssistantToken: { _ in },
+                    onAssistantMessageUpdated: { },
+                    onMessagesUpdate: { @MainActor updated in
+                        if let idx = self.activeAgents.firstIndex(where: { $0.id == agentId }) {
+                            self.activeAgents[idx].messages = updated
+                        }
+                    }
+                )
+                
+                // Update agent status to finished
+                await MainActor.run {
+                    if let idx = self.activeAgents.firstIndex(where: { $0.id == agentId }) {
+                        self.activeAgents[idx].status = .finished
+                    }
+                }
+            } catch is CancellationError {
+                await MainActor.run {
+                    if let idx = self.activeAgents.firstIndex(where: { $0.id == agentId }) {
+                        self.activeAgents[idx].status = .idle
+                    }
+                }
+            } catch {
+                await MainActor.run {
+                    if let idx = self.activeAgents.firstIndex(where: { $0.id == agentId }) {
+                        self.activeAgents[idx].status = .error(Self.formatError(error))
+                    }
+                }
+            }
+        }
+        agentTasks[agentId] = task
+    }
+}
+
+/// Represents a single agent in a multi-agent swarm session.
+public struct ActiveAgent: Identifiable, Sendable {
+    public let id: String
+    public let workspaceId: String
+    public var name: String = "Agent"
+    public var model: String = ""
+    public var status: AgentStatus
+    public var messages: [ChatMessage] = []
+    public var isStreaming: Bool { status == .running }
+    public var avatarPath: String?
+
+    public enum AgentStatus: Sendable, Equatable {
+        case idle
+        case running
+        case finished
+        case error(String)
     }
 }

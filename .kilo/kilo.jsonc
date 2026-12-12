@@ -1,0 +1,65 @@
+{
+  "$schema": "https://app.kilo.ai/config.json",
+  "model": "custom/qwen3-coder-next-mlx@5bit",
+  "provider": {
+    "custom": {
+      "baseURL": "http://192.168.1.176:1234/v1",
+      "apiKey": "lm-studio"
+    }
+  },
+  "permission": {
+    "bash": "allow"
+  },
+  "auto_collapse_reasoning": true,
+  "terminal_command_display": "collapsed",
+  "disabled_providers": [],
+  "mcp": {
+    "ddg-search": {
+      "type": "local",
+      "command": "uvx",
+      "args": ["duckduckgo-mcp-server"],
+      "enabled": true
+    },
+    "firecrawl-mcp": {
+      "type": "local",
+      "command": "npx",
+      "args": ["-y", "firecrawl-mcp"],
+      "env": {
+        "FIRECRAWL_RETRY_MAX_ATTEMPTS": "5",
+        "FIRECRAWL_RETRY_INITIAL_DELAY": "2000",
+        "FIRECRAWL_RETRY_MAX_DELAY": "30000",
+        "FIRECRAWL_RETRY_BACKOFF_FACTOR": "3",
+        "FIRECRAWL_CREDIT_WARNING_THRESHOLD": "300",
+        "FIRECRAWL_CREDIT_CRITICAL_THRESHOLD": "100"
+      },
+      "enabled": true
+    },
+    "fast-filesystem": {
+      "type": "local",
+      "command": "npx",
+      "args": ["-y", "fast-filesystem-mcp", "/Users/ewg", "/Users/ewg/Documents", "/Volumes/Storage", "/Volumes/AppsX", "/"],
+      "enabled": true
+    },
+    "context7": {
+      "type": "local",
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"],
+      "enabled": true
+    },
+    "hf-mcp-server": {
+      "type": "remote",
+      "url": "https://huggingface.co/mcp",
+      "headers": {
+        "Authorization": "Bearer ${HF_TOKEN}"
+      },
+      "enabled": true
+    },
+    "superpowers-mcp": {
+      "type": "local",
+      "command": "node",
+      "args": ["/Volumes/AppsX/MCP-Servers-4/superpower-mcp/superpowers-mcp.js"],
+      "enabled": true
+    }
+  },
+  "snapshot": false
+}

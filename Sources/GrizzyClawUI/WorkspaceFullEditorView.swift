@@ -79,6 +79,7 @@ struct WorkspaceFullEditorView: View {
     @State private var llmModel: String
     @State private var ollamaUrl: String
     @State private var lmstudioUrl: String
+    @State private var lmstudioV1Url: String
     @State private var omlxUrl: String
     @State private var vmlxUrl: String
     @State private var temperatureText: String
@@ -98,6 +99,8 @@ struct WorkspaceFullEditorView: View {
     @State private var swarmConsensus: Bool
 
     @State private var subagentsEnabled: Bool
+    @State private var builtinFilesystemEnabled: Bool
+    @State private var builtinShellEnabled: Bool
     @State private var subagentsMaxDepth: Int
     @State private var subagentsMaxChildren: Int
     /// Display string for default sub-agent run timeout (`"No timeout"` or seconds — matches Python `QSpinBox` special value).
@@ -188,9 +191,33 @@ struct WorkspaceFullEditorView: View {
         _llmProvider = State(initialValue: cfg?.string(forKey: "llm_provider") ?? defaultProvider)
         _llmModel = State(initialValue: cfg?.string(forKey: "llm_model") ?? defaultModel)
         _ollamaUrl = State(initialValue: cfg?.string(forKey: "ollama_url") ?? defaultOllamaUrl)
-        _lmstudioUrl = State(initialValue: cfg?.string(forKey: "lmstudio_url") ?? "http://localhost:1234/v1")
-        _omlxUrl = State(initialValue: cfg?.string(forKey: "omlx_url") ?? "http://localhost:8000/v1")
-        _vmlxUrl = State(initialValue: cfg?.string(forKey: "vmlx_url") ?? "http://localhost:8000/v1")
+        let userSnap = configStore.snapshot
+        _lmstudioUrl = State(
+            initialValue: OpenAICompatBaseURLResolution.resolveLmStudioOpenAICompat(
+                workspace: cfg?.string(forKey: "lmstudio_url"),
+                global: userSnap.lmstudioUrl,
+                defaultBase: OpenAICompatBaseURLResolution.effectiveLmStudioOpenAICompatDefault(userSnap.lmstudioUrlDefault)
+            )
+        )
+        _lmstudioV1Url = State(
+            initialValue: OpenAICompatBaseURLResolution.resolveLmStudioV1Base(
+                workspace: cfg?.string(forKey: "lmstudio_v1_url"),
+                global: userSnap.lmstudioV1Url,
+                globalOpenAICompat: userSnap.lmstudioUrl
+            )
+        )
+        _omlxUrl = State(
+            initialValue: OpenAICompatBaseURLResolution.resolve(
+                workspace: cfg?.string(forKey: "omlx_url"),
+                global: userSnap.omlxUrl
+            )
+        )
+        _vmlxUrl = State(
+            initialValue: OpenAICompatBaseURLResolution.resolve(
+                workspace: cfg?.string(forKey: "vmlx_url"),
+                global: userSnap.vmlxUrl
+            )
+        )
         if let t = cfg?.double(forKey: "temperature") {
             _temperatureText = State(initialValue: String(t))
         } else {
@@ -222,6 +249,8 @@ struct WorkspaceFullEditorView: View {
         _swarmConsensus = State(initialValue: cfg?.bool(forKey: "swarm_consensus") ?? false)
 
         _subagentsEnabled = State(initialValue: cfg?.bool(forKey: "subagents_enabled") ?? false)
+        _builtinFilesystemEnabled = State(initialValue: BuiltinSystemTools.flags(from: cfg).filesystem)
+        _builtinShellEnabled = State(initialValue: BuiltinSystemTools.flags(from: cfg).shell)
         _subagentsMaxDepth = State(initialValue: {
             let v = cfg?.int(forKey: "subagents_max_depth") ?? 2
             return max(1, min(5, v))
@@ -346,7 +375,7 @@ struct WorkspaceFullEditorView: View {
                 marketplaceEntries = (try? SkillMarketplaceLoader.load(skillMarketplacePathFromConfig: "")) ?? []
             }
         }
-        .onChange(of: workspace.id) { _ in
+        .onChange(of: workspace.id) { _, _ in
             benchmarkResult = ""
         }
     }
@@ -668,14 +697,21 @@ struct WorkspaceFullEditorView: View {
         "ollama", "lmstudio", "lmstudio_v1", "mlx", "omlx", "vmlx", "openai", "anthropic", "openrouter", "cursor", "opencode_zen",
     ]
 
-    /// Includes current `llm_provider` if it is a custom id not in the default list (Python combo is editable).
+    /// Includes current `llm_provider` if it is a custom id not in the default list, plus the global custom provider from Preferences.
     private var llmProviderPickerOptions: [String] {
         var o = Self.llmProviderOptions
+        let snap = configStore.snapshot
+        if snap.hasCustomProviderConfigured {
+            let customId = snap.effectiveCustomProviderId
+            if !o.contains(where: { $0.caseInsensitiveCompare(customId) == .orderedSame }) {
+                o.append(customId)
+            }
+        }
         let cur = llmProvider.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !cur.isEmpty, !o.contains(cur) {
+        if !cur.isEmpty, !o.contains(where: { $0.caseInsensitiveCompare(cur) == .orderedSame }) {
             o.insert(cur, at: 0)
         }
-        return o
+        return o.filter { snap.isLlmProviderEnabled($0) || $0.caseInsensitiveCompare(cur) == .orderedSame }
     }
 
     private func normalizedProviderKey(_ provider: String) -> String {
@@ -788,7 +824,8 @@ struct WorkspaceFullEditorView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 TextField("Ollama URL", text: $ollamaUrl)
-                TextField("LM Studio URL", text: $lmstudioUrl)
+                TextField("LM Studio URL (OpenAI /v1 base)", text: $lmstudioUrl)
+                TextField("LM Studio v1 base URL", text: $lmstudioV1Url)
                 TextField("oMLX URL (OpenAI /v1 base)", text: $omlxUrl)
                 TextField("vMLX URL (OpenAI /v1 base)", text: $vmlxUrl)
             }
@@ -819,6 +856,43 @@ struct WorkspaceFullEditorView: View {
                 Task { await refreshWorkspaceModelList() }
             }
         }
+        .onChange(of: lmstudioUrl) { _, _ in
+            llmModelsMessage = nil
+            if normalizedProviderKey(llmProvider) == "lmstudio" {
+                Task { await refreshWorkspaceModelList() }
+            }
+        }
+        .onChange(of: lmstudioV1Url) { _, _ in
+            llmModelsMessage = nil
+            if normalizedProviderKey(llmProvider) == "lmstudio_v1" {
+                Task { await refreshWorkspaceModelList() }
+            }
+        }
+        .onChange(of: configStore.snapshot.lmstudioUrl) { _, _ in
+            syncResolvedLmStudioURLsFromGlobal()
+            Task { await refreshWorkspaceModelList() }
+        }
+        .onChange(of: configStore.snapshot.lmstudioV1Url) { _, _ in
+            syncResolvedLmStudioURLsFromGlobal()
+            Task { await refreshWorkspaceModelList() }
+        }
+    }
+
+    /// Re-apply global LAN overrides when Preferences saves (workspace templates still store localhost).
+    private func syncResolvedLmStudioURLsFromGlobal() {
+        let cfg = workspaceStore.index?.workspaces.first(where: { $0.id == workspace.id })?.config ?? workspace.config
+        let user = configStore.snapshot
+        lmstudioUrl = OpenAICompatBaseURLResolution.resolveLmStudioOpenAICompat(
+            workspace: cfg?.string(forKey: "lmstudio_url"),
+            global: user.lmstudioUrl,
+            defaultBase: OpenAICompatBaseURLResolution.effectiveLmStudioOpenAICompatDefault(user.lmstudioUrlDefault)
+        )
+        lmstudioV1Url = OpenAICompatBaseURLResolution.resolveLmStudioV1Base(
+            workspace: cfg?.string(forKey: "lmstudio_v1_url"),
+            global: user.lmstudioV1Url,
+            globalOpenAICompat: user.lmstudioUrl
+        )
+        llmModelsMessage = nil
     }
 
     private var promptForm: some View {
@@ -953,6 +1027,13 @@ struct WorkspaceFullEditorView: View {
                 .help(
                     "After delegations, call the leader again to combine specialist responses into a single recommendation."
                 )
+            }
+
+            Section("Built-in system tools") {
+                Toggle("Filesystem tools (read, write, edit, search, move, list)", isOn: $builtinFilesystemEnabled)
+                    .help("Lets this agent use the built-in file tools, limited to Allowed Directories. Writes, edits, moves and deletes ask for approval.")
+                Toggle("Shell tool (shell_exec)", isOn: $builtinShellEnabled)
+                    .help("Lets this agent run shell commands inside Allowed Directories. Every command asks for approval except single read-only ones. Off by default.")
             }
 
             Section("Sub-agents") {
@@ -1105,6 +1186,11 @@ struct WorkspaceFullEditorView: View {
             overlay["lmstudio_url"] = .string(trimmedLmUrl)
         }
 
+        let trimmedLmV1Url = lmstudioV1Url.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmedLmV1Url.isEmpty {
+            overlay["lmstudio_v1_url"] = .string(trimmedLmV1Url)
+        }
+
         let trimmedOmlx = omlxUrl.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmedOmlx.isEmpty {
             overlay["omlx_url"] = .string(trimmedOmlx)
@@ -1161,12 +1247,39 @@ struct WorkspaceFullEditorView: View {
 
         let providerKey = normalizedProviderKey(llmProvider)
         let count = normalized[providerKey]?.count ?? 0
+        let probedURL: String = {
+            switch providerKey {
+            case "lmstudio":
+                return user.lmstudioUrl
+            case "lmstudio_v1":
+                return OpenAICompatBaseURLResolution.resolveLmStudioV1Base(
+                    workspace: nil,
+                    global: user.lmstudioV1Url,
+                    globalOpenAICompat: user.lmstudioUrl
+                )
+            case "omlx":
+                return user.omlxUrl
+            case "vmlx":
+                return user.vmlxUrl
+            case "ollama":
+                return user.ollamaUrl
+            case "custom":
+                return user.customProviderUrl
+            default:
+                if ChatParameterResolver.isCustomProviderId(providerKey, user: user) {
+                    return user.customProviderUrl
+                }
+                return ""
+            }
+        }()
         if count > 0 {
-            llmModelsMessage = "Loaded \(count) model suggestion\(count == 1 ? "" : "s") for \(providerKey)."
+            let hostNote = probedURL.isEmpty ? "" : " from \(probedURL)"
+            llmModelsMessage = "Loaded \(count) model suggestion\(count == 1 ? "" : "s") for \(providerKey)\(hostNote)."
             llmModelsMessageIsError = false
         } else {
+            let hostNote = probedURL.isEmpty ? "" : " (\(probedURL))"
             llmModelsMessage =
-                "No provider-backed suggestions were returned for \(providerKey); manual model entry still works."
+                "No provider-backed suggestions for \(providerKey)\(hostNote); manual model entry still works."
             llmModelsMessageIsError = false
         }
     }
@@ -1293,6 +1406,7 @@ struct WorkspaceFullEditorView: View {
         patch["llm_model"] = .string(llmModel)
         patch["ollama_url"] = .string(ollamaUrl)
         patch["lmstudio_url"] = .string(lmstudioUrl)
+        patch["lmstudio_v1_url"] = .string(lmstudioV1Url)
         patch["omlx_url"] = .string(omlxUrl)
         patch["vmlx_url"] = .string(vmlxUrl)
         if let t = tempParsed {
@@ -1335,6 +1449,8 @@ struct WorkspaceFullEditorView: View {
         patch["swarm_consensus"] = .bool(swarmConsensus)
 
         patch["subagents_enabled"] = .bool(subagentsEnabled)
+        patch[BuiltinSystemTools.filesystemKey] = .bool(builtinFilesystemEnabled)
+        patch[BuiltinSystemTools.shellKey] = .bool(builtinShellEnabled)
         patch["subagents_max_depth"] = .int(subagentsMaxDepth)
         patch["subagents_max_children"] = .int(subagentsMaxChildren)
         patch["subagents_run_timeout_seconds"] = .int(Self.parseSubagentRunTimeoutSeconds(subagentsRunTimeoutField))

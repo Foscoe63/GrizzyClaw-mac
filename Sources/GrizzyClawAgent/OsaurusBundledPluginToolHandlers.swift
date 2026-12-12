@@ -10,7 +10,9 @@ public enum OsaurusBundledPluginToolHandlers {
         tool: String,
         arguments: [String: Any]
     ) async -> String? {
-        guard OsaurusBundledPluginToolRegistry.isBundledPluginServer(server) else { return nil }
+        guard OsaurusBundledPluginToolRegistry.isBundledPluginServer(server) else {
+            return sandboxedPluginResultIfPresent(server: server, tool: tool, arguments: arguments)
+        }
         return await resultAsync(server: server, tool: tool, arguments: arguments)
     }
 
@@ -156,5 +158,53 @@ public enum OsaurusBundledPluginToolHandlers {
                 retryable: false
             )
         }
+    }
+
+    /// Runs a user-installed CLI or `.dylib` (via plugin-host) under `~/.grizzyclaw/plugins/`.
+    public static func sandboxedPluginResultIfPresent(
+        server: String,
+        tool: String,
+        arguments: [String: Any]
+    ) -> String? {
+        let composite = "\(server).\(tool)"
+        let argsJSON: String = {
+            if JSONSerialization.isValidJSONObject(arguments),
+               let data = try? JSONSerialization.data(withJSONObject: arguments),
+               let text = String(data: data, encoding: .utf8)
+            {
+                return text
+            }
+            return "{}"
+        }()
+        let result: PluginSandboxResult
+        do {
+            result = try PluginSandbox.runPlugin(pluginId: server, tool: tool, argumentsJSON: argsJSON)
+        } catch PluginSandbox.SandboxError.dylibHostMissing(let path) {
+            return ToolEnvelope.failure(
+                tool: composite,
+                kind: "dylib_host_missing",
+                message: "Plugin dylib found (\(path)) but GrizzyClawCLI plugin-host is not available. Set GRIZZY_PLUGIN_HOST or install GrizzyClawCLI beside the app.",
+                retryable: false
+            )
+        } catch PluginSandbox.SandboxError.executableNotFound {
+            return nil
+        } catch {
+            return ToolEnvelope.failure(
+                tool: composite,
+                kind: "plugin_error",
+                message: error.localizedDescription,
+                retryable: false
+            )
+        }
+        if result.exitCode == 0 {
+            let out = result.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
+            return out.isEmpty ? ToolEnvelope.success(tool: composite, text: result.stdout) : out
+        }
+        return ToolEnvelope.failure(
+            tool: composite,
+            kind: "plugin_exit",
+            message: result.stderr.isEmpty ? "Plugin exited \(result.exitCode)." : result.stderr,
+            retryable: false
+        )
     }
 }

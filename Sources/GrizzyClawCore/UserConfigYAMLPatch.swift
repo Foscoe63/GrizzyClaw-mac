@@ -19,20 +19,25 @@ public enum UserConfigYAMLPatch {
 
     /// Writes `scheduled_task_run_timeout_seconds` (Python `Settings.scheduled_task_run_timeout_seconds`).
     public static func setScheduledTaskRunTimeout(seconds: Int, configURL: URL = GrizzyClawPaths.configYAML) throws {
+        try setKeys(["scheduled_task_run_timeout_seconds": seconds], configURL: configURL)
+    }
+
+    /// Writes `allowed_directories` to `config.yaml`.
+    public static func setAllowedDirectories(_ directories: [String], configURL: URL = GrizzyClawPaths.configYAML) throws {
+        try setKeys(["allowed_directories": directories], configURL: configURL)
+    }
+
+    /// Merges and writes arbitrary keys to `config.yaml`.
+    public static func setKeys(_ entries: [String: Any], configURL: URL = GrizzyClawPaths.configYAML) throws {
         try GrizzyClawPaths.ensureUserDataDirectoryExists()
-        guard FileManager.default.fileExists(atPath: configURL.path) else {
-            throw PatchError.configMissing(configURL)
-        }
-        let text = try String(contentsOf: configURL, encoding: .utf8)
-        let parsed: Any?
-        do {
-            parsed = try Yams.load(yaml: text)
-        } catch {
-            throw PatchError.loadFailed(error.localizedDescription)
-        }
+        let text = (try? String(contentsOf: configURL, encoding: .utf8)) ?? ""
+        let parsed: Any? = (try? Yams.load(yaml: text)) ?? nil
         var root = (parsed as? [String: Any]) ?? [:]
-        root["scheduled_task_run_timeout_seconds"] = seconds
+        for (k, v) in entries {
+            root[k] = v
+        }
         let out = try Yams.dump(object: root)
         try out.write(to: configURL, atomically: true, encoding: .utf8)
+        NotificationCenter.default.post(name: .grizzyClawConfigYAMLDidChange, object: nil)
     }
 }

@@ -5,7 +5,7 @@ import GrizzyClawMLX
 import Security
 import SwiftUI
 
-/// Native `Preferences` window matching Python `SettingsDialog` (`settings_dialog.py`): title, 12 tabs in a 2×6 grid, Save / Close.
+/// Native `Preferences` window matching Python `SettingsDialog` (`settings_dialog.py`): title, 13 tabs, Save / Close.
 public struct PreferencesMainView: View {
     @StateObject private var doc = ConfigYamlDocument()
     @ObservedObject var configStore: ConfigStore
@@ -16,6 +16,8 @@ public struct PreferencesMainView: View {
     @Environment(\.openWindow) private var openWindow
 
     @State private var selectedTab = 0
+    @State private var settingsSearch = ""
+    @FocusState private var settingsSearchFocused: Bool
     @State private var saveButtonTitle = "Save"
     @State private var saveError: String?
     @State private var llmRefreshBusy = false
@@ -29,24 +31,25 @@ public struct PreferencesMainView: View {
     @State private var llmFetchZen: [String]?
     @State private var llmFetchOmlx: [String]?
     @State private var llmFetchVmlx: [String]?
+    @State private var llmFetchCustom: [String]?
     #if arch(arm64)
     @State private var llmFetchMLX: [String]?
     @State private var mlxDownloadRepoID = ""
     @State private var mlxPrefetchBusy = false
     #endif
     @State private var llmModelFetchAlert: String?
+    @State private var expandedLlmProviderIds: Set<String> = []
     @State private var telegramTesting = false
     @State private var telegramTestMessage: String?
     @State private var daemonStatusText = "Checking…"
     @State private var daemonGatewayHint = ""
     @State private var daemonBusy = false
+    @State private var nativeDaemonRunning = false
+    @State private var daemonGatewayOK = false
+    @State private var daemonSocketPresent = false
     @State private var daemonTimer: Timer?
 
-    private let tabTitles = [
-        "General", "LLM Providers", "Telegram", "WhatsApp",
-        "Appearance", "Daemon", "Prompts_Rules", "ClawHub",
-        "MCP Servers", "Swarm Setup", "Security", "Integrations",
-    ]
+    private var tabTitles: [String] { PreferencesSearchCatalog.tabTitles }
 
     public init(configStore: ConfigStore, workspaceStore: WorkspaceStore, guiChatPrefs: GuiChatPrefsStore) {
         self.configStore = configStore
@@ -57,6 +60,9 @@ public struct PreferencesMainView: View {
     public var body: some View {
         VStack(spacing: 0) {
             headerBar
+            if !searchHits.isEmpty {
+                searchResultsList
+            }
             tabButtonGrid
             Divider()
             Group {
@@ -73,6 +79,10 @@ public struct PreferencesMainView: View {
                 case 9: swarmTab
                 case 10: securityTab
                 case 11: integrationsTab
+                case 12: orchestratorTab
+                case 13: LocalModelsMainView(configStore: configStore, workspaceStore: workspaceStore)
+                case 14: AllowedDirectoriesPreferencesView(doc: doc, configStore: configStore, workspaceStore: workspaceStore)
+                case 15: GooglePreferencesView()
                 default: EmptyView()
                 }
             }
@@ -81,11 +91,22 @@ public struct PreferencesMainView: View {
             footerBar
         }
         .background(PreferencesPanelChromeBackground())
-        .preferredColorScheme(AppearanceTheme.resolvedColorScheme(for: doc.string("theme", default: "Light")))
-        .tint(PreferencesTheme.accentPurple)
+        .environment(\.preferencesThemeName, preferencesThemeName)
+        .preferredColorScheme(AppearanceTheme.resolvedColorScheme(for: preferencesThemeName))
+        .tint(PreferencesTheme.controlTint(theme: preferencesThemeName))
         .frame(minWidth: 700, minHeight: 550)
+        .onChange(of: settingsSearch) { _, query in
+            jumpToFirstSearchHitIfNeeded(query)
+        }
+        .background {
+            Button("") { settingsSearchFocused = true }
+                .keyboardShortcut("f", modifiers: .command)
+                .opacity(0)
+                .accessibilityHidden(true)
+        }
         .onAppear {
             doc.reload()
+            configStore.applyThemePreview(doc.string("theme", default: "Light"))
             refreshDaemonStatus()
             daemonTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in
                 Task { @MainActor in
@@ -115,11 +136,49 @@ public struct PreferencesMainView: View {
         }
     }
 
+    private var preferencesThemeName: String {
+        doc.string("theme", default: "Light")
+    }
+
+    private var themePickerBinding: Binding<String> {
+        Binding(
+            get: { doc.string("theme", default: "Light") },
+            set: { newValue in
+                doc.set("theme", value: newValue)
+                configStore.applyThemePreview(newValue)
+            }
+        )
+    }
+
     private var headerBar: some View {
-        HStack {
+        HStack(spacing: 12) {
             Text("Preferences")
                 .font(.system(size: 18, weight: .bold))
             Spacer()
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                TextField("Search settings", text: $settingsSearch)
+                    .textFieldStyle(.plain)
+                    .focused($settingsSearchFocused)
+                    .frame(minWidth: 180, maxWidth: 280)
+                if !settingsSearch.isEmpty {
+                    Button {
+                        settingsSearch = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Clear search")
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .background(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(Color.secondary.opacity(0.12))
+            )
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 16)
@@ -128,10 +187,68 @@ public struct PreferencesMainView: View {
         }
     }
 
+    private var searchHits: [PreferencesSearchHit] {
+        PreferencesSearchCatalog.hits(query: settingsSearch)
+    }
+
+    private var visibleTabIndexes: [Int] {
+        let q = settingsSearch.trimmingCharacters(in: .whitespacesAndNewlines)
+        if q.isEmpty { return Array(tabTitles.indices) }
+        let hits = PreferencesSearchCatalog.matchingTabIndexes(query: q)
+        if hits.isEmpty { return Array(tabTitles.indices) }
+        return tabTitles.indices.filter { hits.contains($0) }
+    }
+
+    private var searchResultsList: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("\(searchHits.count) match\(searchHits.count == 1 ? "" : "es")")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 2) {
+                    ForEach(searchHits) { hit in
+                        Button {
+                            selectedTab = hit.tabIndex
+                        } label: {
+                            HStack {
+                                Text(hit.tabTitle)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .frame(width: 110, alignment: .leading)
+                                Text(hit.label)
+                                    .font(.system(size: 13))
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                            }
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 6)
+                            .background(
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .fill(selectedTab == hit.tabIndex ? Color.accentColor.opacity(0.15) : Color.clear)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .frame(maxHeight: 140)
+        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 8)
+    }
+
+    private func jumpToFirstSearchHitIfNeeded(_ query: String) {
+        let hits = PreferencesSearchCatalog.matchingTabIndexes(query: query)
+        guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        guard !hits.contains(selectedTab), let first = hits.sorted().first else { return }
+        selectedTab = first
+    }
+
     private var tabButtonGrid: some View {
         let cols = Array(repeating: GridItem(.flexible(minimum: 80), spacing: 6), count: 6)
         return LazyVGrid(columns: cols, spacing: 6) {
-            ForEach(Array(tabTitles.enumerated()), id: \.offset) { idx, title in
+            ForEach(visibleTabIndexes, id: \.self) { idx in
+                let title = tabTitles[idx]
                 Button {
                     selectedTab = idx
                 } label: {
@@ -145,7 +262,11 @@ public struct PreferencesMainView: View {
                         .padding(.horizontal, 6)
                         .background(
                             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                .fill(selectedTab == idx ? PreferencesTheme.tabSelectedFill : Color.clear)
+                                .fill(
+                                    selectedTab == idx
+                                        ? PreferencesTheme.tabSelectedFill(theme: preferencesThemeName)
+                                        : Color.clear
+                                )
                         )
                         .foregroundStyle(selectedTab == idx ? Color.white : Color.primary.opacity(0.92))
                 }
@@ -189,8 +310,7 @@ public struct PreferencesMainView: View {
     private func saveToDisk(showSavedFeedback: Bool = false) {
         saveError = nil
         do {
-            try doc.save()
-            configStore.reload()
+            try persistProviderURLsAndPropagate()
             if showSavedFeedback {
                 saveButtonTitle = "Saved!"
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
@@ -202,12 +322,106 @@ public struct PreferencesMainView: View {
         }
     }
 
+    /// Writes Preferences (including live URL fields) to `config.yaml`, reloads `ConfigStore`, and clears
+    /// stale workspace URL copies so chat / workspace model refresh follow the new host.
+    @discardableResult
+    private func persistProviderURLsAndPropagate() throws -> Int {
+        let previous = configStore.snapshot
+        try doc.save()
+        configStore.reload()
+        let current = configStore.snapshot
+        let changes: [OpenAICompatBaseURLResolution.ProviderURLChange] = [
+            .init(
+                configKey: "lmstudio_url",
+                previous: previous.lmstudioUrl,
+                current: current.lmstudioUrl,
+                defaultBase: OpenAICompatBaseURLResolution.effectiveLmStudioOpenAICompatDefault(current.lmstudioUrlDefault)
+            ),
+            .init(
+                configKey: "lmstudio_v1_url",
+                previous: previous.lmstudioV1Url,
+                current: current.lmstudioV1Url,
+                defaultBase: OpenAICompatBaseURLResolution.defaultLmStudioV1Base
+            ),
+            .init(
+                configKey: "omlx_url",
+                previous: previous.omlxUrl,
+                current: current.omlxUrl,
+                defaultBase: OpenAICompatBaseURLResolution.defaultOmlxVmlxBase
+            ),
+            .init(
+                configKey: "vmlx_url",
+                previous: previous.vmlxUrl,
+                current: current.vmlxUrl,
+                defaultBase: OpenAICompatBaseURLResolution.defaultOmlxVmlxBase
+            ),
+            .init(
+                configKey: "ollama_url",
+                previous: previous.ollamaUrl,
+                current: current.ollamaUrl,
+                defaultBase: OpenAICompatBaseURLResolution.defaultOllamaBase
+            ),
+        ]
+        // Always clear workspace keys that still point at the *previous* host OR the template default.
+        // Also force-clear keys that differ from the newly saved global (Preferences is source of truth
+        // for shared provider bases; per-workspace custom URLs can be re-entered in the workspace editor).
+        let removed = try OpenAICompatBaseURLResolution.propagateGlobalProviderURLChanges(changes)
+        var forced = 0
+        let urlChanged = changes.contains {
+            OpenAICompatBaseURLResolution.normalizedEquals($0.previous, $0.current) == false
+        }
+        if urlChanged {
+            // Preferences URL edit wins: drop every workspace copy so chat/workspace refresh cannot keep the old host.
+            forced = try OpenAICompatBaseURLResolution.forceClearWorkspaceProviderURLsDifferingFromGlobal([
+                ("lmstudio_url", current.lmstudioUrl, OpenAICompatBaseURLResolution.defaultLmStudioOpenAICompatBase),
+                ("lmstudio_v1_url", current.lmstudioV1Url, OpenAICompatBaseURLResolution.defaultLmStudioV1Base),
+                ("omlx_url", current.omlxUrl, OpenAICompatBaseURLResolution.defaultOmlxVmlxBase),
+                ("vmlx_url", current.vmlxUrl, OpenAICompatBaseURLResolution.defaultOmlxVmlxBase),
+                ("ollama_url", current.ollamaUrl, OpenAICompatBaseURLResolution.defaultOllamaBase),
+            ])
+        }
+        if removed + forced > 0 {
+            workspaceStore.reload()
+        }
+        return removed + forced
+    }
+
+    /// Persist URL field changes when Preferences model refresh succeeds (chat was still reading stale disk).
+    private func persistAfterProviderModelRefresh(providerLabel: String, modelCount: Int) {
+        do {
+            _ = try persistProviderURLsAndPropagate()
+            if modelCount > 0 {
+                // Keep success quiet unless we want a breadcrumb — empty already alerts.
+            }
+        } catch {
+            llmModelFetchAlert = "Models loaded (\(modelCount)), but saving \(providerLabel) URL failed: \(error.localizedDescription)"
+        }
+    }
+
+    /// Effective fallback LM Studio OpenAI-compat base URL: user-configurable `lmstudio_url_default` or the built-in.
+    private func lmStudioOpenAICompatDefaultURL() -> String {
+        OpenAICompatBaseURLResolution.effectiveLmStudioOpenAICompatDefault(
+            doc.string("lmstudio_url_default", default: OpenAICompatBaseURLResolution.defaultLmStudioOpenAICompatBase)
+        )
+    }
+
+    /// Live binding for the LM Studio OpenAI-compat URL: shows the configurable default when `lmstudio_url` is unset.
+    private var lmStudioOpenAICompatURLBinding: Binding<String> {
+        Binding(
+            get: {
+                let v = doc.string("lmstudio_url", default: "").trimmingCharacters(in: .whitespacesAndNewlines)
+                return v.isEmpty ? lmStudioOpenAICompatDefaultURL() : v
+            },
+            set: { doc.set("lmstudio_url", value: $0) }
+        )
+    }
+
     // MARK: - Tab 1 LLM
 
     private var llmTab: some View {
         ScrollView {
             Form {
-                Section("Ollama (Local)") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "ollama", title: "Ollama (Local)") {
                     TextField("URL:", text: doc.bindingString("ollama_url", default: "http://localhost:11434"))
                     Text("Default: http://localhost:11434").font(.caption).foregroundStyle(.secondary)
                     LLMModelField(
@@ -236,12 +450,15 @@ public struct PreferencesMainView: View {
                     .help("If checked, workspaces can override the API key for this provider (Ollama usually does not need one).")
                 }
 
-                Section("LM Studio (OpenAI-compatible)") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "lmstudio", title: "LM Studio (OpenAI-compatible)") {
                     Text("Provider id: lmstudio — OpenAI-compatible HTTP API at /v1/chat/completions.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    TextField("URL:", text: doc.bindingString("lmstudio_url", default: "http://localhost:1234/v1"))
-                    Text("Default: http://localhost:1234/v1").font(.caption).foregroundStyle(.secondary)
+                    TextField("URL:", text: lmStudioOpenAICompatURLBinding)
+                    TextField("Default URL (fallback when URL is empty):", text: doc.bindingString("lmstudio_url_default", default: OpenAICompatBaseURLResolution.defaultLmStudioOpenAICompatBase))
+                    Text("Change the default to your LM Studio host, e.g. http://192.168.1.176:1234/v1. Workspaces without their own URL fall back to this value.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     LLMModelField(
                         doc: doc,
                         modelKey: "lmstudio_model",
@@ -251,18 +468,21 @@ public struct PreferencesMainView: View {
                         isRefreshing: $llmRefreshBusy
                     ) {
                         let r = await ModelListFetch.lmStudioOpenAINativeModelIds(
-                            lmstudioOpenAICompatURL: doc.string("lmstudio_url", default: "http://localhost:1234/v1"),
+                            lmstudioOpenAICompatURL: doc.string("lmstudio_url", default: lmStudioOpenAICompatDefaultURL()),
                             apiKey: doc.optionalString("lmstudio_api_key")
                         )
-                        if r.isEmpty {
-                            await MainActor.run { llmModelFetchAlert = "No models found for this provider." }
+                        await MainActor.run {
+                            persistAfterProviderModelRefresh(providerLabel: "LM Studio", modelCount: r.count)
+                            if r.isEmpty {
+                                llmModelFetchAlert = "No models found for this provider."
+                            }
                         }
                         return r
                     }
                     SecureField("API Key:", text: doc.bindingOptionalStringNull("lmstudio_api_key"))
                         .textContentType(.password)
                     Text("Optional — for remote LM Studio or proxy auth").font(.caption).foregroundStyle(.secondary)
-                    Text("Click Save at the bottom for chat to use this URL and model.")
+                    Text("Refreshing models also saves this URL so chat and workspaces use the same host.")
                         .font(.caption)
                         .italic()
                         .foregroundStyle(.secondary)
@@ -273,7 +493,7 @@ public struct PreferencesMainView: View {
                     .help("If checked, workspaces can override the API key for this provider (LM Studio usually does not need one).")
                 }
 
-                Section("oMLX (local, Apple Silicon)") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "omlx", title: "oMLX (local, Apple Silicon)") {
                     Text("Provider id: omlx — OpenAI-compatible HTTP API (MLX-based server, e.g. https://github.com/jundot/omlx). Default listen URL is http://localhost:8000/v1.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -312,7 +532,7 @@ public struct PreferencesMainView: View {
                     .help("If checked, workspaces can override the API key for oMLX.")
                 }
 
-                Section("vMLX (local, Apple Silicon)") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "vmlx", title: "vMLX (local, Apple Silicon)") {
                     Text(
                         "Provider id: vmlx — OpenAI-compatible HTTP API from [vMLX](https://github.com/jjang-ai/vmlx) (`vmlx serve`). Default listen URL is http://localhost:8000/v1."
                     )
@@ -353,12 +573,10 @@ public struct PreferencesMainView: View {
                     .help("If checked, workspaces can override the API key for vMLX.")
                 }
 
-                Section("LM Studio v1 (native API)") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "lmstudio_v1", title: "LM Studio v1 (native API)") {
                     Text("Provider id: lmstudio_v1 — native REST (POST /api/v1/chat), stateful chat, MCP via LM Studio integrations. Distinct from OpenAI-compatible lmstudio above.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Toggle("Enable LM Studio v1 API", isOn: doc.bindingBool("lmstudio_v1_enabled", default: false))
-                        .help("When enabled, \"lmstudio_v1\" appears in Default Provider.")
                     TextField("Base URL:", text: doc.bindingString("lmstudio_v1_url", default: "http://localhost:1234"))
                     LLMModelField(
                         doc: doc,
@@ -372,8 +590,11 @@ public struct PreferencesMainView: View {
                             base: doc.string("lmstudio_v1_url", default: "http://localhost:1234"),
                             apiKey: doc.optionalString("lmstudio_v1_api_key")
                         )
-                        if r.isEmpty {
-                            await MainActor.run { llmModelFetchAlert = "No models found for this provider." }
+                        await MainActor.run {
+                            persistAfterProviderModelRefresh(providerLabel: "LM Studio v1", modelCount: r.count)
+                            if r.isEmpty {
+                                llmModelFetchAlert = "No models found for this provider."
+                            }
                         }
                         return r
                     }
@@ -391,7 +612,7 @@ public struct PreferencesMainView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                Section("OpenAI") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "openai", title: "OpenAI") {
                     SecureField("API Key:", text: doc.bindingOptionalStringNull("openai_api_key"))
                         .textContentType(.password)
                     Text("From platform.openai.com").font(.caption).foregroundStyle(.secondary)
@@ -421,7 +642,7 @@ public struct PreferencesMainView: View {
                     .help("If checked, workspaces get a field to override the API key for this provider.")
                 }
 
-                Section("Anthropic") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "anthropic", title: "Anthropic") {
                     SecureField("API Key:", text: doc.bindingOptionalStringNull("anthropic_api_key"))
                         .textContentType(.password)
                     Text("From console.anthropic.com").font(.caption).foregroundStyle(.secondary)
@@ -443,6 +664,7 @@ public struct PreferencesMainView: View {
                         }
                         return r
                     }
+                    Toggle("Prompt caching (ephemeral system cache_control)", isOn: doc.bindingBool("anthropic_prompt_caching", default: false))
                     Toggle("Show in Workspace API Keys", isOn: Binding(
                         get: { doc.isWorkspaceProviderEnabled(id: "anthropic") },
                         set: { doc.setWorkspaceProviderEnabled(id: "anthropic", enabled: $0) }
@@ -450,7 +672,7 @@ public struct PreferencesMainView: View {
                     .help("If checked, workspaces get a field to override the API key for this provider.")
                 }
 
-                Section("OpenRouter") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "openrouter", title: "OpenRouter") {
                     SecureField("API Key:", text: doc.bindingOptionalStringNull("openrouter_api_key"))
                         .textContentType(.password)
                     Text("From openrouter.ai").font(.caption).foregroundStyle(.secondary)
@@ -484,7 +706,7 @@ public struct PreferencesMainView: View {
                     .help("If checked, workspaces get a field to override the API key for this provider.")
                 }
 
-                Section("Cursor") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "cursor", title: "Cursor") {
                     SecureField("API Key:", text: doc.bindingOptionalStringNull("cursor_api_key"))
                         .textContentType(.password)
                     TextField("URL:", text: doc.bindingString("cursor_url", default: ""))
@@ -522,7 +744,7 @@ public struct PreferencesMainView: View {
                     .help("If checked, workspaces get a field to override the API key for this provider.")
                 }
 
-                Section("OpenCode Zen (hosted)") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "opencode_zen", title: "OpenCode Zen (hosted)") {
                     Text("API base: https://opencode.ai/zen/v1 — models: /models")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -560,8 +782,8 @@ public struct PreferencesMainView: View {
                 }
 
                 #if arch(arm64)
-                Section("MLX (on-device, Apple silicon)") {
-                    Text("Provider id: mlx — Hugging Face Hub downloads via mlx-swift-lm; weights live under the directory below (typically models/… per HubApi, or hub/… for Python-style cache).")
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "mlx", title: "MLX (on-device, Apple silicon)") {
+                    Text("Provider id: mlx — Hugging Face Hub downloads via mlx-swift-lm 3.x; weights live under the directory below (models/…, hub/…, org/repo/, or a single model folder with config.json).")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     HStack(alignment: .firstTextBaseline) {
@@ -583,7 +805,7 @@ public struct PreferencesMainView: View {
                         fetched: $llmFetchMLX,
                         isRefreshing: $llmRefreshBusy
                     ) {
-                        let path = doc.optionalString("mlx_models_directory") ?? ""
+                        let path = doc.optionalString("mlx_models_directory")
                         let root: URL
                         do {
                             root = try GrizzyClawPaths.mlxDownloadRoot(userConfiguredPath: path.isEmpty ? nil : path)
@@ -594,7 +816,7 @@ public struct PreferencesMainView: View {
                         let ids = MLXHubInstalledModels.listRepoIds(downloadRoot: root)
                         if ids.isEmpty {
                             await MainActor.run {
-                                llmModelFetchAlert = "No cached models under models/ or hub/ yet. Use Download or send a chat to fetch weights."
+                                llmModelFetchAlert = "No models found under that folder. Each model needs its own directory with config.json (Hugging Face MLX layout). A folder of raw .mlx weight files is not enough — pick the parent folder that contains org/repo subfolders, or pick one model folder directly."
                             }
                         }
                         return ids
@@ -616,21 +838,188 @@ public struct PreferencesMainView: View {
                 }
                 #endif
 
-                Section("Custom Provider") {
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "custom", title: "Custom Provider") {
                     TextField("Name:", text: doc.bindingString("custom_provider_name", default: "custom"))
-                    Text("This name will appear in the workspace LLM provider list.")
+                    Text("This name will appear in the workspace LLM provider list and the chat model picker.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     TextField("URL:", text: doc.bindingOptionalStringNull("custom_provider_url"))
-                    Text("Base URL for the API endpoint").font(.caption).foregroundStyle(.secondary)
+                    Text("OpenAI-compatible base URL (e.g. http://localhost:8000/v1).")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     SecureField("API Key:", text: doc.bindingOptionalStringNull("custom_provider_api_key"))
                         .textContentType(.password)
-                    TextField("Model", text: doc.bindingString("custom_provider_model", default: ""))
+                    Text("Optional for local servers that do not require auth.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    LLMModelField(
+                        doc: doc,
+                        modelKey: "custom_provider_model",
+                        defaultModel: "",
+                        seeds: [],
+                        fetched: $llmFetchCustom,
+                        isRefreshing: $llmRefreshBusy
+                    ) {
+                        let url = doc.optionalString("custom_provider_url")
+                            .trimmingCharacters(in: .whitespacesAndNewlines)
+                        if url.isEmpty {
+                            await MainActor.run {
+                                llmModelFetchAlert = "Enter the custom provider URL first."
+                            }
+                            return []
+                        }
+                        let key = doc.optionalString("custom_provider_api_key")
+                        let r = await ModelListFetch.openAIStyleModelIdsOptionalAuth(
+                            baseURL: url,
+                            apiKey: key.isEmpty ? nil : key
+                        )
+                        if r.isEmpty {
+                            await MainActor.run {
+                                llmModelFetchAlert =
+                                    "No models found at \(url). Check the URL (OpenAI-compatible …/v1) and API key."
+                            }
+                        }
+                        return r
+                    }
                     Toggle("Show in Workspace API Keys", isOn: Binding(
                         get: { doc.isCustomWorkspaceProviderEnabled() },
                         set: { doc.setCustomWorkspaceProviderEnabled($0) }
                     ))
                     .help("If checked, workspaces get a field to override the API key for this provider.")
+                }
+
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "gemini", title: "Google Gemini") {
+                    Text("OpenAI-compatible Gemini API (`generativelanguage.googleapis.com/v1beta/openai`).")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    SecureField("API Key:", text: doc.bindingOptionalStringNull("gemini_api_key"))
+                        .textContentType(.password)
+                    TextField("URL:", text: doc.bindingString("gemini_url", default: "https://generativelanguage.googleapis.com/v1beta/openai"))
+                    LLMModelField(
+                        doc: doc,
+                        modelKey: "gemini_model",
+                        defaultModel: "gemini-2.0-flash",
+                        seeds: ["gemini-2.0-flash", "gemini-2.5-flash", "gemini-1.5-pro"],
+                        fetched: $llmFetchOpenAI,
+                        isRefreshing: $llmRefreshBusy
+                    ) {
+                        let key = doc.optionalString("gemini_api_key")
+                        if key.isEmpty {
+                            await MainActor.run { llmModelFetchAlert = "Enter your Gemini API key first." }
+                            return []
+                        }
+                        let url = doc.optionalString("gemini_url")
+                        let base = url.isEmpty ? "https://generativelanguage.googleapis.com/v1beta/openai" : url
+                        return await ModelListFetch.openAIStyleModelIdsOptionalAuth(baseURL: base, apiKey: key)
+                    }
+                    Toggle("Show in Workspace API Keys", isOn: Binding(
+                        get: { doc.isWorkspaceProviderEnabled(id: "gemini") },
+                        set: { doc.setWorkspaceProviderEnabled(id: "gemini", enabled: $0) }
+                    ))
+                }
+
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "azure", title: "Azure OpenAI") {
+                    Text("Use your Azure OpenAI resource base URL ending in `/openai/v1` (or a deployment `/chat/completions` host).")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    SecureField("API Key:", text: doc.bindingOptionalStringNull("azure_openai_api_key"))
+                        .textContentType(.password)
+                    TextField("URL:", text: doc.bindingOptionalStringNull("azure_openai_url"))
+                    LLMModelField(
+                        doc: doc,
+                        modelKey: "azure_openai_model",
+                        defaultModel: "gpt-4o",
+                        seeds: ["gpt-4o", "gpt-4o-mini", "gpt-4.1"],
+                        fetched: $llmFetchOpenAI,
+                        isRefreshing: $llmRefreshBusy
+                    ) {
+                        let url = doc.optionalString("azure_openai_url")
+                        let key = doc.optionalString("azure_openai_api_key")
+                        if url.isEmpty {
+                            await MainActor.run { llmModelFetchAlert = "Enter the Azure OpenAI URL first." }
+                            return []
+                        }
+                        return await ModelListFetch.openAIStyleModelIdsOptionalAuth(baseURL: url, apiKey: key.isEmpty ? nil : key)
+                    }
+                    Toggle("Show in Workspace API Keys", isOn: Binding(
+                        get: { doc.isWorkspaceProviderEnabled(id: "azure") },
+                        set: { doc.setWorkspaceProviderEnabled(id: "azure", enabled: $0) }
+                    ))
+                }
+
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "bedrock", title: "Amazon Bedrock") {
+                    Text("Uses Bedrock ConverseStream in `bedrock_region` (Bearer API key or IAM SigV4). Set `bedrock_protocol: openai` or `bedrock_url` to use the OpenAI-compat proxy instead.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    SecureField("Bedrock API key / token:", text: doc.bindingOptionalStringNull("bedrock_api_key"))
+                        .textContentType(.password)
+                    TextField("Region:", text: doc.bindingString("bedrock_region", default: "us-east-1"))
+                    TextField("Proxy URL (optional):", text: doc.bindingOptionalStringNull("bedrock_url"))
+                    SecureField("AWS access key id:", text: doc.bindingOptionalStringNull("aws_access_key_id"))
+                        .textContentType(.password)
+                    SecureField("AWS secret access key:", text: doc.bindingOptionalStringNull("aws_secret_access_key"))
+                        .textContentType(.password)
+                    SecureField("AWS session token (optional):", text: doc.bindingOptionalStringNull("aws_session_token"))
+                        .textContentType(.password)
+                    TextField("Model:", text: doc.bindingString("bedrock_model", default: "anthropic.claude-sonnet-4-20250514-v1:0"))
+                    Toggle("Show in Workspace API Keys", isOn: Binding(
+                        get: { doc.isWorkspaceProviderEnabled(id: "bedrock") },
+                        set: { doc.setWorkspaceProviderEnabled(id: "bedrock", enabled: $0) }
+                    ))
+                }
+
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "xai", title: "xAI / Grok") {
+                    SecureField("API Key:", text: doc.bindingOptionalStringNull("xai_api_key"))
+                        .textContentType(.password)
+                    TextField("URL:", text: doc.bindingString("xai_url", default: "https://api.x.ai/v1"))
+                    LLMModelField(
+                        doc: doc,
+                        modelKey: "xai_model",
+                        defaultModel: "grok-3",
+                        seeds: ["grok-3", "grok-3-mini", "grok-2"],
+                        fetched: $llmFetchOpenAI,
+                        isRefreshing: $llmRefreshBusy
+                    ) {
+                        let key = doc.optionalString("xai_api_key")
+                        if key.isEmpty {
+                            await MainActor.run { llmModelFetchAlert = "Enter your xAI API key first." }
+                            return []
+                        }
+                        let url = doc.optionalString("xai_url")
+                        let base = url.isEmpty ? "https://api.x.ai/v1" : url
+                        return await ModelListFetch.openAIStyleModelIdsOptionalAuth(baseURL: base, apiKey: key)
+                    }
+                    Toggle("Show in Workspace API Keys", isOn: Binding(
+                        get: { doc.isWorkspaceProviderEnabled(id: "xai") },
+                        set: { doc.setWorkspaceProviderEnabled(id: "xai", enabled: $0) }
+                    ))
+                }
+
+                LLMProviderSettingsGroup(doc: doc, expandedIds: $expandedLlmProviderIds, id: "deepseek", title: "DeepSeek") {
+                    SecureField("API Key:", text: doc.bindingOptionalStringNull("deepseek_api_key"))
+                        .textContentType(.password)
+                    TextField("URL:", text: doc.bindingString("deepseek_url", default: "https://api.deepseek.com/v1"))
+                    LLMModelField(
+                        doc: doc,
+                        modelKey: "deepseek_model",
+                        defaultModel: "deepseek-chat",
+                        seeds: ["deepseek-chat", "deepseek-reasoner"],
+                        fetched: $llmFetchOpenAI,
+                        isRefreshing: $llmRefreshBusy
+                    ) {
+                        let key = doc.optionalString("deepseek_api_key")
+                        if key.isEmpty {
+                            await MainActor.run { llmModelFetchAlert = "Enter your DeepSeek API key first." }
+                            return []
+                        }
+                        let url = doc.optionalString("deepseek_url")
+                        let base = url.isEmpty ? "https://api.deepseek.com/v1" : url
+                        return await ModelListFetch.openAIStyleModelIdsOptionalAuth(baseURL: base, apiKey: key)
+                    }
+                    Toggle("Show in Workspace API Keys", isOn: Binding(
+                        get: { doc.isWorkspaceProviderEnabled(id: "deepseek") },
+                        set: { doc.setWorkspaceProviderEnabled(id: "deepseek", enabled: $0) }
+                    ))
                 }
             }
             .formStyle(.grouped)
@@ -646,7 +1035,31 @@ public struct PreferencesMainView: View {
         p.allowsMultipleSelection = false
         p.prompt = "Choose Folder"
         if p.runModal() == .OK, let url = p.url {
-            doc.set("mlx_models_directory", value: url.path)
+            if CachedMLXHubRepoIds.looksLikeInstalledModel(directory: url) {
+                doc.set("mlx_models_directory", value: url.path)
+                doc.set("mlx_model", value: CachedMLXHubRepoIds.localRepoId(folderName: url.lastPathComponent))
+            } else {
+                doc.set("mlx_models_directory", value: url.path)
+            }
+            Task { await refreshMLXModelsList() }
+        }
+    }
+
+    private func refreshMLXModelsList() async {
+        let path = await MainActor.run { doc.optionalString("mlx_models_directory") }
+        let root: URL
+        do {
+            root = try GrizzyClawPaths.mlxDownloadRoot(userConfiguredPath: path.isEmpty ? nil : path)
+        } catch {
+            await MainActor.run { llmModelFetchAlert = error.localizedDescription }
+            return
+        }
+        let ids = MLXHubInstalledModels.listRepoIds(downloadRoot: root)
+        await MainActor.run {
+            llmFetchMLX = ids
+            if ids.isEmpty {
+                llmModelFetchAlert = "No models found under that folder. Each model needs its own directory with config.json (Hugging Face MLX layout). A folder of raw .mlx weight files is not enough — pick the parent folder that contains org/repo subfolders, or pick one model folder directly."
+            }
         }
     }
 
@@ -663,7 +1076,7 @@ public struct PreferencesMainView: View {
             Task { @MainActor in mlxPrefetchBusy = false }
         }
         do {
-            let path = await MainActor.run { doc.optionalString("mlx_models_directory") ?? "" }
+            let path = await MainActor.run { doc.optionalString("mlx_models_directory") }
             let rev = await MainActor.run { doc.string("mlx_revision", default: "main") }
             let root = try GrizzyClawPaths.mlxDownloadRoot(userConfiguredPath: path.isEmpty ? nil : path)
             try await MLXModelPrefetch.prefetch(downloadBase: root, modelId: repo, revision: rev) { _ in }
@@ -762,7 +1175,7 @@ public struct PreferencesMainView: View {
         ScrollView {
             Form {
                 Section("Theme") {
-                    Picker("Color Theme:", selection: doc.bindingString("theme", default: "Light")) {
+                    Picker("Color Theme:", selection: themePickerBinding) {
                         Text("Light").tag("Light")
                         Text("Dark").tag("Dark")
                         Text("Auto (System)").tag("Auto (System)")
@@ -773,6 +1186,7 @@ public struct PreferencesMainView: View {
                         Text("Solarized Dark").tag("Solarized Dark")
                         Text("Dracula").tag("Dracula")
                         Text("Monokai").tag("Monokai")
+                        Text("Neon").tag("Neon")
                     }
                 }
                 Section("Typography") {
@@ -792,6 +1206,7 @@ public struct PreferencesMainView: View {
                 }
             }
             .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
             .padding()
         }
     }
@@ -810,15 +1225,11 @@ public struct PreferencesMainView: View {
                         Button("Start Daemon") {
                             startDaemonCLI()
                         }
-                        .disabled(
-                            daemonBusy || FileManager.default.fileExists(atPath: GrizzyClawPaths.daemonSocket.path)
-                        )
+                        .disabled(daemonBusy || nativeDaemonRunning || daemonGatewayOK)
                         Button("Stop Daemon") {
                             stopDaemonCLI()
                         }
-                        .disabled(
-                            daemonBusy || !FileManager.default.fileExists(atPath: GrizzyClawPaths.daemonSocket.path)
-                        )
+                        .disabled(daemonBusy || (!daemonSocketPresent && !nativeDaemonRunning))
                         if daemonBusy {
                             ProgressView().controlSize(.small)
                         }
@@ -828,13 +1239,18 @@ public struct PreferencesMainView: View {
                     }
                     .disabled(!FileManager.default.fileExists(atPath: GrizzyClawPaths.daemonStderrLog.path))
                     Text(
-                        "Uses `grizzyclaw` on your PATH (same as the Python install). "
-                            + "The daemon runs Gateway (WebSocket), webhooks, and IPC. "
-                            + "WebChat: http://127.0.0.1:18788/chat. "
-                            + "If start fails, check the log file or run `grizzyclaw daemon run` in a terminal."
+                        "Runs the built-in Swift daemon inside GrizzyClaw (no Python `grizzyclaw` CLI required). "
+                            + "Gateway WebSocket, Unix socket, and WebChat start together. "
+                            + "WebChat: http://127.0.0.1:\(GrizzyClawRuntimeConstants.webChatHTTPPort)/chat. "
+                            + "Gateway: ws://127.0.0.1:\(GrizzyClawRuntimeConstants.gatewayWebSocketPort)."
                     )
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    Toggle(
+                        "Start native daemon when app launches",
+                        isOn: doc.bindingBool("auto_start_native_daemon_at_launch", default: false)
+                    )
+                    .help("When enabled, GrizzyClaw starts the built-in gateway daemon automatically at launch if it is not already running.")
                 }
             }
             .formStyle(.grouped)
@@ -843,24 +1259,38 @@ public struct PreferencesMainView: View {
     }
 
     private func refreshDaemonStatus() {
-        let sock = GrizzyClawPaths.daemonSocket.path
-        let socketPresent = FileManager.default.fileExists(atPath: sock)
-        if !socketPresent {
-            daemonStatusText = "Stopped (no socket)"
-            daemonGatewayHint = ""
-            return
-        }
-        daemonStatusText = "Socket present"
         Task {
-            let r = await GatewaySessionsClient.fetchSessions()
+            let running = await GrizzyClawNativeDaemonController.shared.isRunning
+            let socketPresent = FileManager.default.fileExists(atPath: GrizzyClawPaths.daemonSocket.path)
+            let gatewayResult = await GatewaySessionsClient.fetchSessions()
             await MainActor.run {
-                switch r {
+                nativeDaemonRunning = running
+                daemonSocketPresent = socketPresent
+                switch gatewayResult {
                 case .success(let rows):
-                    daemonStatusText = "Running"
+                    daemonGatewayOK = true
+                    if running {
+                        daemonStatusText = "Running"
+                    } else {
+                        daemonStatusText = "Running (external daemon)"
+                    }
                     daemonGatewayHint = "Gateway OK · \(rows.count) session(s) listed"
                 case .failure(let err):
+                    daemonGatewayOK = false
                     daemonGatewayHint = err.message
-                    daemonStatusText = "Socket present (daemon starting or gateway error)"
+                    if socketPresent && !running {
+                        daemonStatusText = "Stale socket file"
+                        if !daemonGatewayHint.contains("Stop Daemon") {
+                            daemonGatewayHint += " — use Stop Daemon to clear, then Start"
+                        }
+                    } else if running {
+                        daemonStatusText = "Running (gateway error)"
+                    } else if socketPresent {
+                        daemonStatusText = "Socket present (gateway unreachable)"
+                    } else {
+                        daemonStatusText = "Stopped"
+                        daemonGatewayHint = ""
+                    }
                 }
             }
         }
@@ -869,30 +1299,29 @@ public struct PreferencesMainView: View {
     private func startDaemonCLI() {
         daemonBusy = true
         daemonGatewayHint = ""
-        do {
-            try GrizzyClawDaemonProcess.launchGrizzyClawDaemon(arguments: ["daemon", "run"])
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+        Task {
+            await NativeDaemonLauncher.startDaemon()
+            let err = await GrizzyClawNativeDaemonController.shared.lastError
+            await MainActor.run {
                 daemonBusy = false
+                if let err, !err.isEmpty {
+                    telegramTestMessage = "Could not start daemon: \(err)"
+                }
                 refreshDaemonStatus()
             }
-        } catch {
-            daemonBusy = false
-            telegramTestMessage =
-                "Could not start daemon: \(error.localizedDescription)\nEnsure `grizzyclaw` is on PATH."
         }
     }
 
     private func stopDaemonCLI() {
         daemonBusy = true
-        do {
-            try GrizzyClawDaemonProcess.launchGrizzyClawDaemon(arguments: ["daemon", "stop"])
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+        Task {
+            await NativeDaemonLauncher.stopDaemon()
+            await MainActor.run {
                 daemonBusy = false
+                nativeDaemonRunning = false
+                daemonSocketPresent = false
                 refreshDaemonStatus()
             }
-        } catch {
-            daemonBusy = false
-            telegramTestMessage = "Could not stop daemon: \(error.localizedDescription)"
         }
     }
 
@@ -960,6 +1389,11 @@ public struct PreferencesMainView: View {
                     Toggle("Run approved commands in sandbox (restricted PATH)", isOn: doc.bindingBool("exec_sandbox_enabled", default: false))
                     Toggle("Check LLM provider before sending", isOn: doc.bindingBool("pre_send_health_check", default: false))
                 }
+                Section("Privacy Filter") {
+                    Toggle("Enable on-device PII redaction", isOn: doc.bindingBool("privacy_filter_enabled", default: true))
+                    Toggle("Redact text before cloud sends", isOn: doc.bindingBool("privacy_filter_redact_before_cloud_send", default: true))
+                    Toggle("Fail closed on critical PII", isOn: doc.bindingBool("privacy_filter_fail_closed", default: true))
+                }
                 Button("Generate New Keys") {
                     doc.set("secret_key", value: Self.randomToken())
                     doc.set("jwt_secret", value: Self.randomToken())
@@ -968,6 +1402,12 @@ public struct PreferencesMainView: View {
             .formStyle(.grouped)
             .padding()
         }
+    }
+
+    // MARK: - Tab 12 Orchestrator
+
+    private var orchestratorTab: some View {
+        OrchestratorPreferencesView(workspaceStore: workspaceStore)
     }
 
     private static func randomToken() -> String {
@@ -1024,14 +1464,14 @@ public struct PreferencesMainView: View {
                 }
                 Section("Automation Triggers") {
                     Text(
-                        "Rules live in ~/.grizzyclaw/triggers.json. The Python agent daemon loads them; "
-                            + "events include message, webhook, schedule, file_change, and git_event."
+                        "Automation rules live in the app data folder (triggers.json). "
+                            + "Events include message, webhook, schedule, file_change, and git_event."
                     )
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     Button("Manage Triggers…") {
-                        openWindow(id: "triggers")
+                        NotificationCenter.default.post(name: .grizzyOpenTriggersWindow, object: nil)
                     }
                     Button("Reveal triggers.json in Finder…") {
                         GrizzyClawShell.revealInFinder(GrizzyClawPaths.triggersJSON)

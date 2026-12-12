@@ -62,8 +62,15 @@ public enum ModelPickerModels: Sendable {
         out["mlx"] = await mlx
         out["omlx"] = await omlx
         out["vmlx"] = await vmlx
-        out["custom"] = await custom
-        return out
+        if let customRows = await custom {
+            let key = user.effectiveCustomProviderId.lowercased()
+            out[key] = customRows
+            // Keep `custom` as an alias when the display name differs so older selections still resolve.
+            if key != "custom" {
+                out["custom"] = customRows
+            }
+        }
+        return out.filter { user.isLlmProviderEnabled($0.key) }
     }
 
     private static func anthropicCuratedRows() -> [Row] {
@@ -92,28 +99,40 @@ public enum ModelPickerModels: Sendable {
         return ids.map { Row(modelId: $0, displayName: $0) }
     }
 
+    private static func workspaceOrGlobalModel(cfg: JSONValue?, workspaceKey: String, global: String) -> String {
+        if let s = cfg?.string(forKey: workspaceKey)?.trimmingCharacters(in: .whitespacesAndNewlines), !s.isEmpty {
+            return s
+        }
+        return global.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     private static func lmstudioRows(cfg: JSONValue?, user: UserConfigSnapshot, secrets: UserConfigSecrets) async -> [Row] {
-        let base: String = {
-            if let s = cfg?.string(forKey: "lmstudio_url"),
-               !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return s }
-            return user.lmstudioUrl
+        // Model discovery follows Preferences (`config.yaml`), not a stale workspace copy of lmstudio_url.
+        let base = {
+            let g = user.lmstudioUrl.trimmingCharacters(in: .whitespacesAndNewlines)
+            return g.isEmpty ? OpenAICompatBaseURLResolution.effectiveLmStudioOpenAICompatDefault(user.lmstudioUrlDefault) : g
         }()
         let key = workspaceOrGlobalApiKey(cfg: cfg, secrets: secrets, workspaceKey: "lmstudio_api_key", global: secrets.lmstudioApiKey)
         var ids = await ModelListFetch.lmStudioOpenAINativeModelIds(lmstudioOpenAICompatURL: base, apiKey: key)
-        if ids.isEmpty { ids = [user.lmstudioModel] }
+        if ids.isEmpty {
+            ids = [workspaceOrGlobalModel(cfg: cfg, workspaceKey: "lmstudio_model", global: user.lmstudioModel)]
+        }
         return ids.map { Row(modelId: $0, displayName: $0) }
     }
 
     private static func lmstudioV1Rows(cfg: JSONValue?, user: UserConfigSnapshot, secrets: UserConfigSecrets) async -> [Row] {
-        let raw: String = {
-            if let s = cfg?.string(forKey: "lmstudio_v1_url"),
-               !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return s }
-            return user.lmstudioV1Url
-        }()
+        let raw = OpenAICompatBaseURLResolution.resolveLmStudioV1Base(
+            workspace: nil,
+            global: user.lmstudioV1Url,
+            globalOpenAICompat: user.lmstudioUrl
+        )
         let norm = ChatParameterResolver.normalizeLmStudioV1Base(raw)
         let key = workspaceOrGlobalApiKey(cfg: cfg, secrets: secrets, workspaceKey: "lmstudio_v1_api_key", global: secrets.lmstudioV1ApiKey)
         var ids = await ModelListFetch.lmStudioV1ModelIds(base: norm, apiKey: key)
-        if ids.isEmpty { ids = [user.lmstudioModel] }
+        if ids.isEmpty {
+            let fallback = workspaceOrGlobalModel(cfg: cfg, workspaceKey: "lmstudio_v1_model", global: user.lmstudioModel)
+            ids = fallback.isEmpty ? ["local-model"] : [fallback]
+        }
         return ids.map { Row(modelId: $0, displayName: $0) }
     }
 
@@ -173,11 +192,10 @@ public enum ModelPickerModels: Sendable {
     }
 
     private static func omlxRows(cfg: JSONValue?, user: UserConfigSnapshot, secrets: UserConfigSecrets) async -> [Row] {
-        let base: String = {
-            if let s = cfg?.string(forKey: "omlx_url"),
-               !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return s }
-            return user.omlxUrl
-        }()
+        let base = OpenAICompatBaseURLResolution.resolve(
+            workspace: cfg?.string(forKey: "omlx_url"),
+            global: user.omlxUrl
+        )
         let key = workspaceOrGlobalApiKey(cfg: cfg, secrets: secrets, workspaceKey: "omlx_api_key", global: secrets.omlxApiKey)
         var ids = await ModelListFetch.omlxOpenAICompatModelFetch(omlxOpenAICompatURL: base, apiKey: key).ids
         let fallback = user.omlxModel.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -186,11 +204,10 @@ public enum ModelPickerModels: Sendable {
     }
 
     private static func vmlxRows(cfg: JSONValue?, user: UserConfigSnapshot, secrets: UserConfigSecrets) async -> [Row] {
-        let base: String = {
-            if let s = cfg?.string(forKey: "vmlx_url"),
-               !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return s }
-            return user.vmlxUrl
-        }()
+        let base = OpenAICompatBaseURLResolution.resolve(
+            workspace: cfg?.string(forKey: "vmlx_url"),
+            global: user.vmlxUrl
+        )
         let key = workspaceOrGlobalApiKey(cfg: cfg, secrets: secrets, workspaceKey: "vmlx_api_key", global: secrets.vmlxApiKey)
         var ids = await ModelListFetch.vmlxOpenAICompatModelFetch(vmlxOpenAICompatURL: base, apiKey: key).ids
         let fallback = user.vmlxModel.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -198,18 +215,30 @@ public enum ModelPickerModels: Sendable {
         return ids.map { Row(modelId: $0, displayName: $0) }
     }
 
-    private static func customRows(cfg: JSONValue?, user: UserConfigSnapshot, secrets: UserConfigSecrets) async -> [Row] {
-        if let raw = cfg?.string(forKey: "custom_provider_url"),
-           !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            let key = workspaceOrGlobalApiKey(cfg: cfg, secrets: secrets, workspaceKey: "custom_provider_api_key", global: secrets.customProviderApiKey)
-            let k = key ?? ""
-            var ids: [String] = []
-            if !k.isEmpty {
-                ids = await ModelListFetch.openAIStyleModelIds(baseURL: raw, apiKey: k)
+    /// Returns rows when a custom provider URL is configured (workspace override or global Preferences); otherwise `nil`.
+    private static func customRows(cfg: JSONValue?, user: UserConfigSnapshot, secrets: UserConfigSecrets) async -> [Row]? {
+        let wsURL = cfg?.string(forKey: "custom_provider_url")?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let globalURL = user.customProviderUrl.trimmingCharacters(in: .whitespacesAndNewlines)
+        let raw = !wsURL.isEmpty ? wsURL : globalURL
+        guard !raw.isEmpty else { return nil }
+
+        let key = workspaceOrGlobalApiKey(
+            cfg: cfg,
+            secrets: secrets,
+            workspaceKey: "custom_provider_api_key",
+            global: secrets.customProviderApiKey
+        )
+        var ids = await ModelListFetch.openAIStyleModelIdsOptionalAuth(baseURL: raw, apiKey: key)
+        if ids.isEmpty {
+            let fallback = user.customProviderModel.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !fallback.isEmpty {
+                ids = [fallback]
+            } else {
+                let def = user.defaultModel.trimmingCharacters(in: .whitespacesAndNewlines)
+                ids = def.isEmpty ? [] : [def]
             }
-            if ids.isEmpty { ids = [user.defaultModel] }
-            return ids.map { Row(modelId: $0, displayName: $0) }
         }
-        return [user.defaultModel].map { Row(modelId: $0, displayName: $0) }
+        guard !ids.isEmpty else { return nil }
+        return ids.map { Row(modelId: $0, displayName: $0) }
     }
 }

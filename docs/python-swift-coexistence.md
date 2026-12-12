@@ -1,6 +1,8 @@
-# Python app and Swift UI sharing `~/.grizzyclaw`
+# Python app and Swift UI data homes
 
-Both the Python desktop app and the **GrizzyClaw** macOS Swift UI read and write the same user data directory:
+The macOS app’s canonical data directory is **`~/Library/Application Support/GrizzyClaw`**. On first launch it copies an existing `~/.grizzyclaw` folder into Application Support and leaves a pointer file behind. Set `GRIZZYCLAW_HOME` to override.
+
+The optional Python desktop app still defaults to `~/.grizzyclaw`. After migration, copy or symlink if you need both processes on one tree.
 
 - **`config.yaml`** — merged on load; either app may save changes.
 - **`workspaces.json`** — `active_workspace_id` and `baseline_workspace_id` are updated by the Swift UI when you select a workspace or set a baseline. Reload the Python app to pick up changes.
@@ -11,3 +13,24 @@ Both the Python desktop app and the **GrizzyClaw** macOS Swift UI read and write
 **Safe practice:** Avoid running heavy writes from both apps at the exact same moment. For backups, use **Create backup of ~/.grizzyclaw…** in the Swift app menu (or copy the folder in Finder) before risky edits.
 
 Secrets (API keys) typically live in **`secrets.yaml`** (or provider env vars); including them in a zip backup can be convenient for restore but increases exposure—store archives accordingly.
+
+## Scheduler ownership (Swift vs Python)
+
+When the **GrizzyClaw macOS** app is running, the native scheduler writes **`~/.grizzyclaw/scheduler_owner.json`** (`owner: grizzyclaw-mac`, current PID). Cron and manual scheduled runs are skipped if another live process owns that file.
+
+**Do not run the Python app’s `CronScheduler` at the same time** as the Swift app, or disable scheduling in one of them. On quit, the Swift app removes its owner file when the PID matches.
+
+Disabled tasks are stored separately in **`scheduled_tasks_disabled.json`** (sidecar; does not mutate Python’s `scheduled_tasks.json` schema). Run history is append-only under **`scheduled_runs/`**.
+
+## Scheduled tasks
+
+Native cron runs inside the macOS app while it is open (no `launchd` / SMAppService yet). Configure tasks in the **Scheduler** sidebar tab or via `grizzyclaw.create_scheduled_task` / `list_scheduled_tasks` when enabled in workspace Tools.
+
+- **`scheduled_tasks.json`** — task definitions (optional per-task `workspace_id`)
+- **`scheduled_tasks_disabled.json`** — stopped task IDs
+- **`scheduled_runs/`** — JSONL run log
+- **`config.yaml`** — `scheduled_task_run_timeout_seconds`, `auto_start_native_daemon_at_launch`
+
+## MCP (native vs Python fallback)
+
+External MCP servers are invoked through the **native Swift MCP client** by default. Set **`GRIZZYCLAW_MCP_USE_PYTHON=1`** only to force the legacy `mcp_call_tool.py` helper. Headless paths (scheduled tasks, folder watchers, gateway sessions) use the same native path when it succeeds.

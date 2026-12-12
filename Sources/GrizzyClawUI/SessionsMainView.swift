@@ -58,20 +58,20 @@ public struct SessionsMainView: View {
             .foregroundStyle(c.fg.opacity(0.8))
             .fixedSize(horizontal: false, vertical: true)
 
-            HSplitView {
+            HStack(alignment: .top, spacing: 12) {
                 sessionListColumn(c: c)
-                    .frame(minWidth: 250, idealWidth: 250)
+                    .frame(minWidth: 200, idealWidth: 240, maxWidth: 280)
                 historyColumn(c: c)
-                    .frame(minWidth: 450, idealWidth: 450)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(c.bg)
         .onAppear {
-            refreshSessions()
+            DispatchQueue.main.async { refreshSessions() }
         }
-        .onChange(of: selectedSessionId) { _ in
+        .onChange(of: selectedSessionId) { _, _ in
             loadHistoryForSelection()
         }
         .alert(alertTitle, isPresented: $showAlert) {
@@ -93,12 +93,28 @@ public struct SessionsMainView: View {
                     .foregroundStyle(c.fg.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            List(sessions, id: \.sessionId, selection: $selectedSessionId) { row in
-                Text(row.listLabel)
-                    .tag(row.sessionId)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(sessions, id: \.sessionId) { row in
+                        let selected = selectedSessionId == row.sessionId
+                        Button {
+                            selectedSessionId = row.sessionId
+                        } label: {
+                            Text(row.listLabel)
+                                .foregroundStyle(c.fg)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 6)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                        .fill(selected ? c.accent.opacity(0.22) : Color.clear)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(busy)
+                    }
+                }
             }
-            .scrollContentBackground(.hidden)
-            .disabled(busy)
             Button("Refresh") {
                 refreshSessions()
             }
@@ -136,27 +152,9 @@ public struct SessionsMainView: View {
             )
             .clipShape(RoundedRectangle(cornerRadius: 8))
             HStack(alignment: .bottom, spacing: 8) {
-                TextEditor(text: $messageDraft)
-                    .font(.system(size: 13))
-                    .frame(height: 80)
-                    .scrollContentBackground(.hidden)
-                    .padding(4)
-                    .background(c.inputBg)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 6)
-                            .stroke(c.border, lineWidth: 1)
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: 6))
-                    .overlay(alignment: .topLeading) {
-                        if messageDraft.isEmpty {
-                            Text("Message to send to selected session...")
-                                .font(.system(size: 13))
-                                .foregroundStyle(c.fg.opacity(0.45))
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 10)
-                                .allowsHitTesting(false)
-                        }
-                    }
+                TextField("Message to send to selected session...", text: $messageDraft, axis: .vertical)
+                    .lineLimit(3...6)
+                    .textFieldStyle(.roundedBorder)
                     .disabled(busy)
                 Button("Send") {
                     sendMessage()

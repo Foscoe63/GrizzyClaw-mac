@@ -1,6 +1,18 @@
 .DS_Store
 .build/
 .swiftpm/
-*.xcodeproj/xcuserdata/
-*.xcworkspace/xcuserdata/
+xcuserdata/
+.build/swift-test/
+*.xcworkspace/xcshareddata/
 DerivedData/
+# Xcode local build + SPM checkouts (never commit; mlx-swift gitlinks break `git status`)
+Build/
+# GitNexus local parse cache (can exceed GitHub’s 100 MB blob limit)
+.gitnexus/
+# Separate Radiant checkout that lives inside this folder; never part of this repo
+radiant/
+
+# Local build logs, tool state, backups
+*.log
+.ijfw/
+*.graphicle-bak

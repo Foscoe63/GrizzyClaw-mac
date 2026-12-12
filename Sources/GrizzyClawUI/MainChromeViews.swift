@@ -13,10 +13,13 @@ enum SidebarNav: String, CaseIterable, Identifiable {
     case browser
     case sessions
     case swarm
+    case agentFlowBuilder
     case subagents
     case conversationHistory
     case usage
     case watchers
+    case localModels
+    case documentIndex
     case settings
 
     var id: String { rawValue }
@@ -30,10 +33,13 @@ enum SidebarNav: String, CaseIterable, Identifiable {
         case .browser: return "🌐"
         case .sessions: return "👥"
         case .swarm: return "🐝"
+        case .agentFlowBuilder: return "🔀"
         case .subagents: return "🤖"
         case .conversationHistory: return "📜"
         case .usage: return "📊"
         case .watchers: return "👁️"
+        case .localModels: return "💾"
+        case .documentIndex: return "📑"
         case .settings: return "⚙️"
         }
     }
@@ -47,12 +53,28 @@ enum SidebarNav: String, CaseIterable, Identifiable {
         case .browser: return "Browser"
         case .sessions: return "Sessions"
         case .swarm: return "Swarm activity"
+        case .agentFlowBuilder: return "Agent Flows"
         case .subagents: return "Sub-agents"
         case .conversationHistory: return "Conversation history"
         case .usage: return "Usage"
         case .watchers: return "Watchers"
+        case .localModels: return "Local Models"
+        case .documentIndex: return "Document Index"
         case .settings: return "Settings"
         }
+    }
+
+    /// Chat-first chrome: only Chat + Settings stay in the primary list.
+    static var primaryCases: [SidebarNav] { [.chat, .settings] }
+
+    /// Tools under More — each replaces the main content area (full width), not a trailing pane.
+    static var moreCases: [SidebarNav] {
+        allCases.filter { !primaryCases.contains($0) }
+    }
+
+    /// True when this destination owns the main column (not chat, not Settings which opens Preferences).
+    var replacesMainContent: Bool {
+        self != .chat && self != .settings
     }
 }
 
@@ -61,18 +83,13 @@ struct GrizzyClawSidebarChrome: View {
     @Environment(\.colorScheme) private var colorScheme
 
     @Binding var selectedNav: SidebarNav
+    @State private var moreExpanded = false
     @ObservedObject var workspaceStore: WorkspaceStore
     @Binding var selectedWorkspaceId: String?
-    /// Opens the dedicated Workspaces window (Python “Workspaces” dialog).
-    var openWorkspacesWindow: () -> Void
     /// `config.yaml` `theme` — drives sidebar chrome for named palettes (Nord, Dracula, …).
     var themeName: String
 
     private let sidebarWidth: CGFloat = 240
-    /// Extra height for the MENU/nav pane vs. the workspace pane (moves divider + agents down).
-    private let sidebarNavOverWorkspaceBias: CGFloat = 125
-    /// Divider + vertical padding + gap before workspace scroll (between the two flexible panes).
-    private let sidebarBetweenPanesFixed: CGFloat = 14
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -83,49 +100,48 @@ struct GrizzyClawSidebarChrome: View {
 
             Text("MENU")
                 .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(Color(red: 0.56, green: 0.56, blue: 0.58).opacity(colorScheme == .dark ? 0.9 : 1))
+                .foregroundStyle(AppearanceTheme.sidebarSectionLabel(theme: themeName, colorScheme: colorScheme))
                 .padding(.leading, 28)
                 .padding(.top, 22)
                 .padding(.bottom, 8)
 
-            GeometryReader { geo in
-                let h = geo.size.height
-                let flex = max(0, h - sidebarBetweenPanesFixed)
-                let half = flex / 2
-                // Equal split would be `half` each; bias moves +125pt to MENU/nav and −125pt to workspaces (divider + agents shift down 125pt).
-                let navH = min(flex, half + sidebarNavOverWorkspaceBias)
-                let wsH = flex - navH
-
-                VStack(spacing: 0) {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 4) {
-                            ForEach(SidebarNav.allCases) { nav in
-                                sidebarNavButton(nav)
-                            }
-                        }
-                        .padding(.horizontal, 12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(SidebarNav.primaryCases) { nav in
+                        sidebarNavButton(nav)
                     }
-                    .scrollIndicators(.visible, axes: .vertical)
-                    .frame(height: max(0, navH))
-
-                    Divider()
-                        .opacity(0.6)
-                        .padding(.vertical, 4)
-
-                    workspaceScroll
-                        .padding(.top, 4)
-                        .frame(height: max(0, wsH))
+                    DisclosureGroup(isExpanded: Binding(
+                        get: { moreExpanded || SidebarNav.moreCases.contains(selectedNav) },
+                        set: { moreExpanded = $0 }
+                    )) {
+                        ForEach(SidebarNav.moreCases) { nav in
+                            sidebarNavButton(nav)
+                        }
+                    } label: {
+                        Text("More")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.top, 4)
                 }
+                .padding(.horizontal, 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .scrollIndicators(.visible, axes: .vertical)
             .frame(minHeight: 0, maxHeight: .infinity)
 
             Divider()
                 .opacity(0.6)
 
-            statusRow
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
+            Text("AGENTS")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(AppearanceTheme.sidebarSectionLabel(theme: themeName, colorScheme: colorScheme))
+                .padding(.leading, 28)
+                .padding(.top, 12)
+                .padding(.bottom, 8)
+
+            agentList
+                .frame(minHeight: 140, idealHeight: 200, maxHeight: 280)
         }
         .frame(width: sidebarWidth)
         .frame(maxHeight: .infinity)
@@ -135,6 +151,17 @@ struct GrizzyClawSidebarChrome: View {
                 .fill(borderColor)
                 .frame(width: 1)
         }
+        .overlay(alignment: .trailing) {
+            if themeName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "neon" {
+                LinearGradient(
+                    colors: [Color(red: 1, green: 0, blue: 1).opacity(0.45), .clear],
+                    startPoint: .trailing,
+                    endPoint: .leading
+                )
+                .frame(width: 4)
+                .allowsHitTesting(false)
+            }
+        }
     }
 
     private var logoRow: some View {
@@ -143,10 +170,10 @@ struct GrizzyClawSidebarChrome: View {
                 .font(.system(size: 28))
             Text("Grizzy")
                 .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.92) : Color(red: 0.11, green: 0.11, blue: 0.12))
+                .foregroundStyle(AppearanceTheme.primaryText(theme: themeName, colorScheme: colorScheme))
             Text("Claw")
                 .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(AppearanceTheme.brandAccent(theme: themeName))
             Spacer()
         }
     }
@@ -162,6 +189,8 @@ struct GrizzyClawSidebarChrome: View {
 
     private func sidebarNavButton(_ nav: SidebarNav) -> some View {
         let selected = selectedNav == nav
+        let accent = AppearanceTheme.accentColor(theme: themeName)
+        let selectedBg = AppearanceTheme.sidebarSelectedBackground(theme: themeName) ?? accent
         return Button {
             selectedNav = nav
         } label: {
@@ -176,42 +205,64 @@ struct GrizzyClawSidebarChrome: View {
             .frame(height: 40)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(selected ? Color.accentColor : Color.clear)
+                    .fill(selected ? selectedBg : Color.clear)
+                    .overlay {
+                        if selected, themeName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "neon" {
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .strokeBorder(accent.opacity(0.55), lineWidth: 1)
+                        }
+                    }
             )
             .foregroundStyle(
                 selected
                     ? Color.white
-                    : (colorScheme == .dark ? Color.white.opacity(0.85) : Color(red: 0.24, green: 0.24, blue: 0.26))
+                    : AppearanceTheme.sidebarMutedText(theme: themeName, colorScheme: colorScheme)
             )
         }
         .buttonStyle(.plain)
         .contentShape(Rectangle())
+        .accessibilityLabel(Text(nav.title))
+        .accessibilityHint(Text("Navigate to \(nav.title)"))
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    private var workspaceScroll: some View {
+    private var agentList: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 4) {
                 if let idx = workspaceStore.index {
                     ForEach(idx.workspaces) { ws in
-                        workspaceChip(ws: ws, active: ws.id == (selectedWorkspaceId ?? idx.activeWorkspaceId))
+                        agentChip(ws: ws, active: ws.id == (selectedWorkspaceId ?? idx.activeWorkspaceId))
                     }
+                } else if workspaceStore.isReloading {
+                    ProgressView()
+                        .controlSize(.small)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
                 } else {
-                    Text("No workspaces loaded")
+                    Text("No agents yet")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 12)
                 }
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, 12)
+            .padding(.bottom, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollIndicators(.visible, axes: .vertical)
     }
 
-    private func workspaceChip(ws: WorkspaceRecord, active: Bool) -> some View {
-        Button {
-            selectedWorkspaceId = ws.id
-            workspaceStore.persistActiveWorkspace(id: ws.id)
+    private func activateAgent(_ ws: WorkspaceRecord) {
+        selectedWorkspaceId = ws.id
+        workspaceStore.persistActiveWorkspace(id: ws.id)
+        selectedNav = .chat
+    }
+
+    private func agentChip(ws: WorkspaceRecord, active: Bool) -> some View {
+        let accent = AppearanceTheme.accentColor(theme: themeName)
+        let selectedBg = AppearanceTheme.sidebarSelectedBackground(theme: themeName) ?? accent
+        return Button {
+            activateAgent(ws)
         } label: {
             HStack(spacing: 6) {
                 Text(ws.icon ?? "🤖")
@@ -225,26 +276,26 @@ struct GrizzyClawSidebarChrome: View {
             .frame(height: 36)
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(active ? Color.accentColor : Color.clear)
+                    .fill(active ? selectedBg : Color.clear)
             )
             .foregroundStyle(
                 active
                     ? Color.white
-                    : (colorScheme == .dark ? Color.white.opacity(0.88) : Color(red: 0.11, green: 0.11, blue: 0.12))
+                    : AppearanceTheme.sidebarMutedText(theme: themeName, colorScheme: colorScheme)
             )
         }
         .buttonStyle(.plain)
+        .help("Switch chat to \(ws.name)")
         .contextMenu {
-            Button("Workspace settings…") {
+            Button("Chat with this agent") {
+                activateAgent(ws)
+            }
+            Button("Agent settings…") {
                 selectedWorkspaceId = ws.id
                 workspaceStore.persistActiveWorkspace(id: ws.id)
-                openWorkspacesWindow()
+                selectedNav = .workspaces
             }
         }
-    }
-
-    private var statusRow: some View {
-        EmptyView()
     }
 }
 
@@ -254,6 +305,7 @@ struct GrizzyClawStatusBar: View {
     @ObservedObject var store: StatusBarStore
     /// Active workspace work folder (`work_folder_path`) — Cursor-style “Connected in … at …”.
     var workFolderPath: String
+    var themeName: String
     @Environment(\.colorScheme) private var colorScheme
 
     private var primaryMuted: Color {
@@ -269,7 +321,7 @@ struct GrizzyClawStatusBar: View {
     }
 
     private var barBackground: Color {
-        colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.13) : Color(red: 0.96, green: 0.96, blue: 0.97)
+        AppearanceTheme.statusBarBackground(theme: themeName, colorScheme: colorScheme)
     }
 
     private var connectionRow: some View {
@@ -352,10 +404,17 @@ struct NativeFeaturePlaceholder: View {
 
 // MARK: - Main shell
 
+/// UserDefaults key for main-window sidebar visibility (`AppStorage` + View menu).
+enum MainChromeSidebarStorage {
+    static let visibleKey = "grizzy.mainSidebarVisible"
+}
+
 /// Horizontal layout matching Python: fixed sidebar + main content (`QHBoxLayout` + splitter for chat).
 public struct GrizzyClawMainShell: View {
     @ObservedObject var workspaceStore: WorkspaceStore
     @ObservedObject var configStore: ConfigStore
+    @ObservedObject var scheduledTasksStore: ScheduledTasksStore
+    @ObservedObject var watcherStore: WatcherStore
     @ObservedObject var chatSession: ChatSessionModel
     @ObservedObject var statusBarStore: StatusBarStore
     @ObservedObject var visualCanvas: VisualCanvasModel
@@ -363,58 +422,35 @@ public struct GrizzyClawMainShell: View {
     @Binding var selectedWorkspaceId: String?
     /// Bound to `GrizzyClawSession.visualCanvasWindowOpen`; drives the separate Visual Canvas window.
     @Binding var visualCanvasWindowOpen: Bool
-    var openWorkspacesWindow: () -> Void
-    var openMemoryWindow: () -> Void
-    var openSchedulerWindow: () -> Void
-    var openBrowserWindow: () -> Void
-    var openSessionsWindow: () -> Void
-    var openConversationHistoryWindow: () -> Void
-    var openUsageDashboardWindow: () -> Void
-    var openSwarmWindow: () -> Void
-    var openSubagentsWindow: () -> Void
-    var openWatchersWindow: () -> Void
     var openPreferencesWindow: () -> Void
 
     @State private var selectedNav: SidebarNav = .chat
+    @State private var commandPaletteVisible = false
+    @AppStorage(MainChromeSidebarStorage.visibleKey) private var sidebarVisible = true
+
     public init(
         workspaceStore: WorkspaceStore,
         configStore: ConfigStore,
+        scheduledTasksStore: ScheduledTasksStore,
+        watcherStore: WatcherStore,
         chatSession: ChatSessionModel,
         statusBarStore: StatusBarStore,
         visualCanvas: VisualCanvasModel,
         guiChatPrefs: GuiChatPrefsStore,
         selectedWorkspaceId: Binding<String?>,
         visualCanvasWindowOpen: Binding<Bool>,
-        openWorkspacesWindow: @escaping () -> Void,
-        openMemoryWindow: @escaping () -> Void,
-        openSchedulerWindow: @escaping () -> Void,
-        openBrowserWindow: @escaping () -> Void,
-        openSessionsWindow: @escaping () -> Void,
-        openConversationHistoryWindow: @escaping () -> Void,
-        openUsageDashboardWindow: @escaping () -> Void,
-        openSwarmWindow: @escaping () -> Void,
-        openSubagentsWindow: @escaping () -> Void,
-        openWatchersWindow: @escaping () -> Void,
         openPreferencesWindow: @escaping () -> Void
     ) {
         self.workspaceStore = workspaceStore
         self.configStore = configStore
+        self.scheduledTasksStore = scheduledTasksStore
+        self.watcherStore = watcherStore
         self.chatSession = chatSession
         self.statusBarStore = statusBarStore
         self.visualCanvas = visualCanvas
         self.guiChatPrefs = guiChatPrefs
         self._selectedWorkspaceId = selectedWorkspaceId
         self._visualCanvasWindowOpen = visualCanvasWindowOpen
-        self.openWorkspacesWindow = openWorkspacesWindow
-        self.openMemoryWindow = openMemoryWindow
-        self.openSchedulerWindow = openSchedulerWindow
-        self.openBrowserWindow = openBrowserWindow
-        self.openSessionsWindow = openSessionsWindow
-        self.openConversationHistoryWindow = openConversationHistoryWindow
-        self.openUsageDashboardWindow = openUsageDashboardWindow
-        self.openSwarmWindow = openSwarmWindow
-        self.openSubagentsWindow = openSubagentsWindow
-        self.openWatchersWindow = openWatchersWindow
         self.openPreferencesWindow = openPreferencesWindow
     }
 
@@ -429,100 +465,233 @@ public struct GrizzyClawMainShell: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-            HSplitView {
+            chromeSplit
+                .animation(.easeInOut(duration: 0.18), value: sidebarVisible)
+
+            GrizzyClawStatusBar(
+                store: statusBarStore,
+                workFolderPath: statusBarWorkFolderPath,
+                themeName: configStore.snapshot.theme
+            )
+        }
+        .environmentObject(statusBarStore)
+        .tint(AppearanceTheme.tintColor(theme: configStore.snapshot.theme) ?? Color.accentColor)
+        .frame(minWidth: chromeMinWidth, minHeight: 700)
+        .onReceive(NotificationCenter.default.publisher(for: .grizzyToggleMainSidebar)) { _ in
+            sidebarVisible.toggle()
+        }
+        .onChange(of: selectedNav) { _, new in
+            if new == .settings {
+                openPreferencesWindow()
+                selectedNav = .chat
+                return
+            }
+            switch new {
+            case .scheduler:
+                DispatchQueue.main.async {
+                    scheduledTasksStore.reload()
+                }
+            case .watchers:
+                DispatchQueue.main.async {
+                    workspaceStore.reload()
+                    watcherStore.reload()
+                }
+            default:
+                break
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .grizzySelectMainNav)) { note in
+            if let raw = note.object as? String, let nav = SidebarNav(rawValue: raw) {
+                selectedNav = nav
+            }
+        }
+        .onKeyPress(characters: CharacterSet(charactersIn: "k"), phases: .down) { press in
+            guard press.modifiers == .command else { return .ignored }
+            commandPaletteVisible.toggle()
+            return .handled
+        }
+        .overlay {
+            if commandPaletteVisible {
+                // Backdrop
+                Color.black.opacity(0.25)
+                    .ignoresSafeArea()
+                    .onTapGesture { commandPaletteVisible = false }
+
+                // Palette — vertically offset toward top
+                VStack {
+                    Spacer().frame(height: 80)
+                    CommandPaletteView(
+                        isPresented: $commandPaletteVisible,
+                        items: commandPaletteItems
+                    )
+                    Spacer()
+                }
+                .transition(.opacity.combined(with: .scale(scale: 0.95)))
+            }
+        }
+        .animation(.easeOut(duration: 0.15), value: commandPaletteVisible)
+    }
+
+    private var commandPaletteItems: [CommandPaletteItem] {
+        CommandPaletteItemBuilder.allItems(
+            navAction: { nav in
+                if nav == .settings {
+                    openPreferencesWindow()
+                } else {
+                    selectedNav = nav
+                }
+            },
+            slashAction: { cmd in
+                selectedNav = .chat
+                NotificationCenter.default.post(name: .grizzyExecuteSlashCommand, object: cmd)
+            },
+            workspaces: workspaceStore.index?.workspaces ?? [],
+            activeWorkspaceId: selectedWorkspaceId ?? workspaceStore.index?.activeWorkspaceId,
+            switchWorkspace: { ws in
+                selectedWorkspaceId = ws.id
+                workspaceStore.persistActiveWorkspace(id: ws.id)
+                selectedNav = .chat
+            },
+            toggleSidebar: {
+                sidebarVisible.toggle()
+            },
+            newChat: {
+                selectedNav = .chat
+                NotificationCenter.default.post(name: .grizzyExecuteSlashCommand, object: "/new")
+            },
+            openPreferences: openPreferencesWindow
+        )
+    }
+
+    private var chromeMinWidth: CGFloat {
+        var w: CGFloat = 720
+        if sidebarVisible { w += 240 }
+        return w
+    }
+
+    /// Plain split columns — not `.inspector()`. On macOS 27, inspector hosting + List/NavigationSplitView
+    /// crashes in `_postWindowNeedsUpdateConstraints`. More destinations use the main column full-width.
+    @ViewBuilder
+    private var chromeSplit: some View {
+        HSplitView {
+            if sidebarVisible {
                 GrizzyClawSidebarChrome(
                     selectedNav: $selectedNav,
                     workspaceStore: workspaceStore,
                     selectedWorkspaceId: $selectedWorkspaceId,
-                    openWorkspacesWindow: openWorkspacesWindow,
                     themeName: configStore.snapshot.theme
                 )
-
-                detailContent
-                    .frame(minWidth: 600, minHeight: 480)
             }
-
-            GrizzyClawStatusBar(store: statusBarStore, workFolderPath: statusBarWorkFolderPath)
+            mainDetailColumn
         }
-        .environmentObject(statusBarStore)
-        .frame(minWidth: 1080, minHeight: 700)
-        .onChange(of: selectedNav) { new in
-            switch new {
-            case .workspaces:
-                openWorkspacesWindow()
-                selectedNav = .chat
-            case .memory:
-                openMemoryWindow()
-                selectedNav = .chat
-            case .scheduler:
-                openSchedulerWindow()
-                selectedNav = .chat
-            case .browser:
-                break
-            case .sessions:
-                openSessionsWindow()
-                selectedNav = .chat
-            case .conversationHistory:
-                openConversationHistoryWindow()
-                selectedNav = .chat
-            case .usage:
-                openUsageDashboardWindow()
-                selectedNav = .chat
-            case .swarm:
-                openSwarmWindow()
-                selectedNav = .chat
-            case .subagents:
-                openSubagentsWindow()
-                selectedNav = .chat
-            case .watchers:
-                openWatchersWindow()
-                selectedNav = .chat
-            case .settings:
-                openPreferencesWindow()
-                selectedNav = .chat
-            default:
-                break
+    }
+
+    @ViewBuilder
+    private var mainDetailColumn: some View {
+        Group {
+            if selectedNav.replacesMainContent {
+                toolMainContent
+            } else {
+                ChatPane(
+                    session: chatSession,
+                    workspaceStore: workspaceStore,
+                    configStore: configStore,
+                    guiChatPrefs: guiChatPrefs,
+                    canvasModel: visualCanvas,
+                    statusBarStore: statusBarStore,
+                    canvasPanelVisible: $visualCanvasWindowOpen,
+                    selectedWorkspaceId: selectedWorkspaceId
+                )
+            }
+        }
+        .frame(minWidth: 600, minHeight: 480)
+        .toolbar {
+            ToolbarItem(placement: .navigation) {
+                Button {
+                    sidebarVisible.toggle()
+                } label: {
+                    Image(systemName: sidebarVisible ? "sidebar.left" : "sidebar.right")
+                }
+                .help(sidebarVisible ? "Hide sidebar (⌃⌘S)" : "Show sidebar (⌃⌘S)")
+            }
+            if selectedNav.replacesMainContent {
+                ToolbarItem(placement: .automatic) {
+                    Button("Chat") {
+                        selectedNav = .chat
+                    }
+                    .help("Return to chat")
+                }
             }
         }
     }
 
     @ViewBuilder
-    private var detailContent: some View {
+    private var toolMainContent: some View {
         switch selectedNav {
-        case .chat:
-            ChatPane(
-                session: chatSession,
+        case .chat, .settings:
+            EmptyView()
+        case .workspaces:
+            WorkspacesMainView(
                 workspaceStore: workspaceStore,
                 configStore: configStore,
-                guiChatPrefs: guiChatPrefs,
-                canvasModel: visualCanvas,
-                statusBarStore: statusBarStore,
-                canvasPanelVisible: $visualCanvasWindowOpen,
-                selectedWorkspaceId: selectedWorkspaceId
+                chatSession: chatSession,
+                selectedWorkspaceId: $selectedWorkspaceId
             )
-        case .workspaces:
-            Color(nsColor: .windowBackgroundColor)
         case .memory:
-            Color(nsColor: .windowBackgroundColor)
+            MemoryMainView(
+                workspaceStore: workspaceStore,
+                selectedWorkspaceId: selectedWorkspaceId,
+                theme: configStore.snapshot.theme
+            )
+            .id("\(selectedWorkspaceId ?? "")-\(configStore.snapshot.theme)")
         case .scheduler:
-            Color(nsColor: .windowBackgroundColor)
+            SchedulerMainView(
+                scheduledTasksStore: scheduledTasksStore,
+                workspaceStore: workspaceStore,
+                configStore: configStore,
+                theme: configStore.snapshot.theme,
+                openPreferencesWindow: openPreferencesWindow
+            )
+            .id(configStore.snapshot.theme)
         case .browser:
             BrowserMainView(theme: configStore.snapshot.theme)
                 .id(configStore.snapshot.theme)
         case .sessions:
-            Color(nsColor: .windowBackgroundColor)
+            SessionsMainView(configStore: configStore)
         case .swarm:
-            Color(nsColor: .windowBackgroundColor)
+            SwarmActivityMainView()
+        case .agentFlowBuilder:
+            AgentFlowBuilderView(
+                workspaceStore: workspaceStore,
+                configStore: configStore,
+                guiChatPrefs: guiChatPrefs
+            )
         case .subagents:
-            Color(nsColor: .windowBackgroundColor)
+            SubagentsMainView(configStore: configStore)
         case .conversationHistory:
-            Color(nsColor: .windowBackgroundColor)
+            ConversationHistoryMainView(
+                chatSession: chatSession,
+                configStore: configStore,
+                selectedWorkspaceId: $selectedWorkspaceId
+            )
         case .usage:
-            Color(nsColor: .windowBackgroundColor)
+            UsageDashboardMainView(
+                workspaceStore: workspaceStore,
+                configStore: configStore,
+                chatSession: chatSession,
+                selectedWorkspaceId: $selectedWorkspaceId
+            )
         case .watchers:
-            Color(nsColor: .windowBackgroundColor)
-        case .settings:
-            Color(nsColor: .windowBackgroundColor)
+            WatchersMainView(store: watcherStore, workspaceStore: workspaceStore)
+        case .localModels:
+            LocalModelsMainView(configStore: configStore, workspaceStore: workspaceStore)
+        case .documentIndex:
+            DocumentIndexMainView(
+                workspaceStore: workspaceStore,
+                selectedWorkspaceId: selectedWorkspaceId,
+                theme: configStore.snapshot.theme
+            )
+            .id("\(selectedWorkspaceId ?? "")-\(configStore.snapshot.theme)")
         }
     }
 }

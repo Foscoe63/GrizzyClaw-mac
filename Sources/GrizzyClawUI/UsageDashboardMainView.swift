@@ -1,3 +1,4 @@
+import AppKit
 import GrizzyClawCore
 import SwiftUI
 
@@ -13,6 +14,8 @@ public struct UsageDashboardMainView: View {
 
     @State private var benchmarkBusy = false
     @State private var benchmarkResult = ""
+    @State private var telemetryEvents: [UsageTelemetryEvent] = []
+    @State private var exportInfo = ""
 
     public init(
         workspaceStore: WorkspaceStore,
@@ -35,6 +38,8 @@ public struct UsageDashboardMainView: View {
 
             globalSection(c: c)
 
+            providerBreakdownSection(c: c)
+
             workspaceSection(c: c)
 
             HStack(spacing: 12) {
@@ -49,6 +54,12 @@ public struct UsageDashboardMainView: View {
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
 
+                Button("Export logs…") { exportLogs() }
+                Text(exportInfo)
+                    .font(.system(size: 12))
+                    .foregroundStyle(c.secondary)
+                    .lineLimit(2)
+
                 Spacer(minLength: 0)
             }
 
@@ -60,14 +71,25 @@ public struct UsageDashboardMainView: View {
         .background(c.bg)
         .onAppear {
             workspaceStore.reload()
+            telemetryEvents = UsageTelemetryStore.loadRecent()
         }
         .onReceive(Timer.publish(every: 2, on: .main, in: .common).autoconnect()) { _ in
             workspaceStore.reload()
+            telemetryEvents = UsageTelemetryStore.loadRecent()
         }
     }
 
     /// Mirrors `_get_theme_colors` in `usage_dashboard_dialog.py`.
     private static func palette(theme: String, colorScheme: ColorScheme) -> (bg: Color, fg: Color, border: Color, secondary: Color) {
+        let t = theme.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if t == "neon" {
+            return (
+                Color(red: 18 / 255, green: 18 / 255, blue: 31 / 255),
+                Color(red: 240 / 255, green: 240 / 255, blue: 240 / 255),
+                Color(red: 58 / 255, green: 58 / 255, blue: 85 / 255),
+                Color(red: 0, green: 221 / 255, blue: 1)
+            )
+        }
         let dark = AppearanceTheme.isEffectivelyDark(theme: theme, colorScheme: colorScheme)
         if dark {
             return (
@@ -140,6 +162,63 @@ public struct UsageDashboardMainView: View {
         let avgMs: Double
         let totalTokens: Int
         let quality: String
+    }
+
+    @ViewBuilder
+    private func providerBreakdownSection(c: (bg: Color, fg: Color, border: Color, secondary: Color)) -> some View {
+        let rows = UsageTelemetryStore.breakdown(events: telemetryEvents)
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Provider / model (this Mac)")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(c.fg)
+            if rows.isEmpty {
+                Text("No per-turn usage.jsonl events yet. Chat with a provider to populate this table.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(c.secondary)
+            } else {
+                Table(rows) {
+                    TableColumn("Provider") { r in
+                        Text(r.providerId).foregroundStyle(c.fg)
+                    }
+                    TableColumn("Model") { r in
+                        Text(r.model).foregroundStyle(c.fg)
+                    }
+                    TableColumn("Turns") { r in
+                        Text("\(r.events)").foregroundStyle(c.fg)
+                    }
+                    .width(60)
+                    TableColumn("Tokens") { r in
+                        Text(formatInt(r.totalTokens)).foregroundStyle(c.fg)
+                    }
+                    TableColumn("Est. cost") { r in
+                        Text(String(format: "$%.4f", r.estimatedCostUSD)).foregroundStyle(c.fg)
+                    }
+                }
+                .frame(minHeight: 140)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(c.border, lineWidth: 1)
+                .background(RoundedRectangle(cornerRadius: 8).fill(c.bg))
+        )
+    }
+
+    private func exportLogs() {
+        let panel = NSSavePanel()
+        panel.canCreateDirectories = true
+        panel.nameFieldStringValue = "grizzyclaw.log"
+        panel.begin { response in
+            guard response == .OK, let url = panel.url else { return }
+            do {
+                try GrizzyClawLog.exportLog(to: url)
+                exportInfo = "Exported logs to \(url.path)"
+            } catch {
+                exportInfo = error.localizedDescription
+            }
+        }
     }
 
     @ViewBuilder
