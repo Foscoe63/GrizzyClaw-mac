@@ -99,6 +99,8 @@ struct WorkspaceFullEditorView: View {
     @State private var swarmConsensus: Bool
 
     @State private var subagentsEnabled: Bool
+    @State private var builtinFilesystemEnabled: Bool
+    @State private var builtinShellEnabled: Bool
     @State private var subagentsMaxDepth: Int
     @State private var subagentsMaxChildren: Int
     /// Display string for default sub-agent run timeout (`"No timeout"` or seconds — matches Python `QSpinBox` special value).
@@ -247,6 +249,8 @@ struct WorkspaceFullEditorView: View {
         _swarmConsensus = State(initialValue: cfg?.bool(forKey: "swarm_consensus") ?? false)
 
         _subagentsEnabled = State(initialValue: cfg?.bool(forKey: "subagents_enabled") ?? false)
+        _builtinFilesystemEnabled = State(initialValue: BuiltinSystemTools.flags(from: cfg).filesystem)
+        _builtinShellEnabled = State(initialValue: BuiltinSystemTools.flags(from: cfg).shell)
         _subagentsMaxDepth = State(initialValue: {
             let v = cfg?.int(forKey: "subagents_max_depth") ?? 2
             return max(1, min(5, v))
@@ -1025,6 +1029,13 @@ struct WorkspaceFullEditorView: View {
                 )
             }
 
+            Section("Built-in system tools") {
+                Toggle("Filesystem tools (read, write, edit, search, move, list)", isOn: $builtinFilesystemEnabled)
+                    .help("Lets this agent use the built-in file tools, limited to Allowed Directories. Writes, edits, moves and deletes ask for approval.")
+                Toggle("Shell tool (shell_exec)", isOn: $builtinShellEnabled)
+                    .help("Lets this agent run shell commands inside Allowed Directories. Every command asks for approval except single read-only ones. Off by default.")
+            }
+
             Section("Sub-agents") {
                 Toggle("Enable sub-agents (SPAWN_SUBAGENT)", isOn: $subagentsEnabled)
                     .help(
@@ -1438,6 +1449,8 @@ struct WorkspaceFullEditorView: View {
         patch["swarm_consensus"] = .bool(swarmConsensus)
 
         patch["subagents_enabled"] = .bool(subagentsEnabled)
+        patch[BuiltinSystemTools.filesystemKey] = .bool(builtinFilesystemEnabled)
+        patch[BuiltinSystemTools.shellKey] = .bool(builtinShellEnabled)
         patch["subagents_max_depth"] = .int(subagentsMaxDepth)
         patch["subagents_max_children"] = .int(subagentsMaxChildren)
         patch["subagents_run_timeout_seconds"] = .int(Self.parseSubagentRunTimeoutSeconds(subagentsRunTimeoutField))

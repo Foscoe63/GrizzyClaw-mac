@@ -30,6 +30,17 @@ public enum GrizzyClawInternalToolStubs {
         if tool == "run_scheduled_task" {
             return await runScheduledTaskAsync(arguments: arguments)
         }
+        if let denied = builtinToolDenied(tool: tool, workspaceId: workspaceId) { return denied }
+        if tool == "shell_exec" {
+            let args = arguments
+            let cmd = (args["command"] as? String) ?? ""
+            let cwd = args["cwd"] as? String
+            let to = (args["timeout_seconds"] as? Int) ?? (args["timeout_seconds"] as? Double).map(Int.init)
+            return await Task.detached(priority: .userInitiated) { () -> String in
+                let res = BuiltinShellService.run(command: cmd, cwd: cwd, timeoutSeconds: to)
+                return ToolEnvelope.success(tool: "grizzyclaw.shell_exec", result: res)
+            }.value
+        }
         if GoogleToolDescriptors.toolNames.contains(tool) {
             return await GrizzyClawGoogleTools.handle(tool: tool, arguments: arguments)
         }
@@ -114,7 +125,11 @@ public enum GrizzyClawInternalToolStubs {
             return capabilitiesSearch(arguments: arguments)
         case "capabilities_load":
             return capabilitiesLoad(arguments: arguments)
+        case "shell_exec", "search_files", "move_file", "file_info":
+            if let denied = builtinToolDenied(tool: tool, workspaceId: workspaceId) { return denied }
+            return builtinSystemTool(tool: tool, arguments: arguments)
         default:
+            if let denied = builtinToolDenied(tool: tool, workspaceId: workspaceId) { return denied }
             if GrizzyClawSelfManagementTools.handles(tool) {
                 return GrizzyClawSelfManagementTools.handle(tool: tool, arguments: arguments, config: config)
             }

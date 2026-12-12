@@ -553,6 +553,7 @@ extension MCPToolsDiscoveryResult {
     public static let allBundledInternalTools: [InternalTool] =
         pythonInternalTools + OsaurusParityToolDescriptors.tools
         + SelfManagementToolDescriptors.tools + GoogleToolDescriptors.tools
+        + BuiltinSystemTools.tools
         + OsaurusBundledPluginToolRegistry.internalTools
 
     /// Flat merge: first-party `grizzyclaw` + `grizzyclaw_air` catalog, then external MCP servers (no per-plugin `osaurus.*` rows).

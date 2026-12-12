@@ -43,6 +43,6 @@ final class PreferencesSearchCatalogTests: XCTestCase {
     }
 
     func testTabTitlesMatchExpectedCount() {
-        XCTAssertEqual(PreferencesSearchCatalog.tabTitles.count, 15)
+        XCTAssertEqual(PreferencesSearchCatalog.tabTitles.count, 16)
     }
 }

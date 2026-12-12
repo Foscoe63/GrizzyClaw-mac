@@ -70,6 +70,16 @@ public enum MCPSystemPromptAugmentor {
                     && toolEnabled("grizzyclaw", n)
             }
         }
+        if grizzyHas(["shell_exec"]) {
+            lines.append(
+                "For shell work prefer `grizzyclaw.shell_exec` (command, optional cwd inside Allowed Directories, timeout_seconds). It asks the user for approval; sudo is blocked. Check `exit_code` and `output` before claiming success."
+            )
+        }
+        if grizzyHas(["read_file", "search_files", "write_file"]) {
+            lines.append(
+                "For files use `grizzyclaw.read_file`, `write_file`, `edit_file`, `list_directory`, `search_files`, `move_file`, `file_info` — only inside Allowed Directories. Verify writes with a follow-up read before saying a file was saved."
+            )
+        }
         if grizzyHas(["create_watcher", "update_watcher", "delete_watcher", "list_watchers"]) {
             lines.append(
                 "To react to file changes in a folder, use `grizzyclaw.create_watcher` (name, instructions, watch_path inside Allowed Directories); manage with `list_watchers`, `update_watcher`, `delete_watcher`. Never use fswatch, launchd or shell loops."

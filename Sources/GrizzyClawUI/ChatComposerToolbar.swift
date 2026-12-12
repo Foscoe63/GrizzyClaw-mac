@@ -391,6 +391,7 @@ struct ChatComposerToolbar: View {
         if let cap = workspaceAllowlistCap(), !cap.isEmpty {
             m = m.filteredByWorkspaceAllowlist(cap)
         }
+        m = m.filteredByBuiltinToolFlags(workspaceConfig: currentWorkspace()?.config)
         return m
     }
 

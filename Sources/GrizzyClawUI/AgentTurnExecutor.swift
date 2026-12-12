@@ -137,6 +137,7 @@ public enum AgentTurnExecutor {
         let filtered = (disc ?? MCPToolsDiscoveryResult(servers: [:], errorMessage: nil))
             .mergingPythonInternalTools()
             .filteredByWorkspaceAllowlist(allowPairs)
+            .filteredByBuiltinToolFlags(workspaceConfig: workspace.config)
 
         let lastUserMessage = messages.last(where: { $0.role == .user })?
             .content

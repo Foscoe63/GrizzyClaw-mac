@@ -221,6 +221,14 @@ public enum ToolApprovalPolicy {
         if srv == "grizzyclaw", ["add_mcp_server", "update_mcp_server", "remove_mcp_server", "create_watcher", "update_watcher", "delete_watcher", "create_workspace", "update_workspace"].contains(t) {
             return true
         }
+        if srv == "grizzyclaw", t == "shell_exec" {
+            let cmd = (arguments["command"] as? String) ?? ""
+            if skipSafeCommands, BuiltinShellService.isSafeReadOnly(cmd) { return false }
+            return true
+        }
+        if srv == "grizzyclaw", ["write_file", "edit_file", "delete_file", "move_file", "file_write", "file_edit"].contains(t) {
+            return true
+        }
         if srv == "grizzyclaw", GoogleToolDescriptors.writeToolNames.contains(t) { return true }
         if srv == "grizzyclaw", t == "spawn_subagent" {
             return OrchestratorConfigurationStore.load().spawnPermission == .ask
@@ -233,7 +241,7 @@ public enum ToolApprovalPolicy {
             return .high
         }
         if server.lowercased() == "grizzyclaw",
-           ["config", "add_mcp_server", "update_mcp_server"].contains(tool.lowercased()) {
+           ["config", "add_mcp_server", "update_mcp_server", "shell_exec"].contains(tool.lowercased()) {
             return .high
         }
         return .low
@@ -250,6 +258,9 @@ public enum ToolApprovalPolicy {
             let yaml = (arguments["yaml"] as? String) ?? ""
             let preview = String(yaml.prefix(280))
             return preview.isEmpty ? "Apply GrizzyClaw config (\(action))" : "Apply GrizzyClaw config (\(action)):\n\(preview)"
+        }
+        if server.lowercased() == "grizzyclaw", tool.lowercased() == "shell_exec" {
+            return "Run shell command: \(String(((arguments["command"] as? String) ?? "?").prefix(300)))"
         }
         if server.lowercased() == "grizzyclaw", tool.lowercased() == "spawn_subagent" {
             let prompt = (arguments["prompt"] as? String) ?? ""
