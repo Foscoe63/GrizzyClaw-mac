@@ -202,18 +202,19 @@ public enum ToolCallCommandParsing {
             ) else { break }
             let inner = String(text[open.upperBound..<close.lowerBound])
                 .trimmingCharacters(in: .whitespacesAndNewlines)
-            if inner.isEmpty { continue }
-            if let brace = inner.firstIndex(of: "{"),
-               let pair = extractBalancedBrace(inner, start: brace)
-            {
-                let body = repairToolCallJsonBody(String(inner[pair]))
-                if isPlausibleMcpToolPayload(body) || regexExtractToolCallPayload(from: body) != nil {
-                    if !out.contains(body) { out.append(body) }
+            if !inner.isEmpty {
+                if let brace = inner.firstIndex(of: "{"),
+                   let pair = extractBalancedBrace(inner, start: brace)
+                {
+                    let body = repairToolCallJsonBody(String(inner[pair]))
+                    if isPlausibleMcpToolPayload(body) || regexExtractToolCallPayload(from: body) != nil {
+                        if !out.contains(body) { out.append(body) }
+                    }
+                } else if let payload = regexExtractToolCallPayload(from: inner),
+                          let json = safeJSONString(from: payload)
+                {
+                    if !out.contains(json) { out.append(json) }
                 }
-            } else if let payload = regexExtractToolCallPayload(from: inner),
-                      let json = safeJSONString(from: payload)
-            {
-                if !out.contains(json) { out.append(json) }
             }
             guard let next = text.safeIndex(after: close.upperBound) else { break }
             searchRange = next..<text.endIndex
@@ -498,8 +499,10 @@ public enum ToolCallCommandParsing {
         for rg in ranges.sorted(by: { $0.lowerBound < $1.lowerBound }) {
             if pos < rg.lowerBound {
                 out += String(trimmed[pos..<rg.lowerBound])
+                pos = rg.upperBound
+            } else if pos < rg.upperBound {
+                pos = rg.upperBound
             }
-            pos = rg.upperBound
         }
         if pos < trimmed.endIndex {
             out += String(trimmed[pos...])
@@ -572,9 +575,7 @@ public enum ToolCallCommandParsing {
         for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
             let t = line.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             if t == "<tool_call>" || t == "</tool_call>" || t == "<tool_call" || t == "<tool_call/>" {
-                if let r = text.range(of: line, options: .literal) {
-                    ranges.append(r)
-                }
+                ranges.append(line.startIndex..<line.endIndex)
             }
         }
         return ranges

@@ -44,13 +44,25 @@ public enum GrizzyClawInternalToolStubs {
             }()
             let parent = (arguments["parent_run_id"] as? String)?
                 .trimmingCharacters(in: .whitespacesAndNewlines)
+            let target = (arguments["target_workspace"] as? String)?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            let wait: Bool = {
+                if let b = arguments["wait"] as? Bool { return b }
+                if let n = arguments["wait"] as? NSNumber { return n.boolValue }
+                if let s = arguments["wait"] as? String {
+                    return ["true", "1", "yes"].contains(s.lowercased())
+                }
+                return false
+            }()
             return await OsaurusParityToolHandlers.spawnSubagentAsync(
                 prompt: prompt,
                 workspaceId: workspaceId,
                 title: (title?.isEmpty == false) ? title : nil,
                 mode: (mode?.isEmpty == false) ? mode : nil,
                 depth: depth,
-                parentRunId: (parent?.isEmpty == false) ? parent : nil
+                parentRunId: (parent?.isEmpty == false) ? parent : nil,
+                targetWorkspace: (target?.isEmpty == false) ? target : nil,
+                wait: wait
             )
         }
         return result(

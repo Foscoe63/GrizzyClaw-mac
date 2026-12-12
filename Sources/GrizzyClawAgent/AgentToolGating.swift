@@ -30,6 +30,8 @@ public struct AgentTurnOptions {
     public var toolApprovalHandler: (@MainActor (ToolApprovalRequest) async -> ToolApprovalDecision)?
     /// Provider load/download status (e.g. MLX weight progress).
     public var onProviderStatus: (@Sendable (String) -> Void)?
+    /// When false, `runTurn` ignores prior persisted turns (scheduled/cron jobs start clean).
+    public var reusePersistedSession: Bool
 
     public init(
         maxToolRounds: Int = 12,
@@ -39,7 +41,8 @@ public struct AgentTurnOptions {
         execSafeCommandsSkipApproval: Bool = true,
         approvalSessionState: ToolApprovalSessionState? = nil,
         toolApprovalHandler: (@MainActor (ToolApprovalRequest) async -> ToolApprovalDecision)? = nil,
-        onProviderStatus: (@Sendable (String) -> Void)? = nil
+        onProviderStatus: (@Sendable (String) -> Void)? = nil,
+        reusePersistedSession: Bool = true
     ) {
         self.maxToolRounds = maxToolRounds
         self.extraSystemPromptSuffix = extraSystemPromptSuffix
@@ -49,6 +52,7 @@ public struct AgentTurnOptions {
         self.approvalSessionState = approvalSessionState
         self.toolApprovalHandler = toolApprovalHandler
         self.onProviderStatus = onProviderStatus
+        self.reusePersistedSession = reusePersistedSession
     }
 }
 
@@ -210,11 +214,21 @@ public enum ToolApprovalPolicy {
             if skipSafeCommands, isSafeShellInvocation(arguments) { return false }
             return true
         }
+        if srv == "grizzyclaw", t == "config" {
+            let action = ((arguments["action"] as? String) ?? "").lowercased()
+            return action == "apply"
+        }
+        if srv == "grizzyclaw", t == "spawn_subagent" {
+            return OrchestratorConfigurationStore.load().spawnPermission == .ask
+        }
         return false
     }
 
     public static func risk(server: String, tool: String) -> ToolApprovalRisk {
         if server.lowercased() == "mac-shell", tool.lowercased() == "execute_command" {
+            return .high
+        }
+        if server.lowercased() == "grizzyclaw", tool.lowercased() == "config" {
             return .high
         }
         return .low
@@ -225,6 +239,18 @@ public enum ToolApprovalPolicy {
             let cmd = (arguments["command"] as? String) ?? "?"
             let args = (arguments["args"] as? [Any])?.map { String(describing: $0) }.joined(separator: " ") ?? ""
             return "Run shell command: \(cmd) \(args)".trimmingCharacters(in: .whitespaces)
+        }
+        if server.lowercased() == "grizzyclaw", tool.lowercased() == "config" {
+            let action = (arguments["action"] as? String) ?? "apply"
+            let yaml = (arguments["yaml"] as? String) ?? ""
+            let preview = String(yaml.prefix(280))
+            return preview.isEmpty ? "Apply GrizzyClaw config (\(action))" : "Apply GrizzyClaw config (\(action)):\n\(preview)"
+        }
+        if server.lowercased() == "grizzyclaw", tool.lowercased() == "spawn_subagent" {
+            let prompt = (arguments["prompt"] as? String) ?? ""
+            let target = (arguments["target_workspace"] as? String) ?? ""
+            let prefix = target.isEmpty ? "Spawn sub-agent" : "Spawn sub-agent → \(target)"
+            return "\(prefix): \(String(prompt.prefix(160)))"
         }
         if let data = try? JSONSerialization.data(withJSONObject: arguments, options: [.sortedKeys]),
            let s = String(data: data, encoding: .utf8)

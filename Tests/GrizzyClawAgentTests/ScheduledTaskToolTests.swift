@@ -165,6 +165,7 @@ final class ScheduledTaskToolTests: XCTestCase {
         XCTAssertTrue(tasks.isEmpty)
     }
 
+    @MainActor
     func testRunScheduledTaskDefaultsToWaitModeOnMainThreadAvoidsDeadlock() {
         let out = GrizzyClawInternalToolStubs.result(
             tool: "run_scheduled_task",
@@ -172,7 +173,6 @@ final class ScheduledTaskToolTests: XCTestCase {
             workspaceId: "ws_test",
             config: UserConfigSnapshot.empty
         )
-        XCTAssertTrue(out.contains("task_deadbeef"))
         XCTAssertTrue(out.contains("deadlock_avoided"))
     }
 

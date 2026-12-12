@@ -38,6 +38,13 @@ public enum MCPSystemPromptAugmentor {
         let schedulerEnabled = discovery.servers["grizzyclaw"]?
             .contains(where: { $0.name == "create_scheduled_task" }) == true
             && toolEnabled("grizzyclaw", "create_scheduled_task")
+        if discovery.servers["grizzyclaw"]?.contains(where: { $0.name == "inspect" }) == true,
+           toolEnabled("grizzyclaw", "inspect")
+        {
+            lines.append(
+                "For GrizzyClaw itself (what's configured, workspaces, MCP, schedules, the Orchestrator): call `grizzyclaw.inspect` and `grizzyclaw.help` — never answer those from memory. Change allow-listed settings with `grizzyclaw.config` (plan then apply)."
+            )
+        }
         if schedulerEnabled {
             lines.append(
                 "For reminders, recurring jobs, or anything that should run on a schedule: call `grizzyclaw.create_scheduled_task` (new), `grizzyclaw.update_scheduled_task` (edit existing), `grizzyclaw.delete_scheduled_task` (remove one), or `grizzyclaw.delete_all_scheduled_tasks` (clear all) with the task's `task_id` when deleting one. "
@@ -88,10 +95,19 @@ public enum MCPSystemPromptAugmentor {
         lines.append(
             "Do not invent server names like `mcp.events` or tool names like `events`; use only exact discovered names from the list below."
         )
+        let allowedDirs = AllowedDirectoriesPolicy.effectiveDirectories()
+        let allowedDirsFormatted = allowedDirs.map { "`\($0)`" }.joined(separator: ", ")
+
         if let fsServer = filesystemServer(in: discovery, toolEnabled: toolEnabled) {
             lines.append(
                 "For file create/write/edit: use `\(fsServer).fast_write_file` (call `\(fsServer).fast_list_allowed_directories` first). "
+                    + "Allowed directories: \(allowedDirsFormatted). "
                     + "Do not claim a file was saved until you receive a [Tool result …] block confirming the write."
+            )
+        } else if discovery.servers["grizzyclaw"]?.contains(where: { $0.name == "write_file" }) == true {
+            lines.append(
+                "For file operations: use `grizzyclaw.read_file`, `grizzyclaw.write_file`, `grizzyclaw.edit_file`, and `grizzyclaw.list_directory`. "
+                    + "Allowed directories: \(allowedDirsFormatted)."
             )
         }
         if discovery.servers[GrizzyClawAirFirstPartyToolCatalog.airServerName]?.contains(where: {

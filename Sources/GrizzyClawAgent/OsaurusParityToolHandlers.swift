@@ -21,6 +21,23 @@ public enum OsaurusParityToolHandlers {
         case "memory_search_summaries": return memorySearchSummaries(arguments: arguments)
         case "memory_search_graph": return memorySearchGraph(arguments: arguments)
         case "spawn_subagent": return spawnSubagent(arguments: arguments, workspaceId: workspaceId)
+        case "inspect": return inspect(arguments: arguments)
+        case "help": return help(arguments: arguments)
+        case "config": return config(arguments: arguments)
+        case "read_file", "file_read", "fast_read_file":
+            return readFile(arguments: arguments)
+        case "write_file", "file_write", "fast_write_file":
+            return writeFile(arguments: arguments)
+        case "edit_file", "file_edit", "fast_edit_block":
+            return editFile(arguments: arguments)
+        case "list_directory", "dir_list", "fast_list_directory":
+            return listDirectory(arguments: arguments)
+        case "list_allowed_directories", "fast_list_allowed_directories":
+            return listAllowedDirectories(arguments: arguments)
+        case "create_directory", "fast_create_directory":
+            return createDirectory(arguments: arguments)
+        case "delete_file", "fast_delete_file":
+            return deleteFile(arguments: arguments)
         default: return nil
         }
     }
@@ -262,25 +279,29 @@ public enum OsaurusParityToolHandlers {
                 field: "prompt"
             )
         }
-        let ws = (workspaceId ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !ws.isEmpty else {
+        let requested = stringArg("target_workspace", in: arguments)
+        let resolved = OrchestratorSpawnPolicy.resolveTargetWorkspaceId(
+            requested: requested.isEmpty ? nil : requested,
+            currentWorkspaceId: workspaceId
+        )
+        guard let ws = resolved, !ws.isEmpty else {
             return ToolEnvelope.failure(
                 tool: "grizzyclaw.spawn_subagent",
                 kind: "invalid_args",
-                message: "No workspace context for sub-agent spawn.",
+                message: "No workspace context for sub-agent spawn. Pass `target_workspace` or chat from a workspace.",
                 retryable: false
             )
         }
-        if let index = try? WorkspaceIndexLoader.load(from: GrizzyClawPaths.workspacesJSON),
-           let record = index.workspaces.first(where: { $0.id == ws }),
-           record.config?.bool(forKey: "subagents_enabled") != true
-        {
+        switch OrchestratorSpawnPolicy.admit(workspaceId: ws, activeSpawnCount: 0) {
+        case .failure(let rejection):
             return ToolEnvelope.failure(
                 tool: "grizzyclaw.spawn_subagent",
-                kind: "disabled",
-                message: SwarmSpawnFailure.disabled.message,
+                kind: "spawn_rejected",
+                message: rejection.message,
                 retryable: false
             )
+        case .success:
+            break
         }
         let title = stringArg("title", in: arguments)
         let mode = stringArg("mode", in: arguments)
@@ -295,6 +316,7 @@ public enum OsaurusParityToolHandlers {
             result: [
                 "run_id": runId,
                 "status": "started",
+                "target_workspace": ws,
                 "note": "Sub-agent is running in the background. Check Multi-Agent or Sub-agents.",
             ]
         )
@@ -306,9 +328,35 @@ public enum OsaurusParityToolHandlers {
         title: String?,
         mode: String?,
         depth: Int,
-        parentRunId: String? = nil
+        parentRunId: String? = nil,
+        targetWorkspace: String? = nil,
+        wait: Bool = false
     ) async -> String {
-        let ws = (workspaceId ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let resolved = OrchestratorSpawnPolicy.resolveTargetWorkspaceId(
+            requested: targetWorkspace,
+            currentWorkspaceId: workspaceId
+        )
+        let ws = (resolved ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let orch = OrchestratorConfigurationStore.load()
+        let nested = parentRunId != nil
+        if !nested {
+            let active = await GrizzyClawSubagentRegistry.shared.activeCount()
+            switch OrchestratorSpawnPolicy.admit(
+                workspaceId: ws,
+                activeSpawnCount: active,
+                configuration: orch
+            ) {
+            case .failure(let rejection):
+                return ToolEnvelope.failure(
+                    tool: "grizzyclaw.spawn_subagent",
+                    kind: "spawn_rejected",
+                    message: rejection.message,
+                    retryable: false
+                )
+            case .success:
+                break
+            }
+        }
         let outcome = await GrizzyClawSubagentRegistry.shared.trySpawn(
             workspaceId: ws,
             prompt: prompt,
@@ -316,16 +364,35 @@ public enum OsaurusParityToolHandlers {
             mode: mode.flatMap { $0.isEmpty ? nil : $0 },
             depth: max(1, depth),
             parentRunId: parentRunId,
-            requireSubagentsEnabled: true
+            requireSubagentsEnabled: nested,
+            timeoutSecondsOverride: nested ? nil : orch.budgets.normalized.maxElapsedSeconds
         )
         switch outcome {
         case .success(let runId):
+            if wait {
+                let timeout = TimeInterval(max(5, orch.budgets.normalized.maxElapsedSeconds))
+                let finished = await GrizzyClawSubagentRegistry.shared.waitForRuns(
+                    ids: [runId],
+                    timeoutSeconds: timeout
+                )
+                let run = finished.first
+                return ToolEnvelope.success(
+                    tool: "grizzyclaw.spawn_subagent",
+                    result: [
+                        "run_id": runId,
+                        "status": run?.status.rawValue ?? "unknown",
+                        "target_workspace": ws,
+                        "reply": run?.replyText ?? "",
+                    ]
+                )
+            }
             return ToolEnvelope.success(
                 tool: "grizzyclaw.spawn_subagent",
                 result: [
                     "run_id": runId,
                     "status": "started",
-                    "note": "Sub-agent is running in the background. Check Multi-Agent or Sub-agents.",
+                    "target_workspace": ws,
+                    "note": "Sub-agent is running in the background. Check Multi-Agent or Sub-agents. Pass wait=true to join the result.",
                 ]
             )
         case .failure(let err):
@@ -336,6 +403,75 @@ public enum OsaurusParityToolHandlers {
                 retryable: false
             )
         }
+    }
+
+    private static func inspect(arguments: [String: Any]) -> String {
+        let payload = OrchestratorInspectService.handle(arguments: arguments)
+        if (payload["ok"] as? Bool) == false {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.inspect",
+                kind: "inspect_error",
+                message: (payload["message"] as? String) ?? "Inspect failed.",
+                expected: payload["expected"] as? String,
+                retryable: true
+            )
+        }
+        return ToolEnvelope.success(tool: "grizzyclaw.inspect", result: payload)
+    }
+
+    private static func help(arguments: [String: Any]) -> String {
+        let action = stringArg("action", in: arguments).lowercased()
+        if action == "topics" || action.isEmpty {
+            return ToolEnvelope.success(
+                tool: "grizzyclaw.help",
+                result: [
+                    "action": "topics",
+                    "topics": OrchestratorHelpCatalog.listTopics(),
+                    "hint": "Call {action: 'read', topic: '<id>'} next. Answer GrizzyClaw questions from that text.",
+                ]
+            )
+        }
+        if action == "read" {
+            let topicId = stringArg("topic", in: arguments)
+            guard let topic = OrchestratorHelpCatalog.topic(idOrTitle: topicId) else {
+                return ToolEnvelope.failure(
+                    tool: "grizzyclaw.help",
+                    kind: "not_found",
+                    message: "Unknown topic `\(topicId)`. Call {action: 'topics'} for the list.",
+                    field: "topic",
+                    retryable: true
+                )
+            }
+            return ToolEnvelope.success(
+                tool: "grizzyclaw.help",
+                result: [
+                    "action": "read",
+                    "id": topic.id,
+                    "title": topic.title,
+                    "body": topic.body,
+                ]
+            )
+        }
+        return ToolEnvelope.failure(
+            tool: "grizzyclaw.help",
+            kind: "invalid_args",
+            message: "Unknown action `\(action)`. Use topics or read.",
+            expected: "topics | read"
+        )
+    }
+
+    private static func config(arguments: [String: Any]) -> String {
+        let payload = OrchestratorConfigPatch.handle(arguments: arguments, apply: false)
+        if (payload["ok"] as? Bool) == false {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.config",
+                kind: "config_error",
+                message: (payload["message"] as? String) ?? "Config tool failed.",
+                expected: payload["expected"] as? String,
+                retryable: true
+            )
+        }
+        return ToolEnvelope.success(tool: "grizzyclaw.config", result: payload)
     }
 
     // MARK: - Tier 2 methods
@@ -586,6 +722,174 @@ public enum OsaurusParityToolHandlers {
             "todos_\(workspaceStorageKey(workspaceId)).json",
             isDirectory: false
         )
+    }
+
+    // MARK: - Filesystem Tools (Constrained to Allowed Directories)
+
+    private static func readFile(arguments: [String: Any]) -> String {
+        let path = stringArg("path", in: arguments).isEmpty
+            ? stringArg("filepath", in: arguments)
+            : stringArg("path", in: arguments)
+        guard !path.isEmpty else {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.read_file",
+                kind: "invalid_args",
+                message: "Missing required argument `path`.",
+                field: "path"
+            )
+        }
+        let offset = intArg("offset", in: arguments)
+        let limit = intArg("limit", in: arguments)
+        let res = AllowedDirectoriesFileSystemService.readFile(path: path, offset: offset, limit: limit)
+        if (res["ok"] as? Bool) == true {
+            return ToolEnvelope.success(tool: "grizzyclaw.read_file", result: res)
+        } else {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.read_file",
+                kind: "fs_error",
+                message: (res["error"] as? String) ?? "Read failed"
+            )
+        }
+    }
+
+    private static func writeFile(arguments: [String: Any]) -> String {
+        let path = stringArg("path", in: arguments).isEmpty
+            ? stringArg("filepath", in: arguments)
+            : stringArg("path", in: arguments)
+        guard !path.isEmpty else {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.write_file",
+                kind: "invalid_args",
+                message: "Missing required argument `path`.",
+                field: "path"
+            )
+        }
+        guard let content = arguments["content"] as? String else {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.write_file",
+                kind: "invalid_args",
+                message: "Missing required argument `content`.",
+                field: "content"
+            )
+        }
+        let res = AllowedDirectoriesFileSystemService.writeFile(path: path, content: content)
+        if (res["ok"] as? Bool) == true {
+            return ToolEnvelope.success(tool: "grizzyclaw.write_file", result: res)
+        } else {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.write_file",
+                kind: "fs_error",
+                message: (res["error"] as? String) ?? "Write failed"
+            )
+        }
+    }
+
+    private static func editFile(arguments: [String: Any]) -> String {
+        let path = stringArg("path", in: arguments).isEmpty
+            ? stringArg("filepath", in: arguments)
+            : stringArg("path", in: arguments)
+        guard !path.isEmpty else {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.edit_file",
+                kind: "invalid_args",
+                message: "Missing required argument `path`.",
+                field: "path"
+            )
+        }
+        let oldString = stringArg("old_string", in: arguments)
+        guard !oldString.isEmpty else {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.edit_file",
+                kind: "invalid_args",
+                message: "Missing required argument `old_string`.",
+                field: "old_string"
+            )
+        }
+        let newString = (arguments["new_string"] as? String) ?? ""
+        let replaceAll = (arguments["replace_all"] as? Bool) ?? false
+
+        let res = AllowedDirectoriesFileSystemService.editFile(
+            path: path,
+            oldString: oldString,
+            newString: newString,
+            replaceAll: replaceAll
+        )
+        if (res["ok"] as? Bool) == true {
+            return ToolEnvelope.success(tool: "grizzyclaw.edit_file", result: res)
+        } else {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.edit_file",
+                kind: "fs_error",
+                message: (res["error"] as? String) ?? "Edit failed"
+            )
+        }
+    }
+
+    private static func listDirectory(arguments: [String: Any]) -> String {
+        let pathRaw = stringArg("path", in: arguments)
+        let path: String? = pathRaw.isEmpty ? nil : pathRaw
+        let recursive = (arguments["recursive"] as? Bool) ?? false
+        let limit = intArg("limit", in: arguments) ?? 100
+
+        let res = AllowedDirectoriesFileSystemService.listDirectory(path: path, recursive: recursive, limit: limit)
+        if (res["ok"] as? Bool) == true {
+            return ToolEnvelope.success(tool: "grizzyclaw.list_directory", result: res)
+        } else {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.list_directory",
+                kind: "fs_error",
+                message: (res["error"] as? String) ?? "List failed"
+            )
+        }
+    }
+
+    private static func listAllowedDirectories(arguments: [String: Any]) -> String {
+        let res = AllowedDirectoriesFileSystemService.listAllowedDirectories()
+        return ToolEnvelope.success(tool: "grizzyclaw.list_allowed_directories", result: res)
+    }
+
+    private static func createDirectory(arguments: [String: Any]) -> String {
+        let path = stringArg("path", in: arguments)
+        guard !path.isEmpty else {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.create_directory",
+                kind: "invalid_args",
+                message: "Missing required argument `path`.",
+                field: "path"
+            )
+        }
+        let res = AllowedDirectoriesFileSystemService.createDirectory(path: path)
+        if (res["ok"] as? Bool) == true {
+            return ToolEnvelope.success(tool: "grizzyclaw.create_directory", result: res)
+        } else {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.create_directory",
+                kind: "fs_error",
+                message: (res["error"] as? String) ?? "Create directory failed"
+            )
+        }
+    }
+
+    private static func deleteFile(arguments: [String: Any]) -> String {
+        let path = stringArg("path", in: arguments)
+        guard !path.isEmpty else {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.delete_file",
+                kind: "invalid_args",
+                message: "Missing required argument `path`.",
+                field: "path"
+            )
+        }
+        let res = AllowedDirectoriesFileSystemService.deleteFile(path: path)
+        if (res["ok"] as? Bool) == true {
+            return ToolEnvelope.success(tool: "grizzyclaw.delete_file", result: res)
+        } else {
+            return ToolEnvelope.failure(
+                tool: "grizzyclaw.delete_file",
+                kind: "fs_error",
+                message: (res["error"] as? String) ?? "Delete failed"
+            )
+        }
     }
 
     // MARK: - Arg helpers

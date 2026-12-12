@@ -116,18 +116,46 @@ public enum MemoryPromptAugmentor {
             })
         }
 
-        guard !selected.isEmpty else { return "" }
-
-        var lines: [String] = [
-            "## Persistent memory",
-            "These are stored facts for this workspace. Prefer them over guessing when relevant.",
-        ]
-        for fact in selected.prefix(maxFacts) {
-            let layer = fact.layer.rawValue
-            let category = fact.category.trimmingCharacters(in: .whitespacesAndNewlines)
-            let label = category.isEmpty ? layer : "\(layer)/\(category)"
-            lines.append("- [\(label)] \(fact.content)")
+        // RAG document retrieval — separate from regular memory facts.
+        var ragChunks: [MemoryFact] = []
+        if !trimmedQuery.isEmpty {
+            if let ragHits = try? HybridMemoryStore.searchByCategory(
+                query: trimmedQuery,
+                category: "rag_document",
+                dbURL: dbURL,
+                limit: 5
+            ) {
+                ragChunks = ragHits
+            }
         }
+
+        guard !selected.isEmpty || !ragChunks.isEmpty else { return "" }
+
+        var lines: [String] = []
+
+        if !selected.isEmpty {
+            lines.append("## Persistent memory")
+            lines.append("These are stored facts for this workspace. Prefer them over guessing when relevant.")
+            for fact in selected.prefix(maxFacts) {
+                let layer = fact.layer.rawValue
+                let category = fact.category.trimmingCharacters(in: .whitespacesAndNewlines)
+                let label = category.isEmpty ? layer : "\(layer)/\(category)"
+                lines.append("- [\(label)] \(fact.content)")
+            }
+        }
+
+        if !ragChunks.isEmpty {
+            lines.append("")
+            lines.append("## Relevant documents")
+            lines.append("The following excerpts were retrieved from locally indexed documents. Use them to inform your response.")
+            for chunk in ragChunks {
+                let source = chunk.context?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "unknown"
+                lines.append("")
+                lines.append("### \(source)")
+                lines.append(chunk.content)
+            }
+        }
+
         return lines.joined(separator: "\n")
     }
 }

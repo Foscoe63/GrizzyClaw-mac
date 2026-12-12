@@ -90,6 +90,28 @@ final class ToolApprovalPolicyTests: XCTestCase {
         )
         XCTAssertTrue(needs)
     }
+
+    func testConfigApplyRequiresApproval() {
+        let needs = ToolApprovalPolicy.requiresApproval(
+            server: "grizzyclaw",
+            tool: "config",
+            arguments: ["action": "apply", "yaml": "theme: Dark"],
+            skipSafeCommands: true,
+            alwaysAllowedPairs: []
+        )
+        XCTAssertTrue(needs)
+    }
+
+    func testConfigPlanDoesNotRequireApproval() {
+        let needs = ToolApprovalPolicy.requiresApproval(
+            server: "grizzyclaw",
+            tool: "config",
+            arguments: ["action": "plan", "yaml": "theme: Dark"],
+            skipSafeCommands: true,
+            alwaysAllowedPairs: []
+        )
+        XCTAssertFalse(needs)
+    }
 }
 
 final class VisionModelSupportTests: XCTestCase {

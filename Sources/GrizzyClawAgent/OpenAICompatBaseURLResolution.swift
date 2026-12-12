@@ -36,7 +36,7 @@ public enum OpenAICompatBaseURLResolution {
             return wsRaw
         }
 
-        if wsNorm == defNorm, wsNorm != globNorm {
+        if (wsNorm == defNorm || wsNorm == defaultLmStudioOpenAICompatBase || wsNorm == defaultOmlxVmlxBase), wsNorm != globNorm {
             return effectiveGlobal
         }
         return wsRaw

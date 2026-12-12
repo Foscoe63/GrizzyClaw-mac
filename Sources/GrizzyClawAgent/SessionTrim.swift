@@ -17,7 +17,10 @@ public enum SessionTrim {
     }
 
     /// Drop oldest turns first while preserving recent tail and older high-value tool-heavy turns.
+    /// Always keeps the latest user prompt — Qwen/Ornith Hugging Face chat templates call
+    /// `raise_exception('No user query found in messages.')` when the window is only assistant/tool turns.
     public static func trim(_ session: [ChatMessage], maxMessages: Int) -> [ChatMessage] {
+        guard maxMessages > 0 else { return [] }
         guard session.count > maxMessages else { return session }
 
         let recentCount = max(maxMessages - 4, maxMessages / 2)
@@ -25,13 +28,28 @@ public enum SessionTrim {
         let older = Array(session.dropLast(recentCount))
 
         let prioritySlots = maxMessages - recent.count
+        let kept: [ChatMessage]
         if prioritySlots <= 0 {
-            return recent
+            kept = recent
+        } else {
+            let priorityInOlder = older.filter { messageHasPriorityContent($0) }
+            kept = Array(priorityInOlder.suffix(prioritySlots)) + recent
         }
 
-        let priorityInOlder = older.filter { messageHasPriorityContent($0) }
-        let keptPriority = Array(priorityInOlder.suffix(prioritySlots))
+        return ensureLatestUserKept(from: session, trimmed: kept, maxMessages: maxMessages)
+    }
 
-        return keptPriority + recent
+    static func ensureLatestUserKept(
+        from session: [ChatMessage],
+        trimmed: [ChatMessage],
+        maxMessages: Int
+    ) -> [ChatMessage] {
+        guard let lastUser = session.last(where: { $0.role == .user }) else { return trimmed }
+        if trimmed.contains(where: { $0.id == lastUser.id }) {
+            return trimmed
+        }
+        let rest = trimmed.filter { $0.id != lastUser.id }
+        let budget = max(0, maxMessages - 1)
+        return [lastUser] + Array(rest.suffix(budget))
     }
 }

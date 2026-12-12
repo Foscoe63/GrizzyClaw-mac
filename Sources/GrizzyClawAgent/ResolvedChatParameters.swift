@@ -253,8 +253,9 @@ public enum ChatParameterResolver {
             return fallback
         }
 
-        let temperature = cfg?.double(forKey: "temperature") ?? 0.7
-        let maxTok = cfg?.int(forKey: "max_tokens") ?? user.maxTokens
+        let orch = OrchestratorConfigurationStore.load()
+        let temperature = cfg?.double(forKey: "temperature") ?? orch.temperature ?? 0.7
+        let maxTok = cfg?.int(forKey: "max_tokens") ?? orch.maxTokens ?? user.maxTokens
 
         let baseSystemPrompt = cfg?.string(forKey: "system_prompt") ?? routing.systemPrompt
         let systemPrompt: String = {

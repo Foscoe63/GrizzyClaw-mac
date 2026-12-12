@@ -159,7 +159,7 @@ public enum LLMErrorHints {
             || s.contains("jinjaerror")
             || s.contains("jina.") // NSError / autocorrect sometimes shows “Jina” for Jinja
         {
-            return "Hint: On-device MLX uses the model’s Hugging Face chat template (Jinja). Tool results with `{{` / `{%`-like text used to confuse the template — that case is sanitized in current builds; if this persists, try Clear chat or a shorter history."
+            return "Hint: On-device MLX uses the model’s Hugging Face chat template (Jinja). Qwen/Ornith templates fail if the prompt window has no user turn — that happens when a long tool trace is trimmed. Scheduled tasks now start each run clean; for chat, raise workspace max_session_messages or clear history."
         }
         if s.contains("connection refused") || s.contains("refused") {
             return "Hint: Nothing is listening on that address/port — start Ollama/LM Studio or fix the URL."

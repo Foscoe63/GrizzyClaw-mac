@@ -13,6 +13,10 @@ public enum ChatSlashAction: Equatable, Sendable {
     case showProvider
     case setProvider(String)
     case sendMessage(String)
+    case saveMemory(String)
+    case saveLastAssistant
+    case showMemories
+    case forgetMemory(String)
     case unknown(String)
 }
 
@@ -66,6 +70,16 @@ public enum ChatSlashCommands {
         case "/strict": return .toggleStrict
         case "/model": return arg.isEmpty ? .showModel : .setModel(arg)
         case "/provider": return arg.isEmpty ? .showProvider : .setProvider(arg)
+        case "/remember":
+            if arg.isEmpty { return .localHelp("Usage: /remember I prefer dark mode") }
+            return .saveMemory(arg)
+        case "/save":
+            return arg.isEmpty ? .saveLastAssistant : .saveMemory(arg)
+        case "/memory":
+            return .showMemories
+        case "/forget":
+            if arg.isEmpty { return .localHelp("Usage: /forget dark mode") }
+            return .forgetMemory(arg)
         default:
             if let msg = promptPayload[cmd] {
                 if msg.hasSuffix(" "), !arg.isEmpty {
@@ -93,11 +107,7 @@ public enum ChatSlashCommands {
         "/capabilities": "What can you do?",
         "/tasks": "List my scheduled tasks",
         "/summary": "Please provide a brief summary of our conversation so far. Keep it to a short paragraph.",
-        "/remember": "Remember that ",
-        "/save": "Save the last assistant message to memory.",
         "/remind": "Remind me ",
-        "/memory": "What did I tell you about?",
-        "/forget": "Forget that ",
         "/schedule": "I want to schedule a task or reminder. ",
     ]
 }

@@ -55,7 +55,7 @@ public enum MLXStreamClient {
                     }
                 }
             )
-            onLoadStatus?("Generating…")
+            onLoadStatus?("Processing prompt…")
 
             let useNativeTools = !(mlxTools?.isEmpty ?? true)
 
@@ -67,7 +67,17 @@ public enum MLXStreamClient {
             } else {
                 prepared = Self.mergeToolMessagesIntoFollowingUser(conversation)
             }
-            let mlxMessages = prepared.map { Self.toMLXMessage($0, nativeTools: useNativeTools) }
+            var mlxMessages = prepared.map { Self.toMLXMessage($0, nativeTools: useNativeTools) }
+            if !mlxMessages.contains(where: { $0.role == Chat.Message.Role.user }) {
+                let fallback = prepared.last(where: { $0.role == .user })?.content
+                    ?? prepared.last?.content
+                    ?? "Continue."
+                let insertAt = mlxMessages.firstIndex(where: { $0.role != Chat.Message.Role.system }) ?? mlxMessages.count
+                mlxMessages.insert(
+                    Chat.Message(role: .user, content: sanitizeForHFChatTemplate(fallback)),
+                    at: insertAt
+                )
+            }
             guard let last = mlxMessages.last else {
                 continuation.finish(throwing: MLXStreamError.emptyConversation)
                 return
@@ -75,17 +85,20 @@ public enum MLXStreamClient {
 
             let history = Array(mlxMessages.dropLast())
             let instructions = Self.sanitizeForHFChatTemplate(parameters.systemPrompt)
+            // Use a reasonable default when maxOutputTokens is nil to avoid runaway generation.
+            let effectiveMaxTokens = parameters.maxOutputTokens ?? 2048
             let session = ChatSession(
                 container,
                 instructions: instructions,
                 history: history,
                 generateParameters: GenerateParameters(
-                    maxTokens: parameters.maxOutputTokens,
+                    maxTokens: effectiveMaxTokens,
                     temperature: Float(parameters.temperature)
                 ),
                 tools: mlxTools
             )
 
+            var emittedFirstToken = false
             if useNativeTools {
                 let stream = session.streamDetails(
                     to: last.content,
@@ -98,7 +111,13 @@ public enum MLXStreamClient {
                     if Task.isCancelled { break }
                     switch generation {
                     case .chunk(let piece):
-                        if !piece.isEmpty, case .terminated = continuation.yield(piece) { break }
+                        if !piece.isEmpty {
+                            if !emittedFirstToken {
+                                emittedFirstToken = true
+                                onLoadStatus?("Generating…")
+                            }
+                            if case .terminated = continuation.yield(piece) { break }
+                        }
                     case .toolCall(let call):
                         nativeToolCallsContainer?.calls.append(nativeCall(from: call))
                     case .info:
@@ -115,6 +134,10 @@ public enum MLXStreamClient {
                 )
                 for try await piece in stream {
                     if Task.isCancelled { break }
+                    if !emittedFirstToken, !piece.isEmpty {
+                        emittedFirstToken = true
+                        onLoadStatus?("Generating…")
+                    }
                     if case .terminated = continuation.yield(piece) { break }
                 }
             }
@@ -123,7 +146,7 @@ public enum MLXStreamClient {
             if Task.isCancelled || error is CancellationError {
                 continuation.finish()
             } else {
-                continuation.finish(throwing: error)
+                continuation.finish(throwing: wrapChatTemplateError(error))
             }
         }
     }
@@ -163,6 +186,24 @@ public enum MLXStreamClient {
             i = messages.index(after: i)
         }
         return out
+    }
+
+    /// Maps Jinja `TemplateException` (no LocalizedError) to a readable stream error.
+    private static func wrapChatTemplateError(_ error: Error) -> Error {
+        let typeName = String(describing: type(of: error))
+        guard typeName.contains("TemplateException") else { return error }
+        var detail: String?
+        for child in Mirror(reflecting: error).children {
+            if child.label == "message", let text = child.value as? String {
+                detail = text
+                break
+            }
+            if child.label == "message", let text = child.value as? String? {
+                detail = text
+                break
+            }
+        }
+        return MLXStreamError.chatTemplate(detail)
     }
 
     static func mlxToolSpecs(from openAITools: [[String: Any]]?) -> [ToolSpec]? {
@@ -270,11 +311,17 @@ public enum MLXStreamClient {
 
 private enum MLXStreamError: LocalizedError {
     case emptyConversation
+    case chatTemplate(String?)
 
     var errorDescription: String? {
         switch self {
         case .emptyConversation:
             return "MLX: empty conversation."
+        case .chatTemplate(let detail):
+            if let detail, !detail.isEmpty {
+                return "MLX chat template failed: \(detail)"
+            }
+            return "MLX chat template failed (Jinja.TemplateException)."
         }
     }
 }

@@ -23,11 +23,17 @@ final class ChatSlashCommandsTests: XCTestCase {
         XCTAssertEqual(ChatSlashCommands.resolve("/clear"), .clear)
     }
 
-    func testRememberPrompt() {
-        guard case .sendMessage(let text) = ChatSlashCommands.resolve("/remember I like dark mode") else {
-            return XCTFail("expected sendMessage")
+    func testRememberSavesLocally() {
+        XCTAssertEqual(ChatSlashCommands.resolve("/remember I like dark mode"), .saveMemory("I like dark mode"))
+        guard case .localHelp = ChatSlashCommands.resolve("/remember") else {
+            return XCTFail("expected usage help")
         }
-        XCTAssertTrue(text.contains("dark mode"))
+    }
+
+    func testMemoryAndForgetAreLocal() {
+        XCTAssertEqual(ChatSlashCommands.resolve("/memory"), .showMemories)
+        XCTAssertEqual(ChatSlashCommands.resolve("/forget dark mode"), .forgetMemory("dark mode"))
+        XCTAssertEqual(ChatSlashCommands.resolve("/save"), .saveLastAssistant)
     }
 
     func testCatalogFilter() {
