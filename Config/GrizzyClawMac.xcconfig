@@ -1,7 +1,7 @@
 // Shared Xcode settings: C++17 for mlx-swift Metal + App Store hardening.
 CLANG_CXX_LANGUAGE_STANDARD = c++17
 OTHER_CPLUSPLUSFLAGS = $(inherited) -std=c++17 -Wno-c++17-extensions
-MTL_COMPILER_FLAGS = -std=c++17 -Wno-c++17-extensions
+MTL_COMPILER_FLAGS = -std=c++17 -Wno-c++17-extensions -Wno-c++20-extensions
 ENABLE_HARDENED_RUNTIME = YES
 STRIP_INSTALLED_PRODUCT = YES
 COPY_PHASE_STRIP = NO

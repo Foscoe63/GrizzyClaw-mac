@@ -22,9 +22,8 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-nio.git", from: "2.81.0"),
         .package(url: "https://github.com/ml-explore/mlx-swift-lm", .upToNextMajor(from: "3.31.4")),
         .package(url: "https://github.com/huggingface/swift-huggingface.git", from: "0.9.0"),
-        .package(url: "https://github.com/huggingface/swift-transformers.git", from: "1.3.0"),
-        // 2.4+ uses ObjectKey dictionary keys; swift-transformers 1.3.x still passes [String: Value].
-        .package(url: "https://github.com/huggingface/swift-jinja.git", "2.0.0"..<"2.4.0"),
+        // 1.4.0 is the first release that supports swift-jinja 2.4+ (ObjectKey dictionary keys).
+        .package(url: "https://github.com/huggingface/swift-transformers.git", from: "1.4.0"),
     ],
     targets: [
         .target(
@@ -100,6 +99,9 @@ let package = Package(
             path: "Sources/GrizzyClawUI",
             swiftSettings: [
                 .unsafeFlags(["-strict-concurrency=minimal"]),
+            ],
+            linkerSettings: [
+                .linkedFramework("AppIntents"),
             ]
         ),
         .executableTarget(
