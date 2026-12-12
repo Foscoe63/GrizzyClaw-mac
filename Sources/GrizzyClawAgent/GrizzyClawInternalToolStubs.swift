@@ -30,6 +30,9 @@ public enum GrizzyClawInternalToolStubs {
         if tool == "run_scheduled_task" {
             return await runScheduledTaskAsync(arguments: arguments)
         }
+        if GoogleToolDescriptors.toolNames.contains(tool) {
+            return await GrizzyClawGoogleTools.handle(tool: tool, arguments: arguments)
+        }
         if tool == "spawn_subagent" {
             let prompt = (arguments["prompt"] as? String)?
                 .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""

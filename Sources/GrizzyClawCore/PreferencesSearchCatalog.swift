@@ -21,7 +21,7 @@ public enum PreferencesSearchCatalog {
         "General", "LLM Providers", "Telegram", "WhatsApp",
         "Appearance", "Daemon", "Prompts_Rules", "ClawHub",
         "MCP Servers", "Swarm Setup", "Security", "Integrations",
-        "Orchestrator", "Local Models", "Allowed Directories",
+        "Orchestrator", "Local Models", "Allowed Directories", "Google",
     ]
 
     /// (tabIndex, display label, searchable tokens).
@@ -86,6 +86,7 @@ public enum PreferencesSearchCatalog {
         (13, "Local Models", ["local", "models", "mlx", "on-device", "apple silicon", "weights", "huggingface", "catalog", "ram", "server", "ollama", "lmstudio", "download"]),
         (13, "MLX Server", ["mlx", "server", "openai", "ollama", "api", "port", "1337", "streaming", "inference"]),
         (13, "RAM Feasibility", ["ram", "gpu", "budget", "compatibility", "runs well", "tight", "feasible"]),
+        (15, "Google", ["google", "gmail", "calendar", "email", "oauth", "mail", "events", "sign", "account"]),
         (14, "Allowed Directories", ["allowed", "directories", "directory", "folder", "folders", "paths", "filesystem", "read", "write", "sandbox", "permissions", "access", "storage"]),
         (14, "Agent File Access", ["file", "agent", "read", "write", "edit", "save", "documents", "downloads", "desktop", "security", "boundaries"]),
     ]

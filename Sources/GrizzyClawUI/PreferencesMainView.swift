@@ -82,6 +82,7 @@ public struct PreferencesMainView: View {
                 case 12: orchestratorTab
                 case 13: LocalModelsMainView(configStore: configStore, workspaceStore: workspaceStore)
                 case 14: AllowedDirectoriesPreferencesView(doc: doc, configStore: configStore, workspaceStore: workspaceStore)
+                case 15: GooglePreferencesView()
                 default: EmptyView()
                 }
             }

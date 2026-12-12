@@ -25,6 +25,9 @@ public enum GrizzyClawKeychain {
         case awsSecretAccessKey = "aws_secret_access_key"
         case awsSessionToken = "aws_session_token"
         case skillMarketplaceToken = "skill_marketplace_token"
+        case googleOAuthClientId = "google_oauth_client_id"
+        case googleOAuthClientSecret = "google_oauth_client_secret"
+        case googleOAuthCredential = "google_oauth_credential"
     }
 
     /// Returns a non-empty UTF-8 string, or `nil` if missing / unreadable.

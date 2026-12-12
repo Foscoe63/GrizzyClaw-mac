@@ -221,6 +221,7 @@ public enum ToolApprovalPolicy {
         if srv == "grizzyclaw", ["add_mcp_server", "update_mcp_server", "remove_mcp_server", "create_watcher", "update_watcher", "delete_watcher", "create_workspace", "update_workspace"].contains(t) {
             return true
         }
+        if srv == "grizzyclaw", GoogleToolDescriptors.writeToolNames.contains(t) { return true }
         if srv == "grizzyclaw", t == "spawn_subagent" {
             return OrchestratorConfigurationStore.load().spawnPermission == .ask
         }
