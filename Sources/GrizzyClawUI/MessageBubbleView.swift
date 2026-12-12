@@ -59,28 +59,13 @@ struct MessageBubbleView: View {
                     EmptyBubble()
                 } else {
                     VStack(alignment: message.role == .user ? .trailing : .leading, spacing: 4) {
-                        Text(displayText)
-                            .font(AppearanceTheme.swiftUIFont(fontSnapshot, delta: 0))
-                            .foregroundStyle(bubbleForeground)
-                            .lineLimit(message.role == .user ? nil : nil)
-                            .multilineTextAlignment(message.role == .user ? .trailing : .leading)
-                            .textSelection(.enabled)
+                        messageTextBody
                             .onTapGesture {
                                 if let onA2UIAction = onA2UIAction {
                                     onA2UIAction(displayText)
                                 }
                             }
-                            .overlay(
-                                Group {
-                                    if message.role == .assistant && displayText.contains("```") {
-                                        CodeFenceOverlay(text: displayText)
-                                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                    } else {
-                                        Color.clear
-                                    }
-                                }
-                            )
-                        
+
                         if message.role == .user {
                             // Copy button for user messages
                             Button(action: { copyToClipboard() }) {
@@ -164,6 +149,36 @@ struct MessageBubbleView: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(accessibilityMessageLabel))
         .accessibilityHint(message.role == .assistant ? Text("Assistant response") : Text("Your message"))
+    }
+
+    @ViewBuilder
+    private var messageTextBody: some View {
+        let segments: [MessageTextSegment] = (message.role == .assistant && displayText.contains("```"))
+            ? MessageTextSegment.parse(displayText)
+            : [.prose(displayText)]
+        VStack(alignment: message.role == .user ? .trailing : .leading, spacing: 6) {
+            ForEach(Array(segments.enumerated()), id: \.offset) { _, seg in
+                switch seg {
+                case .prose(let t):
+                    Text(t)
+                        .font(AppearanceTheme.swiftUIFont(fontSnapshot, delta: 0))
+                        .foregroundStyle(bubbleForeground)
+                        .multilineTextAlignment(message.role == .user ? .trailing : .leading)
+                        .textSelection(.enabled)
+                case .code(_, let body):
+                    Text(body)
+                        .font(.system(.callout, design: .monospaced))
+                        .foregroundStyle(bubbleForeground)
+                        .textSelection(.enabled)
+                        .padding(8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(
+                            RoundedRectangle(cornerRadius: 6)
+                                .fill(Color.black.opacity(0.25))
+                        )
+                }
+            }
+        }
     }
 
     private var isDark: Bool { colorScheme == .dark }
@@ -393,21 +408,5 @@ private struct ActionBar: View {
         guard codeRange.location != NSNotFound else { return nil }
         let code = ns.substring(with: codeRange).trimmingCharacters(in: .whitespacesAndNewlines)
         return (lang, code)
-    }
-}
-
-private struct CodeFenceOverlay: View {
-    let text: String
-    
-    var body: some View {
-        GeometryReader { proxy in
-            Text(text)
-                .font(.system(.body, design: .monospaced))
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 6)
-                        .stroke(Color(red: 0.56, green: 0.56, blue: 0.58), lineWidth: 1)
-                )
-        }
     }
 }
