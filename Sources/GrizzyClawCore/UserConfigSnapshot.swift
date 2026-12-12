@@ -1,4 +1,5 @@
 import Foundation
+import Yams
 
 /// Subset of Python `Settings` / `~/.grizzyclaw/config.yaml` used by the Swift app for display and future LLM routing.
 /// Keys match YAML snake_case from `grizzyclaw.config.Settings`.
@@ -67,6 +68,8 @@ public struct UserConfigSnapshot: Sendable, Equatable {
     public var bedrockRegion: String
     /// Global ClawHub defaults used when a workspace/agent does not override `enabled_skills`.
     public var enabledSkills: [String]
+    /// Whitelisted directories accessible by agents for reading/writing files (`allowed_directories` in config.yaml).
+    public var allowedDirectories: [String]
 
     /// Whether non-empty API key strings appear in YAML (never expose raw secrets in UI).
     public var hasOpenaiApiKey: Bool
@@ -112,6 +115,23 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         )
     }
 
+    /// Default directories allowed when none are explicitly configured in config.yaml.
+    public static var defaultAllowedDirectories: [String] {
+        let docs = (("~/Documents" as NSString).expandingTildeInPath)
+        let downloads = (("~/Downloads" as NSString).expandingTildeInPath)
+        let desktop = (("~/Desktop" as NSString).expandingTildeInPath)
+        let dataDir = GrizzyClawPaths.userDataDirectory.path
+        return [docs, downloads, desktop, dataDir]
+    }
+
+    /// Effective list of allowed directories (falls back to defaults if empty).
+    public var resolvedAllowedDirectories: [String] {
+        if !allowedDirectories.isEmpty {
+            return allowedDirectories
+        }
+        return Self.defaultAllowedDirectories
+    }
+
     public static let empty = UserConfigSnapshot(
         configPathDisplay: "",
         fileMissing: false,
@@ -153,6 +173,7 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         skillMarketplaceUrl: "",
         bedrockRegion: "",
         enabledSkills: [],
+        allowedDirectories: [],
         hasOpenaiApiKey: false,
         hasAnthropicApiKey: false,
         hasOpenrouterApiKey: false,
@@ -213,6 +234,7 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             skillMarketplaceUrl: e.skillMarketplaceUrl,
             bedrockRegion: e.bedrockRegion,
             enabledSkills: e.enabledSkills,
+            allowedDirectories: e.allowedDirectories,
             hasOpenaiApiKey: false,
             hasAnthropicApiKey: false,
             hasOpenrouterApiKey: false,
@@ -271,6 +293,7 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         skillMarketplaceUrl: String = "",
         bedrockRegion: String = "",
         enabledSkills: [String],
+        allowedDirectories: [String] = [],
         hasOpenaiApiKey: Bool,
         hasAnthropicApiKey: Bool,
         hasOpenrouterApiKey: Bool,
@@ -326,6 +349,7 @@ public struct UserConfigSnapshot: Sendable, Equatable {
         self.skillMarketplaceUrl = skillMarketplaceUrl
         self.bedrockRegion = bedrockRegion
         self.enabledSkills = enabledSkills
+        self.allowedDirectories = allowedDirectories
         self.hasOpenaiApiKey = hasOpenaiApiKey
         self.hasAnthropicApiKey = hasAnthropicApiKey
         self.hasOpenrouterApiKey = hasOpenrouterApiKey
@@ -414,6 +438,7 @@ public struct UserConfigSnapshot: Sendable, Equatable {
             skillMarketplaceUrl: str("skill_marketplace_url", ""),
             bedrockRegion: str("bedrock_region", ""),
             enabledSkills: Self.coerceStringArray(dict["enabled_skills"]),
+            allowedDirectories: Self.coerceStringArray(dict["allowed_directories"]),
             hasOpenaiApiKey: hasSecret("openai_api_key"),
             hasAnthropicApiKey: hasSecret("anthropic_api_key"),
             hasOpenrouterApiKey: hasSecret("openrouter_api_key"),
@@ -440,6 +465,14 @@ public struct UserConfigSnapshot: Sendable, Equatable {
     /// Whether Preferences has a non-empty custom provider base URL.
     public var hasCustomProviderConfigured: Bool {
         !customProviderUrl.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    public static func loadFromDisk(url: URL = GrizzyClawPaths.configYAML) -> UserConfigSnapshot? {
+        guard FileManager.default.fileExists(atPath: url.path),
+              let text = try? String(contentsOf: url, encoding: .utf8),
+              let parsed = try? Yams.load(yaml: text) as? [String: Any]
+        else { return nil }
+        return UserConfigSnapshot(parsing: parsed, configPath: url)
     }
 
     internal static func coerceString(_ v: Any?, default d: String) -> String {

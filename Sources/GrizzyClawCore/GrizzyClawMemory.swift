@@ -176,15 +176,19 @@ public enum HybridMemoryStore {
     fileprivate static let tableName = "memory_hybrid"
 
     public static func storeFact(_ fact: MemoryFact, dbURL: URL) throws {
-        guard FileManager.default.fileExists(atPath: dbURL.path) else { return }
+        try WorkspaceMemoryDatabase.ensureReady(at: dbURL)
         var db: OpaquePointer?
-        guard sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK, let db else { return }
+        guard sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK, let db else {
+            throw MemorySQLiteError.openFailed
+        }
         defer { sqlite3_close(db) }
 
         _ = try ensureSchema(db: db)
 
         var stmt: OpaquePointer?
-        guard sqlite3_prepare_v2(db, upsertSQL, -1, &stmt, nil) == SQLITE_OK, let stmt else { return }
+        guard sqlite3_prepare_v2(db, upsertSQL, -1, &stmt, nil) == SQLITE_OK, let stmt else {
+            throw MemorySQLiteError.prepareFailed
+        }
         defer { sqlite3_finalize(stmt) }
 
         bindText(stmt, 1, fact.id)
@@ -206,7 +210,10 @@ public enum HybridMemoryStore {
         optionalBindText(stmt, 17, iso8601String(fact.createdAt))
         optionalBindText(stmt, 18, iso8601String(fact.updatedAt))
 
-        _ = sqlite3_step(stmt)
+        let rc = sqlite3_step(stmt)
+        if rc != SQLITE_DONE {
+            throw MemorySQLiteError.prepareFailed
+        }
         upsertFTS(db: db, fact: fact)
     }
 
@@ -297,17 +304,22 @@ public enum HybridMemoryStore {
         limit: Int = 10,
         layer: MemoryLayer? = nil
     ) throws -> [MemorySearchResult] {
+        let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmedQuery.isEmpty {
+            let facts = try listFacts(userId: userId, dbURL: dbURL, layer: layer, limit: limit)
+            return facts.map { MemorySearchResult(fact: $0, score: $0.salienceScore, matchReason: "recent") }
+        }
         guard FileManager.default.fileExists(atPath: dbURL.path) else { return [] }
         var db: OpaquePointer?
         guard sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK, let db else { return [] }
         defer { sqlite3_close(db) }
         _ = try ensureSchema(db: db)
 
-        if let fts = try? searchFTS(userId: userId, query: query, db: db, limit: limit, layer: layer), !fts.isEmpty {
+        if let fts = try? searchFTS(userId: userId, query: trimmedQuery, db: db, limit: limit, layer: layer), !fts.isEmpty {
             return fts
         }
 
-        let pattern = "%" + query.replacingOccurrences(of: "\"", with: "\"") + "%"
+        let pattern = "%" + trimmedQuery.replacingOccurrences(of: "\"", with: "\"") + "%"
         var args: [Any] = [userId, pattern, pattern]
         var whereSQL = "user_id = ? AND (content LIKE ? OR context LIKE ?)"
         if let layer { whereSQL += " AND layer = ?"; args.append(layer.rawValue) }
@@ -324,9 +336,36 @@ public enum HybridMemoryStore {
 
         let facts = try Self.query(db: db, sql: sql, args: args + [limit])
         return facts.map { fact in
-            let reason = Self.matchReason(for: fact, query: query)
+            let reason = Self.matchReason(for: fact, query: trimmedQuery)
             return MemorySearchResult(fact: fact, score: fact.salienceScore, matchReason: reason)
         }
+    }
+
+    /// Search facts filtered to a specific category (e.g. `"rag_document"` for RAG retrieval).
+    public static func searchByCategory(
+        query: String,
+        category: String,
+        dbURL: URL,
+        limit: Int = 5
+    ) throws -> [MemoryFact] {
+        let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedQuery.isEmpty, FileManager.default.fileExists(atPath: dbURL.path) else { return [] }
+        var db: OpaquePointer?
+        guard sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK, let db else { return [] }
+        defer { sqlite3_close(db) }
+        _ = try ensureSchema(db: db)
+
+        let pattern = "%" + trimmedQuery + "%"
+        let sql = """
+            SELECT id, user_id, content, context, layer, category, workspace_id,
+                   tags, salience_score, source_session_id, source_message_id, pinned_at,
+                   identity_key, expires_at, last_accessed_at, access_count, created_at, updated_at
+            FROM \(tableName)
+            WHERE category = ? AND (content LIKE ? OR context LIKE ?)
+            ORDER BY salience_score DESC, access_count DESC
+            LIMIT ?
+            """
+        return try Self.query(db: db, sql: sql, args: [category, pattern, pattern, limit])
     }
 
     public static func facts(ids: [String], dbURL: URL) throws -> [MemoryFact] {
@@ -370,8 +409,33 @@ public enum HybridMemoryStore {
         defer { sqlite3_finalize(stmt) }
         bindText(stmt, 1, id)
         guard sqlite3_step(stmt) == SQLITE_DONE else { return false }
+        let removed = sqlite3_changes(db) > 0
         sqlite3_exec(db, "DELETE FROM memory_hybrid_fts WHERE fact_id = '\(id.replacingOccurrences(of: "'", with: "''"))';", nil, nil, nil)
-        return sqlite3_changes(db) > 0
+        return removed
+    }
+
+    public static func deleteAllForUser(userId: String, dbURL: URL) throws -> Int {
+        guard FileManager.default.fileExists(atPath: dbURL.path) else { return 0 }
+        let ids = (try? listFacts(userId: userId, dbURL: dbURL, limit: 10_000).map(\.id)) ?? []
+        var db: OpaquePointer?
+        guard sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK, let db else {
+            throw MemorySQLiteError.openFailed
+        }
+        defer { sqlite3_close(db) }
+        _ = try ensureSchema(db: db)
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, "DELETE FROM \(tableName) WHERE user_id = ?", -1, &stmt, nil) == SQLITE_OK, let stmt else {
+            throw MemorySQLiteError.prepareFailed
+        }
+        defer { sqlite3_finalize(stmt) }
+        bindText(stmt, 1, userId)
+        _ = sqlite3_step(stmt)
+        let removed = Int(sqlite3_changes(db))
+        for id in ids {
+            let safe = id.replacingOccurrences(of: "'", with: "''")
+            sqlite3_exec(db, "DELETE FROM memory_hybrid_fts WHERE fact_id = '\(safe)';", nil, nil, nil)
+        }
+        return removed
     }
 
     public static func pinFact(id: String, dbURL: URL, pinned: Bool) throws -> Bool {
@@ -393,7 +457,7 @@ public enum HybridMemoryStore {
 
     // MARK: - Private
 
-    fileprivate static func ensureSchema(db: OpaquePointer) throws {
+    static func ensureSchema(db: OpaquePointer) throws {
         let names = try fetchTableNames(db: db)
         if names == nil || !(names?.contains(tableName) ?? false) {
             sqlite3_exec(db, createTableSQL, nil, nil, nil)
@@ -642,13 +706,14 @@ public enum MemorySalienceScorer: Sendable {
     public static func score(content: String, context: String?, layer: MemoryLayer) -> Double {
         var score = 0.5
         let wordCount = content.split(separator: " ").count
+        let lowered = content.lowercased()
         if wordCount >= 8 { score += 0.15 }
         if wordCount >= 20 { score += 0.10 }
         if let ctx = context, !ctx.isEmpty { score += 0.10 }
         if layer == .identity { score += 0.20 }
         if layer == .pinned { score += 0.15 }
-        if content.contains("remember") || content.contains("important") || content.contains("always") { score += 0.15 }
-        if content.contains("prefer") || content.contains("don't") || content.contains("never") { score += 0.10 }
+        if lowered.contains("remember") || lowered.contains("important") || lowered.contains("always") { score += 0.15 }
+        if lowered.contains("prefer") || lowered.contains("don't") || lowered.contains("never") { score += 0.10 }
         return min(score, 1.0)
     }
 }

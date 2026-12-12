@@ -40,15 +40,15 @@ public struct ControlHTTPResponse: Sendable, Equatable {
     }
 }
 
-/// Loopback REST surface for health, doctor, workspaces, memory, tools, and optional chat.
+/// Loopback REST surface for health, doctor, workspaces, memory, tools, optional chat, and full MLX model serving (OpenAI & Ollama compatible).
 public enum GrizzyClawControlAPI {
     public static func openAPIDocument() -> [String: Any] {
         [
             "openapi": "3.0.3",
             "info": [
-                "title": "GrizzyClaw Control API",
+                "title": "GrizzyClaw Control & Local MLX Server API",
                 "version": "1.0.0",
-                "description": "Loopback-only REST for the native macOS daemon. Bind defaults to 127.0.0.1.",
+                "description": "Loopback-only REST server providing native daemon control, workspace management, and OpenAI/Ollama compatible MLX model inference.",
             ],
             "paths": [
                 "/health": ["get": ["summary": "Liveness"]],
@@ -57,6 +57,16 @@ public enum GrizzyClawControlAPI {
                 "/v1/memory": ["get": ["summary": "Query workspace memory", "parameters": [["name": "workspace_id"], ["name": "q"]]]],
                 "/v1/tools": ["get": ["summary": "List built-in tools"]],
                 "/v1/chat": ["post": ["summary": "Send a chat message (requires registered handler)"]],
+                "/v1/models": ["get": ["summary": "OpenAI: List available MLX models"]],
+                "/v1/chat/completions": ["post": ["summary": "OpenAI: Create chat completion (supports streaming & tools)"]],
+                "/v1/completions": ["post": ["summary": "OpenAI: Create text completion"]],
+                "/v1/models/pull": ["post": ["summary": "Download MLX model from Hugging Face"]],
+                "/api/tags": ["get": ["summary": "Ollama: List local models"]],
+                "/api/version": ["get": ["summary": "Ollama: Server version"]],
+                "/api/show": ["post": ["summary": "Ollama: Show model information"]],
+                "/api/chat": ["post": ["summary": "Ollama: Chat completion"]],
+                "/api/generate": ["post": ["summary": "Ollama: Text generation"]],
+                "/api/ps": ["get": ["summary": "Ollama: Running models"]],
             ],
         ]
     }
@@ -101,6 +111,24 @@ public enum GrizzyClawControlAPI {
             return queryMemory(query: request.query)
         case ("GET", "/v1/tools"):
             return listTools()
+
+        // OpenAI Models
+        case ("GET", "/v1/models"), ("GET", "/models"):
+            return GrizzyClawMLXServerEngine.handleListModels()
+        case _ where method == "GET" && path.hasPrefix("/v1/models/"):
+            let modelId = String(path.dropFirst("/v1/models/".count))
+            return GrizzyClawMLXServerEngine.handleGetModel(id: modelId)
+
+        // Ollama tags & version
+        case ("GET", "/api/tags"):
+            return GrizzyClawMLXServerEngine.handleOllamaTags()
+        case ("GET", "/api/version"):
+            return GrizzyClawMLXServerEngine.handleOllamaVersion()
+        case ("GET", "/api/ps"), ("POST", "/api/ps"):
+            return GrizzyClawMLXServerEngine.handleOllamaTags()
+        case ("POST", "/api/show"):
+            return GrizzyClawMLXServerEngine.handleOllamaShow(body: request.body)
+
         case ("POST", "/v1/chat"):
             guard parseChatBody(request.body) != nil else {
                 return .json(400, object: ["error": "workspace_id and message are required"])
@@ -118,21 +146,44 @@ public enum GrizzyClawControlAPI {
                 "handler_registered": true,
             ])
         default:
-            if method != "GET", method != "POST", method != "HEAD" {
+            if method != "GET", method != "POST", method != "DELETE", method != "HEAD" {
                 return .text(405, "method not allowed")
             }
             return .text(404, "not found")
         }
     }
 
-    /// Async dispatch: `POST /v1/chat` awaits the registered handler; other routes match ``handle``.
+    /// Async dispatch: handles `/v1/chat`, `/v1/chat/completions`, `/v1/completions`, `/api/chat`, `/api/generate`, `/v1/models/pull`, etc.
     public static func handleAsync(_ request: ControlHTTPRequest) async -> ControlHTTPResponse {
         let method = request.method.uppercased()
         let path = normalize(request.path)
-        if method == "POST", path == "/v1/chat" {
+
+        switch (method, path) {
+        case ("POST", "/v1/chat"):
             return await handleChat(request)
+        case ("POST", "/v1/chat/completions"), ("POST", "/chat/completions"):
+            return await GrizzyClawMLXServerEngine.handleChatCompletions(body: request.body)
+        case ("POST", "/v1/completions"), ("POST", "/completions"):
+            return await GrizzyClawMLXServerEngine.handleTextCompletions(body: request.body)
+        case ("POST", "/api/chat"):
+            return await GrizzyClawMLXServerEngine.handleOllamaChat(body: request.body)
+        case ("POST", "/api/generate"):
+            return await GrizzyClawMLXServerEngine.handleOllamaGenerate(body: request.body)
+        case ("POST", "/v1/models/pull"), ("POST", "/api/pull"):
+            return await GrizzyClawMLXServerEngine.handlePullModel(body: request.body)
+        case _ where method == "DELETE" && path.hasPrefix("/v1/models/"):
+            let modelId = String(path.dropFirst("/v1/models/".count))
+            return await GrizzyClawMLXServerEngine.handleDeleteModel(modelId: modelId)
+        case ("DELETE", "/api/delete"), ("POST", "/api/delete"):
+            if let body = request.body,
+               let json = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
+               let name = (json["model"] as? String) ?? (json["name"] as? String) {
+                return await GrizzyClawMLXServerEngine.handleDeleteModel(modelId: name)
+            }
+            return .json(400, object: ["error": "model or name required"])
+        default:
+            return handle(request)
         }
-        return handle(request)
     }
 
     private static func handleChat(_ request: ControlHTTPRequest) async -> ControlHTTPResponse {

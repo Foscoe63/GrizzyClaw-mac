@@ -31,6 +31,11 @@ public struct MemoryCategorySummary: Identifiable, Hashable, Sendable {
     public let name: String
     public let itemCount: Int
     public var id: String { name }
+
+    public init(name: String, itemCount: Int) {
+        self.name = name
+        self.itemCount = itemCount
+    }
 }
 
 public struct MemoryItemRow: Identifiable, Sendable {
@@ -39,12 +44,50 @@ public struct MemoryItemRow: Identifiable, Sendable {
     public let content: String
     public let category: String
     public let createdAt: Date?
+
+    public init(id: String, userId: String, content: String, category: String, createdAt: Date?) {
+        self.id = id
+        self.userId = userId
+        self.content = content
+        self.category = category
+        self.createdAt = createdAt
+    }
 }
 
 public struct MemoryUserSummary: Sendable {
     public let totalItems: Int
     public let categories: [MemoryCategorySummary]
     public let recentItems: [MemoryItemRow]
+}
+
+/// Creates the workspace SQLite file plus `memory_items` and hybrid schema if they do not exist.
+public enum WorkspaceMemoryDatabase {
+    public static func ensureReady(at url: URL) throws {
+        let parent = url.deletingLastPathComponent()
+        if parent.path != "/", parent.path != "." {
+            try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
+        }
+        var db: OpaquePointer?
+        let flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX
+        guard sqlite3_open_v2(url.path, &db, flags, nil) == SQLITE_OK, let db else {
+            throw MemorySQLiteError.openFailed
+        }
+        defer { sqlite3_close(db) }
+        sqlite3_exec(db, "PRAGMA journal_mode=WAL;", nil, nil, nil)
+        let itemsSQL = """
+            CREATE TABLE IF NOT EXISTS memory_items (
+                id TEXT PRIMARY KEY,
+                user_id TEXT,
+                content TEXT,
+                category TEXT,
+                created_at TEXT
+            );
+            """
+        guard sqlite3_exec(db, itemsSQL, nil, nil, nil) == SQLITE_OK else {
+            throw MemorySQLiteError.prepareFailed
+        }
+        try HybridMemoryStore.ensureSchema(db: db)
+    }
 }
 
 /// Read/write the same `memory_items` table as Python `SQLiteMemoryStore` (`grizzyclaw/memory/sqlite_store.py`).
@@ -77,49 +120,57 @@ public enum WorkspaceMemorySQLite {
 
     public static func deleteMemory(id: String, dbURL: URL) throws -> Bool {
         guard FileManager.default.fileExists(atPath: dbURL.path) else { return false }
-        var db: OpaquePointer?
-        guard sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK, let db else {
-            throw MemorySQLiteError.openFailed
-        }
-        defer { sqlite3_close(db) }
+        let itemsDeleted: Bool = try {
+            var db: OpaquePointer?
+            guard sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK, let db else {
+                throw MemorySQLiteError.openFailed
+            }
+            defer { sqlite3_close(db) }
 
-        try deleteVecRowIfPresent(db: db, memoryId: id)
-        var stmt: OpaquePointer?
-        let sql = "DELETE FROM memory_items WHERE id = ?"
-        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else {
-            throw MemorySQLiteError.prepareFailed
-        }
-        defer { sqlite3_finalize(stmt) }
-        bindText(stmt, 1, id)
-        let rc = sqlite3_step(stmt)
-        return rc == SQLITE_DONE && sqlite3_changes(db) > 0
+            try deleteVecRowIfPresent(db: db, memoryId: id)
+            var stmt: OpaquePointer?
+            let sql = "DELETE FROM memory_items WHERE id = ?"
+            guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else {
+                throw MemorySQLiteError.prepareFailed
+            }
+            defer { sqlite3_finalize(stmt) }
+            bindText(stmt, 1, id)
+            let rc = sqlite3_step(stmt)
+            return rc == SQLITE_DONE && sqlite3_changes(db) > 0
+        }()
+        let hybridDeleted = (try? HybridMemoryStore.deleteFact(id: id, dbURL: dbURL)) ?? false
+        return itemsDeleted || hybridDeleted
     }
 
     /// Deletes all rows for `userId`; returns row count removed. Matches Python `clear_all` (delete each + vec cleanup).
     public static func deleteAllForUser(userId: String, dbURL: URL) throws -> Int {
         guard FileManager.default.fileExists(atPath: dbURL.path) else { return 0 }
-        var db: OpaquePointer?
-        guard sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK, let db else {
-            throw MemorySQLiteError.openFailed
-        }
-        defer { sqlite3_close(db) }
+        let removed: Int = try {
+            var db: OpaquePointer?
+            guard sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK, let db else {
+                throw MemorySQLiteError.openFailed
+            }
+            defer { sqlite3_close(db) }
 
-        let ids = try listAllIds(db: db, userId: userId)
-        for mid in ids {
-            try deleteVecRowIfPresent(db: db, memoryId: mid)
-        }
-        var stmt: OpaquePointer?
-        guard sqlite3_prepare_v2(db, "DELETE FROM memory_items WHERE user_id = ?", -1, &stmt, nil) == SQLITE_OK else {
-            throw MemorySQLiteError.prepareFailed
-        }
-        defer { sqlite3_finalize(stmt) }
-        bindText(stmt, 1, userId)
-        _ = sqlite3_step(stmt)
-        return Int(sqlite3_changes(db))
+            let ids = try listAllIds(db: db, userId: userId)
+            for mid in ids {
+                try deleteVecRowIfPresent(db: db, memoryId: mid)
+            }
+            var stmt: OpaquePointer?
+            guard sqlite3_prepare_v2(db, "DELETE FROM memory_items WHERE user_id = ?", -1, &stmt, nil) == SQLITE_OK else {
+                throw MemorySQLiteError.prepareFailed
+            }
+            defer { sqlite3_finalize(stmt) }
+            bindText(stmt, 1, userId)
+            _ = sqlite3_step(stmt)
+            return Int(sqlite3_changes(db))
+        }()
+        let hybridRemoved = (try? HybridMemoryStore.deleteAllForUser(userId: userId, dbURL: dbURL)) ?? 0
+        return max(removed, hybridRemoved)
     }
 
     public static func addMemory(id: String, userId: String, content: String, category: String?, dbURL: URL) throws {
-        guard FileManager.default.fileExists(atPath: dbURL.path) else { return }
+        try WorkspaceMemoryDatabase.ensureReady(at: dbURL)
         var db: OpaquePointer?
         guard sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK, let db else {
             throw MemorySQLiteError.openFailed
@@ -140,7 +191,10 @@ public enum WorkspaceMemorySQLite {
         bindText(stmt, 3, content)
         let cat = category?.isEmpty == false ? category! : "general"
         bindText(stmt, 4, cat)
-        _ = sqlite3_step(stmt)
+        let rc = sqlite3_step(stmt)
+        if rc != SQLITE_DONE {
+            throw MemorySQLiteError.prepareFailed
+        }
     }
 
     public static func updateMemory(id: String, content: String?, category: String?, dbURL: URL) throws -> Bool {

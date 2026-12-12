@@ -220,7 +220,13 @@ public final class GrizzyMCPNativeRuntime: ObservableObject {
             guard let resolved = MCPLocalMCPProcessController.resolveExecutable(cmd) else {
                 throw GrizzyMCPNativeError.localExecutableInvalid("Command not found: \(cmd)")
             }
-            let args = MCPServerRuntimeStatus.normalizeMCPArgs(row.dictionary["args"])
+            var args = MCPServerRuntimeStatus.normalizeMCPArgs(row.dictionary["args"])
+            if row.name.lowercased().contains("filesystem") || cmd.lowercased().contains("filesystem") {
+                args = MCPServerRuntimeStatus.mergeAllowPathsIntoArgs(
+                    args: args,
+                    allowedDirectories: AllowedDirectoriesPolicy.effectiveDirectories()
+                )
+            }
             let stdinPipe = Pipe()
             let stdoutPipe = Pipe()
             let process = Process()
@@ -510,7 +516,13 @@ public final class GrizzyMCPNativeRuntime: ObservableObject {
             guard let resolved = MCPLocalMCPProcessController.resolveExecutable(cmd) else {
                 throw GrizzyMCPNativeError.localExecutableInvalid("Command not found: \(cmd)")
             }
-            let args = MCPServerRuntimeStatus.normalizeMCPArgs(row.dictionary["args"])
+            var args = MCPServerRuntimeStatus.normalizeMCPArgs(row.dictionary["args"])
+            if row.name.lowercased().contains("filesystem") || cmd.lowercased().contains("filesystem") {
+                args = MCPServerRuntimeStatus.mergeAllowPathsIntoArgs(
+                    args: args,
+                    allowedDirectories: AllowedDirectoriesPolicy.effectiveDirectories()
+                )
+            }
             let stdinPipe = Pipe()
             let stdoutPipe = Pipe()
             let process = Process()

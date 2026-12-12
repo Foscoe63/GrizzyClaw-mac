@@ -33,6 +33,29 @@ final class HybridMemoryStoreTests: XCTestCase {
         XCTAssertEqual(results.first?.layer, .identity)
     }
 
+    func testStoreFactCreatesDatabaseIfMissing() throws {
+        let missing = tempDir.appendingPathComponent("created_on_write.db")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: missing.path))
+        try HybridMemoryStore.storeFact(
+            MemoryFact(userId: SessionPersistence.defaultUserId, content: "Created on write", layer: .pinned),
+            dbURL: missing
+        )
+        XCTAssertTrue(FileManager.default.fileExists(atPath: missing.path))
+        let listed = try HybridMemoryStore.listFacts(userId: SessionPersistence.defaultUserId, dbURL: missing)
+        XCTAssertEqual(listed.count, 1)
+    }
+
+    func testEmptySearchListsRecentFacts() throws {
+        let userId = SessionPersistence.defaultUserId
+        try HybridMemoryStore.storeFact(
+            MemoryFact(userId: userId, content: "Listed without a query", layer: .episode),
+            dbURL: dbURL
+        )
+        let results = try HybridMemoryStore.search(userId: userId, query: "", dbURL: dbURL)
+        XCTAssertEqual(results.count, 1)
+        XCTAssertEqual(results.first?.fact.content, "Listed without a query")
+    }
+
     func testSummaryCounts() throws {
         let userId = SessionPersistence.defaultUserId
         try HybridMemoryStore.storeFact(MemoryFact(userId: userId, content: "Identity fact", layer: .identity), dbURL: dbURL)

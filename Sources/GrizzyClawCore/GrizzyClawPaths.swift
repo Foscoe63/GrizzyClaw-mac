@@ -111,6 +111,11 @@ public enum GrizzyClawPaths {
         userDataDirectory.appendingPathComponent("config.yaml")
     }
 
+    /// Built-in Orchestrator identity + delegation (`orchestrator.json`).
+    public static var orchestratorJSON: URL {
+        userDataDirectory.appendingPathComponent("orchestrator.json")
+    }
+
     /// `~/.grizzyclaw/workspaces.json`
     public static var workspacesJSON: URL {
         userDataDirectory.appendingPathComponent("workspaces.json")

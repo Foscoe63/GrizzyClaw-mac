@@ -21,6 +21,7 @@ public enum PreferencesSearchCatalog {
         "General", "LLM Providers", "Telegram", "WhatsApp",
         "Appearance", "Daemon", "Prompts_Rules", "ClawHub",
         "MCP Servers", "Swarm Setup", "Security", "Integrations",
+        "Orchestrator", "Local Models", "Allowed Directories",
     ]
 
     /// (tabIndex, display label, searchable tokens).
@@ -77,6 +78,16 @@ public enum PreferencesSearchCatalog {
         (11, "ElevenLabs / TTS", ["tts", "elevenlabs", "voice", "speak"]),
         (11, "Gmail Pub/Sub", ["gmail", "pubsub"]),
         (11, "Automation Triggers", ["triggers", "webhook", "schedule"]),
+        (12, "Orchestrator", ["orchestrator", "default agent", "persona", "delegate", "spawn", "handoff", "ram"]),
+        (12, "Identity", ["name", "system prompt", "persona"]),
+        (12, "Generation", ["temperature", "max tokens", "orchestrator"]),
+        (12, "Delegation", ["spawn", "subagent", "allow-list", "workspaces", "budgets"]),
+        (12, "Local Handoff & RAM Safety", ["ram", "handoff", "coexistence", "memory safety"]),
+        (13, "Local Models", ["local", "models", "mlx", "on-device", "apple silicon", "weights", "huggingface", "catalog", "ram", "server", "ollama", "lmstudio", "download"]),
+        (13, "MLX Server", ["mlx", "server", "openai", "ollama", "api", "port", "1337", "streaming", "inference"]),
+        (13, "RAM Feasibility", ["ram", "gpu", "budget", "compatibility", "runs well", "tight", "feasible"]),
+        (14, "Allowed Directories", ["allowed", "directories", "directory", "folder", "folders", "paths", "filesystem", "read", "write", "sandbox", "permissions", "access", "storage"]),
+        (14, "Agent File Access", ["file", "agent", "read", "write", "edit", "save", "documents", "downloads", "desktop", "security", "boundaries"]),
     ]
 
     public static func hits(query: String) -> [PreferencesSearchHit] {

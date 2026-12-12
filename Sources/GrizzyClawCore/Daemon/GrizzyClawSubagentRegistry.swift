@@ -77,6 +77,10 @@ public actor GrizzyClawSubagentRegistry {
         return id
     }
 
+    public func activeCount() -> Int {
+        runs.values.filter { $0.status == .active }.count
+    }
+
     /// Validates workspace limits, then starts a background run.
     public func trySpawn(
         workspaceId: String,
@@ -85,7 +89,8 @@ public actor GrizzyClawSubagentRegistry {
         mode: String? = nil,
         depth: Int = 1,
         parentRunId: String? = nil,
-        requireSubagentsEnabled: Bool = true
+        requireSubagentsEnabled: Bool = true,
+        timeoutSecondsOverride: Int? = nil
     ) async -> Result<String, SwarmSpawnFailure> {
         let wsId = workspaceId.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -122,7 +127,8 @@ public actor GrizzyClawSubagentRegistry {
             title: title,
             mode: mode,
             depth: resolvedDepth,
-            parentRunId: parentRunId
+            parentRunId: parentRunId,
+            timeoutSecondsOverride: timeoutSecondsOverride
         )
         return .success(id)
     }
@@ -134,7 +140,8 @@ public actor GrizzyClawSubagentRegistry {
         title: String?,
         mode: String?,
         depth: Int,
-        parentRunId: String?
+        parentRunId: String?,
+        timeoutSecondsOverride: Int? = nil
     ) async {
         let label = (title?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 }
             ?? String(prompt.prefix(48))
@@ -156,7 +163,8 @@ public actor GrizzyClawSubagentRegistry {
         GrizzyClawSwarmActivityStore.appendLine("SPAWN_SUBAGENT \(id) @ \(workspaceId): \(label)")
 
         let exec = executor
-        let timeoutSeconds = workspaceTimeoutSeconds(workspaceId: workspaceId)
+        let timeoutSeconds = timeoutSecondsOverride.map { max(0, $0) }
+            ?? workspaceTimeoutSeconds(workspaceId: workspaceId)
         let task = Task {
             await self.executeRun(
                 id: id,

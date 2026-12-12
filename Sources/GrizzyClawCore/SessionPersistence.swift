@@ -235,6 +235,111 @@ public enum SessionPersistence {
         return dest
     }
 
+    // MARK: - Archived session listing & search
+
+    /// Metadata for one archived (or active) session file.
+    public struct ArchivedSession: Identifiable, Sendable {
+        public let id: String // filename
+        public let url: URL
+        public let workspaceId: String
+        public let date: Date
+        public let messageCount: Int
+        public let preview: String // first user message (truncated)
+    }
+
+    /// A single search hit inside an archived session.
+    public struct SessionSearchHit: Identifiable, Sendable {
+        public let id: String // "\(filename):\(turnIndex)"
+        public let session: ArchivedSession
+        public let turnIndex: Int
+        public let role: String
+        public let matchSnippet: String
+    }
+
+    /// Lists all session files (active + archived) for a workspace, newest first.
+    public static func listAllSessions(workspaceId: String, userId: String = defaultUserId) -> [ArchivedSession] {
+        let dir = GrizzyClawPaths.sessionsDirectory
+        let safeWs = safeSegment(workspaceId, fallback: "default")
+        let safeUser = safeSegment(userId, fallback: "user")
+        let prefix = "\(safeWs)_\(safeUser)"
+        guard let files = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey]) else {
+            return []
+        }
+        var results: [ArchivedSession] = []
+        for fileURL in files {
+            let name = fileURL.lastPathComponent
+            guard name.hasPrefix(prefix), name.hasSuffix(".json") else { continue }
+            guard let turns = try? loadTurnsFromURL(fileURL) else { continue }
+            let mdate = (try? fileURL.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? Date.distantPast
+            let firstUser = turns.first(where: { $0.role == "user" })?.content ?? ""
+            let preview = String(firstUser.prefix(120))
+            results.append(ArchivedSession(
+                id: name,
+                url: fileURL,
+                workspaceId: workspaceId,
+                date: mdate,
+                messageCount: turns.count,
+                preview: preview
+            ))
+        }
+        results.sort { $0.date > $1.date }
+        return results
+    }
+
+    /// Full-text search across all sessions for a workspace. Returns matching turns with snippets.
+    public static func searchSessions(
+        query: String,
+        workspaceId: String,
+        userId: String = defaultUserId,
+        maxResults: Int = 50
+    ) -> [SessionSearchHit] {
+        let sessions = listAllSessions(workspaceId: workspaceId, userId: userId)
+        let lowerQuery = query.lowercased()
+        var hits: [SessionSearchHit] = []
+        for session in sessions {
+            guard let turns = try? loadTurnsFromURL(session.url) else { continue }
+            for (i, turn) in turns.enumerated() {
+                guard turn.content.localizedCaseInsensitiveContains(lowerQuery) else { continue }
+                let snippet = Self.extractSnippet(from: turn.content, query: lowerQuery, radius: 80)
+                hits.append(SessionSearchHit(
+                    id: "\(session.id):\(i)",
+                    session: session,
+                    turnIndex: i,
+                    role: turn.role,
+                    matchSnippet: snippet
+                ))
+                if hits.count >= maxResults { return hits }
+            }
+        }
+        return hits
+    }
+
+    /// Loads turns from an arbitrary session file URL.
+    public static func loadTurnsFromURL(_ url: URL) throws -> [PersistedChatTurn] {
+        let data = try Data(contentsOf: url)
+        let decoded = try JSONSerialization.jsonObject(with: data)
+        guard let arr = decoded as? [[String: Any]] else {
+            throw SessionError.invalidJSON(url)
+        }
+        return arr.compactMap { PersistedChatTurn.fromSessionJSONObject($0) }
+    }
+
+    /// Extracts a snippet around the first match of `query` in `text`.
+    private static func extractSnippet(from text: String, query: String, radius: Int) -> String {
+        guard let range = text.range(of: query, options: .caseInsensitive) else {
+            return String(text.prefix(radius * 2))
+        }
+        let center = text.distance(from: text.startIndex, to: range.lowerBound)
+        let start = max(0, center - radius)
+        let end = min(text.count, center + query.count + radius)
+        let startIdx = text.index(text.startIndex, offsetBy: start)
+        let endIdx = text.index(text.startIndex, offsetBy: end)
+        var snippet = String(text[startIdx..<endIdx])
+        if start > 0 { snippet = "…" + snippet }
+        if end < text.count { snippet += "…" }
+        return snippet
+    }
+
     private static func archivedSessionURL(workspaceId: String, userId: String) -> URL {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")

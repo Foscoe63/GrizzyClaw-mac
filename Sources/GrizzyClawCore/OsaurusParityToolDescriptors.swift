@@ -224,7 +224,11 @@ public enum OsaurusParityToolDescriptors {
             server: "grizzyclaw",
             name: "spawn_subagent",
             description:
-                "Spawn a background sub-agent for the current workspace (native Swift registry). Returns run_id immediately. Respects subagents_enabled, max depth, and max children.",
+                "Spawn a specialist workspace as a sub-agent (Orchestrator delegation). "
+                + "Pass `target_workspace` (id or name from the spawn allow-list) to pick the child; "
+                + "defaults to the current workspace if it is spawnable. "
+                + "Set `wait` true to join the child's reply in this turn. "
+                + "Respects Orchestrator permission, spawn pool, RAM-safety preflight, and child budgets.",
             inputSchema: .object([
                 "type": .string("object"),
                 "properties": .object([
@@ -234,8 +238,221 @@ public enum OsaurusParityToolDescriptors {
                         "type": .string("string"),
                         "enum": .array([.string("chat"), .string("work")]),
                     ]),
+                    "target_workspace": .object([
+                        "type": .string("string"),
+                        "description": .string("Workspace id or name from the Orchestrator spawn allow-list."),
+                    ]),
+                    "wait": .object([
+                        "type": .string("boolean"),
+                        "description": .string("When true, wait for the child to finish and return its reply. Default false."),
+                    ]),
                 ]),
                 "required": .array([.string("prompt")]),
+            ])
+        ),
+        .init(
+            server: "grizzyclaw",
+            name: "inspect",
+            description:
+                "Read live GrizzyClaw state (no secrets). action=status (snapshot + suggestions), "
+                + "list (scope: workspaces|providers|mcp|scheduled_tasks|skills|models|orchestrator), "
+                + "or describe (scope + id). Use this instead of guessing what is configured.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "properties": .object([
+                    "action": .object([
+                        "type": .string("string"),
+                        "enum": .array([.string("status"), .string("list"), .string("describe")]),
+                    ]),
+                    "scope": .object(["type": .string("string")]),
+                    "id": .object(["type": .string("string")]),
+                    "name": .object(["type": .string("string")]),
+                    "filter": .object(["type": .string("string")]),
+                ]),
+                "required": .array([.string("action")]),
+            ])
+        ),
+        .init(
+            server: "grizzyclaw",
+            name: "help",
+            description:
+                "Read bundled GrizzyClaw guide topics. action=topics lists them; action=read needs topic id "
+                + "(orchestrator, chat, workspaces, delegation, scheduler, mcp, skills, settings, memory, security, swarm). "
+                + "Always call this before answering questions about GrizzyClaw itself.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "properties": .object([
+                    "action": .object([
+                        "type": .string("string"),
+                        "enum": .array([.string("topics"), .string("read")]),
+                    ]),
+                    "topic": .object(["type": .string("string")]),
+                ]),
+                "required": .array([.string("action")]),
+            ])
+        ),
+        .init(
+            server: "grizzyclaw",
+            name: "config",
+            description:
+                "Declarative GrizzyClaw settings. action=schema (allowed keys + YAML shape), export (current non-secret snapshot), "
+                + "plan (dry run), apply (write after user approval). Secrets are rejected. Nested orchestrator: writes identity.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "properties": .object([
+                    "action": .object([
+                        "type": .string("string"),
+                        "enum": .array([
+                            .string("schema"), .string("export"), .string("plan"), .string("apply"),
+                        ]),
+                    ]),
+                    "yaml": .object([
+                        "type": .string("string"),
+                        "description": .string("YAML document of allow-listed keys for plan/apply."),
+                    ]),
+                    "sections": .object([
+                        "type": .string("array"),
+                        "items": .object(["type": .string("string")]),
+                    ]),
+                ]),
+                "required": .array([.string("action")]),
+            ])
+        ),
+        .init(
+            server: "grizzyclaw",
+            name: "read_file",
+            description:
+                "Read file content within Allowed Directories. Supports optional line offset and limit.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "properties": .object([
+                    "path": .object([
+                        "type": .string("string"),
+                        "description": .string("Full or relative path to the file inside Allowed Directories."),
+                    ]),
+                    "offset": .object([
+                        "type": .string("integer"),
+                        "description": .string("Optional 1-indexed line number to start reading from."),
+                    ]),
+                    "limit": .object([
+                        "type": .string("integer"),
+                        "description": .string("Optional maximum number of lines to read."),
+                    ]),
+                ]),
+                "required": .array([.string("path")]),
+            ])
+        ),
+        .init(
+            server: "grizzyclaw",
+            name: "write_file",
+            description:
+                "Write or overwrite a file within Allowed Directories. Creates parent directories automatically.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "properties": .object([
+                    "path": .object([
+                        "type": .string("string"),
+                        "description": .string("Full or relative path to the destination file inside Allowed Directories."),
+                    ]),
+                    "content": .object([
+                        "type": .string("string"),
+                        "description": .string("File text content to write."),
+                    ]),
+                ]),
+                "required": .array([.string("path"), .string("content")]),
+            ])
+        ),
+        .init(
+            server: "grizzyclaw",
+            name: "edit_file",
+            description:
+                "Perform exact string replacement in a file within Allowed Directories.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "properties": .object([
+                    "path": .object([
+                        "type": .string("string"),
+                        "description": .string("Path to the file to edit inside Allowed Directories."),
+                    ]),
+                    "old_string": .object([
+                        "type": .string("string"),
+                        "description": .string("Exact text string to find and replace."),
+                    ]),
+                    "new_string": .object([
+                        "type": .string("string"),
+                        "description": .string("Replacement text string."),
+                    ]),
+                    "replace_all": .object([
+                        "type": .string("boolean"),
+                        "description": .string("When true, replace all occurrences. Default is false (requires unique match)."),
+                    ]),
+                ]),
+                "required": .array([.string("path"), .string("old_string"), .string("new_string")]),
+            ])
+        ),
+        .init(
+            server: "grizzyclaw",
+            name: "list_directory",
+            description:
+                "List contents of a folder within Allowed Directories with sizes, types, and modification dates.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "properties": .object([
+                    "path": .object([
+                        "type": .string("string"),
+                        "description": .string("Path to the directory inside Allowed Directories (optional; defaults to first allowed directory)."),
+                    ]),
+                    "recursive": .object([
+                        "type": .string("boolean"),
+                        "description": .string("When true, lists subdirectories recursively. Default false."),
+                    ]),
+                    "limit": .object([
+                        "type": .string("integer"),
+                        "description": .string("Maximum items to return (default 100)."),
+                    ]),
+                ]),
+            ])
+        ),
+        .init(
+            server: "grizzyclaw",
+            name: "list_allowed_directories",
+            description:
+                "List all directories that agents are permitted to read from and write to.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "properties": .object([:]),
+            ])
+        ),
+        .init(
+            server: "grizzyclaw",
+            name: "create_directory",
+            description:
+                "Create a directory (and any intermediate parent directories) within Allowed Directories.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "properties": .object([
+                    "path": .object([
+                        "type": .string("string"),
+                        "description": .string("Path of directory to create inside Allowed Directories."),
+                    ]),
+                ]),
+                "required": .array([.string("path")]),
+            ])
+        ),
+        .init(
+            server: "grizzyclaw",
+            name: "delete_file",
+            description:
+                "Delete a file or directory within Allowed Directories.",
+            inputSchema: .object([
+                "type": .string("object"),
+                "properties": .object([
+                    "path": .object([
+                        "type": .string("string"),
+                        "description": .string("Path of the file or directory to delete inside Allowed Directories."),
+                    ]),
+                ]),
+                "required": .array([.string("path")]),
             ])
         ),
     ]
