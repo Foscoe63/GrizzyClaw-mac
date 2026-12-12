@@ -552,6 +552,7 @@ extension MCPToolsDiscoveryResult {
     /// `pythonInternalTools` plus Osaurus `ToolRegistry` parity tools plus bundled osaurus-tools plugin manifests.
     public static let allBundledInternalTools: [InternalTool] =
         pythonInternalTools + OsaurusParityToolDescriptors.tools
+        + SelfManagementToolDescriptors.tools
         + OsaurusBundledPluginToolRegistry.internalTools
 
     /// Flat merge: first-party `grizzyclaw` + `grizzyclaw_air` catalog, then external MCP servers (no per-plugin `osaurus.*` rows).
@@ -619,6 +620,11 @@ extension MCPToolsDiscoveryResult {
         ]
         if expanded.contains(where: { $0.0 == "grizzyclaw" && schedulerTools.contains($0.1) }) {
             for tool in schedulerTools {
+                ok.insert("grizzyclaw" + "\u{1E}" + tool)
+            }
+        }
+        if expanded.contains(where: { $0.0 == "grizzyclaw" && SelfManagementToolDescriptors.toolNames.contains($0.1) }) {
+            for tool in SelfManagementToolDescriptors.toolNames {
                 ok.insert("grizzyclaw" + "\u{1E}" + tool)
             }
         }

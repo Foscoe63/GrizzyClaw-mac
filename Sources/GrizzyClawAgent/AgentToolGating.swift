@@ -218,6 +218,9 @@ public enum ToolApprovalPolicy {
             let action = ((arguments["action"] as? String) ?? "").lowercased()
             return action == "apply"
         }
+        if srv == "grizzyclaw", ["add_mcp_server", "update_mcp_server", "remove_mcp_server", "create_watcher", "update_watcher", "delete_watcher", "create_workspace", "update_workspace"].contains(t) {
+            return true
+        }
         if srv == "grizzyclaw", t == "spawn_subagent" {
             return OrchestratorConfigurationStore.load().spawnPermission == .ask
         }
@@ -228,7 +231,8 @@ public enum ToolApprovalPolicy {
         if server.lowercased() == "mac-shell", tool.lowercased() == "execute_command" {
             return .high
         }
-        if server.lowercased() == "grizzyclaw", tool.lowercased() == "config" {
+        if server.lowercased() == "grizzyclaw",
+           ["config", "add_mcp_server", "update_mcp_server"].contains(tool.lowercased()) {
             return .high
         }
         return .low

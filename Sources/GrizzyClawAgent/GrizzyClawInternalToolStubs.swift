@@ -112,6 +112,9 @@ public enum GrizzyClawInternalToolStubs {
         case "capabilities_load":
             return capabilitiesLoad(arguments: arguments)
         default:
+            if GrizzyClawSelfManagementTools.handles(tool) {
+                return GrizzyClawSelfManagementTools.handle(tool: tool, arguments: arguments, config: config)
+            }
             if let osaurus = OsaurusParityToolHandlers.handle(
                 tool: tool,
                 arguments: arguments,
