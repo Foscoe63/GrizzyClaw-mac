@@ -25,3 +25,21 @@ final class MessageTextSegmentsTests: XCTestCase {
         XCTAssertEqual(joined.filter { $0 == "b" }.count, 1)
     }
 }
+
+final class InlineMarkdownTests: XCTestCase {
+    func testBoldIsRenderedWithoutAsterisks() {
+        let a = MessageTextSegment.inlineMarkdown("Exit code: **0** (success)")
+        XCTAssertEqual(String(a.characters), "Exit code: 0 (success)")
+        let bold = a.runs.contains { $0.inlinePresentationIntent?.contains(.stronglyEmphasized) == true }
+        XCTAssertTrue(bold)
+    }
+
+    func testCodeSpanAndNewlinesArePreserved() {
+        let a = MessageTextSegment.inlineMarkdown("Dir: `/tmp`\nnext line")
+        XCTAssertEqual(String(a.characters), "Dir: /tmp\nnext line")
+    }
+
+    func testPlainTextUnchanged() {
+        XCTAssertEqual(String(MessageTextSegment.inlineMarkdown("hello world").characters), "hello world")
+    }
+}

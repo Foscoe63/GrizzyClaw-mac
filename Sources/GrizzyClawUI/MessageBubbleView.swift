@@ -160,7 +160,7 @@ struct MessageBubbleView: View {
             ForEach(Array(segments.enumerated()), id: \.offset) { _, seg in
                 switch seg {
                 case .prose(let t):
-                    Text(t)
+                    Text(message.role == .assistant ? MessageTextSegment.inlineMarkdown(t) : AttributedString(t))
                         .font(AppearanceTheme.swiftUIFont(fontSnapshot, delta: 0))
                         .foregroundStyle(bubbleForeground)
                         .multilineTextAlignment(message.role == .user ? .trailing : .leading)

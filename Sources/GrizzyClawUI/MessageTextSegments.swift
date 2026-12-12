@@ -46,3 +46,13 @@ enum MessageTextSegment: Equatable {
         return out
     }
 }
+
+extension MessageTextSegment {
+    /// Inline markdown (bold, italic, `code`, links) with line breaks preserved; falls back to plain text.
+    static func inlineMarkdown(_ text: String) -> AttributedString {
+        var options = AttributedString.MarkdownParsingOptions()
+        options.interpretedSyntax = .inlineOnlyPreservingWhitespace
+        options.failurePolicy = .returnPartiallyParsedIfPossible
+        return (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
+    }
+}
