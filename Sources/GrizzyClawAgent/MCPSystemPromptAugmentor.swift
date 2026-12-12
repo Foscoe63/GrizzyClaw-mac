@@ -64,6 +64,32 @@ public enum MCPSystemPromptAugmentor {
                 "To delete scheduled tasks, call `grizzyclaw.delete_scheduled_task` with each `task_id`, or `grizzyclaw.delete_all_scheduled_tasks` to remove every task. Do not use `spawn_subagent` for deletes."
             )
         }
+        func grizzyHas(_ names: [String]) -> Bool {
+            names.contains { n in
+                discovery.servers["grizzyclaw"]?.contains(where: { $0.name == n }) == true
+                    && toolEnabled("grizzyclaw", n)
+            }
+        }
+        if grizzyHas(["create_watcher", "update_watcher", "delete_watcher", "list_watchers"]) {
+            lines.append(
+                "To react to file changes in a folder, use `grizzyclaw.create_watcher` (name, instructions, watch_path inside Allowed Directories); manage with `list_watchers`, `update_watcher`, `delete_watcher`. Never use fswatch, launchd or shell loops."
+            )
+        }
+        if grizzyHas(["add_mcp_server", "list_mcp_servers", "set_mcp_server_enabled"]) {
+            lines.append(
+                "To add or change MCP servers use `grizzyclaw.list_mcp_servers`, `add_mcp_server` (url, or command+args, or quick_add), `update_mcp_server`, `remove_mcp_server`, `set_mcp_server_enabled` — do not edit grizzyclaw.json by hand. Never put API keys in tool arguments or chat; tell the user to add them in Preferences."
+            )
+        }
+        if grizzyHas(["create_workspace", "update_workspace", "list_workspaces"]) {
+            lines.append(
+                "To create or edit agents (workspaces) use `grizzyclaw.list_workspaces`, `create_workspace`, `update_workspace` (system_prompt, llm_provider, llm_model, temperature, max_tokens)."
+            )
+        }
+        if grizzyHas(["gmail_search", "gmail_send", "calendar_list", "calendar_create"]) {
+            lines.append(
+                "For email and calendar use `grizzyclaw.gmail_search`/`gmail_read`/`gmail_send` and `calendar_list`/`calendar_create`/`calendar_delete`. Call `google_status` first if unsure it is connected; if not, tell the user to sign in under Preferences → Google. Calendar reads take a time window (`today`, `this week`, `2026-09-01..2026-09-30`), not search words. Sends and calendar changes ask the user for approval — only report success when the tool returns a message id or event link."
+            )
+        }
         if discovery.servers["grizzyclaw"]?.contains(where: { $0.name == "run_scheduled_task" }) == true,
            toolEnabled("grizzyclaw", "run_scheduled_task")
         {
