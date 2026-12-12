@@ -134,6 +134,7 @@ public final class ChatSessionModel: ObservableObject {
 
     public func clearChat(selectedWorkspaceId: String?, config: UserConfigSnapshot) {
         streamTask?.cancel()
+        toolApprovalSessionState.reset()
         messages = []
         bumpAssistantCanvasObservationImmediate()
         statusLine = nil
@@ -145,6 +146,7 @@ public final class ChatSessionModel: ObservableObject {
     /// Starts a fresh thread: archives the current session file (if it had messages), then saves an empty session (A2).
     public func newChatArchivingPrevious(selectedWorkspaceId: String?, config: UserConfigSnapshot) {
         streamTask?.cancel()
+        toolApprovalSessionState.reset()
         statusLine = nil
         infoLine = nil
         guard config.sessionPersistence else {

@@ -14,6 +14,9 @@ public protocol AgentToolGating: AnyObject {
 public final class ToolApprovalSessionState: @unchecked Sendable {
     public var alwaysAllowedPairs: Set<String> = []
     public init() {}
+
+    /// Forgets every "Always allow" choice (called when a chat is cleared or a new chat starts).
+    public func reset() { alwaysAllowedPairs.removeAll() }
 }
 
 public struct AgentTurnOptions {
