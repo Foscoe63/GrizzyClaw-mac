@@ -93,18 +93,35 @@ public enum MLXStreamClient {
             let instructions = Self.sanitizeForHFChatTemplate(parameters.systemPrompt)
             // Use a reasonable default when maxOutputTokens is nil to avoid runaway generation.
             let effectiveMaxTokens = parameters.maxOutputTokens ?? 2048
-            let session = ChatSession(
-                container,
-                instructions: instructions,
-                history: history,
-                generateParameters: GenerateParameters(
-                    maxTokens: effectiveMaxTokens,
-                    temperature: Float(parameters.temperature)
-                ),
-                tools: mlxTools
+            let generateParameters = GenerateParameters(
+                maxTokens: effectiveMaxTokens,
+                temperature: Float(parameters.temperature)
             )
-
+            let sessionKey = "\(parameters.modelId)@\(parameters.revision)"
+            func entry(_ m: Chat.Message) -> MLXSessionStore.Entry {
+                .init(role: String(describing: m.role), text: m.content)
+            }
+            let incoming = history.map(entry)
+            let session: ChatSession
+            if let continued = await MLXSessionStore.shared.continuation(key: sessionKey, history: incoming) {
+                // Same conversation as last turn: continue its KV cache, only the new message is prefilled.
+                continued.session.instructions = instructions
+                continued.session.tools = mlxTools
+                continued.session.generateParameters = generateParameters
+                session = continued.session
+                GrizzyClawLog.info("MLX timing: continuing cached session")
+            } else {
+                session = ChatSession(
+                    container,
+                    instructions: instructions,
+                    history: history,
+                    generateParameters: generateParameters,
+                    tools: mlxTools
+                )
+            }
             var emittedFirstToken = false
+            var emittedText = ""
+            var sawToolCall = false
             let tPrompt = ContinuousClock.now
             var tokenChunks = 0
             let promptChars = instructions.count + mlxMessages.reduce(0) { $0 + $1.content.count }
@@ -131,12 +148,14 @@ public enum MLXStreamClient {
                                 onLoadStatus?("Generating…")
                             }
                             tokenChunks += 1
+                            emittedText += piece
                             if case .terminated = continuation.yield(piece) { break }
                         }
                     case .toolCall(let call):
+                        sawToolCall = true
                         nativeToolCallsContainer?.calls.append(nativeCall(from: call))
-                    case .info:
-                        break
+                    case .info(let info):
+                        GrizzyClawLog.info("MLX timing: prompt tokens prefilled \(info.promptTokenCount), served from cache \(info.cachedPromptTokenCount), generated \(info.generationTokenCount)")
                     case .reasoning, .rejectedToolCall, .steering:
                         // Reasoning is delivered separately from the answer (mlx-swift-lm 3.32+); steering and
                         // rejected tool calls are not part of the visible reply.
@@ -158,9 +177,17 @@ public enum MLXStreamClient {
                         GrizzyClawLog.info("MLX timing: first token \(ms(tPrompt)) ms after prompt start (prefill)")
                         onLoadStatus?("Generating…")
                     }
-                    if !piece.isEmpty { tokenChunks += 1 }
+                    if !piece.isEmpty { tokenChunks += 1; emittedText += piece }
                     if case .terminated = continuation.yield(piece) { break }
                 }
+            }
+            if Task.isCancelled || sawToolCall {
+                // A tool-call turn is stored differently inside the session than in the app transcript.
+                await MLXSessionStore.shared.forget(key: sessionKey)
+            } else {
+                let transcript = incoming + [entry(last), .init(role: "assistant", text: emittedText)]
+                await MLXSessionStore.shared.remember(
+                    key: sessionKey, session: .init(session: session), transcript: transcript)
             }
             continuation.finish()
         } catch {
