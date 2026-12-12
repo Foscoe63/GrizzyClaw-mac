@@ -9,6 +9,10 @@ The Swift app is a sibling to the legacy Python/PyInstaller build. They share th
 ### Main app
 
 - Chat-first main window with sidebar navigation (Chat + **Multi-Agent** sub-tabs)
+- **Command palette** (⌘K) for navigation, slash commands, and workspace switching
+- **Quick Prompt** floating panel (⌃⇧Space from any app, or the menu bar) with send-and-stay / send-and-dismiss
+- Menu bar extra showing streaming status, active workspace, and quick actions
+- **App Intents / Shortcuts**: send a prompt, switch workspace, run a scheduled task, query memory
 - Workspace-aware chat sessions
 - Prompt caching via **Summary Mode** (summarize long chats and continue with a compact summary + recent turns)
 - Dedicated Workspaces window
@@ -36,7 +40,10 @@ The chat composer includes controls to reduce context size for long-running sess
 - Sub-agents
 - Watchers
 - Automation Triggers
-- Preferences
+- **Agent Flows** — node canvas of workspaces wired together and run in sequence
+- **Local Models** — download, inspect, and serve bundled MLX models
+- **Document Index** — index folders into memory for retrieval-augmented answers
+- Preferences (including **Orchestrator** and **Allowed Directories**)
 - Visual Canvas (native SwiftUI A2UI cards/tables/charts plus HTML preview)
 - Control REST API (`docs/rest-api.md`) and gateway WebSocket (ping/pong, continuation, binary)
 - Gemini, Azure OpenAI, Bedrock (compat URL), xAI/Grok, and DeepSeek providers
@@ -51,6 +58,7 @@ The chat composer includes controls to reduce context size for long-running sess
 - Workspace-specific provider, model, and autonomy settings
 - Global ClawHub skill defaults in `config.yaml` with per-workspace/per-agent `enabled_skills` overrides
 - Specialist templates can ship their own skill sets (for example research or personal agents)
+- **Allowed Directories** policy: agent file tools (read/write/edit/list/delete) only operate inside the folders you approve
 - Chat import and export helpers
 - Visual canvas extraction and dedicated canvas window
 
@@ -64,6 +72,7 @@ The chat composer includes controls to reduce context size for long-running sess
 - **[vMLX](https://github.com/jjang-ai/vmlx)** — OpenAI-compatible MLX server (`vmlx_url`, default `http://localhost:8000/v1`; model id often `local`)
 - OpenRouter, Cursor, and OpenCode Zen provider support in preferences
 - Apple silicon **bundled MLX** inference (`llm_provider: mlx`) with Hugging Face model download/cache under `~/.grizzyclaw/mlx_models/`
+- Built-in **local model server** exposing OpenAI `/v1` and Ollama `/api` endpoints (loopback only) backed by bundled MLX
 - Workspace **Refresh model list** probes the configured provider (including oMLX/vMLX on the LAN)
 
 ### Automation and orchestration
@@ -71,6 +80,7 @@ The chat composer includes controls to reduce context size for long-running sess
 - Scheduled task persistence and **native in-app cron** (sleep-until-next-due poll loop)
 - Folder watchers stored under `~/.grizzyclaw/watchers/`
 - Automation trigger persistence
+- **Orchestrator** identity and delegation settings (`~/.grizzyclaw/orchestrator.json`): spawn permissions, tool access, RAM safety, and an agent-facing `config`/`spawn_subagent` tool pair
 - Swarm setup wizard, readiness checks, **Swarm activity** log, and **Sub-agents** monitor (daemon gateway; see [Swarm and multi-agent](#swarm-and-multi-agent))
 
 ### MCP and integration surfaces
@@ -91,6 +101,8 @@ The chat composer includes controls to reduce context size for long-running sess
 - Salience scoring and background compaction for stale low-value memories
 - Semantic memory search across layers with match reasoning
 - Cross-workspace memory browser with layer filtering
+- **Document Index** folders indexed as RAG chunks and injected into prompts when relevant
+- `/remember`, `/showmemories`, and `/forget` slash commands for explicit memory capture
 
 ### Diagnostics and control plane
 
@@ -340,7 +352,7 @@ A clean Xcode build of `Cmlx` often reports Metal diagnostics in `steel_attentio
 
 `Constexpr if is a C++17 extension`
 
-The Xcode project now forces C++17 (`CLANG_CXX_LANGUAGE_STANDARD`, `MTL_COMPILER_FLAGS`, Package.swift `cxxLanguageStandard`) so those kernels compile as C++17. Remaining noise from the synthetic `PACKAGE-RESOURCE:Cmlx` target is upstream ([mlx-swift#342](https://github.com/ml-explore/mlx-swift/issues/342)) and is not an app bug. Do not edit files under DerivedData `SourcePackages/checkouts/mlx-swift`.
+The Xcode project forces C++17 (`CLANG_CXX_LANGUAGE_STANDARD`, `MTL_COMPILER_FLAGS`, Package.swift `cxxLanguageStandard`) for app and package C++. That does **not** reach SwiftPM’s synthetic `PACKAGE-RESOURCE:Cmlx` Metal target ([mlx-swift#342](https://github.com/ml-explore/mlx-swift/issues/342)). The `GrizzyClawMac` scheme runs `Scripts/patch-mlx-swift-metal-warnings.sh` before building; it wraps the generated `steel_attention.metal` translation unit in a clang diagnostic guard. Do not edit those files by hand under DerivedData — package updates restore them, and the script re-applies the guard.
 
 ### oMLX and vMLX (OpenAI-compatible HTTP)
 

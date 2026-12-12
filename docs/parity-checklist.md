@@ -24,7 +24,7 @@ This checklist tracks feature parity between the **legacy Python / PyQt** app (`
 - [~] Stream responses; **Stop** cancels the streaming `Task` (best-effort)
 - [~] **Session persistence**: `~/.grizzyclaw/sessions/{workspaceId}_gui_user.json` (Python-compatible list JSON); honor **`session_persistence`** from config; restore on workspace switch; **Clear chat** removes file
 - [x] New chat (archives previous), export conversation (Markdown/JSON), import conversation
-- [ ] Slash commands or command palette (if exposed in Python GUI)
+- [x] Slash commands and command palette (⌘K palette, `/` commands in chat)
 - [~] Tools / MCP / execution — native MCP client + internal grizzyclaw tools; Python `mcp_call_tool.py` fallback via `GRIZZYCLAW_MCP_USE_PYTHON=1`
 - [~] Visual canvas: screenshots, A2UI, attachments (parity with `CanvasWidget` features you care about)
 - [~] Swarm / multi-agent / sub-agents UI — embedded tabs + activity log

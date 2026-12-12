@@ -13,7 +13,6 @@
         "firecrawl-mcp"
       ],
       "env": {
-        "FIRECRAWL_API_KEY": "fc-71d35490c6d7486185b76aee8c0ca639",
         "FIRECRAWL_RETRY_MAX_ATTEMPTS": "5",
         "FIRECRAWL_RETRY_INITIAL_DELAY": "2000",
         "FIRECRAWL_RETRY_MAX_DELAY": "30000",
@@ -35,17 +34,12 @@
     },
     "context7": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@upstash/context7-mcp",
-        "--api-key",
-        "ctx7sk-a55f7f7e-5be2-473a-adaa-3b2e4dacdd2f"
-      ]
+      "args": ["-y", "@upstash/context7-mcp"]
     },
     "hf-mcp-server": {
       "url": "https://huggingface.co/mcp",
       "headers": {
-        "Authorization": "HF_TOKEN_REMOVED"
+        "Authorization": "Bearer ${HF_TOKEN}"
       }
     },
     "superpowers-mcp": {

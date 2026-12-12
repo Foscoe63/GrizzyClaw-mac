@@ -10,7 +10,7 @@ Use this before submitting `com.grizzyclaw.macos` to App Review.
 - [ ] Hardened Runtime enabled (`ENABLE_HARDENED_RUNTIME`).
 - [ ] Thin the binary: `scripts/appstore-thin.sh path/to/GrizzyClawMac.app`.
 - [ ] Embed plugin host: Xcode run script `scripts/embed-plugin-host.sh` copies `GrizzyClawCLI` into `Contents/Helpers`.
-- [ ] C++17 Metal flags via `Config/GrizzyClawMac.xcconfig` (`MTL_COMPILER_FLAGS=-std=c++17`).
+- [ ] C++17 Metal flags via `Config/GrizzyClawMac.xcconfig` (`MTL_COMPILER_FLAGS=-std=c++17`). Archive with the `GrizzyClawMac` scheme so the pre-action can guard mlx-swift Steel-attention shaders (SwiftPM does not inherit those flags).
 
 ## Privacy nutrition + usage strings
 
