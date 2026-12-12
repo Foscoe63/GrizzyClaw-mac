@@ -20,7 +20,9 @@ let package = Package(
         .package(url: "https://github.com/MihaelIsaev/SwifCron.git", from: "2.0.0"),
         .package(url: "https://github.com/modelcontextprotocol/swift-sdk.git", from: "0.10.0"),
         .package(url: "https://github.com/apple/swift-nio.git", from: "2.81.0"),
-        .package(url: "https://github.com/ml-explore/mlx-swift-lm", .upToNextMajor(from: "3.31.4")),
+        // FoundationModelsIntegration is off: GrizzyClaw only uses MLXLLM/MLXLMCommon/MLXHuggingFace, and the
+        // MLXFoundationModels target does not build against the current SDK.
+        .package(url: "https://github.com/ml-explore/mlx-swift-lm", .upToNextMajor(from: "3.33.0"), traits: []),
         .package(url: "https://github.com/huggingface/swift-huggingface.git", from: "0.9.0"),
         // 1.4.0 is the first release that supports swift-jinja 2.4+ (ObjectKey dictionary keys).
         .package(url: "https://github.com/huggingface/swift-transformers.git", from: "1.4.0"),

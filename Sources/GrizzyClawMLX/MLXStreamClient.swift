@@ -122,6 +122,10 @@ public enum MLXStreamClient {
                         nativeToolCallsContainer?.calls.append(nativeCall(from: call))
                     case .info:
                         break
+                    case .reasoning, .rejectedToolCall, .steering:
+                        // Reasoning is delivered separately from the answer (mlx-swift-lm 3.32+); steering and
+                        // rejected tool calls are not part of the visible reply.
+                        break
                     }
                 }
             } else {
